@@ -15,7 +15,9 @@ import callesJson from "../../docs/datos/mapa/calles.json";
 import { DATOS, type Franja } from "@/motor";
 import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
-import { avanzar, crearCaminantes, crearRed, posicion, type Calle, type Caminante, type Punto } from "@/lib/caminantes";
+import type { Calle, Punto } from "@/lib/caminantes";
+import { crearGrafo } from "@/lib/red-calles";
+import { crearMundo, pasoMundo, posicionAgente, type Mundo } from "@/lib/peatones";
 import { Tarjeta } from "./ui";
 
 // ---------- Datos y proyección (una sola vez) ----------
@@ -39,7 +41,7 @@ const CONSELLS = enderezar(structuredClone(consellsJson) as unknown as FeatureCo
 const URBANOS = { ...CONSELLS, features: CONSELLS.features.filter((f) => f.properties.zona !== "Z13") };
 const PROY = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], URBANOS as GeoPermissibleObjects);
 const CALLES = callesJson as unknown as DatosCalles;
-const RED = crearRed(CALLES.calles);
+const GRAFO = crearGrafo(CALLES.calles);
 
 const proyectar = (p: Punto): [number, number] => PROY(p) as [number, number];
 const CALLES_XY = CALLES.calles.map((c) => ({ t: c.t, n: c.n, xy: c.c.map(proyectar) }));
@@ -65,7 +67,17 @@ const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
 const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
 const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
-const ESCALA_TIEMPO = 28; // 1 s real = 28 s de paseo, para que se vea el movimiento
+/** Velocidades del reloj de simulación (1 = tiempo real). */
+const VELOCIDADES = [1, 10, 60] as const;
+/** Hora a la que empieza cada franja (para el reloj). */
+const HORA_FRANJA: Record<Franja, number> = { manana: 9, tarde: 17, noche: 22, madrugada: 3 };
+/** Metros que mide una unidad del dibujo base (para dibujar coches a escala). */
+const METROS_POR_UNIDAD = (() => {
+  const o = GRAFO.origen;
+  const a = PROY(o) as [number, number];
+  const b = PROY([o[0] + 100 / (111320 * Math.cos((o[1] * Math.PI) / 180)), o[1]]) as [number, number];
+  return 100 / Math.hypot(b[0] - a[0], b[1] - a[1]);
+})();
 
 const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4f9a3a");
 function colorIndicador(q: number, alfa: number) {
@@ -80,19 +92,26 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const transformacion = useRef<ZoomTransform>(zoomIdentity);
   const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
-  const caminantes = useRef<Caminante[]>([]);
+  const mundo = useRef<Mundo | null>(null);
+  const minutoMostrado = useRef(-1);
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
   const [encima, setEncima] = useState<Encima>(null);
   const [verGente, setVerGente] = useState(true);
+  const [verCoches, setVerCoches] = useState(true);
+  const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(10);
+  const [reloj, setReloj] = useState(0);
   const [cuantos, setCuantos] = useState(0);
 
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
 
-  // Crea los caminantes al cambiar la franja, el ánimo o el consell.
+  // Crea el mundo (personas y coches) al cambiar la franja, el ánimo o la semana.
   useEffect(() => {
-    caminantes.current = crearCaminantes({ vecinos: DATOS.vecinos, animos, franja, red: RED, semilla: estado.turno * 7 + 3, zona: null });
-    setCuantos(caminantes.current.length);
+    mundo.current = crearMundo({
+      grafo: GRAFO, vecinos: DATOS.vecinos, animos, franja, semilla: estado.turno * 7 + 3,
+      plazas: CALLES.plazas, parques: CALLES.parques, coches: 36,
+    });
+    setCuantos(mundo.current.agentes.filter((a) => a.tipo === "persona").length);
   }, [franja, animos, estado.turno]);
 
   // Zoom y arrastre.
@@ -159,7 +178,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const dibujar = (ahora: number) => {
       const dt = Math.min(0.1, (ahora - ultimo) / 1000);
       ultimo = ahora;
-      if (verGente) caminantes.current = caminantes.current.map((w) => avanzar(w, dt * ESCALA_TIEMPO));
+      if (mundo.current) {
+        mundo.current = pasoMundo(mundo.current, GRAFO, dt * velocidad);
+        const minuto = Math.floor(mundo.current.reloj / 60);
+        if (minuto !== minutoMostrado.current) { minutoMostrado.current = minuto; setReloj(mundo.current.reloj); }
+      }
 
       const dpr = window.devicePixelRatio || 1;
       const r = c.getBoundingClientRect();
@@ -273,18 +296,35 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
         ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
       }
-      // Vecinos caminando.
+      // Coches (a escala, con un mínimo visible) y luego personas.
+      const agentes = mundo.current?.agentes ?? [];
+      if (verCoches) {
+        const largo = Math.max(4.5 / METROS_POR_UNIDAD, 5 * px), ancho = Math.max(2 / METROS_POR_UNIDAD, 2.4 * px);
+        for (const a of agentes) {
+          if (a.tipo !== "coche") continue;
+          const { p, rumbo } = posicionAgente(a, GRAFO);
+          const [x, y] = proyectar(p);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-rumbo); // el lienzo tiene la y hacia abajo
+          ctx.fillStyle = noche ? "#ffe9a8" : "#5d6470";
+          ctx.fillRect(-largo / 2, -ancho / 2, largo, ancho);
+          ctx.restore();
+        }
+      }
       if (verGente) {
-        for (const w of caminantes.current) {
-          const [x, y] = proyectar(posicion(w));
-          const hov = enc?.tipo === "vecino" && enc.id === w.id;
-          const rad = (hov ? 7 : 4.5) * Math.min(1.8, 0.8 + k / 5) * px;
-          ctx.fillStyle = colorAnimo(estado.vecinos[w.id]?.animo ?? w.animo);
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 1.5 * px;
+        for (const a of agentes) {
+          if (a.tipo !== "persona") continue;
+          const { p, parado } = posicionAgente(a, GRAFO);
+          const [x, y] = proyectar(p);
+          const hov = enc?.tipo === "vecino" && enc.id === a.id;
+          const rad = (hov ? 6.5 : parado ? 3.6 : 4.2) * Math.min(1.8, 0.8 + k / 5) * px;
+          ctx.fillStyle = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
+          ctx.strokeStyle = parado ? "rgba(255,255,255,.6)" : "#fff";
+          ctx.lineWidth = 1.4 * px;
           ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           if (k > 4 || hov) {
-            const v = DATOS.vecinos.find((q) => q.id === w.id);
+            const v = DATOS.vecinos.find((q) => q.id === a.id);
             if (v) {
               ctx.font = `600 ${10 * px}px system-ui`;
               ctx.fillStyle = noche ? "#f1ebe3" : tinta;
@@ -297,7 +337,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     };
     id = requestAnimationFrame(dibujar);
     return () => cancelAnimationFrame(id);
-  }, [estado, zona, capa, franja, verGente]);
+  }, [estado, zona, capa, franja, verGente, verCoches, velocidad]);
 
   // Qué hay bajo el puntero (en coordenadas base).
   const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
@@ -307,9 +347,10 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const bx = (mx - t.x) / t.k / s, by = (my - t.y) / t.k / s;
     const radio = 9 / (t.k * s);
     if (verGente) {
-      for (const w of caminantes.current) {
-        const [x, y] = proyectar(posicion(w));
-        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: w.id, x: mx, y: my };
+      for (const a of mundo.current?.agentes ?? []) {
+        if (a.tipo !== "persona") continue;
+        const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
+        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, x: mx, y: my };
       }
     }
     const lonlat = PROY.invert?.([bx, by]);
@@ -347,7 +388,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
               className={`text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{NOMBRE_FRANJA[f]}</button>
           ))}
         </div>
-        <label className="ml-auto text-xs flex items-center gap-1.5"><input type="checkbox" checked={verGente} onChange={(e) => setVerGente(e.target.checked)} /> Ver a la gente</label>
+        <div className="ml-auto flex items-center gap-2 text-xs">
+          <span className="font-mono tabular-nums" title="Hora simulada">🕒 {String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:{String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}</span>
+          <div className="flex rounded-full border border-borde overflow-hidden" role="group" aria-label="Velocidad del tiempo">
+            {VELOCIDADES.map((v) => (
+              <button key={v} onClick={() => setVelocidad(v)} aria-pressed={velocidad === v}
+                className={`px-2 py-0.5 ${velocidad === v ? "bg-tinta text-[var(--papel)]" : "hover:bg-[var(--hundido)]"}`} title={v === 1 ? "Tiempo real" : `${v} veces más rápido`}>{v}×</button>
+            ))}
+          </div>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={verGente} onChange={(e) => setVerGente(e.target.checked)} /> Gente</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={verCoches} onChange={(e) => setVerCoches(e.target.checked)} /> Coches</label>
+        </div>
       </div>
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
@@ -377,7 +428,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         </div>
       </div>
       <p className="text-[11px] text-suave">
-        Rueda o pellizco para acercar, arrastra para moverte. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
+        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) o acelerada (10×, 60×) hacia plazas, parques y calles de su barrio. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
       </p>
     </div>
   );
