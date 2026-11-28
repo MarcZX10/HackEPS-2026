@@ -7,9 +7,7 @@ import { pedir } from "@/ia/cliente";
 import { fichaVecino, resumenCiudad, resumenZona } from "@/ia/contexto";
 import { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import { cronicaOffline, informeOffline, pensamientosOffline, reaccionesOffline, respuestaOffline } from "@/ia/offline";
-import {
-  SISTEMA_CONVERSACION, SISTEMA_CRONICA, SISTEMA_INFORME, SISTEMA_PENSAMIENTOS, SISTEMA_REACCIONES,
-} from "@/ia/prompts";
+import { sistemaPara } from "@/ia/prompts";
 
 const Cuerpo = z.discriminatedUnion("tarea", [
   z.object({ tarea: z.literal("pensamientos"), estado: z.any(), ids: z.array(z.string()).max(12) }),
@@ -31,13 +29,13 @@ export async function POST(req: Request) {
   switch (b.tarea) {
     case "pensamientos":
       return Response.json(await pedir({
-        tarea: "pensamientos", tipo: "corto", sistema: SISTEMA_PENSAMIENTOS, esquema: Pensamientos,
+        tarea: "pensamientos", tipo: "corto", sistema: sistemaPara("pensamientos", estado.modo), esquema: Pensamientos,
         contexto: { ciudad: resumenCiudad(estado), vecinos: b.ids.map((id) => fichaVecino(estado, id)) },
         respaldo: () => pensamientosOffline(estado, b.ids),
       }));
     case "reacciones":
       return Response.json(await pedir({
-        tarea: "reacciones", tipo: "corto", sistema: SISTEMA_REACCIONES, esquema: Reacciones,
+        tarea: "reacciones", tipo: "corto", sistema: sistemaPara("reacciones", estado.modo), esquema: Reacciones,
         contexto: {
           decision: b.decision,
           zona: estado.historial.at(-1)?.zona ? resumenZona(estado, estado.historial.at(-1)!.zona!) : null,
@@ -47,19 +45,19 @@ export async function POST(req: Request) {
       }));
     case "cronica":
       return Response.json(await pedir({
-        tarea: "cronica", tipo: "largo", sistema: SISTEMA_CRONICA, esquema: Cronica,
+        tarea: "cronica", tipo: "largo", sistema: sistemaPara("cronica", estado.modo), esquema: Cronica,
         contexto: { ciudad: resumenCiudad(estado) },
         respaldo: () => cronicaOffline(estado),
       }));
     case "informe":
       return Response.json(await pedir({
-        tarea: "informe", tipo: "largo", sistema: SISTEMA_INFORME, esquema: Informe, maxTokens: 6000,
+        tarea: "informe", tipo: "largo", sistema: sistemaPara("informe", estado.modo), esquema: Informe, maxTokens: 6000,
         contexto: { ciudad: resumenCiudad(estado), finales: estado.finales, historial: estado.historial.slice(-60) },
         respaldo: () => informeOffline(estado),
       }));
     case "conversacion":
       return Response.json(await pedir({
-        tarea: "conversacion", tipo: "corto", sistema: SISTEMA_CONVERSACION, esquema: Respuesta,
+        tarea: "conversacion", tipo: "corto", sistema: sistemaPara("conversacion", estado.modo), esquema: Respuesta,
         contexto: { vecino: fichaVecino(estado, b.id), ciudad: resumenCiudad(estado), pregunta: b.pregunta },
         respaldo: () => respuestaOffline(estado, b.id),
       }));

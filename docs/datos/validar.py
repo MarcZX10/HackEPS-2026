@@ -11,6 +11,7 @@ indicadores = {i["id"] for i in cargar("indicadores.json")["indicadores"]} - {"c
 claves = perfiles | indicadores
 zonas = {z["id"] for z in cargar("zonas.json")["zonas"]}
 COSTES = {"cero", "bajo", "medio", "medio-alto", "alto", "ahorro"}
+PERFIL_INFANTIL = "P10"  # todas las situaciones del modo infantil lo incluyen
 errores = []
 
 
@@ -29,22 +30,56 @@ def unicos(nombre, items):
     return set(ids)
 
 
+def revisar_situaciones(nombre, sits, ids_propios):
+    """Reglas comunes a situaciones.json y situaciones-infantiles.json."""
+    for s in sits:
+        if s.get("zona") and s["zona"] not in zonas:
+            errores.append(f"{s['id']}: zona desconocida {s['zona']}")
+        for p in s.get("perfiles", []):
+            if p not in perfiles:
+                errores.append(f"{s['id']}: perfil desconocido {p}")
+        for e in s.get("encadena", []):
+            if e not in ids_propios:
+                errores.append(f"{s['id']}: encadena a {e}, que no existe en {nombre}")
+        for o in s["opciones"]:
+            donde = f"{s['id']}-{o['id']}"
+            efectos(donde, o.get("efectos"))
+            if o.get("coste") not in COSTES:
+                errores.append(f"{donde}: coste '{o.get('coste')}'")
+            for k in (o.get("retardo") or {}):
+                if k not in (o.get("efectos") or {}):
+                    errores.append(f"{donde}: retardo de '{k}' sin efecto")
+
+
+# Situaciones de adultos
 sits = cargar("situaciones.json")["situaciones"]
 ids_sit = unicos("situaciones", sits)
-for s in sits:
-    if s.get("zona") and s["zona"] not in zonas:
-        errores.append(f"{s['id']}: zona desconocida {s['zona']}")
-    for p in s.get("perfiles", []):
-        if p not in perfiles:
-            errores.append(f"{s['id']}: perfil desconocido {p}")
-    for e in s.get("encadena", []):
-        if e not in ids_sit:
-            errores.append(f"{s['id']}: encadena a {e}, que no existe")
+revisar_situaciones("situaciones.json", sits, ids_sit)
+
+# Situaciones del modo infantil y personajes
+infantil = cargar("situaciones-infantiles.json")
+sits_inf = infantil["situaciones"]
+personajes = infantil["personajes"]
+ids_inf = unicos("situaciones-infantiles", sits_inf)
+for i in sorted(ids_inf & ids_sit):
+    errores.append(f"situaciones-infantiles: id {i} también existe en situaciones.json")
+revisar_situaciones("situaciones-infantiles.json", sits_inf, ids_inf)
+for s in sits_inf:
+    if PERFIL_INFANTIL not in s.get("perfiles", []):
+        errores.append(f"{s['id']}: falta {PERFIL_INFANTIL} en perfiles")
     for o in s["opciones"]:
         donde = f"{s['id']}-{o['id']}"
-        efectos(donde, o.get("efectos"))
-        if o.get("coste") not in COSTES:
-            errores.append(f"{donde}: coste '{o.get('coste')}'")
+        reacciones = o.get("reacciones") or {}
+        for p in s.get("perfiles", []):
+            if not reacciones.get(p):
+                errores.append(f"{donde}: falta la reacción de {p}")
+        for p in reacciones:
+            if p not in s.get("perfiles", []):
+                errores.append(f"{donde}: reacción para {p}, que no está en perfiles de la situación")
+unicos("personajes", personajes)
+for p in personajes:
+    if p["perfil"] not in perfiles:
+        errores.append(f"{p['id']}: perfil desconocido {p['perfil']}")
 
 acciones = cargar("acciones.json")["acciones"]
 ids_acc = unicos("acciones", acciones)
@@ -65,12 +100,6 @@ reglas = cargar("reglas.json")["reglas"]
 unicos("reglas", reglas)
 for r in reglas:
     efectos(r["id"], r.get("efectos"))
-
-for s in sits:
-    for o in s["opciones"]:
-        for k in (o.get("retardo") or {}):
-            if k not in o["efectos"]:
-                errores.append(f"{s['id']}-{o['id']}: retardo de '{k}' sin efecto")
 
 # Vecinos
 rasgos = {r["id"] for r in cargar("rasgos.json")["rasgos"]}
@@ -105,6 +134,7 @@ for (a, b), t in rel.items():
         errores.append(f"{a}-{b}: relación no simétrica")
 
 print(f"{len(sits)} situaciones, {len(acciones)} acciones, {len(eventos)} eventos, "
-      f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas, {len(vecinos)} vecinos")
+      f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas, {len(vecinos)} vecinos, "
+      f"{len(sits_inf)} situaciones infantiles, {len(personajes)} personajes")
 print("\n".join(errores) or "Sin errores")
 sys.exit(1 if errores else 0)

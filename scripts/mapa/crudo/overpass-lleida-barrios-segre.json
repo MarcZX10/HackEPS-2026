@@ -1,0 +1,663 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-28T16:15:05Z",
+    "timestamp_areas_base": "2026-11-28T09:00:05Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 2917373139,
+  "lat": 41.6087207,
+  "lon": 0.6300585,
+  "tags": {
+    "check_date": "2024-08-06",
+    "name": "Cappont",
+    "name:ca": "Cappont",
+    "place": "neighbourhood",
+    "wikidata": "Q4895536",
+    "wikipedia": "ca:Cappont"
+  }
+},
+{
+  "type": "node",
+  "id": 2917373140,
+  "lat": 41.6030402,
+  "lon": 0.6436132,
+  "tags": {
+    "name": "la Bordeta",
+    "name:1975": "La Bordeta",
+    "name:ca": "la Bordeta",
+    "place": "neighbourhood",
+    "wikidata": "Q9018356",
+    "wikipedia": "ca:La Bordeta (Lleida)"
+  }
+},
+{
+  "type": "node",
+  "id": 2917382031,
+  "lat": 41.6088858,
+  "lon": 0.6631946,
+  "tags": {
+    "loc_name": "els Mangraners",
+    "name": "els Magraners",
+    "name:ca": "els Magraners",
+    "place": "neighbourhood",
+    "wikidata": "Q9026917",
+    "wikipedia": "ca:Els Magraners"
+  }
+},
+{
+  "type": "node",
+  "id": 2917387178,
+  "lat": 41.6163512,
+  "lon": 0.6175920,
+  "tags": {
+    "check_date": "2024-08-06",
+    "name": "Universitat",
+    "name:ca": "Universitat",
+    "place": "neighbourhood",
+    "wikidata": "Q11953990",
+    "wikipedia": "ca:Universitat (Lleida)"
+  }
+},
+{
+  "type": "node",
+  "id": 2917388619,
+  "lat": 41.6419262,
+  "lon": 0.5732324,
+  "tags": {
+    "ele": "230",
+    "name": "les Basses d'Alpicat",
+    "name:ca": "les Basses d'Alpicat",
+    "place": "neighbourhood",
+    "population": "18",
+    "population:date": "2025",
+    "ref:idescat": "2512070001701",
+    "ref:ine": "25120000101",
+    "wikidata": "Q11931486",
+    "wikipedia": "ca:Les Basses d'Alpicat"
+  }
+},
+{
+  "type": "node",
+  "id": 2917480701,
+  "lat": 41.6358896,
+  "lon": 0.6295846,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "el Secà de Sant Pere",
+    "name:1975": "El Secano de San Pedro",
+    "name:ca": "el Secà de Sant Pere",
+    "place": "neighbourhood",
+    "wikidata": "Q18007728",
+    "wikipedia": "ca:Secà de Sant Pere"
+  }
+},
+{
+  "type": "node",
+  "id": 2917480702,
+  "lat": 41.6271371,
+  "lon": 0.6239391,
+  "tags": {
+    "name": "Balàfia",
+    "name:ca": "Balàfia",
+    "place": "neighbourhood",
+    "wikidata": "Q4853173",
+    "wikipedia": "ca:Balàfia (barri)"
+  }
+},
+{
+  "type": "node",
+  "id": 2917480703,
+  "lat": 41.6237941,
+  "lon": 0.6367695,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Pardinyes",
+    "name:1975": "Pardiñas",
+    "name:ca": "Pardinyes",
+    "place": "neighbourhood",
+    "wikidata": "Q9055598",
+    "wikipedia": "ca:Pardinyes"
+  }
+},
+{
+  "type": "node",
+  "id": 2917480704,
+  "lat": 41.6094248,
+  "lon": 0.6094121,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "la Mariola",
+    "name:1975": "La Mariola",
+    "name:ca": "la Mariola",
+    "place": "neighbourhood",
+    "wikidata": "Q11687709",
+    "wikipedia": "ca:La Mariola (Lleida)"
+  }
+},
+{
+  "type": "node",
+  "id": 2918322394,
+  "lat": 41.6219621,
+  "lon": 0.6153367,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Camp d'Esports",
+    "name:ca": "Camp d'Esports",
+    "place": "neighbourhood",
+    "wikidata": "Q4893524",
+    "wikipedia": "ca:Camp d'Esports (Lleida)"
+  }
+},
+{
+  "type": "node",
+  "id": 2918324078,
+  "lat": 41.6229641,
+  "lon": 0.6269626,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Príncep de Viana - Clot",
+    "name:ca": "Príncep de Viana - Clot",
+    "place": "neighbourhood",
+    "wikidata": "Q11942975",
+    "wikipedia": "ca:Príncep de Viana - Clot"
+  }
+},
+{
+  "type": "node",
+  "id": 2918324456,
+  "lat": 41.6212436,
+  "lon": 0.6210079,
+  "tags": {
+    "name": "Xalets - Humbert Torres",
+    "name:ca": "Xalets - Humbert Torres",
+    "place": "neighbourhood",
+    "wikidata": "Q11955239",
+    "wikipedia": "ca:Xalets - Humbert Torres"
+  }
+},
+{
+  "type": "node",
+  "id": 3446239465,
+  "lat": 41.6142421,
+  "lon": 0.6095539,
+  "tags": {
+    "name": "Blocs Joan Carles",
+    "name:1975": "Bloques Juan Carlos",
+    "name:ca": "Blocs Joan Carles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3448786492,
+  "lat": 41.6122744,
+  "lon": 0.6098839,
+  "tags": {
+    "name": "Blocs Gaspar de Portolà",
+    "name:1975": "Bloques Gaspar de Portolá",
+    "name:ca": "Blocs Gaspar de Portolà",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3448802493,
+  "lat": 41.6114684,
+  "lon": 0.6104893,
+  "tags": {
+    "alt_name:ca": "Blocs Ramiro de Ledesma",
+    "alt_name:es": "Bloques Ramiro de Ledesma",
+    "name": "Blocs la Mariola",
+    "name:1975": "Bloques La Mariola",
+    "name:ca": "Blocs la Mariola",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3448802494,
+  "lat": 41.6178768,
+  "lon": 0.6102158,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Joc de la Bola",
+    "name:ca": "Joc de la Bola",
+    "place": "neighbourhood",
+    "wikidata": "Q17607039",
+    "wikipedia": "ca:Joc de la Bola"
+  }
+},
+{
+  "type": "node",
+  "id": 3448811801,
+  "lat": 41.6164250,
+  "lon": 0.6244527,
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Centre Històric",
+    "name:1975": "Centro Histórico",
+    "name:ca": "Centre Històric",
+    "place": "neighbourhood",
+    "wikidata": "Q4895408",
+    "wikipedia": "ca:Centre històric de Lleida"
+  }
+},
+{
+  "type": "node",
+  "id": 3450068835,
+  "lat": 41.6184574,
+  "lon": 0.6325705,
+  "tags": {
+    "check_date": "2024-08-06",
+    "name": "Rambla de Ferran - Estació",
+    "name:ca": "Rambla de Ferran - Estació",
+    "place": "neighbourhood",
+    "wikidata": "Q4893901",
+    "wikipedia": "ca:Rambla de Ferran - Estació"
+  }
+},
+{
+  "type": "node",
+  "id": 3450075234,
+  "lat": 41.6217971,
+  "lon": 0.6283678,
+  "tags": {
+    "name": "la Magdalena",
+    "name:ca": "la Magdalena",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450075235,
+  "lat": 41.6179740,
+  "lon": 0.6335327,
+  "tags": {
+    "name": "el Noguerola",
+    "name:ca": "el Noguerola",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450075236,
+  "lat": 41.6165251,
+  "lon": 0.6270063,
+  "tags": {
+    "name": "el Canyeret",
+    "name:ca": "el Canyeret",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450075237,
+  "lat": 41.6099306,
+  "lon": 0.6122870,
+  "tags": {
+    "name": "Santa Maria de Gardeny",
+    "name:ca": "Santa Maria de Gardeny",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450075238,
+  "lat": 41.6056361,
+  "lon": 0.6324704,
+  "tags": {
+    "name": "la Copa d'Or",
+    "name:ca": "la Copa d'Or",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450684793,
+  "lat": 41.6051906,
+  "lon": 0.6565707,
+  "tags": {
+    "name": "Torre Salses",
+    "name:ca": "Torre Salses",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450694435,
+  "lat": 41.5984872,
+  "lon": 0.5813593,
+  "tags": {
+    "name": "la Caparrella",
+    "name:ca": "la Caparrella",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3450694436,
+  "lat": 41.5794988,
+  "lon": 0.5725026,
+  "tags": {
+    "name": "Butsènit",
+    "name:ca": "Butsènit",
+    "place": "neighbourhood",
+    "population": "0",
+    "population:date": "2025",
+    "ref:idescat": "2512070003801",
+    "ref:ine": "25120000301",
+    "wikidata": "Q11910223",
+    "wikipedia": "ca:Butsènit"
+  }
+},
+{
+  "type": "node",
+  "id": 3451062118,
+  "lat": 41.6234704,
+  "lon": 0.6230652,
+  "tags": {
+    "name": "el Clot de les Granotes",
+    "name:ca": "el Clot de les Granotes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3451062119,
+  "lat": 41.6168340,
+  "lon": 0.6213869,
+  "tags": {
+    "name": "Jaume I el Conqueridor",
+    "name:ca": "Jaume I el Conqueridor",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3451062120,
+  "lat": 41.6198170,
+  "lon": 0.6176543,
+  "tags": {
+    "name": "Zona Alta",
+    "name:ca": "Zona Alta",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 5490995650,
+  "lat": 41.6292054,
+  "lon": 0.6267307,
+  "tags": {
+    "name": "Nova Balàfia",
+    "name:ca": "Nova Balàfia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6058602814,
+  "lat": 41.6293730,
+  "lon": 0.6086294,
+  "tags": {
+    "name": "Vila Montcada",
+    "name:ca": "Vila Montcada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6555972105,
+  "lat": 41.6099714,
+  "lon": 0.6187903,
+  "tags": {
+    "name": "Sant Ignasi",
+    "name:ca": "Sant Ignasi",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8205316930,
+  "lat": 41.5836498,
+  "lon": 0.6837992,
+  "tags": {
+    "name": "Torres del Pont Nou",
+    "name:ca": "Torres del Pont Nou",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10170297736,
+  "lat": 41.6261008,
+  "lon": 0.6017284,
+  "tags": {
+    "name": "Ciutat Jardí",
+    "name:ca": "Ciutat Jardí",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11569560704,
+  "lat": 41.6144522,
+  "lon": 0.6142342,
+  "tags": {
+    "name": "Pius XII-Germanor",
+    "name:ca": "Pius XII-Germanor",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12514140915,
+  "lat": 41.6296322,
+  "lon": 0.5570033,
+  "tags": {
+    "ele": "187",
+    "name": "les Torres de Sanui",
+    "name:ca": "les Torres de Sanui",
+    "place": "neighbourhood",
+    "population": "883",
+    "population:date": "2025",
+    "ref:idescat": "2512070014199",
+    "ref:ine": "25120001499",
+    "wikidata": "Q11931716",
+    "wikipedia": "ca:Les Torres de Sanui"
+  }
+},
+{
+  "type": "way",
+  "id": 337627578,
+  "bounds": {
+    "minlat": 41.6124368,
+    "minlon": 0.6075327,
+    "maxlat": 41.6156417,
+    "maxlon": 0.6115673
+  },
+  "geometry": [
+    { "lat": 41.6124368, "lon": 0.6085045 },
+    { "lat": 41.6125030, "lon": 0.6084661 },
+    { "lat": 41.6125773, "lon": 0.6084231 },
+    { "lat": 41.6131157, "lon": 0.6081476 },
+    { "lat": 41.6133352, "lon": 0.6080605 },
+    { "lat": 41.6140309, "lon": 0.6077952 },
+    { "lat": 41.6140993, "lon": 0.6077735 },
+    { "lat": 41.6144695, "lon": 0.6076651 },
+    { "lat": 41.6147535, "lon": 0.6076006 },
+    { "lat": 41.6153232, "lon": 0.6075421 },
+    { "lat": 41.6153940, "lon": 0.6075348 },
+    { "lat": 41.6154150, "lon": 0.6075327 },
+    { "lat": 41.6154188, "lon": 0.6075763 },
+    { "lat": 41.6154450, "lon": 0.6076288 },
+    { "lat": 41.6154867, "lon": 0.6076530 },
+    { "lat": 41.6155178, "lon": 0.6076487 },
+    { "lat": 41.6155923, "lon": 0.6092421 },
+    { "lat": 41.6156008, "lon": 0.6096667 },
+    { "lat": 41.6156202, "lon": 0.6106334 },
+    { "lat": 41.6156417, "lon": 0.6110756 },
+    { "lat": 41.6156252, "lon": 0.6112929 },
+    { "lat": 41.6156126, "lon": 0.6114738 },
+    { "lat": 41.6155596, "lon": 0.6115093 },
+    { "lat": 41.6154398, "lon": 0.6115294 },
+    { "lat": 41.6152655, "lon": 0.6115368 },
+    { "lat": 41.6150486, "lon": 0.6115463 },
+    { "lat": 41.6148553, "lon": 0.6115547 },
+    { "lat": 41.6147249, "lon": 0.6115604 },
+    { "lat": 41.6146981, "lon": 0.6115609 },
+    { "lat": 41.6145645, "lon": 0.6115673 },
+    { "lat": 41.6144339, "lon": 0.6115146 },
+    { "lat": 41.6142682, "lon": 0.6113660 },
+    { "lat": 41.6141488, "lon": 0.6112297 },
+    { "lat": 41.6135912, "lon": 0.6114477 },
+    { "lat": 41.6135584, "lon": 0.6114490 },
+    { "lat": 41.6134940, "lon": 0.6114514 },
+    { "lat": 41.6134868, "lon": 0.6114932 },
+    { "lat": 41.6134618, "lon": 0.6115170 },
+    { "lat": 41.6134338, "lon": 0.6115296 },
+    { "lat": 41.6132164, "lon": 0.6109463 },
+    { "lat": 41.6131751, "lon": 0.6108214 },
+    { "lat": 41.6130752, "lon": 0.6105188 },
+    { "lat": 41.6129087, "lon": 0.6100144 },
+    { "lat": 41.6127673, "lon": 0.6095861 },
+    { "lat": 41.6126807, "lon": 0.6093237 },
+    { "lat": 41.6124368, "lon": 0.6085045 }
+  ],
+  "tags": {
+    "name": "Blocs Joan Carles",
+    "name:ca": "Blocs Joan Carles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 337627579,
+  "bounds": {
+    "minlat": 41.6112223,
+    "minlon": 0.6082832,
+    "maxlat": 41.6132615,
+    "maxlon": 0.6116122
+  },
+  "geometry": [
+    { "lat": 41.6124368, "lon": 0.6085045 },
+    { "lat": 41.6123569, "lon": 0.6082832 },
+    { "lat": 41.6123394, "lon": 0.6082967 },
+    { "lat": 41.6123326, "lon": 0.6083020 },
+    { "lat": 41.6122532, "lon": 0.6083633 },
+    { "lat": 41.6121738, "lon": 0.6084245 },
+    { "lat": 41.6118595, "lon": 0.6086568 },
+    { "lat": 41.6116538, "lon": 0.6088296 },
+    { "lat": 41.6113229, "lon": 0.6091713 },
+    { "lat": 41.6112223, "lon": 0.6092752 },
+    { "lat": 41.6112848, "lon": 0.6094111 },
+    { "lat": 41.6112998, "lon": 0.6094437 },
+    { "lat": 41.6113148, "lon": 0.6094763 },
+    { "lat": 41.6118375, "lon": 0.6100492 },
+    { "lat": 41.6119079, "lon": 0.6100979 },
+    { "lat": 41.6124603, "lon": 0.6104805 },
+    { "lat": 41.6124880, "lon": 0.6105129 },
+    { "lat": 41.6125148, "lon": 0.6105687 },
+    { "lat": 41.6125337, "lon": 0.6106298 },
+    { "lat": 41.6125419, "lon": 0.6106961 },
+    { "lat": 41.6124188, "lon": 0.6113923 },
+    { "lat": 41.6123967, "lon": 0.6115171 },
+    { "lat": 41.6124275, "lon": 0.6115677 },
+    { "lat": 41.6125008, "lon": 0.6116122 },
+    { "lat": 41.6131840, "lon": 0.6112296 },
+    { "lat": 41.6132418, "lon": 0.6111973 },
+    { "lat": 41.6132615, "lon": 0.6111863 },
+    { "lat": 41.6132044, "lon": 0.6110101 },
+    { "lat": 41.6132164, "lon": 0.6109463 },
+    { "lat": 41.6124368, "lon": 0.6085045 }
+  ],
+  "tags": {
+    "name": "Blocs Gaspar de Portolà",
+    "name:ca": "Blocs Gaspar de Portolà",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 337627580,
+  "bounds": {
+    "minlat": 41.6104621,
+    "minlon": 0.6092752,
+    "maxlat": 41.6125419,
+    "maxlon": 0.6115171
+  },
+  "geometry": [
+    { "lat": 41.6125419, "lon": 0.6106961 },
+    { "lat": 41.6125337, "lon": 0.6106298 },
+    { "lat": 41.6125148, "lon": 0.6105687 },
+    { "lat": 41.6124880, "lon": 0.6105129 },
+    { "lat": 41.6124603, "lon": 0.6104805 },
+    { "lat": 41.6119079, "lon": 0.6100979 },
+    { "lat": 41.6118375, "lon": 0.6100492 },
+    { "lat": 41.6113148, "lon": 0.6094763 },
+    { "lat": 41.6112998, "lon": 0.6094437 },
+    { "lat": 41.6112848, "lon": 0.6094111 },
+    { "lat": 41.6112223, "lon": 0.6092752 },
+    { "lat": 41.6109926, "lon": 0.6095553 },
+    { "lat": 41.6108544, "lon": 0.6097953 },
+    { "lat": 41.6107023, "lon": 0.6100594 },
+    { "lat": 41.6104621, "lon": 0.6106182 },
+    { "lat": 41.6105635, "lon": 0.6106911 },
+    { "lat": 41.6108917, "lon": 0.6109271 },
+    { "lat": 41.6109335, "lon": 0.6109459 },
+    { "lat": 41.6112744, "lon": 0.6110995 },
+    { "lat": 41.6113657, "lon": 0.6111406 },
+    { "lat": 41.6117443, "lon": 0.6112825 },
+    { "lat": 41.6123967, "lon": 0.6115171 },
+    { "lat": 41.6124188, "lon": 0.6113923 },
+    { "lat": 41.6125419, "lon": 0.6106961 }
+  ],
+  "tags": {
+    "alt_name:ca": "Blocs Ramiro de Ledesma",
+    "alt_name:es": "Bloques Ramiro de Ledesma",
+    "name": "Blocs la Mariola",
+    "name:ca": "Blocs la Mariola",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 337628860,
+  "bounds": {
+    "minlat": 41.6111728,
+    "minlon": 0.6125263,
+    "maxlat": 41.6122156,
+    "maxlon": 0.6141267
+  },
+  "geometry": [
+    { "lat": 41.6122156, "lon": 0.6126932 },
+    { "lat": 41.6121806, "lon": 0.6128800 },
+    { "lat": 41.6120722, "lon": 0.6137303 },
+    { "lat": 41.6120618, "lon": 0.6138124 },
+    { "lat": 41.6120450, "lon": 0.6139598 },
+    { "lat": 41.6120283, "lon": 0.6141267 },
+    { "lat": 41.6119541, "lon": 0.6140803 },
+    { "lat": 41.6119152, "lon": 0.6140579 },
+    { "lat": 41.6117184, "lon": 0.6140095 },
+    { "lat": 41.6116687, "lon": 0.6139980 },
+    { "lat": 41.6113341, "lon": 0.6139272 },
+    { "lat": 41.6111728, "lon": 0.6138874 },
+    { "lat": 41.6113398, "lon": 0.6125393 },
+    { "lat": 41.6115230, "lon": 0.6125263 },
+    { "lat": 41.6122156, "lon": 0.6126932 }
+  ],
+  "tags": {
+    "name": "Blocs Ruiz de Alda",
+    "name:ca": "Blocs Ruiz de Alda",
+    "place": "neighbourhood"
+  }
+}
+
+  ]
+}

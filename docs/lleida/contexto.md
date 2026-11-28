@@ -12,7 +12,7 @@ Solo hechos con fuente. Lo que no aparece aquí no está comprobado: pregúntalo
   3. Presencia positiva en el espacio público.
   4. Comunicación: relato positivo y visibilidad de las buenas prácticas.
 - **Plan 2026**, con 14 acciones en 3 ámbitos. La nota solo nombra 12. [Fuente](https://www.paeria.cat/ca/actualitat/noticies/la-paeria-concreta-el-desplegament-del-pacte-per-la-convivencia-i-el-civisme-amb-14-accions-aquest-2026)
-  - **Educativo:** Plenari dels Infants i Joves, aprendizaje-servicio, educación no formal y Plans Educatius d'Entorn.
+  - **Educativo:** Plenari dels Infants i Joves (en 2026, centrado en civismo y seguridad), aprendizaje-servicio, educación no formal y Plans Educatius d'Entorn.
   - **Uso y cuidado del espacio público:** mapa permanente de problemas, campañas en los barrios, residuos de los mercados, conducción responsable de patinetes y espacio festivo y nocturno.
   - **Buen trato:** comunidades vecinales, formación del personal de atención ciudadana y procedimiento ante los discursos de odio.
   - **Recursos:** Servei de Mediació Comunitària, 2 educadores de calle y la red EstimaLleida contra los rumores.
