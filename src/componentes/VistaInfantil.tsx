@@ -61,7 +61,7 @@ export function VistaInfantil() {
             <p className="text-sm font-semibold" style={{ color: colorConsell(estado.situacion!.zona) }}>📍 {nombreZona(estado.situacion!.zona)}{sit.lugar ? ` · ${sit.lugar}` : ""}</p>
             <h2 className="text-2xl font-extrabold leading-tight">{sit.pregunta ?? sit.titulo}</h2>
             <p className="leading-relaxed">{sit.descripcion}</p>
-            <div className={`grid gap-3 sm:grid-cols-2 ${sit.opciones.length === 3 ? "md:grid-cols-3" : ""}`}>
+            <div data-demo="infantil-opciones" className={`grid gap-3 sm:grid-cols-2 ${sit.opciones.length === 3 ? "md:grid-cols-3" : ""}`}>
               {sit.opciones.map((o, i) => (
                 <button key={o.id} onClick={() => opcionDisponible(estado, sit, o).ok && decidir(o.id)} disabled={!opcionDisponible(estado, sit, o).ok}
                   className="rounded-2xl border-2 border-borde bg-papel p-4 text-left hover:border-[var(--acento)] hover:-translate-y-0.5 hover:shadow-lg transition focus-visible:border-[var(--acento)]">
@@ -139,6 +139,7 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
   };
 
   return (
+    <div data-demo="infantil-sienten">
     <Tarjeta titulo="¿Cómo se sienten?" icono="💬" color={colorConsell(resultado.zona)} className="entrar">
       <p className="mb-3">Has elegido: <strong>{resultado.opcion}</strong></p>
       <ul className="grid gap-3 sm:grid-cols-2">
@@ -158,5 +159,6 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
       </ul>
       <p className="text-sm text-suave mt-3">Fíjate: casi nunca todo el mundo está contento. Convivir es buscar el equilibrio.</p>
     </Tarjeta>
+    </div>
   );
 }

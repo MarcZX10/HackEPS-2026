@@ -64,15 +64,16 @@ export function InformeFinal() {
   const fin = partidaTerminada(estado);
   if (!informe) {
     return (
-      <Tarjeta titulo="Informe de la partida" icono="📋">
+      <div data-demo="informe"><Tarjeta titulo="Informe de la partida" icono="📋">
         <p className="text-sm text-suave mb-3">{fin ? "La partida ha terminado." : "Puedes pedir un balance en cualquier momento."} La IA escribe quién ha ganado y quién ha perdido con tus decisiones.</p>
         <button onClick={() => pedirInforme()} disabled={cargando === "informe"} className="boton boton-secundario w-full">
           {cargando === "informe" ? "Escribiendo informe…" : `Pedir informe (semana ${estado.turno + 1})`}
         </button>
-      </Tarjeta>
+      </Tarjeta></div>
     );
   }
   return (
+    <div data-demo="informe">
     <Tarjeta titulo={informe.titulo} icono="📋" color="var(--acento)" className="entrar">
       <div className="space-y-3">
         <p className="text-sm leading-relaxed">{informe.retrato}</p>
@@ -85,5 +86,6 @@ export function InformeFinal() {
         <button onClick={() => pedirInforme()} disabled={cargando === "informe"} className="boton boton-secundario text-xs">Actualizar informe</button>
       </div>
     </Tarjeta>
+    </div>
   );
 }

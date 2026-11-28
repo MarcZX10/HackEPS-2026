@@ -23,6 +23,8 @@ npm run dev                  # http://localhost:3000
 | `npm run simular -- 2026 mediacion` | Simula un año sin interfaz con una estrategia: `azar`, `primera`, `ultima`, `mediacion` o `sancion` |
 | `npm run build` | Build de producción |
 
+**Visita guiada de 3 minutos:** abre `http://localhost:3000/?demo=1` o pulsa «▶ Visita guiada».
+
 ## Qué hay
 
 ```

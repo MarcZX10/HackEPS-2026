@@ -171,9 +171,19 @@ export interface PatronCondicion {
   descripcion: string;
 }
 
+/** Guion de la visita guiada de 3 minutos (docs/datos/demo.json): situaciones reales y opciones fijas. */
+export interface GuionDemo {
+  semilla: number;
+  botellon: { situacion: string; zona: string; opcionSancion: string; opcionMediacion: string };
+  segunda: { situacion: string; zona: string; opcionMediacion: string };
+  infantil: { situacion: string; opcion: string };
+}
+
 export interface Datos {
   /** Vecindad real entre consells (docs/datos/mapa/vecindad.json). */
   vecindad: Record<string, string[]>;
+  /** Guion de la visita guiada (docs/datos/demo.json). */
+  demo: GuionDemo;
   /** Requisitos de opciones según su texto de condición. */
   condiciones: PatronCondicion[];
   situacionesInfantiles: Situacion[];

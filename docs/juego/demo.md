@@ -6,6 +6,34 @@ Objetivo: que el jurado entienda en 5 minutos que **cada decisión tiene un prec
 
 El PDF pide ver como mínimo: (1) dos situaciones, (2) tres o más perfiles, (3) decisiones del usuario, (4) efectos distintos por perfil o indicador, (5) uso real de la IA.
 
+
+## Visita guiada (para el jurado)
+
+**Cómo abrirla:** botón «▶ Visita guiada» de la cabecera, botón de la introducción o la dirección con `?demo=1` (por ejemplo `http://localhost:3000/?demo=1`).
+
+Son 13 pasos (unos 3 minutos) sobre una partida real con la semilla y las situaciones de `docs/datos/demo.json`:
+
+1. Bienvenida.
+2. El mapa en vivo.
+3. Situación en Noguerola (S116, ribera del Segre de noche): el corrillo.
+4. Las opciones: quién gana y quién pierde.
+5. Sancionar (C): el paso espera a que se elija, o a «Hazlo por mí».
+6. La gente se dispersa y aparece la flecha de desplazamiento (garantizada con `forzarDesplazamiento`).
+7. Las reacciones de los vecinos.
+8. Otra semana: mediación en el Centre Històric (S300-C).
+9. Grupo mixto en el panel «Qué pasa en la calle».
+10. Informe.
+11. Modo infantil (K01).
+12. ¿Cómo se sienten?
+13. Final con «Jugar libremente».
+
+**Controles:**
+- → o Intro: siguiente.
+- ←: atrás.
+- Esc: salir.
+
+**Dónde está el código:** `src/componentes/VisitaGuiada.tsx` (pasos), `src/componentes/Recorrido.tsx` (foco y tarjeta: hoja inferior en móvil, flotante en escritorio) y los atributos `data-demo` de las piezas resaltadas.
+
 ## 1. Qué hay hoy para la demo
 
 | Elemento | Realidad en el código |

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   DATOS, ESCALA_DELTA, activarAccion, analizar, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
-  elegirSituacion, evaluar, evaluarReglas, indicadoresGlobales, opcionDisponible, opcionesDisponibles, puedeActivar,
-  satisfaccionPerfiles, saturacion, vecinosDe,
+  elegirSituacion, evaluar, evaluarReglas, forzarDesplazamiento, forzarSituacion, indicadoresGlobales, opcionDisponible,
+  opcionesDisponibles, puedeActivar, satisfaccionPerfiles, saturacion, vecinosDe,
 } from "./index";
 import type { Contexto } from "./reglas";
 
@@ -153,6 +153,85 @@ describe("modo infantil", () => {
       expect(v).toBeLessThanOrEqual(100);
     }
     for (const v of Object.values(s.vecinos)) expect(v.animo).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("visita guiada (demo)", () => {
+  const guion = DATOS.demo;
+  const opcion = (id: string, opid: string) => {
+    const sit = buscarSituacion(DATOS, id)!;
+    return { sit, op: sit.opciones.find((o) => o.id === opid)! };
+  };
+
+  it("forzarSituacion pone la situación y la zona, y no toca el estado original", () => {
+    const base = crearPartida(DATOS, 2026);
+    const s = forzarSituacion(base, DATOS, guion.botellon.situacion, "Z05");
+    expect(s.situacion).toEqual({ id: guion.botellon.situacion, zona: "Z05" });
+    expect(s.usadas[guion.botellon.situacion]).toBe(s.turno);
+    expect(base.situacion).toBeUndefined();
+    // Sin zona explícita usa la de la propia situación.
+    const sinZona = forzarSituacion(base, DATOS, guion.botellon.situacion);
+    expect(sinZona.situacion!.zona).toBe(buscarSituacion(DATOS, guion.botellon.situacion)!.zona);
+    expect(() => forzarSituacion(base, DATOS, "S999")).toThrow();
+    expect(() => forzarSituacion(base, DATOS, guion.botellon.situacion, "Z99")).toThrow();
+  });
+
+  it("forzarDesplazamiento añade una entrada hacia una vecina real y le aplica los efectos", () => {
+    const base = crearPartida(DATOS, 2026);
+    const s = forzarDesplazamiento(base, DATOS, "Z02", "Prueba de visita");
+    expect(s.desplazamientos).toHaveLength(1);
+    const d = s.desplazamientos.at(-1)!;
+    expect(d.desde).toBe("Z02");
+    expect(vecinosDe("Z02")).toContain(d.a);
+    expect(d.motivo).toBe("Prueba de visita");
+    expect(s.registro.some((m) => m.startsWith("El problema se desplaza de"))).toBe(true);
+    // Por defecto {ruido: 1, convivencia: −1}: +5 de ruido y −5 de convivencia en la vecina, nada en el origen.
+    expect(s.zonas[d.a].ruido - base.zonas[d.a].ruido).toBeCloseTo(5);
+    expect(s.zonas[d.a].convivencia - base.zonas[d.a].convivencia).toBeCloseTo(-5);
+    expect(s.zonas.Z02.ruido).toBe(base.zonas.Z02.ruido);
+    expect(base.desplazamientos).toHaveLength(0);
+  });
+
+  it("el guion es consistente: ids existentes, opciones de su tipo y otro consell en la segunda", () => {
+    expect(buscarSituacion(DATOS, guion.botellon.situacion)).toBeDefined();
+    expect(buscarSituacion(DATOS, guion.segunda.situacion)).toBeDefined();
+    expect(buscarSituacion(DATOS, guion.infantil.situacion)).toBeDefined();
+    expect(guion.segunda.situacion).not.toBe(guion.botellon.situacion);
+    expect(guion.segunda.zona).not.toBe(guion.botellon.zona);
+    expect(opcion(guion.botellon.situacion, guion.botellon.opcionSancion).op.tipo).toBe("sancion");
+    expect(opcion(guion.botellon.situacion, guion.botellon.opcionMediacion).op.tipo).toBe("mediacion");
+    expect(opcion(guion.segunda.situacion, guion.segunda.opcionMediacion).op.tipo).toBe("mediacion");
+    expect(opcion(guion.infantil.situacion, guion.infantil.opcion).op).toBeDefined();
+  });
+
+  it("el guion adulto es jugable de punta a punta con la semilla de la demo", () => {
+    let s = crearPartida(DATOS, guion.semilla);
+    s = forzarSituacion(s, DATOS, guion.botellon.situacion, guion.botellon.zona);
+    const sanc = opcion(guion.botellon.situacion, guion.botellon.opcionSancion);
+    expect(opcionDisponible(s, sanc.sit, sanc.op, DATOS).ok).toBe(true);
+    s = decidir(s, DATOS, guion.botellon.opcionSancion);
+    expect(s.situacion).toBeUndefined();
+
+    s = forzarDesplazamiento(s, DATOS, guion.botellon.zona, "Visita guiada: botellón");
+    expect(s.desplazamientos.some((d) => d.motivo === "Visita guiada: botellón")).toBe(true);
+    s = avanzarTurno(s, DATOS);
+
+    s = forzarSituacion(s, DATOS, guion.segunda.situacion, guion.segunda.zona);
+    const med = opcion(guion.segunda.situacion, guion.segunda.opcionMediacion);
+    expect(opcionDisponible(s, med.sit, med.op, DATOS).ok).toBe(true);
+    s = decidir(s, DATOS, guion.segunda.opcionMediacion);
+    expect(s.historial.at(-1)).toMatchObject({ clase: "situacion", id: guion.segunda.situacion, opcion: guion.segunda.opcionMediacion, tipo: "mediacion" });
+  });
+
+  it("el guion infantil funciona: crearPartida en modo infantil, forzar y decidir", () => {
+    let s = crearPartida(DATOS, guion.semilla, "infantil");
+    s = forzarSituacion(s, DATOS, guion.infantil.situacion);
+    expect(s.situacion!.id).toBe(guion.infantil.situacion);
+    const { sit, op } = opcion(guion.infantil.situacion, guion.infantil.opcion);
+    expect(opcionDisponible(s, sit, op, DATOS).ok).toBe(true);
+    s = decidir(s, DATOS, guion.infantil.opcion);
+    expect(s.situacion).toBeUndefined();
+    expect(s.historial.at(-1)?.id).toBe(guion.infantil.situacion);
   });
 });
 

@@ -14,6 +14,7 @@ import { Guia } from "@/componentes/Guia";
 import { VistaInfantil } from "@/componentes/VistaInfantil";
 import { Avisos } from "@/componentes/Avisos";
 import { Intro } from "@/componentes/Intro";
+import { VisitaGuiada } from "@/componentes/VisitaGuiada";
 
 /** Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe. */
 function useAtajos() {
@@ -55,12 +56,12 @@ export default function Inicio() {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
               <div className="space-y-2 min-w-0">
                 <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Esta semana</h2>
-                <PanelSituacion />
+                <div data-demo="situacion"><PanelSituacion /></div>
               </div>
               <div className="space-y-2 min-w-0">
                 <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Tu ciudad</h2>
-                <PestanasConsell />
-                <MapaPrincipal />
+                <div data-demo="consells"><PestanasConsell /></div>
+                <div data-demo="mapa"><MapaPrincipal /></div>
               </div>
             </div>
 
@@ -72,6 +73,7 @@ export default function Inicio() {
         </footer>
       </main>
       <FichaVecino />
+      <VisitaGuiada />
       <Avisos />
     </>
   );

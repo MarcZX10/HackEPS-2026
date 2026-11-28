@@ -583,7 +583,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         </div>
       </div>
       {resumen.length > 0 && (
-        <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite">
+        <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite" data-demo="calle">
           <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>
           <ul className="space-y-1 text-sm">
             {resumen.map((r, i) => (

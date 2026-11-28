@@ -40,6 +40,9 @@ export interface Aviso {
 }
 
 interface Partida {
+  /** Paso de la visita guiada (null = no hay visita). */
+  demo: number | null;
+  irDemo: (paso: number | null) => void;
   modo: Modo;
   estado: Estado;
   historia: Instantanea[];
@@ -95,6 +98,8 @@ function inicial(semilla = 2026, modo: Modo = "adulto"): Estado {
 const ESTADO_INICIAL = inicial();
 
 export const usePartida = create<Partida>((set, get) => ({
+  demo: null,
+  irDemo: (demo) => set({ demo }),
   modo: "adulto",
   estado: ESTADO_INICIAL,
   historia: [instantanea(ESTADO_INICIAL)],

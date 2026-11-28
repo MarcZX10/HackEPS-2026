@@ -40,7 +40,7 @@ export function PanelSituacion() {
         <h2 className="text-xl font-bold leading-snug">{sit.titulo}</h2>
         <p className="text-[15px] leading-relaxed">{sit.descripcion}</p>
 
-        <ol className="space-y-2">
+        <ol className="space-y-2" data-demo="opciones">
           {sit.opciones.map((o, i) => {
             const ef = Object.entries(o.efectos);
             const ganan = ef.filter(([k, d]) => esPerfil(k) && d > 0);
@@ -50,7 +50,7 @@ export function PanelSituacion() {
             const disp = opcionDisponible(estado, sit, o);
             const rinde = saturacion(estado, { tipo: o.tipo, zona });
             return (
-              <li key={o.id}>
+              <li key={o.id} data-demo={`opcion-${o.id}`}>
                 <button onClick={() => disp.ok && decidir(o.id)} disabled={!disp.ok} title={disp.motivo}
                   className="group w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel disabled:opacity-55 disabled:hover:border-borde disabled:hover:shadow-none disabled:cursor-not-allowed">
                   <div className="flex items-start justify-between gap-2">
@@ -109,6 +109,7 @@ function ResultadoDecision() {
   const reaccion = (id: string) => reacciones.find((r) => r.id === id);
 
   return (
+    <div data-demo="resultado">
     <Tarjeta color={color} titulo="Resultado de tu decisión" icono="📊" className="entrar">
       <div className="space-y-4" aria-live="polite">
         <div>
@@ -161,6 +162,7 @@ function ResultadoDecision() {
         </button>
       </div>
     </Tarjeta>
+    </div>
   );
 }
 

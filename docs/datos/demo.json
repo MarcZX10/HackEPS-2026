@@ -1,0 +1,19 @@
+{
+  "semilla": 2026,
+  "botellon": {
+    "situacion": "S116",
+    "zona": "Z02",
+    "opcionSancion": "C",
+    "opcionMediacion": "B"
+  },
+  "segunda": {
+    "situacion": "S300",
+    "zona": "Z01",
+    "opcionMediacion": "C"
+  },
+  "infantil": {
+    "situacion": "K01",
+    "opcion": "A"
+  },
+  "_por_que": "Botellón de S116 en Z02, porque la opción equivalente de Z01 (S100) exige educadores de calle activos y en una partida recién creada no estaría disponible; S116 tiene sanción (C) y mediación (B) sin condición, y perfiles P1 y P2, aunque es una ribera y no una plaza. Segunda: S300 en Z01, otro consell, sobre convivencia entre criaturas y personas mayores en la plaza, con una mediación (C) disponible sin condición. Infantil: K01, pelota en la plaza, donde la opción A deja descontento a Nil (P10) y contentos a Jordi, Pilar y Rosa."
+}

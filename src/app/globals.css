@@ -61,7 +61,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip; /* clip, no hidden: hidden convierte el body en contenedor de scroll */
   background: var(--fondo);
   color: var(--tinta);
   font-family: var(--font-sans);
@@ -89,6 +89,9 @@ body {
 
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
+
+/* Los elementos que reciben el foco por programa (tabindex=-1) no muestran el anillo. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 
 :focus-visible {
   outline: 3px solid var(--ambar);

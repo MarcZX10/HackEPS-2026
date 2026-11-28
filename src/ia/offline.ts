@@ -93,7 +93,7 @@ export function informeOffline(estado: Estado): Informe {
   const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
   return {
     titulo: estado.finales[0]?.replace("FIN_", "Ciudad ").toLowerCase() ?? "Un año en Lleida",
-    retrato: `Después de ${estado.turno} semanas, la convivencia media está en ${indicadoresGlobales(estado).convivencia}.`,
+    retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, la convivencia media está en ${indicadoresGlobales(estado).convivencia}.`,
     ganadores: sat.slice(0, 3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
     perdedores: sat.slice(-3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
     desplazados: "Revisa en el historial qué reglas de desplazamiento se activaron.",
@@ -239,7 +239,7 @@ function informeInfantil(estado: Estado): Informe {
   const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
   return {
     titulo: "Lo que ha pasado en tu barrio",
-    retrato: `Después de ${estado.turno} semanas, el barrio se ha quedado así. La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+    retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, el barrio se ha quedado así. La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
     ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado más contento que los demás." })),
     perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado menos contento que los demás." })),
     desplazados: "Mira en el historial qué problemas se han movido de un sitio a otro en vez de arreglarse.",

@@ -11,11 +11,13 @@ import vecinos from "../../docs/datos/vecinos.json";
 import infantiles from "../../docs/datos/situaciones-infantiles.json";
 import condiciones from "../../docs/datos/condiciones.json";
 import mapaVecindad from "../../docs/datos/mapa/vecindad.json";
-import type { Datos } from "./tipos";
+import guionDemo from "../../docs/datos/demo.json";
+import type { Datos, GuionDemo } from "./tipos";
 
 /** Todos los datos del juego, leídos de docs/datos (fuente única). */
 export const DATOS: Datos = {
   vecindad: mapaVecindad.vecindad,
+  demo: guionDemo as GuionDemo,
   condiciones: condiciones.patrones,
   perfiles: perfiles.perfiles,
   indicadores: indicadores.indicadores,

@@ -581,3 +581,43 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
 export function partidaTerminada(s: Estado): boolean {
   return s.turno >= TURNOS_POR_PARTIDA || s.finales.length > 0;
 }
+
+// ---------- Visita guiada (demo) ----------
+
+/** Efectos por defecto de un desplazamiento forzado: un poco más de ruido en la vecina y menos convivencia. */
+const EFECTOS_DESPLAZAMIENTO_FORZADO: Efectos = { ruido: 1, convivencia: -1 };
+
+/**
+ * Fuerza la situación `id` (adulta o infantil) para la visita guiada. Sin `zona`, usa la de la propia
+ * situación o, si no tiene, la más tensa. Marca la situación como usada. Lanza si el id o la zona no existen.
+ */
+export function forzarSituacion(estado: Estado, datos: Datos, id: string, zona?: string): Estado {
+  const sit = buscarSituacion(datos, id);
+  if (!sit) throw new Error(`Situación ${id} no encontrada`);
+  const s = clonar(estado);
+  const z = zona ?? sit.zona ?? zonaMasTensa(s);
+  if (!s.zonas[z]) throw new Error(`Zona ${z} no encontrada`);
+  s.situacion = { id: sit.id, zona: z };
+  s.usadas[sit.id] = s.turno;
+  return s;
+}
+
+/**
+ * Fuerza un desplazamiento para la visita guiada: el problema se va de `desde` a su vecina más tranquila
+ * (la misma elección que en las sanciones), esa zona recibe `efectos` y el desplazamiento queda anotado.
+ * Lanza si `desde` no tiene vecinas con datos.
+ */
+export function forzarDesplazamiento(
+  estado: Estado,
+  datos: Datos,
+  desde: string,
+  motivo: string,
+  efectos: Efectos = EFECTOS_DESPLAZAMIENTO_FORZADO,
+): Estado {
+  const s = clonar(estado);
+  const destino = destinosDesplazamiento(s, datos, desde, "vecina_mas_tranquila")[0];
+  if (!destino) throw new Error(`Sin vecina con datos para ${desde}`);
+  aplicarEfectos(s, datos, efectos, destino);
+  registrarDesplazamiento(s, datos, desde, destino, motivo);
+  return s;
+}

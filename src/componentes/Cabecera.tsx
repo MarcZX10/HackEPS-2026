@@ -7,7 +7,7 @@ import { Tecla } from "./ui";
 import { SelectorModo } from "./SelectorModo";
 
 export function Cabecera() {
-  const { estado, avanzar, nueva, cargando, modo, avisar } = usePartida();
+  const { estado, avanzar, nueva, cargando, modo, avisar, irDemo, demo } = usePartida();
   const nino = modo === "infantil";
   const [menu, setMenu] = useState(false);
   const abierta = Boolean(estado.situacion);
@@ -37,6 +37,11 @@ export function Cabecera() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          {demo === null && (
+            <button onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3" title="Visita guiada de 3 minutos">
+              <span aria-hidden>▶</span><span className="hidden md:inline">Visita guiada</span>
+            </button>
+          )}
           {!nino && <div className="hidden sm:flex flex-col items-end text-xs leading-tight" title="Presupuesto disponible y mantenimiento semanal de las políticas activas">
             <span className="font-semibold text-sm">€ {Math.round(estado.presupuesto)}</span>
             <span className="text-suave">−{mant}/sem.</span>

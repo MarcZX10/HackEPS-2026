@@ -2,6 +2,7 @@
 // Introducción de 3 pasos la primera vez. Se recuerda en localStorage (si falla, se muestra igual).
 
 import { useEffect, useState } from "react";
+import { usePartida } from "@/estado/partida";
 
 const CLAVE = "lleida-viva-intro";
 const PASOS = [
@@ -13,6 +14,8 @@ const PASOS = [
 
 export function Intro() {
   const [paso, setPaso] = useState<number | null>(null);
+  const irDemo = usePartida((p) => p.irDemo);
+  const demo = usePartida((p) => p.demo);
 
   useEffect(() => {
     let visto = false;
@@ -25,7 +28,7 @@ export function Intro() {
     setPaso(null);
   };
 
-  if (paso === null) return null;
+  if (paso === null || demo !== null) return null;
   const p = PASOS[paso];
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="intro-titulo">
@@ -38,6 +41,7 @@ export function Intro() {
             {PASOS.map((_, i) => <span key={i} className={`h-2 rounded-full transition-all ${i === paso ? "w-6 bg-acento" : "w-2 bg-borde"}`} />)}
           </div>
           <div className="flex gap-2">
+            <button onClick={() => { cerrar(); irDemo(0); }} className="boton boton-secundario" title="Te enseñamos el juego en 3 minutos">▶ Visita guiada</button>
             <button onClick={cerrar} className="boton boton-secundario">Saltar</button>
             {paso < PASOS.length - 1
               ? <button onClick={() => setPaso(paso + 1)} className="boton boton-primario" autoFocus>Siguiente</button>
