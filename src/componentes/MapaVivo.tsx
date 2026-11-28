@@ -17,7 +17,7 @@ import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo } from "@/lib/red-calles";
-import { crearMundo, pasoMundo, posicionAgente, type Mundo } from "@/lib/peatones";
+import { ANCHO_CALLE, crearMundo, pasoMundo, posicionAgente, type Mundo } from "@/lib/peatones";
 import { Tarjeta } from "./ui";
 
 // ---------- Datos y proyección (una sola vez) ----------
@@ -68,7 +68,7 @@ const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
 const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
 const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
 /** Velocidades del reloj de simulación (1 = tiempo real). */
-const VELOCIDADES = [1, 10, 60] as const;
+const VELOCIDADES = [1, 5, 20] as const;
 /** Hora a la que empieza cada franja (para el reloj). */
 const HORA_FRANJA: Record<Franja, number> = { manana: 9, tarde: 17, noche: 22, madrugada: 3 };
 /** Metros que mide una unidad del dibujo base (para dibujar coches a escala). */
@@ -84,7 +84,11 @@ function colorIndicador(q: number, alfa: number) {
   return `hsl(${Math.round((q / 100) * 120)} 65% 48% / ${alfa})`;
 }
 
-type Encima = { tipo: "vecino"; id: string; x: number; y: number } | { tipo: "consell"; zona: string; x: number; y: number } | null;
+type Encima =
+  | { tipo: "vecino"; id: string; x: number; y: number }
+  | { tipo: "coche"; id: string; conductor: string; aparcado: boolean; x: number; y: number }
+  | { tipo: "consell"; zona: string; x: number; y: number }
+  | null;
 
 export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino } = usePartida();
@@ -99,7 +103,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const [encima, setEncima] = useState<Encima>(null);
   const [verGente, setVerGente] = useState(true);
   const [verCoches, setVerCoches] = useState(true);
-  const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(10);
+  const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
   const [reloj, setReloj] = useState(0);
   const [cuantos, setCuantos] = useState(0);
 
@@ -109,7 +113,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   useEffect(() => {
     mundo.current = crearMundo({
       grafo: GRAFO, vecinos: DATOS.vecinos, animos, franja, semilla: estado.turno * 7 + 3,
-      plazas: CALLES.plazas, parques: CALLES.parques, coches: 36,
+      plazas: CALLES.plazas, parques: CALLES.parques, coches: 14,
     });
     setCuantos(mundo.current.agentes.filter((a) => a.tipo === "persona").length);
   }, [franja, animos, estado.turno]);
@@ -221,9 +225,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       ctx.lineJoin = "round";
       for (const pasada of [0, 1]) {
         for (const cl of CALLES_XY) {
-          const g = (GROSOR[cl.t] ?? 1) * Math.min(3, Math.sqrt(k));
+          // Anchura real de la calle en metros, con un mínimo visible cuando se ve la ciudad entera.
+          const real = (ANCHO_CALLE[cl.t] ?? 9) / METROS_POR_UNIDAD;
+          const g = Math.max((GROSOR[cl.t] ?? 1) * px, real);
           ctx.strokeStyle = pasada === 0 ? (noche ? "#0f131d" : "rgba(120,104,84,.55)") : noche ? "#566078" : "#fffdf8";
-          ctx.lineWidth = (pasada === 0 ? g + 1.2 : g) * px;
+          ctx.lineWidth = pasada === 0 ? g + 1.2 * px : g;
           ctx.beginPath();
           cl.xy.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
           ctx.stroke();
@@ -262,13 +268,21 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ctx.fillText(pl.n, pl.xy[0], pl.xy[1]);
         }
       }
-      // Nombres de calles principales al acercarse mucho.
-      if (k > 7) {
+      // Nombres de calle al acercarse mucho: cada nombre una sola vez y sin pisarse (en píxeles de pantalla).
+      if (k > 6) {
         ctx.font = `${10 * px}px system-ui`;
         ctx.fillStyle = noche ? "#c9c2b6" : "#7a6c5d";
+        ctx.textAlign = "center";
+        const vistos = new Set<string>();
+        const ocupados: [number, number][] = [];
         for (const cl of CALLES_XY) {
-          if (!cl.n || !["primary", "secondary", "tertiary", "pedestrian"].includes(cl.t)) continue;
+          if (!cl.n || vistos.has(cl.n) || cl.xy.length < 2) continue;
           const m = cl.xy[Math.floor(cl.xy.length / 2)];
+          const sx = m[0] * k * s + t.x, sy = m[1] * k * s + t.y;
+          if (sx < 0 || sy < 0 || sx > r.width || sy > r.height) continue;
+          if (ocupados.some(([x, y]) => Math.abs(x - sx) < 110 && Math.abs(y - sy) < 14)) continue;
+          vistos.add(cl.n);
+          ocupados.push([sx, sy]);
           ctx.fillText(cl.n, m[0], m[1] - 3 * px);
         }
       }
@@ -296,39 +310,107 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
         ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
       }
-      // Coches (a escala, con un mínimo visible) y luego personas.
+      // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? [];
       if (verCoches) {
-        const largo = Math.max(4.5 / METROS_POR_UNIDAD, 5 * px), ancho = Math.max(2 / METROS_POR_UNIDAD, 2.4 * px);
         for (const a of agentes) {
           if (a.tipo !== "coche") continue;
+          const conductor = DATOS.vecinos.find((v) => v.id === a.conductor);
+          const aparcado = a.estado === "aparcado";
+          const furgo = Boolean(a.furgoneta);
+          const largo = Math.max((furgo ? 5.6 : 4.4) / METROS_POR_UNIDAD, 7 * px);
+          const ancho = Math.max((furgo ? 2.1 : 1.85) / METROS_POR_UNIDAD, 3.4 * px);
           const { p, rumbo } = posicionAgente(a, GRAFO);
           const [x, y] = proyectar(p);
+          const hov = enc?.tipo === "coche" && enc.id === a.id;
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(-rumbo); // el lienzo tiene la y hacia abajo
-          ctx.fillStyle = noche ? "#ffe9a8" : "#5d6470";
-          ctx.fillRect(-largo / 2, -ancho / 2, largo, ancho);
+          ctx.globalAlpha = aparcado ? 0.55 : 1;
+          ctx.fillStyle = conductor ? COLOR_CONSELL[conductor.zona_casa] : "#5d6470";
+          ctx.strokeStyle = hov ? (noche ? "#fff" : tinta) : "rgba(0,0,0,.45)";
+          ctx.lineWidth = (hov ? 2 : 0.8) * px;
+          ctx.beginPath();
+          ctx.roundRect(-largo / 2, -ancho / 2, largo, ancho, Math.min(largo, ancho) * 0.25);
+          ctx.fill();
+          ctx.stroke();
+          // Parabrisas y, si va en marcha, la cabeza del conductor (color = su ánimo).
+          ctx.fillStyle = "rgba(20,30,45,.55)";
+          ctx.fillRect(largo * 0.12, -ancho * 0.38, largo * 0.16, ancho * 0.76);
+          if (!aparcado && conductor) {
+            ctx.fillStyle = colorAnimo(estado.vecinos[conductor.id]?.animo ?? 50);
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 0.8 * px;
+            ctx.beginPath();
+            ctx.arc(-largo * 0.05, ancho * 0.18, ancho * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          if (noche && !aparcado) {
+            ctx.fillStyle = "rgba(255,240,180,.35)";
+            ctx.beginPath();
+            ctx.moveTo(largo / 2, -ancho / 2);
+            ctx.lineTo(largo * 1.5, -ancho);
+            ctx.lineTo(largo * 1.5, ancho);
+            ctx.lineTo(largo / 2, ancho / 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
       }
       if (verGente) {
         for (const a of agentes) {
           if (a.tipo !== "persona") continue;
-          const { p, parado } = posicionAgente(a, GRAFO);
-          const [x, y] = proyectar(p);
+          const pos = posicionAgente(a, GRAFO);
+          if (pos.enCoche) continue; // va dentro de su coche
+          const [x, y] = proyectar(pos.p);
           const hov = enc?.tipo === "vecino" && enc.id === a.id;
-          const rad = (hov ? 6.5 : parado ? 3.6 : 4.2) * Math.min(1.8, 0.8 + k / 5) * px;
-          ctx.fillStyle = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
-          ctx.strokeStyle = parado ? "rgba(255,255,255,.6)" : "#fff";
-          ctx.lineWidth = 1.4 * px;
-          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          if (k > 4 || hov) {
+          const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
+          if (k > 3.5) {
+            // Figurita que camina: cabeza, cuerpo y dos piernas que se balancean según los pasos.
+            const alto = (hov ? 1.3 : 1) * Math.min(26, 6 + k * 1.4) * px;
+            const fase = pos.parado ? 0 : Math.sin(pos.pasos * 3.2);
+            const pierna = alto * 0.42;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = noche ? "#0e1220" : "rgba(40,30,20,.55)";
+            ctx.lineWidth = 3.6 * px;
+            ctx.beginPath();
+            ctx.moveTo(x, y - alto * 0.35);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2 * px;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + fase * pierna * 0.55, y + pierna);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - fase * pierna * 0.55, y + pierna);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y - alto * 0.35);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 1 * px;
+            ctx.beginPath();
+            ctx.arc(x, y - alto * 0.5, alto * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * px;
+            ctx.fillStyle = color;
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 1.2 * px;
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          if (k > 5 || hov) {
             const v = DATOS.vecinos.find((q) => q.id === a.id);
             if (v) {
               ctx.font = `600 ${10 * px}px system-ui`;
               ctx.fillStyle = noche ? "#f1ebe3" : tinta;
-              ctx.fillText(v.nombre.split(" ")[0], x, y - rad - 6 * px);
+              ctx.fillText(v.nombre.split(" ")[0], x, y - (k > 3.5 ? 20 : 10) * px);
             }
           }
         }
@@ -349,8 +431,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     if (verGente) {
       for (const a of mundo.current?.agentes ?? []) {
         if (a.tipo !== "persona") continue;
-        const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
+        const pos = posicionAgente(a, GRAFO);
+        if (pos.enCoche) continue;
+        const [x, y] = proyectar(pos.p);
         if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, x: mx, y: my };
+      }
+    }
+    if (verCoches) {
+      for (const a of mundo.current?.agentes ?? []) {
+        if (a.tipo !== "coche" || !a.conductor) continue;
+        const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
+        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: mx, y: my };
       }
     }
     const lonlat = PROY.invert?.([bx, by]);
@@ -369,6 +460,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const e = encimaRef.current;
     if (ev.defaultPrevented || !e) return;
     if (e.tipo === "vecino") elegirVecino(e.id);
+    else if (e.tipo === "coche") elegirVecino(e.conductor);
     else elegirZona(zona === e.zona ? null : e.zona);
   };
   const acercar = (factor: number) => {
@@ -378,6 +470,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const vecinoEncima = encima?.tipo === "vecino" ? DATOS.vecinos.find((v) => v.id === encima.id) : null;
   const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
+  const cocheEncima = encima?.tipo === "coche" ? encima : null;
+  const conductorEncima = cocheEncima ? DATOS.vecinos.find((v) => v.id === cocheEncima.conductor) : null;
 
   const contenido = (
     <div className="space-y-2">
@@ -409,6 +503,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <div className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
             {vecinoEncima ? (
               <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+            ) : cocheEncima && conductorEncima ? (
+              <><strong>Coche de {conductorEncima.nombre}</strong><br />{cocheEncima.aparcado ? "Aparcado: ha seguido a pie" : "Conduciendo"}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
             ) : consellEncima ? (
               <><strong>{nombreZona(consellEncima)}</strong><br />{NOMBRE_INDICADOR[capa]}: {Math.round(estado.zonas[consellEncima][capa])}{estado.situacion?.zona === consellEncima ? <><br /><span className="text-acento font-semibold">Hay una situación abierta</span></> : null}</>
             ) : null}
@@ -424,11 +520,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d29a22] inline-block" /> regular</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
-          <span className="text-suave">{cuantos} vecinos en la calle</span>
+          <span className="text-suave">{cuantos} vecinos en la calle · cada coche lleva a un vecino</span>
         </div>
       </div>
       <p className="text-[11px] text-suave">
-        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) o acelerada (10×, 60×) hacia plazas, parques y calles de su barrio. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
+        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) por las aceras, cruza y pasea por plazas y parques: acércate para verla andar. Cada coche lleva a un vecino al volante. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
       </p>
     </div>
   );
