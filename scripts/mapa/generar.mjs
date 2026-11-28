@@ -249,6 +249,19 @@ async function main() {
     porZona.get(s.zona).push(dentro);
   });
 
+  // 4b. Núcleo urbano: envolvente convexa de las semillas urbanas (todas menos L'Horta) con un margen
+  // de 600 m. Los consells urbanos se recortan a ese núcleo y L'Horta (Z13) pasa a ser el resto del
+  // término municipal: así el mapa no exagera los barrios de las afueras. Sigue siendo aproximado.
+  const urbanas = turf.featureCollection(semillas.filter((s) => s.zona !== "Z13").map((s) => turf.point([s.lon, s.lat])));
+  const nucleo = turf.buffer(turf.convex(urbanas), 0.6, { units: "kilometers" });
+  for (const [zona, piezas] of porZona) {
+    if (zona === "Z13") continue;
+    porZona.set(zona, piezas.map((pz) => turf.intersect(turf.featureCollection([pz, nucleo]))).filter(Boolean));
+  }
+  const termino = turf.intersect(turf.featureCollection([municipio, caja]));
+  const horta = turf.difference(turf.featureCollection([termino, nucleo]));
+  if (horta) porZona.set("Z13", [horta]);
+
   const features = [];
   for (const zona of zonas) {
     const piezas = porZona.get(zona.id);
@@ -265,7 +278,7 @@ async function main() {
           consell: zona.consell,
           nombre: zona.nombre,
           aproximado: true,
-          fuente: `OpenStreetMap (© OpenStreetMap contributors, ODbL): ${origenes.join("; ")}. Voronoi recortado al término municipal de Lleida (OSM relación ${ID_MUNICIPIO}).`,
+          fuente: `OpenStreetMap (© OpenStreetMap contributors, ODbL): ${origenes.join("; ")}. Voronoi recortado al núcleo urbano (L'Horta: resto del término municipal de Lleida, OSM relación ${ID_MUNICIPIO}).`,
         },
         geometry: u2.geometry,
       }),

@@ -62,3 +62,7 @@ node scripts/mapa/generar.mjs --red   # vuelve a descargar los crudos de Overpas
 
 - Datos derivados de OSM: © OpenStreetMap contributors, **ODbL 1.0**. Hay que mantener la atribución y compartir las bases de datos derivadas bajo ODbL.
 - `consells.geojson` y `segre.geojson` son bases derivadas de OSM. Si se publican, hay que indicarlo así en la web o en la app.
+
+## Núcleo urbano y L'Horta
+
+Los 14 consells urbanos se recortan a un núcleo urbano: la envolvente convexa de sus semillas con un margen de 600 m. L'Horta (Z13) es el resto del término municipal. Así el mapa no exagera los barrios de las afueras, aunque los límites siguen siendo **aproximados**. Los datos están en `consells.geojson`, y el componente lee la copia idéntica `consells.json` (lo mismo con `segre`). Si se regenera el mapa, hay que copiar los dos archivos.

@@ -1,9 +1,9 @@
 "use client";
-// Punto único para el mapa: cuando el mapa real esté listo se cambia aquí.
+// Punto único para el mapa: mapa real (límites aproximados de los consells, OSM).
+// El esquemático (MapaZonas) queda como alternativa si algún día falla el GeoJSON.
 
-import { MapaZonas } from "./MapaZonas";
+import { MapaReal } from "./MapaReal";
 
 export function MapaPrincipal({ compacto = false }: { compacto?: boolean }) {
-  void compacto;
-  return <MapaZonas />;
+  return <MapaReal compacto={compacto} />;
 }
