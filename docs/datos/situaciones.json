@@ -1,0 +1,205 @@
+{
+  "_fuente": "analisis/06-mecanicas-demo.md §6",
+  "_formato": "efectos: {perfil_o_indicador: delta}. retardo: {clave: turnos} si el efecto no es inmediato. Para 'ruido', + = mas ruido. Lugares ficticios, sin datos reales.",
+  "situaciones": [
+    {"id": "S01", "titulo": "Botellon en la plaza del barrio", "franja": "noche", "demo": true,
+     "perfiles": ["P1", "P2", "P3", "P4"],
+     "descripcion": "Un grupo numeroso de jovenes ocupa la plaza hasta la madrugada. Hay ruido y vasos en el suelo. Un vecino llama a la policia local y una persona que vuelve del trabajo se siente incomoda al cruzar.",
+     "opciones": [
+       {"id": "A", "texto": "Patrulla policial intensiva", "coste": "alto",
+        "efectos": {"P4": 2, "convivencia": 1, "ruido": -1, "P2": -2},
+        "nota": "Habituacion: si se repite cada noche, el efecto baja a la mitad"},
+       {"id": "B", "texto": "Mediacion de calle y punto de ocio nocturno", "coste": "medio",
+        "efectos": {"convivencia": 2, "P2": 2, "P1": 1, "ruido": -1},
+        "retardo": {"convivencia": 2, "P2": 2, "ruido": 1},
+        "condicion": "Requiere educadores; sin ellos la opcion no esta disponible"},
+       {"id": "C", "texto": "No intervenir", "coste": "cero",
+        "efectos": {"P1": -2, "ruido": 1, "convivencia": -1, "P4": -1}}
+     ],
+     "trade_off": "A protege a P1 y P4 pero aleja a P2. B tarda. C no cuesta nada y lo pagan P1 y P4.",
+     "evento": "Lluvia: el grupo se traslada al portal de un comercio (P3 -1 si no hay plan)"},
+
+    {"id": "S02", "titulo": "Terrazas que ocupan toda la acera", "franja": "dia", "demo": false,
+     "perfiles": ["P3", "P5", "P1", "P2"],
+     "descripcion": "Tres bares ocupan la acera con mesas y quedan 60 cm libres. Una persona en silla de ruedas no puede pasar. El comercio pide mas espacio.",
+     "opciones": [
+       {"id": "A", "texto": "Ampliar terrazas", "coste": "bajo",
+        "efectos": {"actividad": 2, "P3": 2, "P5": -3, "uso_espacio": -2}},
+       {"id": "B", "texto": "Paso libre obligatorio y terraza reducida", "coste": "medio",
+        "efectos": {"P5": 2, "inclusion": 2, "P3": -1, "actividad": 0}},
+       {"id": "C", "texto": "Terrazas en plaza o calzada con horario", "coste": "alto",
+        "efectos": {"actividad": 1, "P5": 1, "P3": 1},
+        "retardo": {"actividad": 1}, "nota": "Ruido 0 o +1 segun la zona"}
+     ],
+     "trade_off": "A da ventas a costa de quien no puede pasar. B protege el paso pero resta ingresos. C es la mas equilibrada, pero cara y lenta."},
+
+    {"id": "S03", "titulo": "Patinetes en mitad de la acera", "franja": "dia", "demo": true,
+     "perfiles": ["P5", "P2", "P6", "P3"],
+     "descripcion": "Decenas de patinetes de alquiler aparcados en la acera de un paseo. Un hombre mayor con baston tropieza y una familia con cochecito tiene que cruzar por la calzada.",
+     "opciones": [
+       {"id": "A", "texto": "Zonas de aparcamiento marcadas y multa fuera de zona", "coste": "medio",
+        "efectos": {"inclusion": 2, "P5": 2, "P2": -1, "P6": 1}, "retardo": {"inclusion": 1}},
+       {"id": "B", "texto": "Multas a usuarios fuera de zona", "coste": "bajo",
+        "efectos": {"convivencia": 1, "P2": -2, "P5": 1},
+        "nota": "Efecto desplazamiento: los patinetes se mueven a otra acera"},
+       {"id": "C", "texto": "Zona sin patinetes en el paseo", "coste": "bajo",
+        "efectos": {"inclusion": 2, "P5": 2, "P2": -2, "actividad": -1},
+        "condicion": "Requiere acuerdo con la operadora (a confirmar)"}
+     ],
+     "trade_off": "A es la mas completa pero exige obra. B castiga sin resolver donde aparcar. C es rapida pero desplaza el conflicto."},
+
+    {"id": "S04", "titulo": "Excrementos de perro en el area infantil", "franja": "dia", "demo": false,
+     "perfiles": ["P6", "P1", "P2", "P3"],
+     "descripcion": "Hay excrementos en el area de juegos y el dispensador de bolsas esta vacio. Algunas personas con perro se quejan de que no hay zona para ellos.",
+     "opciones": [
+       {"id": "A", "texto": "Campana y dispensadores de bolsas", "coste": "bajo",
+        "efectos": {"limpieza": 1, "P6": 1}, "retardo": {"limpieza": 2}},
+       {"id": "B", "texto": "Multa generalizada", "coste": "bajo",
+        "efectos": {"limpieza": 1, "P6": 1}, "retardo": {"limpieza": 1},
+        "condicion": "Sin campana previa: confianza -1"},
+       {"id": "C", "texto": "Zona canina delimitada en otro punto", "coste": "medio",
+        "efectos": {"uso_espacio": 2, "P6": 2, "P1": -1},
+        "nota": "Ocupa espacio que antes usaba P2"}
+     ],
+     "trade_off": "Lo barato es lento; lo mas efectivo quita espacio a otros usos."},
+
+    {"id": "S05", "titulo": "Ruido nocturno de un local de musica", "franja": "noche", "demo": false,
+     "perfiles": ["P1", "P3", "P2", "P4"],
+     "descripcion": "Un local sigue con musica en directo pasadas las 2 h. Los vecinos no duermen y el propietario dice que es su unico ingreso del fin de semana.",
+     "opciones": [
+       {"id": "A", "texto": "Limitar el horario del local", "coste": "bajo",
+        "efectos": {"ruido": -3, "P1": 3, "P3": -2, "actividad": -1}, "retardo": {"ruido": 1}},
+       {"id": "B", "texto": "Subvencion para insonorizar", "coste": "alto",
+        "efectos": {"ruido": -2, "P1": 1, "P3": 1}, "retardo": {"ruido": 3}},
+       {"id": "C", "texto": "Mesa de mediacion (vecindario, propietario, Ajuntament)", "coste": "bajo",
+        "efectos": {"convivencia": 2, "P1": 1, "P3": 0}, "retardo": {"convivencia": 2},
+        "condicion": "Convivencia +2 solo si hay acuerdo; la probabilidad depende de la confianza"}
+     ],
+     "trade_off": "A resuelve lo del vecindario pero hunde el negocio. B sirve a todos pero es lenta y cara. C funciona si hay confianza y tiempo."},
+
+    {"id": "S06", "titulo": "Iluminacion de un parque de noche", "franja": "noche", "demo": false,
+     "perfiles": ["P4", "P1", "P6", "P2"],
+     "descripcion": "El parque tiene zonas a oscuras y P4 evita cruzarlo. Los vecinos de enfrente se quejan de la luz que entra por la ventana.",
+     "opciones": [
+       {"id": "A", "texto": "Iluminacion alta y uniforme", "coste": "medio",
+        "efectos": {"seguridad_noche": 3, "P4": 3, "P1": -2}},
+       {"id": "B", "texto": "Iluminacion baja en puntos clave y caminos", "coste": "medio",
+        "efectos": {"seguridad_noche": 1, "P4": 2, "P1": 1}, "retardo": {"seguridad_noche": 1}},
+       {"id": "C", "texto": "Apagado nocturno para ahorrar", "coste": "ahorro",
+        "efectos": {"seguridad_noche": -3, "P4": -3, "P1": 1}}
+     ],
+     "trade_off": "Mas luz sube la seguridad percibida y baja la comodidad del vecindario. B busca el punto medio."},
+
+    {"id": "S07", "titulo": "Bancos de la plaza: para quien se disenan", "franja": "todo el dia", "demo": false,
+     "perfiles": ["P5", "P8", "P1", "P2"],
+     "descripcion": "Los vecinos piden acabar con que la gente se tumbe en los bancos. Una persona mayor se queja de que no hay sitio para sentarse.",
+     "opciones": [
+       {"id": "A", "texto": "Bancos con separadores individuales", "coste": "medio",
+        "efectos": {"inclusion": -2, "P5": -2, "P1": 1}},
+       {"id": "B", "texto": "Bancos accesibles con respaldo, sin separadores", "coste": "bajo",
+        "efectos": {"P5": 2, "inclusion": 2, "P1": 0}},
+       {"id": "C", "texto": "Bancos accesibles, sombra y punto de agua", "coste": "medio",
+        "efectos": {"P5": 2, "P8": 2, "inclusion": 2, "P1": 0}}
+     ],
+     "trade_off": "La arquitectura hostil tiene coste en inclusion y no es neutral.",
+     "nota": "La situacion mas delicada. No presentar a P8 como problema."},
+
+    {"id": "S08", "titulo": "Paso de peatones sin rebaje y obras", "franja": "dia", "demo": false,
+     "perfiles": ["P5", "P3", "P1", "P2"],
+     "descripcion": "Un paso de peatones no tiene rebaje y cruzar con cochecito o silla de ruedas es peligroso. La obra cortaria una calle comercial dos turnos.",
+     "opciones": [
+       {"id": "A", "texto": "Obra completa ahora", "coste": "alto",
+        "efectos": {"inclusion": 3, "P5": 3, "P3": -3, "actividad": -2},
+        "retardo": {"inclusion": 2, "P5": 2},
+        "nota": "P3 -3 y actividad -2 solo durante los 2 turnos de obra"},
+       {"id": "B", "texto": "Obra por fases, de noche", "coste": "medio",
+        "efectos": {"inclusion": 2, "P5": 1, "P3": -1}, "retardo": {"inclusion": 3}},
+       {"id": "C", "texto": "Anunciar obras sin actuar", "coste": "cero",
+        "efectos": {"P5": -2, "inclusion": 0, "P3": 0}}
+     ],
+     "trade_off": "El coste de la obra lo nota el comercio y se reparte en el tiempo. No actuar cuesta confianza."},
+
+    {"id": "S09", "titulo": "Grafitis en el skatepark y en una fachada", "franja": "dia", "demo": false,
+     "perfiles": ["P2", "P3", "P1", "P5"],
+     "descripcion": "Hay grafitis en el muro del skatepark, en la fachada de una tienda y en un portal.",
+     "opciones": [
+       {"id": "A", "texto": "Borrado y limpieza", "coste": "bajo",
+        "efectos": {"limpieza": 2, "P2": -2, "P3": 1}, "nota": "Habituacion si se repite"},
+       {"id": "B", "texto": "Mural legal con artistas jovenes", "coste": "medio",
+        "efectos": {"P2": 2, "P3": 1, "P1": 0}, "retardo": {"P2": 1},
+        "condicion": "Requiere permisos; P3 +1 solo si el mural no esta en fachada privada"},
+       {"id": "C", "texto": "Vigilancia con camaras", "coste": "medio-alto",
+        "efectos": {"seguridad_dia": 1, "seguridad_noche": 1, "P2": -2, "P4": 1}}
+     ],
+     "trade_off": "A es barata pero se nota poco. B da voz a los jovenes y necesita tiempo. C sube la seguridad percibida y genera rechazo."},
+
+    {"id": "S10", "titulo": "Skatepark y ruido en el bloque de al lado", "franja": "tarde", "demo": false,
+     "perfiles": ["P2", "P1", "P5", "P6"],
+     "descripcion": "El skatepark se usa de 9 h a 23 h y el ruido molesta a vecinos y familias con bebes. Los jovenes dicen que es el unico sitio donde practicar.",
+     "opciones": [
+       {"id": "A", "texto": "Horario de uso hasta las 21 h", "coste": "bajo",
+        "efectos": {"ruido": -2, "P1": 2, "P2": -2}, "retardo": {"ruido": 1}},
+       {"id": "B", "texto": "Trasladar a una zona sin viviendas", "coste": "alto",
+        "efectos": {"P2": 1, "P1": 3}, "retardo": {"P2": 3, "P1": 3}},
+       {"id": "C", "texto": "No cambiar nada y mediar con los vecinos", "coste": "bajo",
+        "efectos": {"convivencia": 1, "ruido": 0},
+        "condicion": "Convivencia +1 solo si la mediacion funciona (probabilidad segun confianza)"}
+     ],
+     "trade_off": "El horario es lo mas inmediato y lo mas impopular entre los jovenes."},
+
+    {"id": "S11", "titulo": "Mercadillo semanal que corta una calle", "franja": "manana", "demo": false,
+     "perfiles": ["P3", "P5", "P1", "P6"],
+     "descripcion": "El mercadillo ocupa una calle entera. Los comercios fijos no pueden cargar, una persona con movilidad reducida no llega a su portal y hay quejas por el ruido de las furgonetas.",
+     "opciones": [
+       {"id": "A", "texto": "Trasladar a otra plaza", "coste": "medio",
+        "efectos": {"P5": 1, "P3": -1, "uso_espacio": 2},
+        "condicion": "P5 +1 solo si la plaza es accesible"},
+       {"id": "B", "texto": "Reducir puestos y dejar paso libre", "coste": "bajo",
+        "efectos": {"P5": 2, "P3": -1, "actividad": -1}},
+       {"id": "C", "texto": "Cortar la calle solo unas horas", "coste": "bajo",
+        "efectos": {"P5": 1, "P1": 1, "P3": 0}, "nota": "Mas complejo de gestionar"}
+     ],
+     "trade_off": "Ninguna opcion contenta a todos; la cuestion es a quien se prioriza y como se comunica."},
+
+    {"id": "S12", "titulo": "Fiestas mayores con musica hasta tarde", "franja": "noche", "demo": false,
+     "perfiles": ["P1", "P2", "P3", "P4", "P6"],
+     "descripcion": "Las fiestas piden un escenario en la plaza hasta las 4 h. El vecindario quiere descanso, la hosteleria mas aforo y hay una propuesta de actividades de dia para familias.",
+     "opciones": [
+       {"id": "A", "texto": "Horario ampliado y escenario sin control", "coste": "bajo",
+        "efectos": {"actividad": 3, "P3": 3, "ruido": 3, "P1": -3, "convivencia": -1},
+        "nota": "Incidencia I1: el original pone 'ruido -3'; aqui +3 = mas ruido. Pendiente de confirmar"},
+       {"id": "B", "texto": "Escenario con control de sonido y aforo", "coste": "medio",
+        "efectos": {"actividad": 2, "ruido": -1, "P1": 0}, "condicion": "Requiere control tecnico"},
+       {"id": "C", "texto": "Programacion de dia para familias y mayores, noche limitada", "coste": "medio",
+        "efectos": {"inclusion": 2, "P6": 2, "P5": 1, "actividad": 1, "P2": -1}}
+     ],
+     "trade_off": "La fiesta es vida del barrio y tambien ruido: cuanto ruido se acepta y cuando."},
+
+    {"id": "S13", "titulo": "Bicis por la acera de un parque con gente mayor", "franja": "tarde", "demo": false,
+     "perfiles": ["P7", "P5", "P6", "P1"],
+     "descripcion": "La via ciclista termina en el parque y las bicis siguen por la acera. Hay sustos y quejas de personas mayores.",
+     "opciones": [
+       {"id": "A", "texto": "Senalizacion y bolardos en el cruce", "coste": "bajo",
+        "efectos": {"convivencia": 1, "P5": 1, "P7": -1}},
+       {"id": "B", "texto": "Prolongar el carril bici por la calzada", "coste": "alto",
+        "efectos": {"P7": 3, "P5": -1}, "retardo": {"P7": 2},
+        "condicion": "P5 -1 solo si no hay separacion fisica"},
+       {"id": "C", "texto": "Multas por circular por la acera", "coste": "bajo",
+        "efectos": {"P5": 1, "P7": -2}, "nota": "Efecto de castigo"}
+     ],
+     "trade_off": "Mas movilidad sostenible a cambio de riesgo para quien camina despacio."},
+
+    {"id": "S14", "titulo": "Transporte nocturno hasta casa", "franja": "noche", "demo": false,
+     "perfiles": ["P4", "P2", "P1", "P3"],
+     "descripcion": "Al cerrar los bares, grupos de jovenes y personas que salen de trabajos nocturnos se quedan sin transporte. Hay quejas por gritos en la calle a las 4 h.",
+     "opciones": [
+       {"id": "A", "texto": "Bus nocturno ampliado", "coste": "alto",
+        "efectos": {"P4": 2, "P2": 2}, "nota": "Coste permanente en todos los turnos"},
+       {"id": "B", "texto": "Taxi compartido o con descuento nocturno", "coste": "medio",
+        "efectos": {"P4": 1, "P2": 1}, "condicion": "Depende de un acuerdo con operadores"},
+       {"id": "C", "texto": "Campana 'vuelve con cuidado' y puntos de encuentro", "coste": "bajo",
+        "efectos": {"P4": 1, "convivencia": 1}, "retardo": {"P4": 1}}
+     ],
+     "trade_off": "El transporte llega a mas gente pero es lo mas caro y permanente; la campana es barata y depende de que cambie el comportamiento."}
+  ]
+}
