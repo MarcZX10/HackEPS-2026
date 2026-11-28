@@ -2,7 +2,7 @@
 
 Estado: alineado con el código a 28/11/2026
 
-Web de escritorio como objetivo principal (demo en pantalla o portátil). En pantallas pequeñas, las secciones se apilan en una sola columna. Next.js (App Router), Tailwind, Zustand, Recharts y PixiJS.
+Web de escritorio como objetivo principal (demo en pantalla o portátil). En pantallas pequeñas, las secciones se apilan en una sola columna. Next.js (App Router), Tailwind, Zustand, Recharts, d3 (geo, selección y zoom) y PixiJS (solo en la plaza).
 
 Hay **dos modos**, con el mismo motor: **adulto** (gestión de la ciudad, con presupuesto y políticas) e **infantil** (el barrio visto por niñas y niños). Se cambian con el selector de la cabecera.
 
@@ -17,13 +17,15 @@ Una sola ruta (`/`, `src/app/page.tsx`). La portada enseña lo que hay que decid
 ├──────────── Esta semana ─────────────────────┬──────────── Tu ciudad ─────────────────────┤
 │ Situación abierta; tras decidir, el resultado │ Overview · Lleida (media de los 15)        │
 │ (antes → después, reacciones de los vecinos)  │ pestañas de color, una por consell         │
-│                                               │ Mapa de Lleida (pinta el indicador)        │
+│                                               │ Lleida, en vivo (calles, gente y coches)   │
 ├──────────── Explora · El barrio · Vecinos · Políticas · Evolución · Crónica ──────────────┤
 └ Pie: prototipo, datos ficticios y fuente de lo comprobado ┘
 ```
 
 - **Esta semana** (`PanelSituacion.tsx`): con situación abierta, muestra las opciones con quién gana, quién pierde y qué cambia en el barrio. Sin situación, dice que la semana no tiene nada abierto y ofrece pasar. Tras decidir, muestra el resultado.
-- **Tu ciudad**: `PestanasConsell.tsx` (Overview y una pestaña de color por consell, con el valor del indicador elegido y un punto si hay situación abierta; ← → cambia de consell cuando el foco está en las pestañas) y `MapaPrincipal.tsx`.
+  - **Opciones no disponibles:** la opción aparece deshabilitada, con una etiqueta «⛔» y el motivo (por ejemplo, «No disponible: hace falta educadores de calle activos»). El motivo también sale al pasar el ratón. Viene de `docs/datos/condiciones.json` (ver [motor.md](motor.md), 6.2).
+  - **Aviso de saturación:** si la opción está disponible y su medida ya se ha usado en ese consell, aparece «↓ Ya lo has hecho aquí: rinde un X %». Solo aparece cuando la cifra baja del 99 %.
+- **Tu ciudad**: `PestanasConsell.tsx` (Overview y una pestaña de color por consell, con el valor del indicador elegido y un punto si hay situación abierta; ← → cambia de consell cuando el foco está en las pestañas) y `MapaPrincipal.tsx`, que muestra «Lleida, en vivo» (sección 3).
 - **Explora** (`Explora.tsx`): cinco pestañas, una visible cada vez.
   - **El barrio:** indicadores (`Indicadores.tsx`) y ánimo por perfil (`Graficos.tsx`).
   - **Vecinos:** plaza 2D (`Plaza.tsx`) y lista de vecinos (`Vecinos.tsx`).
@@ -42,6 +44,14 @@ Resúmenes:
 `FichaVecino` (en `Vecinos.tsx`) es un **panel lateral**: 440 px a la derecha en escritorio y hoja que sube desde abajo (hasta el 88 % de la altura) en móvil. Se cierra con ✕, con clic en el fondo oscuro o con Esc.
 
 Contiene el estado de ánimo con su tendencia, lo que piensa (de la IA o sin conexión), las necesidades, lo que le preocupa, personalidad, rutina y relaciones (desplegable) y un chat con preguntas sugeridas. Las relaciones llevan a la ficha de otro vecino.
+
+### Políticas: avisos
+
+En `Acciones.tsx` (pestaña «Políticas»):
+
+- Una política que no se puede activar muestra «⛔» con su motivo (presupuesto, requisito, incompatibilidad o bloqueo), y su botón «Activar» está deshabilitado con el mismo motivo en el `title`.
+- Si la política está disponible y su medida ya rinde menos en el consell de destino, aparece «↓ Ya la usaste hace poco: rinde un X %». El consell de destino es el elegido en el mapa o, si no hay ninguno, el más tenso (`zonaMasTensa`); las políticas de ciudad no tienen consell.
+- «Solo disponibles» oculta las que no se pueden activar (las activas siempre se ven).
 
 ## 2. Modo infantil
 
@@ -66,17 +76,78 @@ La vista es `VistaInfantil.tsx`, una sola columna de arriba abajo:
 
 Los textos infantiles **no están revisados** por docentes (ver `plan.md`).
 
-## 3. Mapa
+## 3. Mapa: «Lleida, en vivo»
 
-`MapaPrincipal.tsx` es el único punto que monta el mapa, en adulto y en infantil. Hoy monta `MapaReal.tsx`, que dibuja los **15 consells de barri con límites aproximados** (OSM + Voronoi; ver [`../datos/mapa/README.md`](../datos/mapa/README.md)) y el río Segre.
+`MapaPrincipal.tsx` es el único punto que monta el mapa, en adulto y en infantil. Carga `MapaVivo.tsx` con `next/dynamic` y `ssr: false`, porque usa `<canvas>`; mientras carga muestra un esqueleto.
 
-**Estado: hecho.** `MapaReal.tsx` dibuja los 15 consells y el Segre con d3-geo (SVG). Al pasar el ratón o con el foco del teclado aparece un tooltip con el nombre y el valor; con un clic (o Intro/Espacio) se elige el consell y se vuelve a la media con un segundo clic. Los consells urbanos se recortan al núcleo urbano y L'Horta rodea la ciudad; el encuadre se centra en el núcleo urbano.
+`MapaVivo.tsx` dibuja todo en un **`<canvas>` 2D** (no es PixiJS). d3-geo proyecta (Mercator, centrada en el núcleo urbano) y d3-zoom gestiona el zoom y el arrastre. La gente y los coches se calculan en `src/lib/peatones.ts`, sobre la red de calles de `src/lib/red-calles.ts`. Esa lógica no depende de React.
 
-- **Pasar el ratón** (o el foco del teclado) muestra un aviso con el consell, el valor del indicador elegido y si hay situación abierta.
-- **Pulsar un consell** lo elige; pulsarlo otra vez vuelve a la ciudad. Enter y espacio hacen lo mismo con el teclado.
-- **Pinta el indicador elegido.** En adulto se elige con el selector de la tarjeta o al pulsar un indicador de «El barrio». En infantil no hay selector: pinta el indicador que esté elegido en ese momento (al empezar, convivencia).
-- **Atribución:** «Límites aproximados · © OpenStreetMap contributors» bajo el mapa (licencia ODbL).
-- `MapaZonas.tsx` (la cuadrícula esquemática de antes) **ya no está montado**. Queda en el código como alternativa si falla el GeoJSON.
+Datos (`docs/datos/mapa/`, ver el [README del mapa](../datos/mapa/README.md)):
+
+- `consells.json` y `segre.json`: límites aproximados de los 15 consells y el curso del Segre.
+- `calles.json`: 3.616 vías, 287 parques y 79 plazas de OpenStreetMap.
+- `vecindad.json`: consells vecinos y centroides, usados por el desplazamiento y las flechas.
+
+### Lo que se ve
+
+- **Consells coloreados** por el indicador elegido. El selector de la tarjeta ofrece siete: convivencia, ruido, seguridad de noche, inclusión, limpieza, confianza y actividad. Pulsar un consell lo elige; pulsarlo otra vez vuelve a la ciudad.
+- **Calles con anchura real.** Cada tipo de vía de OSM tiene una anchura en metros: trunk 24, primary 20, secondary 16, tertiary 12, unclassified y residential 9, living_street 7, pedestrian 10; por defecto, 9. Al acercarse se dibuja con esa anchura. Al alejarse, cada tipo tiene un grosor mínimo en píxeles (de 1,1 px en calles residenciales a 3,2 px en trunk) para que se vea la red. Los parques van en verde y el Segre en azul.
+- **Zoom y arrastre.** Rueda o pellizco, de 1× a 14×; arrastrar mueve el mapa. Los botones «+», «−» y «⤢» (vuelve a ver toda la ciudad) están a la derecha. El doble clic no hace zoom. Al elegir un consell, el mapa se acerca a él en 450 ms (hasta 8×). L'Horta (Z13) no tiene encuadre propio: vuelve a la vista de la ciudad.
+- **Nombres.** Las plazas se rotulan desde 4,5× de zoom, las calles desde 6× (cada nombre una vez y sin pisarse), y el nombre de cada vecino, al acercarse mucho o al pasar el ratón.
+- **Franjas.** Mañana, Tarde (por defecto), Noche y Madrugada. Cambiar de franja, de semana o del ánimo de los vecinos vuelve a sacar a la gente y los coches (la semilla es la semana × 7 + 3), así que el reloj vuelve a la hora de la franja.
+- **Reloj y velocidad.** El reloj 🕒 empieza en la hora de la franja (9:00, 17:00, 22:00 o 3:00) y avanza con la simulación. Los botones 1×, 5× y 20× aceleran el tiempo. 1× es tiempo real: la gente camina a velocidad real.
+- **Gente.** Un punto por persona, de color según su ánimo: verde (55 o más), ámbar (de 35 a 55) y rojo (menos de 35). Sale una persona por vecino con rutina en la franja (de noche, dos de cada tres; de madrugada, una de cada cinco). Camina por la acera, a entre 0,4 y 2,5 m del borde de la calzada, cruza la calzada de vez en cuando, hace paradas breves (de 2 a 8 s) y pasea dentro de plazas y parques. En calles peatonales va por todo el ancho. Dos personas a pie a menos de 1,6 m se apartan. Las familias y las amistades van juntas: el seguidor, a 1 m detrás del líder.
+- **Coches con conductor.** Hay 14 coches como máximo, y cada uno lleva a un vecino al volante. El color del coche es el del consell de casa del conductor, y la cabeza del conductor, su ánimo. Quieren conducir siempre los perfiles P17 (conductores) y P12 (repartidores, en furgoneta); nunca P5, P7, P8 ni P10; el resto, si tiene entre 25 y 70 años y su rutina está fuera de su consell de casa, con probabilidad 0,3. Después, de noche solo pasa la mitad de quienes quieren conducir, y de madrugada una décima parte. Al principio, el 40 % de los coches empiezan aparcados y su conductor va a pie. Cuando un coche llega a su destino aparca y el conductor sigue a pie (la furgoneta reparte antes, ver abajo). Los coches van por carretera (no por calles peatonales): 8,3–13,9 m/s en trunk, primary y secondary; 5,5–8,3 m/s en el resto, y frenan en las curvas. La furgoneta de P12 hace de 3 a 5 paradas de reparto (30–90 s cada una); el repartidor camina de 10 a 20 m y vuelve a la furgoneta.
+- **Foco.** La situación abierta marca el punto de la zona donde se junta la gente: la plaza de la zona más cercana a su centro (sin plazas, el nodo central de la zona). Allí hay un círculo rojo que late, con el texto «! [título] · [plaza]». En el consell de la situación hay además un círculo rojo con «!». Tras decidir, el círculo pasa a verde con «✔».
+- **Corrillo.** Quien tiene un perfil de la situación en ese consell, y hasta cuatro vecinos de consells vecinos con ese perfil, va al foco. Allí pasea despacio (0,15–0,3 m/s) a 6–12 m del punto durante 240–600 s simulados (de 4 a 10 minutos), con paradas de 30 a 90 s entre paseos. Al acabar, con probabilidad 0,7, vuelve al foco en su siguiente ruta.
+
+### Reacción de la calle
+
+Tras decidir, la calle reacciona al resultado. El efecto es completo durante 900 s simulados (15 min a 1×) y después baja a cero en otros 900 s. Se mantiene mientras el resultado está en pantalla, hasta que se pasa de semana. Según el tipo de medida:
+
+| Tipo de medida | Qué pasa en la calle |
+| --- | --- |
+| Sanción | Quien del corrillo sale perjudicado en su perfil se dispersa, algo más rápido, hacia el consell vecino con más convivencia (que tenga red de calles). Quien no sale perjudicado se queda menos tiempo |
+| Mediación, participación o educación | El corrillo se vuelve mixto («Hablando en la mediación»). Se unen de dos a cuatro vecinos de otros perfiles de la zona. El grupo mixto se queda 1,5 veces más |
+| Obra (infraestructura) | Hasta tres vecinos de la zona van a estrenar la mejora («Estrenan la mejora»). Las plazas de la zona pesan más como destino (hasta 1,8 veces más), y quien está en una plaza o parque de la zona se queda 1,5 veces más |
+| No intervenir | Quien sale perjudicado y pasaba a menos de 150 m del foco cambia de destino («Evitan la plaza»). Mientras dura, los perjudicados de la zona no eligen destinos a menos de 150 m del foco |
+| Comunicación o mixta | Una persona de otro perfil de la zona se une al corrillo, y el corrillo se queda 1,2 veces más |
+
+### Desplazamientos
+
+Cuando el motor registra un desplazamiento (ver [motor.md](motor.md), 6.3 y 8.3), el mapa dibuja una **flecha roja discontinua** y curva del consell de origen al de destino, con punta. Va de centroide a centroide y se ve en la semana en que ocurre y en las seis siguientes. Sus rayas se mueven.
+
+Mientras la flecha esté vigente, 2 o 3 jóvenes (perfiles P2 y P13) del consell de origen que van por su cuenta pasan a una plaza del de destino («Ahora quedan en [consell]»). Esto se vuelve a aplicar cada vez que cambia el contexto de la calle.
+
+### Qué pasa en la calle ahora
+
+Debajo del mapa, la lista **«Qué pasa en la calle ahora»** se actualiza cada 2 s. Tiene hasta seis frases, cada una con su icono:
+
+- 👥 se juntan en el foco, o grupo mixto tras una mediación;
+- ↗️ se van a otro consell tras una sanción;
+- 🚫 evitan una plaza o un consell de noche (con su seguridad);
+- ✨ estrenan la mejora;
+- 🙂 calma, cuando no hay nada de lo anterior.
+
+Si son hasta dos personas, se nombran por su primer nombre. Si son más y todas tienen nombre, dice «[nombre] y N más». Si no, dice cuántas son y de qué perfil. Cada frase es un botón: pulsarla elige el consell que indica.
+
+### Pasar el ratón y pulsar
+
+- **Vecino:** nombre, perfil, ánimo y, si tiene uno, el motivo de lo que hace (por ejemplo «Se van a [consell] tras la sanción» o «Evita [consell] de noche»). Pulsar abre su ficha.
+- **Coche:** «Coche de [conductor]», con «Conduciendo» o «Aparcado: ha seguido a pie». Pulsar abre la ficha del conductor.
+- **Consell:** nombre, valor del indicador elegido y, si hay situación abierta, «Hay una situación abierta». Pulsar lo elige.
+
+Las casillas «Gente» y «Coches», sobre el mapa, solo ocultan el dibujo: la simulación sigue igual.
+
+### Pie del mapa
+
+Un texto recuerda cómo usar el mapa (rueda o pellizco para acercar, arrastrar para moverse) y pone la atribución: «Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL)».
+
+### Limitaciones actuales
+
+- **L'Horta (Z13) no tiene calles** asignadas en `calles.json`. Si la situación es de L'Horta, el foco cae en el centro de la caja de calles y se rotula «Z13»: no es un sitio real.
+- Los tooltips dependen del puntero y no se muestran con el teclado. El canvas no recibe el foco del teclado; la lista «Qué pasa en la calle ahora» sí es navegable, porque cada frase es un botón.
+- **Móvil:** el mapa nuevo no está probado en móvil todavía.
 
 ## 4. Componentes
 
@@ -86,28 +157,33 @@ Los textos infantiles **no están revisados** por docentes (ver `plan.md`).
 | Selector de modo | `src/componentes/SelectorModo.tsx` | Adulto / Infantil. Se recuerda en `localStorage` |
 | Introducción | `src/componentes/Intro.tsx` | Cuatro pasos la primera vez (decisiones, vecinos, mapa y «Explora», los dos modos). Se recuerda en `localStorage` |
 | Guía | `src/componentes/Guia.tsx` | Tres pasos siempre visibles en adulto |
-| Esta semana | `src/componentes/PanelSituacion.tsx` | Situación con opciones (ganan, pierden, barrio, coste y tipo), y tras decidir, el resultado y la reacción de cada vecino afectado |
+| Esta semana | `src/componentes/PanelSituacion.tsx` | Situación con opciones (ganan, pierden, barrio, coste y tipo), opciones no disponibles con su motivo, aviso de saturación, y tras decidir, el resultado y la reacción de cada vecino afectado |
 | Pestañas de consell | `src/componentes/PestanasConsell.tsx` | Overview (media de la ciudad) y una pestaña de color por consell, con su valor y un punto si hay situación abierta |
-| Mapa | `src/componentes/MapaPrincipal.tsx` → `MapaReal.tsx` | Punto único del mapa; monta el mapa real con límites aproximados, hover y selección |
+| Mapa | `src/componentes/MapaPrincipal.tsx` → `MapaVivo.tsx` | Punto único del mapa. «Lleida, en vivo»: consells, calles, gente y coches (sección 3) |
+| Motor de la calle | `src/lib/peatones.ts`, `src/lib/red-calles.ts` | Personas, coches, foco, reacciones y desplazamientos; red de calles (grafo, A*) |
 | Explora | `src/componentes/Explora.tsx` | Las cinco pestañas: El barrio, Vecinos, Políticas, Evolución y Crónica |
 | Indicadores | `src/componentes/Indicadores.tsx` | Ánimo medio y cinco indicadores principales (o los nueve), con tendencia, minigráfico y, en un consell, la media de la ciudad. Pulsar uno pinta ese indicador en el mapa |
 | Ánimo por perfil y evolución | `src/componentes/Graficos.tsx` | Ánimo por perfil de la selección, peor arriba (seis, o todos). Evolución con Recharts y líneas activables |
 | Plaza | `src/componentes/Plaza.tsx` | Plaza 2D (PixiJS) del consell elegido (Centre Històric en overview), con franjas del día, vecinos que caminan (color = ánimo) y nombre al pasar por encima. Está en «Explora › Vecinos» |
 | Vecinos | `src/componentes/Vecinos.tsx` | Lista con búsqueda, filtro por perfil y orden. Ficha de vecino como panel lateral (hoja en móvil) con chat |
-| Políticas | `src/componentes/Acciones.tsx` | Pestañas Activas, Del Pacte, Todas y por ámbito; búsqueda, «Solo disponibles», efectos, motivo de bloqueo y consell de destino |
+| Políticas | `src/componentes/Acciones.tsx` | Pestañas Activas, Del Pacte, Todas y por ámbito; búsqueda, «Solo disponibles», efectos, motivo de bloqueo, aviso de saturación y consell de destino |
 | Crónica, informe y trazas | `src/componentes/Cronica.tsx` | «La Veu del Barri», informe final, registro del motor y cada llamada a la IA |
 | Vista infantil | `src/componentes/VistaInfantil.tsx` | Vista del modo infantil (sección 2) |
 | Avisos | `src/componentes/Avisos.tsx` | Eventos, reglas, confirmaciones y errores, que se cierran solos |
 | Piezas comunes | `src/componentes/ui.tsx`, `src/lib/consells.ts` | Tarjeta, Chip, Barra (`role="meter"`), Sparkline, Delta, Tecla, Esqueleto, Vacío; colores y nombres de consell |
+| Sin uso | `src/componentes/MapaReal.tsx`, `src/componentes/MapaZonas.tsx` | Ningún archivo los importa. El mapa anterior de consells (SVG) y la cuadrícula esquemática. Candidatos a borrar (ver `plan.md`) |
+
+`src/lib/caminantes.ts` sigue en uso como tipos (`Calle`, `Punto`) de `MapaVivo.tsx`, y tiene su test. No se puede borrar sin mover antes esos tipos.
 
 ## 5. Accesibilidad y uso
 
 - **Atajos** (en `page.tsx`; no actúan mientras se escribe):
-  - **1–9** elige una opción de la situación abierta (en infantil, 1–3).
+  - **1–9** elige una opción de la situación abierta (en infantil, 1–3). Las opciones no disponibles no se eligen.
   - **N** pasa de semana cuando no hay situación abierta.
   - **← →** cambia de consell cuando el foco está en las pestañas de consell.
   - **Esc** cierra la ficha de vecino.
-- **Teclado y lectores de pantalla:** foco visible; `aria-pressed` y `aria-selected` en pestañas y filtros; `role="meter"` en las barras; `aria-live` en la situación, el resultado, la crónica y los avisos. Cada consell del mapa es un botón con nombre, valor y situación abierta.
+- **Teclado y lectores de pantalla:** foco visible; `aria-pressed` y `aria-selected` en pestañas y filtros; `role="meter"` en las barras; `aria-live` en la situación, el resultado, la crónica, los avisos y la lista de la calle. Cada consell del mapa es un botón con nombre, valor y situación abierta.
+- **Mapa:** el canvas tiene `role="img"` y un `aria-label` con el indicador y el número de vecinos en la calle. No se navega con el teclado y no hay una alternativa en lista (pendiente).
 - **Movimiento:** con `prefers-reduced-motion` se apagan las animaciones (`src/app/globals.css`).
 - **Color:** modo oscuro automático con `prefers-color-scheme`, con tokens en `src/app/globals.css`.
 - **Estados vacíos y de carga:** en todas las secciones; esqueletos mientras responde la IA.
@@ -120,8 +196,15 @@ El diseño original proponía esto y el código no lo hace todavía.
 - **Pantalla de título** y rutas `/juego` y `/informe` (todavía no existen): idioma (es/ca), modo (completa/corta/práctica), semilla de texto y modo de IA (directa/caché/off). Hoy hay una portada y la introducción de cuatro pasos.
 - **Cabecera ampliada:** saldo con tendencia, selector de idioma, pausa, atajos `T` (trazas) y `?` (ayuda), tamaño de texto A−/A/A+.
 - **Lista de alertas** (tres por turno) y «¿Por qué esta alerta?» (hoy hay una sola situación por semana).
-- **Gana o pierde por perfil** (flechas ▲▼) antes de confirmar y opciones deshabilitadas con motivo. Los chips actuales muestran los deltas crudos del dato.
-- **Mapa:** iconos de roce, evento y acción activa sobre cada consell; panel del consell al pulsarlo (indicadores, historial, acciones, vecinos); animación de desplazamiento; capa de seguridad de día y de uso del espacio; patrón de rayado en zonas críticas; lista alternativa para lector de pantalla.
+- **Gana o pierde por perfil con flechas ▲▼** antes de confirmar. Hoy las opciones muestran «Ganan» y «Pierden» con el delta crudo del dato, sin flechas.
+- **Mapa:**
+  - iconos de roce, evento y acción activa sobre cada consell;
+  - panel del consell al pulsarlo (indicadores, historial, acciones, vecinos);
+  - capas de seguridad de día y de uso del espacio (hoy hay siete capas, sin esas dos);
+  - patrón de rayado en zonas críticas;
+  - lista alternativa para lector de pantalla y navegación por teclado del mapa;
+  - foco en L'Horta (Z13), que hoy no tiene calles (ver «Limitaciones actuales»);
+  - prueba en móvil.
 - **Plaza:** sprites propios, bocadillos de pensamientos y quejas, icono de roce con diálogo, objetos que reflejan `limpieza`, `ruido` y `seguridad_noche`, control de velocidad, modo ligero y reducción de movimiento, límite de 40 sprites con degradado a 20, A\* o malla de navegación.
 - **Gráficos:** indicadores de ciudad en radar, comparación antes y después tras cada decisión, mini-barras de la zona, decisiones por tipo en el final, tabla de datos alternativa.
 - **Línea temporal** de semanas con eventos y decisiones, y crónica por semana; **tira de eventos** (hoy los eventos solo salen en el registro del motor).
@@ -130,4 +213,4 @@ El diseño original proponía esto y el código no lo hace todavía.
 - **Idiomas es/ca:** `src/i18n/es.json` y `ca.json` (todavía no existen), traducción de datos y selector. Hoy todo está en castellano, también los textos infantiles. La decisión D3 sigue abierta en [../decisiones.md](../decisiones.md).
 - **Modo infantil:** revisión de textos por docentes antes de usarlo con alumnado (ver [plan.md](plan.md)).
 - **Accesibilidad pendiente de comprobar:** contraste de la paleta con una herramienta, navegación completa por teclado en la plaza, zoom al 200 %, sonido (apagado por defecto, ver [arte-y-sonido.md](arte-y-sonido.md)).
-- **Estructura de componentes** más fina (`src/ui/...`, todavía no existe): hoy hay 19 archivos en `src/componentes`.
+- **Estructura de componentes** más fina (`src/ui/...`, todavía no existe): hoy hay 20 archivos en `src/componentes`, dos de ellos mapas sin uso.
