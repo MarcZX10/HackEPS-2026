@@ -12,6 +12,7 @@ import {
   aLonLat,
   aMetros,
   componentePrincipal,
+  nodoMasCercano,
   rutaAPolilinea,
   rutaMasCorta,
   type Arista,
@@ -39,7 +40,7 @@ export type EstadoAgente = "andando" | "parado" | "paseando" | "aparcado" | "en_
 
 /** Movimiento libre fuera del grafo: paseo por una plaza o parque, o reparto a pie desde la furgoneta. */
 export interface Libre {
-  modo: "paseo" | "reparto";
+  modo: "paseo" | "reparto" | "transito";
   /** Centro del paseo (el nodo de llegada) o el punto donde está parada la furgoneta. */
   centro: XY;
   /** Posición actual en metros. */
@@ -51,8 +52,21 @@ export interface Libre {
   radio: number;
   /** true cuando vuelve: al llegar sale del paseo o sube a la furgoneta. */
   regresa: boolean;
-  /** Nodo del grafo al que vuelve al terminar el paseo. */
+  /** Nodo del grafo al que vuelve al terminar el paseo (o al que llega al caminar, en "transito"). */
   nodo: number;
+  /** Solo en "transito": la ruta que toma al llegar al nodo, calculada desde donde estaba cuando cambió el contexto. */
+  pendiente?: RutaPendiente;
+  /** true en el paseo del corrillo del foco: se mueve muy despacio y para largo rato. */
+  corrillo?: boolean;
+}
+
+/** Ruta nueva guardada mientras la persona camina hasta el nodo de salida (sin teletransportarla). */
+export interface RutaPendiente {
+  ruta: XY[];
+  tipos: string[];
+  nodoFinal: number;
+  destino?: string;
+  motivo?: string;
 }
 
 export interface Agente {
@@ -105,6 +119,10 @@ export interface Agente {
   furgoneta?: boolean;
   /** Furgonetas: paradas de reparto que quedan antes de aparcar. */
   paradasRestantes?: number;
+  /** Por qué hace lo que hace (se muestra en el tooltip), p. ej. «Se van a Noguerola tras la sanción». */
+  motivo?: string;
+  /** Personas: corrillo del foco ("corrillo"), corrillo mixto tras una mediación ("mixto") o gente que va a usar la mejora ("uso"). */
+  grupo?: string;
 }
 
 export interface Mundo {
@@ -113,16 +131,44 @@ export interface Mundo {
   reloj: number;
   /** Estado del RNG (mulberry32). */
   rng: number;
+  /** Franja con la que se creó (de noche se evita lo que no es seguro). */
+  franja?: Franja;
+  /** Contexto de calle vigente (ver ContextoCalle y actualizarContexto). */
+  contexto?: ContextoCalle;
+  /** Nombre de cada vecino (id → nombre), para el resumen de la calle. */
+  nombres?: Record<string, string>;
 }
 
 /** Lo que la simulación necesita de cada vecino (un Vecino de src/motor/tipos.ts lo cumple). */
 export interface VecinoMin {
   id: string;
+  /** Nombre para el resumen de la calle (opcional; un Vecino de tipos.ts lo cumple). */
+  nombre?: string;
   edad: number;
   perfil: string;
   zona_casa: string;
   rutina: { franja: Franja; zona: string; lugar: string; actividad: string }[];
   relaciones: { con: string; tipo: string; intensidad: number }[];
+}
+
+/**
+ * Lo que pasa en la calle, tal como lo decide quien juega. Se pasa a crearMundo (`contexto`) o a
+ * actualizarContexto. Los indicadores van de 0 a 100 (docs/datos/indicadores.json). Las claves de
+ * `zonas`, `vecindad` y `reaccion.zona` son ids de consell (Z01…Z15); los efectos, ids de perfil (P1…P17).
+ */
+export interface ContextoCalle {
+  /** Indicadores por consell: zonas.Z01.seguridad_noche = 31. */
+  zonas: Record<string, Record<string, number>>;
+  /** Consells vecinos de cada consell (docs/datos/mapa/vecindad.json). */
+  vecindad: Record<string, string[]>;
+  /** Nombre que se muestra de cada consell en el resumen (si falta, se usa el id). */
+  nombres?: Record<string, string>;
+  /** Situación abierta: acude a la plaza del consell la gente de estos perfiles. `punto` en [lon, lat]. */
+  foco?: { zona: string; titulo: string; perfiles: string[]; punto?: [number, number] };
+  /** Decisión tomada en el foco. Su efecto se nota ~15 min simulados desde `desde` (reloj del mundo) y luego se diluye. */
+  reaccion?: { zona: string; tipo: string; efectos: Record<string, number>; desde: number };
+  /** Desplazamientos recientes: 2-3 jóvenes del consell `desde` pasan la franja en una plaza de `a`. */
+  desplazamientos?: { desde: string; a: string }[];
 }
 
 // ---------- Constantes ----------
@@ -174,6 +220,45 @@ const ESTRECHA = new Set(["familia", "amistad"]);
 const PEATONAL = new Set(["pedestrian", "living_street"]);
 const VIA_RAPIDA = new Set(["trunk", "primary", "secondary"]);
 
+// Contexto de calle (ver ContextoCalle y actualizarContexto).
+const FOCO_RADIO: [number, number] = [6, 12]; // m: radio del corrillo alrededor del foco
+const FOCO_VEL: [number, number] = [0.15, 0.3]; // m/s dentro del corrillo: muy lento
+const FOCO_PERMANENCIA: [number, number] = [240, 600]; // s que dura el corrillo
+const FOCO_PAUSA: [number, number] = [30, 90]; // s parado dentro del corrillo entre paseos
+const FOCO_VECINOS_EXTRA = 4; // como mucho, de consells vecinos
+const PROB_VOLVER_FOCO = 0.7; // al acabar un corrillo, probabilidad de volver al foco en la ruta siguiente
+const VENTANA_REACCION = 900; // s simulados con el efecto completo
+const DILUCION_REACCION = 900; // s después: el efecto baja hasta cero
+const RADIO_NO_INTERVENIR = 150; // m alrededor del foco que evitan los afectados
+const PERFILES_EVITAN_NOCHE = new Set(["P4", "P5", "P6", "P10"]);
+const PERFILES_RUIDO_NOCHE = new Set(["P1", "P5"]);
+const SEGURIDAD_NOCHE_MIN = 40;
+const RUIDO_NOCHE_MAX = 65;
+const LIMPIEZA_MIN = 35;
+const ACTIVIDAD_ALTA = 65;
+const CONVIVENCIA_ALTA = 60;
+const MAX_EVITADAS_RUTA = 2; // nodos de una zona evitada que tolera una ruta (los del punto de salida)
+const PERFILES_JOVENES = new Set(["P2", "P13"]);
+const PLURAL_PERFIL: Record<string, string> = {
+  P1: "vecinos",
+  P2: "jóvenes",
+  P3: "comerciantes",
+  P4: "personas que vuelven de noche",
+  P5: "personas mayores",
+  P6: "familias",
+  P7: "personas en bici",
+  P8: "personas en situación de calle",
+  P9: "personas recién llegadas",
+  P10: "niños y niñas",
+  P11: "personas con perro",
+  P12: "repartidores",
+  P13: "estudiantes",
+  P14: "turistas",
+  P15: "entidades vecinales",
+  P16: "vecinos de l'Horta",
+  P17: "conductores",
+};
+
 // ---------- Índices por grafo y por mundo (cacheados; no cambian la forma de Grafo ni de Mundo) ----------
 
 type Categoria = "plaza" | "parque" | "calle";
@@ -214,6 +299,16 @@ interface Ctx {
 
 const basesPorGrafo = new WeakMap<Grafo, BaseGrafo>();
 const lugaresPorMundo = new WeakMap<Mundo, LugaresMundo>();
+/** Foco ya resuelto (punto en metros, nodo de la red y nombre de la plaza) por mundo. */
+interface FocoResuelto {
+  zona: string;
+  titulo: string;
+  perfiles: Set<string>;
+  xy: XY;
+  nodo: number;
+  nombre: string;
+}
+const focoPorMundo = new WeakMap<Mundo, FocoResuelto>();
 const LUGARES_VACIOS: LugaresMundo = {
   plazas: new Map(),
   parques: new Map(),
@@ -585,22 +680,62 @@ function carreteraCercana(base: BaseGrafo, g: Grafo, xy: XY): number {
   return mejor;
 }
 
+/** Opciones de una ruta nueva de persona: destino fijo (dispersión, desplazamiento), ir al foco o no acercarse a él. */
+interface OpcionesRuta {
+  /** Consell de destino fijo. */
+  zona?: string;
+  /** Solo plazas, si la zona tiene alguna. */
+  categoria?: "plaza";
+  /** Va al foco. Si no hay camino corto, deja el grupo y vuelve a su rutina. */
+  alFoco?: boolean;
+  /** Motivo que se guarda en el agente (sustituye al automático). */
+  motivo?: string;
+  /** No elige destinos a menos de RADIO_NO_INTERVENIR de este punto (en metros). */
+  lejosDe?: XY;
+}
+
 /**
  * Elige un destino dentro de la zona del agente (plaza peso 3, parque peso 2, nodo cualquiera peso 1)
  * y le asigna la ruta. Si la ruta pasa de 1500 m prueba otro destino (máx 5 intentos).
+ * Con contexto: el corrillo del foco va al foco; de noche, quien evita una zona elige destinos de otras;
+ * y los afectados por «no intervenir» no van a menos de 150 m del foco.
  * Devuelve false si no encuentra ninguna ruta: el agente se queda donde está.
  */
-function nuevaRutaPersona(a: Agente, ctx: Ctx, origen: number): boolean {
+function nuevaRutaPersona(a: Agente, ctx: Ctx, origen: number, opciones: OpcionesRuta = {}): boolean {
   const { m, g, base, lug } = ctx;
-  const zona = a.zona ?? "";
+  const foco = focoPorMundo.get(m);
+  a.motivo = undefined;
+  if (foco !== undefined && esGrupoFoco(a)) {
+    const insiste = opciones.alFoco === true || (a.grupo !== "uso" && azar(m) < PROB_VOLVER_FOCO);
+    if (insiste) {
+      if (rutaAFoco(a, ctx, origen, foco, motivoFoco(a, foco))) return true;
+      a.grupo = undefined; // no hay camino corto al foco: vuelve a su rutina
+    }
+  }
+
+  const zonaBase = a.zona ?? "";
+  let zonas: string[];
+  if (opciones.zona !== undefined) zonas = [opciones.zona];
+  else if (zonaEvitada(a, m, zonaBase)) {
+    zonas = (m.contexto?.vecindad[zonaBase] ?? []).filter((z) => base.nodosPorZona.has(z) && !zonaEvitada(a, m, z));
+  } else zonas = [zonaBase];
+  if (zonas.length === 0) return sinRuta(a, origen, g);
+
+  const zona = zonas.length === 1 ? zonas[0] : zonas[indiceAzar(m, zonas.length)];
   const plazas = lug.plazas.get(zona) ?? [];
   const parques = lug.parques.get(zona) ?? [];
   const nodos = base.nodosPorZona.get(zona) ?? [];
-  let elegida: Ruta | null = null;
+  const rx = intensidadReaccion(m);
+  const realce = rx !== null && rx.r.tipo === "infraestructura" && rx.r.zona === zona ? 1 + 0.8 * rx.f : 1;
+  const lejos = opciones.lejosDe ?? noIntervenirDe(a, m);
+  let mejor: { ruta: Ruta; evitadas: number } | null = null;
   let mascorta: Ruta | null = null;
 
   for (let intento = 0; intento < INTENTOS_DESTINO; intento++) {
-    const pesos = [plazas.length > 0 ? 3 : 0, parques.length > 0 ? 2 : 0, nodos.length > 0 ? 1 : 0];
+    const soloPlaza = opciones.categoria === "plaza" && plazas.length > 0;
+    const pesos = soloPlaza
+      ? [3, 0, 0]
+      : [plazas.length > 0 ? 3 * realce : 0, parques.length > 0 ? 2 : 0, nodos.length > 0 ? 1 : 0];
     const [cat, nuevoRng] = elegirPonderado(pesos, m.rng);
     m.rng = nuevoRng;
     if (cat < 0) break;
@@ -610,28 +745,37 @@ function nuevaRutaPersona(a: Agente, ctx: Ctx, origen: number): boolean {
     else if (cat === 1) destino = parques[indiceAzar(m, parques.length)];
     else destino = { nombre: "calle", nodo: nodos[indiceAzar(m, nodos.length)] };
     if (destino.nodo === origen) continue;
+    if (lejos !== undefined && distancia(g.nodos[destino.nodo].xy, lejos) <= RADIO_NO_INTERVENIR) continue;
 
     const ids = rutaMasCorta(g, origen, destino.nodo, { permitir: sinTrunk, maxNodos: MAX_EXPANSIONES_PERSONA });
     if (ids === null) continue;
     const ruta: Ruta = { ids, largo: longitudIds(g, ids), nombre: destino.nombre };
-    if (ruta.largo <= DISTANCIA_MAX_PASEO) {
-      elegida = ruta;
-      break;
+    if (ruta.largo > DISTANCIA_MAX_PASEO) {
+      if (mascorta === null || ruta.largo < mascorta.largo) mascorta = ruta;
+      continue;
     }
-    if (mascorta === null || ruta.largo < mascorta.largo) mascorta = ruta;
+    // Entre las rutas válidas, la que menos pasa por zonas que evita (de noche).
+    const evitadas = esNoche(m) ? ids.filter((id) => zonaEvitadaNodo(a, m, g, id)).length : 0;
+    if (mejor === null || evitadas < mejor.evitadas) mejor = { ruta, evitadas };
+    if (evitadas <= MAX_EVITADAS_RUTA) break;
   }
-
-  const r = elegida ?? mascorta;
-  if (r === null) {
-    asignarRuta(a, [origen], g);
-    a.destino = "calle";
-    ajustarLateral(a);
-    return false;
-  }
+  const r = mejor?.ruta ?? mascorta;
+  if (r === null) return sinRuta(a, origen, g);
   asignarRuta(a, r.ids, g, sinTrunk);
   a.destino = r.nombre;
   ajustarLateral(a); // la acera de la calle nueva, no la de la anterior
+  if (opciones.motivo !== undefined) a.motivo = opciones.motivo;
+  else if (opciones.zona === undefined && zona !== zonaBase) a.motivo = `Evita ${zonaBase} de noche`;
+  else if (lejos !== undefined) a.motivo = "Evitan la plaza";
   return true;
+}
+
+/** Sin ruta: se queda en el nodo de origen, en la calle. */
+function sinRuta(a: Agente, origen: number, g: Grafo): boolean {
+  asignarRuta(a, [origen], g);
+  a.destino = "calle";
+  ajustarLateral(a);
+  return false;
 }
 
 /** Ruta de coche desde `origen` hasta un nodo de carretera de la zona de rutina del conductor. */
@@ -684,14 +828,15 @@ function añadirAgente(ctx: Ctx, a: Agente): void {
   ctx.porId.set(a.id, a);
 }
 
-function crearPersona(v: VecinoMin, zona: string, animo: number, ctx: Ctx): Agente {
+function crearPersona(v: VecinoMin, zona: string, animo: number, ctx: Ctx, corrillo = false): Agente {
   const { m, base } = ctx;
   const [lo, hi] = rangoVelocidad(v.perfil, v.edad);
   const a = agenteBase(v.id, "persona", zona, uniforme(m, lo, hi) * factorAnimo(animo));
   a.perfil = v.perfil;
+  if (corrillo) a.grupo = "corrillo";
   const nodos = base.nodosPorZona.get(zona) ?? [];
   const origen = nodos[indiceAzar(m, nodos.length)];
-  if (!nuevaRutaPersona(a, ctx, origen)) {
+  if (!nuevaRutaPersona(a, ctx, origen, corrillo ? { alFoco: true } : {})) {
     a.estado = "parado";
     a.velocidad = 0;
     a.espera = ESPERA_SIN_RUTA;
@@ -786,12 +931,21 @@ export function crearMundo(p: {
   plazas: { n: string; c: [number, number] }[];
   parques: { n?: string; c: [number, number][] }[];
   coches: number;
+  /** Situación, reacciones y evitación de la calle (opcional: sin él, la simulación es la de siempre). */
+  contexto?: ContextoCalle;
 }): Mundo {
   const g = p.grafo;
   const base = baseDe(g);
-  const m: Mundo = { agentes: [], reloj: 0, rng: p.semilla };
+  const m: Mundo = { agentes: [], reloj: 0, rng: p.semilla, franja: p.franja };
+  const nombres: Record<string, string> = {};
+  for (const v of p.vecinos) if (v.nombre !== undefined) nombres[v.id] = v.nombre;
+  if (Object.keys(nombres).length > 0) m.nombres = nombres;
   const lug = construirLugares(g, base, p.plazas, p.parques);
   lugaresPorMundo.set(m, lug);
+  if (p.contexto !== undefined) {
+    m.contexto = p.contexto;
+    if (p.contexto.foco !== undefined) focoPorMundo.set(m, resolverFoco(g, p.plazas, p.contexto.foco));
+  }
   const ctx: Ctx = { m, g, base, lug, porId: new Map() };
 
   const candidatos: { vecino: VecinoMin; zona: string }[] = [];
@@ -813,6 +967,13 @@ export function crearMundo(p: {
     salen = idx.map((i) => candidatos[i]);
   }
 
+  // Con situación abierta, quien acude al foco empieza yendo hacia él.
+  const foco = focoPorMundo.get(m);
+  const alFoco =
+    foco !== undefined
+      ? elegirCorrillo(salen.map((s) => ({ id: s.vecino.id, zona: s.zona, perfil: s.vecino.perfil })), foco, m)
+      : new Set<string>();
+
   const lideres: { agente: Agente; vecino: VecinoMin }[] = [];
   for (const { vecino, zona } of salen) {
     const grupo = lideres.find((l) => l.agente.zona === zona && estrecha(l.vecino, vecino));
@@ -820,7 +981,7 @@ export function crearMundo(p: {
       añadirAgente(ctx, crearSeguidor(vecino, zona, grupo.agente));
       continue;
     }
-    const agente = crearPersona(vecino, zona, p.animos[vecino.id] ?? 50, ctx);
+    const agente = crearPersona(vecino, zona, p.animos[vecino.id] ?? 50, ctx, alFoco.has(vecino.id));
     añadirAgente(ctx, agente);
     lideres.push({ agente, vecino });
   }
@@ -838,6 +999,460 @@ export function crearMundo(p: {
   return m;
 }
 
+
+// ---------- Contexto de calle: indicadores, foco, reacción y redirección ----------
+
+function esNoche(m: Mundo): boolean {
+  return m.franja === "noche" || m.franja === "madrugada";
+}
+
+/** Indicador (0-100) de un consell; `defecto` si no hay contexto. Con el defecto no se activa ningún efecto. */
+function indicador(m: Mundo, zona: string | null, nombre: string, defecto = 50): number {
+  if (zona === null) return defecto;
+  return m.contexto?.zonas[zona]?.[nombre] ?? defecto;
+}
+
+/** De noche, los perfiles que evitan la zona no van a consells con seguridad_noche por debajo de 40. */
+function zonaEvitada(a: Agente, m: Mundo, zona: string): boolean {
+  return esNoche(m) && PERFILES_EVITAN_NOCHE.has(a.perfil ?? "") && indicador(m, zona, "seguridad_noche") < SEGURIDAD_NOCHE_MIN;
+}
+
+function zonaEvitadaNodo(a: Agente, m: Mundo, g: Grafo, id: number): boolean {
+  const zona = g.nodos[id].zona;
+  return zona !== null && zonaEvitada(a, m, zona);
+}
+
+/** Intensidad de la reacción: 1 durante la ventana de 15 min simulados, luego baja a 0. Null si no hay efecto. */
+function intensidadReaccion(m: Mundo): { r: NonNullable<ContextoCalle["reaccion"]>; f: number } | null {
+  const r = m.contexto?.reaccion;
+  if (r === undefined) return null;
+  const t = m.reloj - r.desde;
+  if (t < 0) return null;
+  const f = t < VENTANA_REACCION ? 1 : Math.max(0, 1 - (t - VENTANA_REACCION) / DILUCION_REACCION);
+  return f > 0 ? { r, f } : null;
+}
+
+/** Lleva un factor de efecto `fr` hacia el neutro (1) según la intensidad vigente `k` (0 a 1). */
+function mezcla(fr: number, k: number): number {
+  return 1 + (fr - 1) * k;
+}
+
+/** Con «no intervenir», el vecino con efecto negativo en la zona evita el foco: devuelve el punto que evita. */
+function noIntervenirDe(a: Agente, m: Mundo): XY | undefined {
+  const rx = intensidadReaccion(m);
+  const foco = focoPorMundo.get(m);
+  if (rx === null || foco === undefined || rx.r.tipo !== "no_intervenir" || rx.r.zona !== a.zona) return undefined;
+  return (rx.r.efectos[a.perfil ?? ""] ?? 0) < 0 ? foco.xy : undefined;
+}
+
+function esGrupoFoco(a: Agente): boolean {
+  return a.grupo === "corrillo" || a.grupo === "mixto" || a.grupo === "uso";
+}
+
+function motivoFoco(a: Agente, foco: FocoResuelto): string {
+  if (a.grupo === "mixto") return "Hablando en la mediación";
+  if (a.grupo === "uso") return "Estrenan la mejora";
+  return `Por la situación: ${foco.titulo}`;
+}
+
+function centroide(xs: XY[]): XY {
+  let sx = 0;
+  let sy = 0;
+  for (const p of xs) {
+    sx += p[0];
+    sy += p[1];
+  }
+  return [sx / xs.length, sy / xs.length];
+}
+
+/** Ruta de la persona hacia el nodo del foco. False si no hay camino corto (1500 m). */
+function rutaAFoco(a: Agente, ctx: Ctx, origen: number, foco: FocoResuelto, motivo: string): boolean {
+  const { g } = ctx;
+  if (origen === foco.nodo) {
+    asignarRuta(a, [origen], g);
+  } else {
+    const ids = rutaMasCorta(g, origen, foco.nodo, { permitir: sinTrunk, maxNodos: MAX_EXPANSIONES_PERSONA });
+    if (ids === null || longitudIds(g, ids) > DISTANCIA_MAX_PASEO) return false;
+    asignarRuta(a, ids, g, sinTrunk);
+  }
+  a.destino = foco.nombre;
+  a.motivo = motivo;
+  ajustarLateral(a);
+  return true;
+}
+
+/** Nodo de la red (componente principal) más cercano a un punto en metros; -1 si no hay ninguno. */
+function nodoCercanoXY(ctx: Ctx, xy: XY): number {
+  return nodoMasCercano(ctx.g, aLonLat(ctx.g.origen, xy), (n) => ctx.base.principal.has(n.id));
+}
+
+/**
+ * Cambia el destino de una persona DESDE DONDE ESTÁ, sin teletransportarla: la ruta nueva se calcula desde
+ * el nodo más cercano y queda pendiente; la persona camina hasta ese nodo (modo "transito") y la toma allí.
+ * Devuelve false si no hay ruta: la persona sigue como estaba.
+ */
+function redirigir(a: Agente, ctx: Ctx, opciones: OpcionesRuta): boolean {
+  if (a.tipo !== "persona" || a.enCoche || a.lider !== undefined) return false;
+  const xy: XY = xyDe(a);
+  const origen = nodoCercanoXY(ctx, xy);
+  if (origen < 0) return false;
+  const previa = {
+    ruta: a.ruta,
+    tipos: a.tipos,
+    tramo: a.tramo,
+    enTramo: a.enTramo,
+    nodoFinal: a.nodoFinal,
+    destino: a.destino,
+    motivo: a.motivo,
+    lateral: a.lateral,
+    lateralObjetivo: a.lateralObjetivo,
+    relojLateral: a.relojLateral,
+    cruzando: a.cruzando,
+  };
+  const ok = nuevaRutaPersona(a, ctx, origen, opciones);
+  const pendiente: RutaPendiente = { ruta: a.ruta, tipos: a.tipos, nodoFinal: a.nodoFinal, destino: a.destino, motivo: a.motivo };
+  Object.assign(a, previa);
+  if (!ok) return false;
+  const nodo = ctx.g.nodos[origen].xy;
+  a.libre = {
+    modo: "transito",
+    centro: [xy[0], xy[1]],
+    pos: [xy[0], xy[1]],
+    objetivo: [nodo[0], nodo[1]],
+    vel: VEL_REPARTO,
+    radio: 0,
+    regresa: false,
+    nodo: origen,
+    pendiente,
+  };
+  a.estado = "paseando";
+  a.motivo = pendiente.motivo; // ya se ve el motivo mientras camina hasta el nodo
+  return true;
+}
+
+/**
+ * Punto de la situación en una zona: la plaza de la zona más cercana a su centro (o el nodo más central de la
+ * zona si no hay plazas). `punto` va en [lon, lat], igual que las plazas de calles.json.
+ */
+export function puntoFoco(
+  g: Grafo,
+  plazas: { n: string; c: [number, number] }[],
+  zona: string,
+): { punto: [number, number]; nombre: string } {
+  const base = baseDe(g);
+  const nodos = base.nodosPorZona.get(zona) ?? [];
+  if (nodos.length === 0) return { punto: [g.origen[0], g.origen[1]], nombre: zona };
+  const centro = centroide(nodos.map((id) => g.nodos[id].xy));
+  const delZona = new Set((construirLugares(g, base, plazas, []).plazas.get(zona) ?? []).map((d) => d.nombre));
+  let mejor: { punto: [number, number]; nombre: string; d: number } | null = null;
+  for (const pl of plazas) {
+    if (!delZona.has(pl.n)) continue;
+    const d = distancia(aMetros(g.origen, pl.c), centro);
+    if (mejor === null || d < mejor.d) mejor = { punto: [pl.c[0], pl.c[1]], nombre: pl.n, d };
+  }
+  if (mejor !== null) return { punto: mejor.punto, nombre: mejor.nombre };
+  let central = nodos[0];
+  let dc = Infinity;
+  for (const id of nodos) {
+    const d = distancia(g.nodos[id].xy, centro);
+    if (d < dc) {
+      dc = d;
+      central = id;
+    }
+  }
+  return { punto: aLonLat(g.origen, g.nodos[central].xy), nombre: zona };
+}
+
+function resolverFoco(
+  g: Grafo,
+  plazas: { n: string; c: [number, number] }[],
+  foco: NonNullable<ContextoCalle["foco"]>,
+): FocoResuelto {
+  const pf = puntoFoco(g, plazas, foco.zona);
+  const xy = aMetros(g.origen, foco.punto ?? pf.punto);
+  const base = baseDe(g);
+  const nodo = nodoMasCercano(g, aLonLat(g.origen, xy), (n) => base.principal.has(n.id));
+  return { zona: foco.zona, titulo: foco.titulo, perfiles: new Set(foco.perfiles), xy, nodo, nombre: pf.nombre };
+}
+
+/** Quién acude al foco: quien tiene un perfil del foco en su consell, y hasta FOCO_VECINOS_EXTRA de consells vecinos. */
+function elegirCorrillo(items: { id: string; zona: string; perfil: string }[], foco: FocoResuelto, m: Mundo): Set<string> {
+  const elegidos = new Set<string>();
+  for (const it of items) if (it.zona === foco.zona && foco.perfiles.has(it.perfil)) elegidos.add(it.id);
+  const vecinas = new Set(m.contexto?.vecindad[foco.zona] ?? []);
+  const extra = barajar(items.filter((it) => vecinas.has(it.zona) && foco.perfiles.has(it.perfil)), m);
+  for (const it of extra.slice(0, FOCO_VECINOS_EXTRA)) elegidos.add(it.id);
+  return elegidos;
+}
+
+/** Cuánto se queda la persona en el sitio (1 = lo normal): ruido y actividad de noche, y la reacción del foco. */
+function factorEstancia(a: Agente, m: Mundo, lugar: "calle" | "plaza" | "parque"): number {
+  const zona = a.zona ?? "";
+  let f = 1;
+  if (lugar === "calle") {
+    if (esNoche(m) && PERFILES_RUIDO_NOCHE.has(a.perfil ?? "") && indicador(m, zona, "ruido") > RUIDO_NOCHE_MAX) f *= 0.5;
+  } else if (indicador(m, zona, "actividad") > ACTIVIDAD_ALTA && indicador(m, zona, "convivencia") > CONVIVENCIA_ALTA) {
+    f *= 1.4;
+  }
+  if (a.grupo === "mixto") f *= 1.5;
+  const rx = intensidadReaccion(m);
+  if (rx !== null && rx.r.zona === zona) {
+    const efecto = rx.r.efectos[a.perfil ?? ""] ?? 0;
+    const enCorrillo = a.grupo === "corrillo" || a.grupo === "mixto";
+    if (rx.r.tipo === "sancion" && enCorrillo && efecto >= 0) f *= mezcla(0.5, rx.f);
+    else if (rx.r.tipo === "infraestructura" && lugar !== "calle") f *= mezcla(1.5, rx.f);
+    else if ((rx.r.tipo === "comunicacion" || rx.r.tipo === "mixta") && a.grupo === "corrillo") f *= mezcla(1.2, rx.f);
+  }
+  return f;
+}
+
+// ---------- Cambios de contexto: situación, reacciones y desplazamientos ----------
+
+/** Personas que van por su cuenta (no siguen a un líder y no van en coche). */
+function personasLibres(m: Mundo, pred: (a: Agente) => boolean): Agente[] {
+  return m.agentes.filter((a) => a.tipo === "persona" && a.lider === undefined && !a.enCoche && pred(a));
+}
+
+/** Nombre de un consell para el texto: el del contexto, si no el de su plaza, si no su id. */
+function nombreZona(c: Ctx, zona: string): string {
+  return c.m.contexto?.nombres?.[zona] ?? c.lug.plazas.get(zona)?.[0]?.nombre ?? zona;
+}
+
+/** Consell vecino con más convivencia (el más tranquilo) y con red de calles. */
+function vecinaMasTranquila(c: Ctx, zona: string): string | undefined {
+  let mejor: string | undefined;
+  let mejorValor = -Infinity;
+  for (const z of c.m.contexto?.vecindad[zona] ?? []) {
+    if (!c.base.nodosPorZona.has(z)) continue;
+    const valor = indicador(c.m, z, "convivencia");
+    if (valor > mejorValor) {
+      mejorValor = valor;
+      mejor = z;
+    }
+  }
+  return mejor;
+}
+
+function efectoDe(r: NonNullable<ContextoCalle["reaccion"]>, a: Agente): number {
+  return r.efectos[a.perfil ?? ""] ?? 0;
+}
+
+/** Aplica la decisión tomada en el foco: quién se dispersa, quién se une, quién usa la mejora o evita la plaza. */
+function aplicarReaccion(c: Ctx, r: NonNullable<ContextoCalle["reaccion"]>, foco: FocoResuelto | undefined): void {
+  if (foco === undefined) return;
+  const { m } = c;
+  const corrillo = personasLibres(m, (a) => a.grupo === "corrillo" || a.grupo === "mixto");
+  const enZona = personasLibres(m, (a) => a.zona === r.zona && !esGrupoFoco(a));
+  switch (r.tipo) {
+    case "sancion": {
+      // Quien tiene efecto negativo se dispersa, algo más rápido, hacia la vecina más tranquila.
+      const destino = vecinaMasTranquila(c, r.zona);
+      if (destino === undefined) return;
+      for (const a of corrillo) {
+        if (efectoDe(r, a) >= 0) continue;
+        a.grupo = undefined;
+        a.velocidadBase *= 1.2;
+        redirigir(a, c, { zona: destino, categoria: "plaza", motivo: `Se van a ${nombreZona(c, destino)} tras la sanción` });
+      }
+      return;
+    }
+    case "mediacion":
+    case "participacion":
+    case "educacion": {
+      // El corrillo se vuelve mixto y se le unen de 2 a 4 vecinos de otros perfiles de la zona.
+      for (const a of corrillo) {
+        a.grupo = "mixto";
+        a.motivo = "Hablando en la mediación";
+      }
+      const perfilesCorrillo = new Set(corrillo.map((a) => a.perfil));
+      const otros = barajar(
+        enZona.filter((a) => !perfilesCorrillo.has(a.perfil)),
+        m,
+      );
+      for (const a of otros.slice(0, 2 + indiceAzar(m, 3))) {
+        a.grupo = "mixto";
+        redirigir(a, c, { alFoco: true });
+      }
+      return;
+    }
+    case "infraestructura": {
+      // La gente de la zona usa el espacio: unos cuantos van a estrenar la mejora.
+      for (const a of barajar(enZona, m).slice(0, 3)) {
+        a.grupo = "uso";
+        redirigir(a, c, { alFoco: true });
+      }
+      return;
+    }
+    case "no_intervenir": {
+      // Quien tiene efecto negativo y iba a menos de 150 m del foco elige otro destino.
+      for (const a of enZona) {
+        if (efectoDe(r, a) >= 0 || a.ruta.length === 0) continue;
+        const fin = a.ruta[a.ruta.length - 1];
+        if (distancia(fin, foco.xy) > RADIO_NO_INTERVENIR) continue;
+        redirigir(a, c, { lejosDe: foco.xy, motivo: "Evitan la plaza" });
+      }
+      return;
+    }
+    case "comunicacion":
+    case "mixta": {
+      // Efecto suave: una persona de otro perfil se une al corrillo.
+      const otra = barajar(
+        enZona.filter((a) => !foco.perfiles.has(a.perfil ?? "")),
+        m,
+      )[0];
+      if (otra !== undefined) {
+        otra.grupo = "mixto";
+        redirigir(otra, c, { alFoco: true });
+      }
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+/** Desplazamiento reciente: 2 o 3 jóvenes del consell de origen pasan la franja en una plaza del de destino. */
+function aplicarDesplazamiento(c: Ctx, d: { desde: string; a: string }): void {
+  const jovenes = personasLibres(c.m, (a) => a.zona === d.desde && PERFILES_JOVENES.has(a.perfil ?? "") && !esGrupoFoco(a));
+  for (const a of barajar(jovenes, c.m).slice(0, 2 + indiceAzar(c.m, 2))) {
+    redirigir(a, c, { zona: d.a, categoria: "plaza", motivo: `Ahora quedan en ${nombreZona(c, d.a)}` });
+  }
+}
+
+/**
+ * Cambia el contexto de la calle SIN teletransportar a nadie. Quien deja la situación vuelve a su rutina y
+ * quien acude al foco va hacia él, pero todos caminan desde donde están hasta el nodo más cercano: la
+ * posición no salta. Luego aplica la reacción y los desplazamientos. Usa el Mundo que devolvió crearMundo
+ * y las mismas plazas y parques con que se creó.
+ */
+export function actualizarContexto(
+  m: Mundo,
+  g: Grafo,
+  ctx: ContextoCalle,
+  plazas: { n: string; c: [number, number] }[],
+  parques: { n?: string; c: [number, number][] }[],
+): Mundo {
+  const base = baseDe(g);
+  lugaresPorMundo.set(m, construirLugares(g, base, plazas, parques));
+  m.contexto = ctx;
+  const foco = ctx.foco !== undefined ? resolverFoco(g, plazas, ctx.foco) : undefined;
+  if (foco !== undefined) focoPorMundo.set(m, foco);
+  else focoPorMundo.delete(m);
+  const c: Ctx = {
+    m,
+    g,
+    base,
+    lug: lugaresPorMundo.get(m) ?? LUGARES_VACIOS,
+    porId: new Map<string, Agente>(m.agentes.map((a): [string, Agente] => [a.id, a])),
+  };
+
+  const personas = personasLibres(m, () => true);
+  const nuevos =
+    foco !== undefined
+      ? elegirCorrillo(personas.map((p) => ({ id: p.id, zona: p.zona ?? "", perfil: p.perfil ?? "" })), foco, m)
+      : new Set<string>();
+  for (const p of personas) {
+    if (!esGrupoFoco(p) || nuevos.has(p.id)) continue;
+    p.grupo = undefined;
+    redirigir(p, c, {});
+  }
+  if (foco !== undefined) {
+    for (const p of personas) {
+      if (!nuevos.has(p.id)) continue;
+      if (p.grupo !== "mixto") p.grupo = "corrillo";
+      if (p.nodoFinal !== foco.nodo) redirigir(p, c, { alFoco: true });
+    }
+  }
+  if (ctx.reaccion !== undefined) aplicarReaccion(c, ctx.reaccion, foco);
+  for (const d of ctx.desplazamientos ?? []) aplicarDesplazamiento(c, d);
+  return m;
+}
+
+// ---------- Resumen de la calle ----------
+
+export type TipoFrase = "reune" | "dispersa" | "evita" | "usa" | "tranquilo";
+export type FraseCalle = { texto: string; zona: string; tipo: TipoFrase };
+
+/** Une nombres en castellano: «A, B y C». */
+function unirNombres(xs: string[]): string {
+  if (xs.length <= 1) return xs[0] ?? "";
+  return `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`;
+}
+
+/** Sustantivo del grupo en plural («jóvenes»), o «personas» si mezcla perfiles. */
+function nombreGrupo(grupo: Agente[]): string {
+  const perfiles = new Set(grupo.map((a) => a.perfil ?? ""));
+  if (perfiles.size !== 1) return "personas";
+  return PLURAL_PERFIL[grupo[0].perfil ?? ""] ?? "personas";
+}
+
+/**
+ * Lo que pasa en la calle, en frases concretas (hasta 6): corrillos, dispersiones, evitación de zonas y uso de
+ * la mejora. Con pocos vecinos se dicen sus nombres (primer nombre); con más, cuántos y de qué perfil.
+ */
+export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
+  const foco = focoPorMundo.get(m);
+  const lugar = foco?.nombre ?? "la calle";
+  const personas = m.agentes.filter((a) => a.tipo === "persona" && !a.enCoche);
+  const salida: FraseCalle[] = [];
+
+  const primerNombre = (a: Agente): string | undefined => m.nombres?.[a.id]?.split(" ")[0];
+  const sujeto = (grupo: Agente[]): string => {
+    const nombres = grupo.map(primerNombre).filter((x): x is string => x !== undefined);
+    const n = grupo.length;
+    if (nombres.length === n) return n <= 2 ? unirNombres(nombres) : `${nombres[0]} y ${n - 1} más`;
+    return `${n} ${nombreGrupo(grupo)}`;
+  };
+
+  // Corrillo del foco (o mezcla tras una mediación).
+  const corrillo = personas.filter((a) => a.grupo === "corrillo" || a.grupo === "mixto");
+  if (foco !== undefined && corrillo.length > 0) {
+    const mixtos = corrillo.filter((a) => a.grupo === "mixto");
+    if (mixtos.length > 0) {
+      const perfiles = [...new Set(mixtos.map((a) => PLURAL_PERFIL[a.perfil ?? ""] ?? "personas"))].slice(0, 3);
+      salida.push({ texto: `Grupo mixto en ${lugar}: ${unirNombres(perfiles)} hablan con la mediadora`, zona: foco.zona, tipo: "reune" });
+    } else {
+      const verbo = corrillo.length === 1 ? "se junta" : "se juntan";
+      salida.push({ texto: `${sujeto(corrillo)} ${verbo} en ${lugar} (${foco.titulo})`, zona: foco.zona, tipo: "reune" });
+    }
+  }
+
+  // Dispersiones tras una sanción: agrupadas por destino (el motivo lo dice: «Se van a X tras la sanción»).
+  const porDestino = new Map<string, Agente[]>();
+  for (const a of personas) {
+    if (a.motivo === undefined || !a.motivo.startsWith("Se van a ")) continue;
+    añadirA(porDestino, a.motivo.slice("Se van a ".length).replace(" tras la sanción", ""), a);
+  }
+  for (const [destino, grupo] of porDestino) {
+    salida.push({ texto: `Tras la sanción, ${sujeto(grupo)} se van a ${destino}`, zona: ctx.reaccion?.zona ?? "", tipo: "dispersa" });
+  }
+
+  // Evitación de zonas de noche, y evitar la plaza del foco.
+  const porEvitacion = new Map<string, Agente[]>();
+  for (const a of personas) {
+    if (a.motivo === "Evitan la plaza") añadirA(porEvitacion, "plaza", a);
+    else if (a.motivo?.startsWith("Evita ") === true) añadirA(porEvitacion, `zona:${a.zona ?? ""}`, a);
+  }
+  for (const [clave, grupo] of porEvitacion) {
+    if (clave === "plaza") {
+      salida.push({ texto: `${sujeto(grupo)} evitan ${lugar}`, zona: foco?.zona ?? "", tipo: "evita" });
+      continue;
+    }
+    const zona = clave.slice("zona:".length);
+    const seguridad = Math.round(ctx.zonas[zona]?.seguridad_noche ?? 50);
+    const nombre = ctx.nombres?.[zona] ?? zona;
+    salida.push({ texto: `${sujeto(grupo)} evitan ${nombre} de noche: seguridad ${seguridad}`, zona, tipo: "evita" });
+  }
+
+  // Uso de la mejora.
+  const usan = personas.filter((a) => a.grupo === "uso");
+  if (usan.length > 0) salida.push({ texto: `${sujeto(usan)} estrenan la mejora en ${lugar}`, zona: foco?.zona ?? "", tipo: "usa" });
+
+  if (salida.length === 0) {
+    salida.push({ texto: `Calma en la calle: ${personas.length} personas andan sin novedades`, zona: "", tipo: "tranquilo" });
+  }
+  return salida.slice(0, 6);
+}
 
 // ---------- Movimiento ----------
 
@@ -948,7 +1563,8 @@ function nuevoObjetivoPaseo(a: Agente, m: Mundo): void {
   const r = L.radio * Math.sqrt(azar(m));
   const th = azar(m) * 2 * Math.PI;
   L.objetivo = [L.centro[0] + r * Math.cos(th), L.centro[1] + r * Math.sin(th)];
-  L.vel = uniforme(m, VEL_PASEO[0], VEL_PASEO[1]);
+  const [vlo, vhi] = L.corrillo ? FOCO_VEL : VEL_PASEO;
+  L.vel = uniforme(m, vlo, vhi);
   a.estado = "paseando";
 }
 
@@ -994,39 +1610,91 @@ function salirDelPaseo(a: Agente, ctx: Ctx): void {
   }
 }
 
-/** Persona llega a una plaza o parque: pasea alrededor del punto de llegada durante su estancia. */
+/**
+ * Persona llega a su destino. Si es el foco y forma corrillo, se queda allí muy despacio. Si es una plaza o
+ * un parque, pasea alrededor del punto de llegada durante su estancia. Si no, para un rato en la calle.
+ */
 function llegadaPersona(a: Agente, ctx: Ctx): void {
-  const cat: Categoria = categoriaDe(a, ctx.lug);
+  const { m } = ctx;
   a.paradaBreve = false;
+  const foco = focoPorMundo.get(m);
+  const enFoco = foco !== undefined && a.nodoFinal === foco.nodo;
+  if (foco !== undefined && enFoco && (a.grupo === "corrillo" || a.grupo === "mixto")) {
+    iniciarPaseo(a, ctx, foco.xy, FOCO_RADIO, FOCO_PERMANENCIA, "corrillo");
+    return;
+  }
+  if (enFoco && a.grupo === "uso") a.grupo = undefined; // una visita para estrenar la mejora
+  const cat: Categoria = enFoco ? "plaza" : categoriaDe(a, ctx.lug);
   if (cat === "calle") {
     a.estado = "parado";
     a.velocidad = 0;
-    a.espera = uniforme(ctx.m, ESPERA_CALLE[0], ESPERA_CALLE[1]);
+    a.espera = uniforme(m, ESPERA_CALLE[0], ESPERA_CALLE[1]) * factorEstancia(a, m, "calle");
     return;
   }
   const lugar = cat === "plaza" ? "plaza" : "parque";
   const fin = a.ruta[a.ruta.length - 1];
-  const centro: XY = [fin[0], fin[1]];
-  a.libre = {
-    modo: "paseo",
-    centro,
-    pos: [centro[0], centro[1]],
-    objetivo: [centro[0], centro[1]],
-    vel: VEL_PASEO[0],
-    radio: uniforme(ctx.m, RADIO_PASEO[lugar][0], RADIO_PASEO[lugar][1]),
-    regresa: false,
-    nodo: a.nodoFinal,
-  };
-  a.permanencia = uniforme(ctx.m, PERMANENCIA[lugar][0], PERMANENCIA[lugar][1]);
-  a.espera = 0;
-  a.velocidad = 0;
-  nuevoObjetivoPaseo(a, ctx.m);
+  iniciarPaseo(a, ctx, [fin[0], fin[1]], RADIO_PASEO[lugar], PERMANENCIA[lugar], lugar);
 }
 
-/** Llegada del paseo o del reparto a su objetivo. */
+/**
+ * Empieza un paseo alrededor de `centro`. Una plaza o parque empieza en el nodo de llegada. El corrillo
+ * camina desde el nodo hasta el foco y se queda allí (`lugar` "corrillo").
+ */
+function iniciarPaseo(
+  a: Agente,
+  ctx: Ctx,
+  centro: XY,
+  radio: [number, number],
+  permanencia: [number, number],
+  lugar: "plaza" | "parque" | "corrillo",
+): void {
+  const { m } = ctx;
+  const fin = a.ruta[a.ruta.length - 1];
+  const corrillo = lugar === "corrillo";
+  a.libre = {
+    modo: "paseo",
+    centro: [centro[0], centro[1]],
+    pos: [fin[0], fin[1]],
+    objetivo: [centro[0], centro[1]],
+    vel: VEL_PASEO[1],
+    radio: uniforme(m, radio[0], radio[1]),
+    regresa: false,
+    nodo: a.nodoFinal,
+    corrillo,
+  };
+  a.permanencia = uniforme(m, permanencia[0], permanencia[1]) * factorEstancia(a, m, corrillo ? "plaza" : lugar);
+  a.espera = 0;
+  a.velocidad = 0;
+  if (corrillo) a.estado = "paseando";
+  else nuevoObjetivoPaseo(a, m);
+}
+
+/** Al llegar al nodo, quien fue reencaminado toma la ruta nueva (sin haber saltado de sitio). */
+function aplicarPendiente(a: Agente, p: RutaPendiente | undefined): void {
+  a.libre = undefined;
+  a.estado = "andando";
+  a.velocidad = 0;
+  a.cruzando = false;
+  a.paradaBreve = false;
+  if (p === undefined) return;
+  a.ruta = p.ruta;
+  a.tipos = p.tipos;
+  a.nodoFinal = p.nodoFinal;
+  a.destino = p.destino;
+  a.motivo = p.motivo;
+  a.tramo = 0;
+  a.enTramo = 0;
+  ajustarLateral(a);
+}
+
+/** Llegada del paseo, del reparto o del tránsito a su objetivo. */
 function llegadaLibre(a: Agente, ctx: Ctx): void {
   const L = a.libre;
   if (!L) return;
+  if (L.modo === "transito") {
+    aplicarPendiente(a, L.pendiente);
+    return;
+  }
   if (L.regresa) {
     if (L.modo === "reparto") subirAlCoche(a, ctx);
     else salirDelPaseo(a, ctx);
@@ -1043,7 +1711,8 @@ function llegadaLibre(a: Agente, ctx: Ctx): void {
   }
   a.estado = "parado";
   a.velocidad = 0;
-  a.espera = uniforme(ctx.m, ESPERA_PAUSA_PASEO[0], ESPERA_PAUSA_PASEO[1]);
+  const pausa = L.corrillo ? FOCO_PAUSA : ESPERA_PAUSA_PASEO;
+  a.espera = uniforme(ctx.m, pausa[0], pausa[1]);
 }
 
 /** Persona que pasea o reparte a pie (su estado tiene `libre`). */
@@ -1138,7 +1807,9 @@ function avanzarPersona(a: Agente, ctx: Ctx, h: number): void {
     return;
   }
 
-  if (azar(ctx.m) < PROB_MICRO_PARADA * h) {
+  // Con limpieza baja en la zona, la gente para menos (escaparates, saludos).
+  const menosParadas = indicador(ctx.m, a.zona, "limpieza") < LIMPIEZA_MIN ? 0.4 : 1;
+  if (azar(ctx.m) < PROB_MICRO_PARADA * h * menosParadas) {
     // Mira un escaparate o saluda a alguien.
     a.estado = "parado";
     a.paradaBreve = true;

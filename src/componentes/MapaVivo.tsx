@@ -12,12 +12,13 @@ import type { Feature, FeatureCollection, Geometry } from "geojson";
 import consellsJson from "../../docs/datos/mapa/consells.json";
 import segreJson from "../../docs/datos/mapa/segre.json";
 import callesJson from "../../docs/datos/mapa/calles.json";
-import { DATOS, type Franja } from "@/motor";
+import { DATOS, buscarSituacion, type Estado, type Franja } from "@/motor";
 import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo } from "@/lib/red-calles";
-import { ANCHO_CALLE, crearMundo, pasoMundo, posicionAgente, type Mundo } from "@/lib/peatones";
+import { ANCHO_CALLE, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
+import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
 
 // ---------- Datos y proyección (una sola vez) ----------
@@ -52,6 +53,8 @@ const SEGRE_XY = ((segreJson as unknown as FeatureCollection).features ?? []).fl
   return g.type === "LineString" ? [(g.coordinates as Punto[]).map(proyectar)] : (g.coordinates as Punto[][]).map((l) => l.map(proyectar));
 });
 const RUTA_CANVAS = geoPath(PROY);
+const VECINDAD = (vecindadJson as unknown as { vecindad: Record<string, string[]> }).vecindad;
+const CENTROIDES = (vecindadJson as unknown as { centroides: Record<string, [number, number]> }).centroides;
 const CONSELLS_XY = CONSELLS.features.map((f) => ({
   zona: f.properties.zona,
   consell: f.properties.consell,
@@ -85,13 +88,13 @@ function colorIndicador(q: number, alfa: number) {
 }
 
 type Encima =
-  | { tipo: "vecino"; id: string; x: number; y: number }
+  | { tipo: "vecino"; id: string; motivo?: string; x: number; y: number }
   | { tipo: "coche"; id: string; conductor: string; aparcado: boolean; x: number; y: number }
   | { tipo: "consell"; zona: string; x: number; y: number }
   | null;
 
 export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
-  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino } = usePartida();
+  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino, resultado } = usePartida();
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const transformacion = useRef<ZoomTransform>(zoomIdentity);
@@ -106,6 +109,39 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
   const [reloj, setReloj] = useState(0);
   const [cuantos, setCuantos] = useState(0);
+  const [resumen, setResumen] = useState<ReturnType<typeof resumenCalle>>([]);
+  const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
+
+  // Contexto de la calle: indicadores, situación abierta (foco), reacción a la última decisión y desplazamientos.
+  const contexto = useMemo<ContextoCalle>(() => {
+    const sit = buscarSituacion(DATOS, estado.situacion?.id);
+    const ctx: ContextoCalle = {
+      zonas: estado.zonas,
+      vecindad: VECINDAD,
+      desplazamientos: ((estado as Estado & { desplazamientos?: { turno: number; desde: string; a: string }[] }).desplazamientos ?? [])
+        .filter((d) => estado.turno - d.turno <= 6) // las flechas se ven 6 semanas
+        .map((d) => ({ desde: d.desde, a: d.a })),
+    };
+    if (sit && estado.situacion) ctx.foco = { zona: estado.situacion.zona, titulo: sit.titulo, perfiles: sit.perfiles };
+    if (resultado) {
+      const sr = buscarSituacion(DATOS, resultado.situacionId);
+      const op = sr?.opciones.find((o) => o.id === resultado.opcionId);
+      if (op) {
+        // «desde» se fija en el efecto (no se pueden leer refs durante el render).
+        ctx.reaccion = { zona: resultado.zona, tipo: op.tipo ?? "mixta", efectos: op.efectos, desde: 0 };
+        ctx.foco = { zona: resultado.zona, titulo: sr!.titulo, perfiles: sr!.perfiles };
+      }
+    }
+    return ctx;
+  }, [estado, resultado]);
+  const claveReaccion = resultado ? `${resultado.situacionId}-${resultado.opcionId}-${estado.turno}` : "";
+  /** Pone en la reacción el reloj del mundo en el momento de decidir (solo dentro de efectos). */
+  const conDesde = (ctx: ContextoCalle): ContextoCalle => {
+    if (!ctx.reaccion) return ctx;
+    if (reaccionDesde.current?.clave !== claveReaccion) reaccionDesde.current = { clave: claveReaccion, reloj: mundo.current?.reloj ?? 0 };
+    return { ...ctx, reaccion: { ...ctx.reaccion, desde: reaccionDesde.current.reloj } };
+  };
+  const foco = useMemo(() => (contexto.foco ? puntoFoco(GRAFO, CALLES.plazas, contexto.foco.zona) : null), [contexto.foco]);
 
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
 
@@ -113,10 +149,21 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   useEffect(() => {
     mundo.current = crearMundo({
       grafo: GRAFO, vecinos: DATOS.vecinos, animos, franja, semilla: estado.turno * 7 + 3,
-      plazas: CALLES.plazas, parques: CALLES.parques, coches: 14,
+      plazas: CALLES.plazas, parques: CALLES.parques, coches: 14, contexto: conDesde(contexto),
     });
     setCuantos(mundo.current.agentes.filter((a) => a.tipo === "persona").length);
-  }, [franja, animos, estado.turno]);
+  }, [franja, animos, estado.turno]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Al decidir o cambiar la situación, la gente cambia de plan desde donde está (sin teletransportarse).
+  useEffect(() => {
+    if (mundo.current) mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+  }, [contexto]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Resumen de lo que pasa en la calle, cada 2 s.
+  useEffect(() => {
+    const id = setInterval(() => { if (mundo.current) setResumen(resumenCalle(mundo.current, contexto)); }, 2000);
+    return () => clearInterval(id);
+  }, [contexto]);
 
   // Zoom y arrastre.
   useEffect(() => {
@@ -310,6 +357,45 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
         ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
       }
+      // Flechas de desplazamiento: el problema se ha ido de un consell a otro.
+      for (const d of contexto.desplazamientos ?? []) {
+        const a0 = CENTROIDES[d.desde], b0 = CENTROIDES[d.a];
+        if (!a0 || !b0) continue;
+        const [ax, ay] = proyectar(a0), [bx, by] = proyectar(b0);
+        const mx = (ax + bx) / 2 - (by - ay) * 0.2, my = (ay + by) / 2 + (bx - ax) * 0.2;
+        ctx.strokeStyle = "rgba(200,40,40,.85)";
+        ctx.lineWidth = 3 * px;
+        ctx.setLineDash([8 * px, 6 * px]);
+        ctx.lineDashOffset = -ahora / 40 * px;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
+        ctx.setLineDash([]);
+        const ang = Math.atan2(by - my, bx - mx);
+        ctx.fillStyle = "rgba(200,40,40,.9)";
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx - 12 * px * Math.cos(ang - 0.45), by - 12 * px * Math.sin(ang - 0.45));
+        ctx.lineTo(bx - 12 * px * Math.cos(ang + 0.45), by - 12 * px * Math.sin(ang + 0.45));
+        ctx.fill();
+      }
+      // Foco de la situación: donde se junta la gente.
+      if (foco) {
+        const [fx, fy] = proyectar(foco.punto);
+        const r0 = 14 * px * (1 + 0.3 * Math.sin(ahora / 300));
+        ctx.fillStyle = contexto.reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
+        ctx.strokeStyle = contexto.reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
+        ctx.lineWidth = 2 * px;
+        ctx.beginPath(); ctx.arc(fx, fy, Math.max(r0, 18 / METROS_POR_UNIDAD), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (k > 1.5 && contexto.foco) {
+          ctx.font = `700 ${11 * px}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3 * px;
+          ctx.strokeStyle = noche ? "#1d2333" : "#fffdf8";
+          const texto = `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}`;
+          ctx.strokeText(texto, fx, fy - 22 * px);
+          ctx.fillStyle = contexto.reaccion ? "#2f6b20" : "#a52a22";
+          ctx.fillText(texto, fx, fy - 22 * px);
+        }
+      }
       // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? [];
       if (verCoches) {
@@ -390,7 +476,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     };
     id = requestAnimationFrame(dibujar);
     return () => cancelAnimationFrame(id);
-  }, [estado, zona, capa, franja, verGente, verCoches, velocidad]);
+  }, [estado, zona, capa, franja, verGente, verCoches, velocidad, contexto, foco]);
 
   // Qué hay bajo el puntero (en coordenadas base).
   const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
@@ -405,7 +491,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         const pos = posicionAgente(a, GRAFO);
         if (pos.enCoche) continue;
         const [x, y] = proyectar(pos.p);
-        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, x: mx, y: my };
+        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: mx, y: my };
       }
     }
     if (verCoches) {
@@ -441,6 +527,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const vecinoEncima = encima?.tipo === "vecino" ? DATOS.vecinos.find((v) => v.id === encima.id) : null;
   const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
+  const motivoEncima = encima?.tipo === "vecino" ? encima.motivo : undefined;
   const cocheEncima = encima?.tipo === "coche" ? encima : null;
   const conductorEncima = cocheEncima ? DATOS.vecinos.find((v) => v.id === cocheEncima.conductor) : null;
 
@@ -473,7 +560,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         {encima && (
           <div className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
             {vecinoEncima ? (
-              <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+              <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}
+                {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
             ) : cocheEncima && conductorEncima ? (
               <><strong>Coche de {conductorEncima.nombre}</strong><br />{cocheEncima.aparcado ? "Aparcado: ha seguido a pie" : "Conduciendo"}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
             ) : consellEncima ? (
@@ -494,6 +582,19 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <span className="text-suave">{cuantos} vecinos en la calle · cada coche lleva a un vecino</span>
         </div>
       </div>
+      {resumen.length > 0 && (
+        <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite">
+          <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>
+          <ul className="space-y-1 text-sm">
+            {resumen.map((r, i) => (
+              <li key={i} className="flex gap-2">
+                <span aria-hidden>{r.tipo === "reune" ? "👥" : r.tipo === "dispersa" ? "↗️" : r.tipo === "evita" ? "🚫" : r.tipo === "usa" ? "✨" : "🙂"}</span>
+                <button className="text-left hover:underline" onClick={() => elegirZona(r.zona)}>{r.texto}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="text-[11px] text-suave">
         Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) por las aceras, cruza y pasea por plazas y parques. Cada coche lleva a un vecino al volante. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
       </p>

@@ -2,7 +2,20 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { aLonLat, aMetros, crearGrafo, type CalleEntrada, type Grafo, type XY } from "./red-calles";
-import { ANCHO_CALLE, crearMundo, pasoMundo, posicionAgente, type Agente, type Franja, type Mundo, type VecinoMin } from "./peatones";
+import {
+  ANCHO_CALLE,
+  actualizarContexto,
+  crearMundo,
+  pasoMundo,
+  posicionAgente,
+  puntoFoco,
+  resumenCalle,
+  type Agente,
+  type ContextoCalle,
+  type Franja,
+  type Mundo,
+  type VecinoMin,
+} from "./peatones";
 
 // Grafo sintético cerca de Lleida. Todo se escribe en metros y se convierte a [lon, lat].
 const ORIGEN: [number, number] = [0.62, 41.61];
@@ -401,5 +414,333 @@ describe("peatones y coches", () => {
     const ms = performance.now() - inicio;
     console.info(`pasoMundo: 600 llamadas con ${m.agentes.length} agentes: ${ms.toFixed(0)} ms`);
     expect(ms).toBeLessThan(1500);
+  });
+});
+
+describe("contexto de calle", () => {
+  const VECINDAD = { Z01: ["Z02"], Z02: ["Z01"] };
+  const ZONAS: ContextoCalle["zonas"] = {
+    Z01: { convivencia: 30, seguridad_noche: 60, ruido: 40, limpieza: 60, actividad: 40 },
+    Z02: { convivencia: 80, seguridad_noche: 70, ruido: 30, limpieza: 70, actividad: 40 },
+  };
+  const FOCO = { zona: "Z01", titulo: "Botellón en la plaza", perfiles: ["P1"] };
+  const PUNTO_FOCO = aMetros(GRAFO.origen, en(300, 300)); // Plaça Vella, en Z01
+  const VECINOS_FOCO: VecinoMin[] = [
+    { ...vecino("J1", 20, "P1", "Z01"), nombre: "Aleix Puig" },
+    { ...vecino("J3", 30, "P1", "Z01"), nombre: "Rosa Ferrer" },
+    { ...vecino("J4", 40, "P1", "Z01"), nombre: "Pau Serra" },
+  ];
+  const enMetros = (a: Agente): [number, number] => aMetros(GRAFO.origen, posicionAgente(a, GRAFO).p);
+  const distanciaFoco = (a: Agente): number => {
+    const p = enMetros(a);
+    return Math.hypot(p[0] - PUNTO_FOCO[0], p[1] - PUNTO_FOCO[1]);
+  };
+  const crear = (opciones: { vecinos?: VecinoMin[]; franja?: Franja; semilla?: number; contexto?: ContextoCalle } = {}): Mundo =>
+    crearMundo({
+      grafo: GRAFO,
+      vecinos: opciones.vecinos ?? VECINOS_FOCO,
+      animos: {},
+      franja: opciones.franja ?? "tarde",
+      semilla: opciones.semilla ?? 9,
+      plazas: PLAZAS,
+      parques: PARQUES,
+      coches: 0,
+      contexto: opciones.contexto,
+    });
+
+  it("puntoFoco: la plaza de la zona más cercana a su centro", () => {
+    const z1 = puntoFoco(GRAFO, PLAZAS, "Z01");
+    expect(z1.nombre).toBe("Plaça Vella");
+    const xy = aMetros(GRAFO.origen, z1.punto);
+    const plazaVella = aMetros(GRAFO.origen, en(300, 300));
+    expect(Math.hypot(xy[0] - plazaVella[0], xy[1] - plazaVella[1])).toBeLessThan(1);
+    expect(puntoFoco(GRAFO, PLAZAS, "Z02").nombre).toBe("Plaça Nova");
+  });
+
+  it("el foco: quien acude forma un corrillo en la plaza y se queda a menos de 15 m del punto", () => {
+    const m = crear({ contexto: { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO } });
+    expect(m.agentes.filter((a) => a.grupo === "corrillo")).toHaveLength(3);
+    correr(m, 1500);
+    const enCorrillo = m.agentes.filter((a) => a.libre?.corrillo === true);
+    expect(enCorrillo.length).toBeGreaterThan(0);
+    for (const a of enCorrillo) {
+      expect(distanciaFoco(a)).toBeLessThan(15);
+      expect(a.motivo).toBe("Por la situación: Botellón en la plaza");
+    }
+  });
+
+  it("sanción: quien tiene efecto negativo se dispersa hacia la vecina más tranquila, sin teletransportarse", () => {
+    const m = crear({ contexto: { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO } });
+    correr(m, 1200);
+    const ids = m.agentes.filter((a) => a.grupo === "corrillo").map((a) => a.id);
+    expect(ids).toHaveLength(3);
+    const antes = new Map(m.agentes.map((a) => [a.id, enMetros(a)]));
+    actualizarContexto(
+      m,
+      GRAFO,
+      { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj } },
+      PLAZAS,
+      PARQUES,
+    );
+    for (const a of m.agentes) {
+      const p0 = antes.get(a.id)!;
+      const p1 = enMetros(a);
+      expect(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])).toBeLessThan(1);
+    }
+    for (const id of ids) {
+      const a = porId(m, id)!;
+      const pendiente = a.libre?.pendiente;
+      expect(pendiente).toBeDefined();
+      expect(GRAFO.nodos[pendiente!.nodoFinal].zona).toBe("Z02");
+      expect(pendiente!.motivo).toMatch(/^Se van a .+ tras la sanción$/);
+    }
+    correr(m, 300);
+    for (const id of ids) {
+      const a = porId(m, id)!;
+      expect(a.grupo).toBeUndefined();
+      expect(GRAFO.nodos[a.nodoFinal].zona).toBe("Z02");
+      expect(distanciaFoco(a)).toBeGreaterThan(40);
+    }
+  });
+
+  it("mediación: el corrillo se vuelve mixto y se le unen vecinos de otros perfiles", () => {
+    const vecinos = [...VECINOS_FOCO, { ...vecino("M1", 50, "P3", "Z01"), nombre: "Joan Mas" }, { ...vecino("A1", 80, "P5", "Z01"), nombre: "Lluïsa Cot" }];
+    const m = crear({ vecinos, contexto: { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO } });
+    actualizarContexto(
+      m,
+      GRAFO,
+      { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO, reaccion: { zona: "Z01", tipo: "mediacion", efectos: { P1: 1, P3: 1, P5: 1 }, desde: m.reloj } },
+      PLAZAS,
+      PARQUES,
+    );
+    const mixtos = m.agentes.filter((a) => a.grupo === "mixto");
+    expect(mixtos.length).toBeGreaterThanOrEqual(3);
+    expect(mixtos.some((a) => a.perfil !== "P1")).toBe(true);
+    for (const a of mixtos) expect(a.motivo).toBe("Hablando en la mediación");
+    correr(m, 700);
+    const otrosEnFoco = m.agentes.filter((a) => a.grupo === "mixto" && a.perfil !== "P1" && a.libre?.corrillo === true);
+    expect(otrosEnFoco.some((a) => distanciaFoco(a) < 15)).toBe(true);
+  });
+
+  it("de noche, un P5 no tiene destino en una zona con seguridad_noche 20", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { seguridad_noche: 20 },
+      Z02: { seguridad_noche: 70 },
+    };
+    const mayores = [vecino("A1", 80, "P5", "Z01"), vecino("A2", 82, "P5", "Z01"), vecino("A3", 85, "P5", "Z01")];
+    let comprobados = 0;
+    for (let s = 1; s <= 6; s++) {
+      const m = crear({ vecinos: mayores, franja: "noche", semilla: s, contexto: { zonas, vecindad: VECINDAD } });
+      correr(m, 600, (mundo) => {
+        for (const a of personas(mundo)) {
+          expect(GRAFO.nodos[a.nodoFinal].zona).not.toBe("Z01");
+          comprobados++;
+        }
+      });
+    }
+    expect(comprobados).toBeGreaterThan(0);
+  });
+
+  it("actualizarContexto no teletransporta a nadie: nadie se mueve al cambiar el contexto", () => {
+    const m = crearMundo({ grafo: GRAFO, vecinos: VECINOS, animos: {}, franja: "tarde", semilla: 4, plazas: PLAZAS, parques: PARQUES, coches: 4 });
+    correr(m, 120);
+    const antes = new Map(m.agentes.map((a) => [a.id, enMetros(a)]));
+    actualizarContexto(
+      m,
+      GRAFO,
+      {
+        zonas: ZONAS,
+        vecindad: VECINDAD,
+        foco: { zona: "Z01", titulo: "Botellón", perfiles: ["P1", "P3"] },
+        reaccion: { zona: "Z01", tipo: "no_intervenir", efectos: { P1: -1 }, desde: m.reloj },
+      },
+      PLAZAS,
+      PARQUES,
+    );
+    let redirigidos = 0;
+    for (const a of m.agentes) {
+      const p0 = antes.get(a.id)!;
+      const p1 = enMetros(a);
+      expect(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])).toBeLessThan(1);
+      if (a.libre?.modo === "transito") redirigidos++;
+    }
+    expect(redirigidos).toBeGreaterThan(0);
+  });
+
+  it("resumenCalle: hasta 6 frases en castellano, con nombres cuando son pocos", () => {
+    const contexto: ContextoCalle = { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO };
+    const m = crear({ contexto });
+    correr(m, 1000);
+    const frases = resumenCalle(m, contexto);
+    expect(frases.length).toBeGreaterThan(0);
+    expect(frases.length).toBeLessThanOrEqual(6);
+    for (const f of frases) expect(f.texto.length).toBeGreaterThan(0);
+    const reune = frases.find((f) => f.tipo === "reune");
+    expect(reune?.texto).toMatch(/Aleix|Rosa|Pau/);
+    expect(reune?.texto).toContain("Botellón en la plaza");
+  });
+
+  it("es determinista con contexto", () => {
+    const contexto: ContextoCalle = { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO };
+    const a = correr(crear({ contexto }), 300);
+    const b = correr(crear({ contexto }), 300);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+
+  it("rendimiento con contexto completo y red real: 600 pasos de 1 s en < 1500 ms", () => {
+    const datos = fileURLToPath(new URL("../../docs/datos/", import.meta.url));
+    const mapa = JSON.parse(readFileSync(`${datos}mapa/calles.json`, "utf8")) as {
+      calles: CalleEntrada[];
+      plazas: { n: string; c: [number, number] }[];
+      parques: { n?: string; c: [number, number][] }[];
+    };
+    const vecinos = JSON.parse(readFileSync(`${datos}vecinos.json`, "utf8")) as { vecinos: (VecinoMin & { animo: number })[] };
+    const vecindad = JSON.parse(readFileSync(`${datos}mapa/vecindad.json`, "utf8")) as { vecindad: Record<string, string[]> };
+    const zonas: ContextoCalle["zonas"] = {};
+    Object.keys(vecindad.vecindad).forEach((z, i) => {
+      zonas[z] = {
+        convivencia: 30 + ((i * 37) % 60),
+        seguridad_noche: 20 + ((i * 23) % 70),
+        ruido: 20 + ((i * 17) % 70),
+        limpieza: 20 + ((i * 29) % 70),
+        actividad: 30 + ((i * 31) % 60),
+      };
+    });
+    const contexto: ContextoCalle = {
+      zonas,
+      vecindad: vecindad.vecindad,
+      foco: { zona: "Z03", titulo: "Botellón en la plaza", perfiles: ["P2", "P13"] },
+      reaccion: { zona: "Z03", tipo: "sancion", efectos: { P2: -2, P13: 1 }, desde: 0 },
+      desplazamientos: [{ desde: "Z03", a: "Z12" }],
+    };
+    const grafo = crearGrafo(mapa.calles);
+    const animos = Object.fromEntries(vecinos.vecinos.map((v) => [v.id, v.animo]));
+    const m = crearMundo({
+      grafo,
+      vecinos: vecinos.vecinos,
+      animos,
+      franja: "tarde",
+      semilla: 2026,
+      plazas: mapa.plazas,
+      parques: mapa.parques,
+      coches: 12,
+      contexto,
+    });
+    actualizarContexto(m, grafo, contexto, mapa.plazas, mapa.parques);
+    const inicio = performance.now();
+    for (let i = 0; i < 600; i++) pasoMundo(m, grafo, 1);
+    const ms = performance.now() - inicio;
+    console.info(`pasoMundo con contexto: 600 llamadas con ${m.agentes.length} agentes: ${ms.toFixed(0)} ms`);
+    expect(ms).toBeLessThan(1500);
+  });
+});
+
+/** Cuadrícula de 9 × 9 líneas (150 m). Z01 son las columnas 0-2, Z02 las 3-5 y Z03 las 6-8. */
+function redTresZonas(): CalleEntrada[] {
+  const S = 150;
+  const N = 9;
+  const tramos: [number, number, string][] = [
+    [0, 2, "Z01"],
+    [2, 5, "Z02"],
+    [5, 8, "Z03"],
+  ];
+  const calles: CalleEntrada[] = [];
+  for (let j = 0; j < N; j++) {
+    for (const [desde, hasta, z] of tramos) {
+      const c: [number, number][] = [];
+      for (let k = desde; k <= hasta; k++) c.push(en(k * S, j * S));
+      calles.push({ t: "primary", z, c });
+    }
+  }
+  for (let i = 0; i < N; i++) {
+    const c: [number, number][] = [];
+    for (let k = 0; k < N; k++) c.push(en(i * S, k * S));
+    const z = i <= 2 ? "Z01" : i <= 5 ? "Z02" : "Z03";
+    calles.push({ t: i % 4 === 0 ? "secondary" : "residential", z, c });
+  }
+  return calles;
+}
+
+describe("contexto de calle con tres zonas", () => {
+  const G3 = crearGrafo(redTresZonas());
+  const PLAZAS3 = [
+    { n: "Plaça Vella", c: en(300, 300) }, // Z01
+    { n: "Plaça Nova", c: en(1050, 450) }, // Z03
+  ];
+  const VECINDAD3 = { Z01: ["Z02", "Z03"], Z02: ["Z01", "Z03"], Z03: ["Z01", "Z02"] };
+  const FOCO3 = { zona: "Z01", titulo: "Botellón en la plaza", perfiles: ["P1"] };
+  const VECINOS3: VecinoMin[] = [
+    { ...vecino("J1", 20, "P1", "Z01"), nombre: "Aleix Puig" },
+    { ...vecino("J3", 30, "P1", "Z01"), nombre: "Rosa Ferrer" },
+    { ...vecino("J4", 40, "P1", "Z01"), nombre: "Pau Serra" },
+  ];
+  const correr3 = (m: Mundo, segundos: number): Mundo => {
+    for (let t = 0; t < segundos; t++) pasoMundo(m, G3, 1);
+    return m;
+  };
+  const crear3 = (vecinos: VecinoMin[], contexto: ContextoCalle, franja: Franja = "tarde", semilla = 9): Mundo =>
+    crearMundo({ grafo: G3, vecinos, animos: {}, franja, semilla, plazas: PLAZAS3, parques: [], coches: 0, contexto });
+
+  it("el foco reúne al corrillo en Z01; la sanción lo dispersa a la vecina más tranquila de dos (Z03, no Z02)", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { convivencia: 30, seguridad_noche: 60 },
+      Z02: { convivencia: 40, seguridad_noche: 60 },
+      Z03: { convivencia: 75, seguridad_noche: 60 },
+    };
+    const m = crear3(VECINOS3, { zonas, vecindad: VECINDAD3, foco: FOCO3 });
+    correr3(m, 1200);
+    const ids = m.agentes.filter((a) => a.grupo === "corrillo").map((a) => a.id);
+    expect(ids).toHaveLength(3);
+    actualizarContexto(
+      m,
+      G3,
+      { zonas, vecindad: VECINDAD3, foco: FOCO3, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj } },
+      PLAZAS3,
+      [],
+    );
+    for (const id of ids) {
+      const pendiente = m.agentes.find((a) => a.id === id)?.libre?.pendiente;
+      expect(pendiente).toBeDefined();
+      expect(G3.nodos[pendiente!.nodoFinal].zona).toBe("Z03");
+      expect(pendiente!.motivo).toBe("Se van a Plaça Nova tras la sanción");
+    }
+  });
+
+  it("de noche, un P5 nunca elige destino en Z01 ni en Z03, que tienen seguridad_noche 20", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { seguridad_noche: 20 },
+      Z02: { seguridad_noche: 70 },
+      Z03: { seguridad_noche: 20 },
+    };
+    const mayores = [vecino("A1", 80, "P5", "Z01"), vecino("A2", 82, "P5", "Z01"), vecino("A3", 85, "P5", "Z01")];
+    let comprobados = 0;
+    for (let s = 1; s <= 6; s++) {
+      const m = crear3(mayores, { zonas, vecindad: VECINDAD3 }, "noche", s);
+      for (let t = 0; t < 600; t++) {
+        pasoMundo(m, G3, 1);
+        for (const a of personas(m)) {
+          expect(G3.nodos[a.nodoFinal].zona).toBe("Z02");
+          comprobados++;
+        }
+      }
+    }
+    expect(comprobados).toBeGreaterThan(0);
+  });
+
+  it("cambiar el contexto con el mundo en marcha no mueve a nadie de sitio", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { convivencia: 30, seguridad_noche: 60 },
+      Z02: { convivencia: 40, seguridad_noche: 60 },
+      Z03: { convivencia: 75, seguridad_noche: 60 },
+    };
+    const m = crear3(VECINOS3, { zonas, vecindad: VECINDAD3 });
+    correr3(m, 90);
+    const antes = new Map(m.agentes.map((a) => [a.id, aMetros(G3.origen, posicionAgente(a, G3).p)]));
+    actualizarContexto(m, G3, { zonas, vecindad: VECINDAD3, foco: FOCO3 }, PLAZAS3, []);
+    for (const a of m.agentes) {
+      const p0 = antes.get(a.id)!;
+      const p1 = aMetros(G3.origen, posicionAgente(a, G3).p);
+      expect(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])).toBeLessThan(1);
+    }
   });
 });
