@@ -12,7 +12,6 @@ Una sola ruta (`/`, `src/app/page.tsx`). La portada enseña lo que hay que decid
 
 ```
 ┌ Cabecera fija: logo · semana y mes · [Adulto | Infantil] · progreso · € presupuesto · [Siguiente semana] · ⋯ ┐
-├ Guía de 3 pasos: 1 Lee lo que pasa · 2 Elige qué hacer · 3 Mira cómo reacciona la gente y pasa de semana ┤
 ├ Informe final (solo cuando la partida ha terminado) ┤
 ├──────────── Esta semana ─────────────────────┬──────────── Tu ciudad ─────────────────────┤
 │ Situación abierta; tras decidir, el resultado │ Overview · Lleida (media de los 15)        │
@@ -155,8 +154,7 @@ Un texto recuerda cómo usar el mapa (rueda o pellizco para acercar, arrastrar p
 | --- | --- | --- |
 | Cabecera | `src/componentes/Cabecera.tsx` | Semana y mes, selector de modo, progreso del año (en pantallas grandes), € presupuesto y mantenimiento (solo adulto), botón de semana (bloqueado mientras haya una situación abierta) y menú ⋯ (partida de demo, partida aleatoria, ver introducción) |
 | Selector de modo | `src/componentes/SelectorModo.tsx` | Adulto / Infantil. Se recuerda en `localStorage` |
-| Introducción | `src/componentes/Intro.tsx` | Cuatro pasos la primera vez (decisiones, vecinos, mapa y «Explora», los dos modos). Se recuerda en `localStorage` |
-| Guía | `src/componentes/Guia.tsx` | Tres pasos siempre visibles en adulto |
+| Visita guiada | `src/componentes/VisitaGuiada.tsx`, `Recorrido.tsx` | Sustituye a la introducción y a la guía de 3 pasos (retiradas para quitar ruido) |
 | Esta semana | `src/componentes/PanelSituacion.tsx` | Situación con opciones (ganan, pierden, barrio, coste y tipo), opciones no disponibles con su motivo, aviso de saturación, y tras decidir, el resultado y la reacción de cada vecino afectado |
 | Pestañas de consell | `src/componentes/PestanasConsell.tsx` | Overview (media de la ciudad) y una pestaña de color por consell, con su valor y un punto si hay situación abierta |
 | Mapa | `src/componentes/MapaPrincipal.tsx` → `MapaVivo.tsx` | Punto único del mapa. «Lleida, en vivo»: consells, calles, gente y coches (sección 3) |

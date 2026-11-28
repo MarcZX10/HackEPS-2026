@@ -32,10 +32,10 @@ Supuesto original: **24 horas** de trabajo (de [../propuesta.md](../propuesta.md
 | Acciones (activar, retirar, requisitos, presupuesto, aviso de saturación, «Solo disponibles») | Hecho | `src/componentes/Acciones.tsx` |
 | Crónica semanal e informe final | Hecho | `src/componentes/Cronica.tsx` |
 | Store y flujo de partida | Hecho | `src/estado/partida.ts` |
-| Portada simplificada: guía de 3 pasos, «Esta semana», «Tu ciudad» y «Explora» con pestañas; sin navegación inferior en móvil | Hecho | `src/app/page.tsx`, `src/componentes/Guia.tsx`, `Explora.tsx`, `PanelSituacion.tsx`, `PestanasConsell.tsx` |
+| Portada simplificada: situación de la semana, ciudad (overview, pestañas, mapa) y «Explora» con pestañas; sin detalles innecesarios | Hecho | `src/app/page.tsx`, `Explora.tsx`, `PanelSituacion.tsx`, `PestanasConsell.tsx` |
 | Selector Adulto / Infantil en la cabecera, recordado en `localStorage` | Hecho | `src/componentes/SelectorModo.tsx`, `src/estado/partida.ts` |
 | Modo infantil: 24 situaciones (K01–K24), 6 personajes (C1–C6), prompts y textos sin conexión infantiles, vista propia. Textos sin revisar (`validado: false`) | Hecho | `docs/datos/situaciones-infantiles.json`, `src/componentes/VistaInfantil.tsx`, `src/ia/prompts.ts`, `src/ia/offline.ts` |
-| Introducción de cuatro pasos (incluye los dos modos) | Hecho | `src/componentes/Intro.tsx` |
+| Introducción y guía de 3 pasos | Retiradas: las sustituye la visita guiada | `src/componentes/VisitaGuiada.tsx` |
 
 ## 2. Tareas pendientes
 

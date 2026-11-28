@@ -133,13 +133,12 @@ export const usePartida = create<Partida>((set, get) => ({
     try { localStorage.setItem("lleida-viva-modo", modo); } catch {}
     set({ modo });
     get().nueva(2026);
-    get().avisar(modo === "infantil" ? "Modo infantil: el barrio visto por niñas y niños" : "Modo adulto", "info");
   },
 
   avisar: (texto, tipo = "info") => {
     const id = siguienteAviso++;
-    set((p) => ({ avisos: [...p.avisos, { id, texto, tipo }].slice(-4) }));
-    setTimeout(() => get().quitarAviso(id), tipo === "error" ? 9000 : 6000);
+    set((p) => ({ avisos: [...p.avisos, { id, texto, tipo }].slice(-3) })); // máximo 3 a la vez
+    setTimeout(() => get().quitarAviso(id), tipo === "error" ? 8000 : 5000);
   },
   quitarAviso: (id) => set((p) => ({ avisos: p.avisos.filter((a) => a.id !== id) })),
 
@@ -215,7 +214,6 @@ export const usePartida = create<Partida>((set, get) => ({
     try {
       const s = activarAccion(get().estado, DATOS, accion, get().zona ?? undefined);
       set({ estado: s });
-      get().avisar(s.registro.at(-1) ?? "Política activada", "info");
     } catch (e) {
       get().avisar(e instanceof Error ? e.message : String(e), "error");
     }
@@ -223,7 +221,6 @@ export const usePartida = create<Partida>((set, get) => ({
   desactivar: (accion) => {
     const s = desactivarAccion(get().estado, DATOS, accion);
     set({ estado: s });
-    get().avisar(s.registro.at(-1) ?? "Política retirada", "info");
   },
 
   preguntar: async (pregunta) => {

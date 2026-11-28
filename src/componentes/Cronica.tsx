@@ -28,12 +28,6 @@ export function Cronica() {
             <p className="text-xs text-suave">🔮 {cronica.pista}</p>
           </article>
         ) : <Vacio icono="🗞️">La primera edición sale al acabar la semana.</Vacio>}
-        {estado.registro.length > 0 && (
-          <details className="text-xs mt-3">
-            <summary className="cursor-pointer text-suave">Lo que ha calculado el motor esta semana ({estado.registro.length})</summary>
-            <ul className="mt-1 space-y-0.5 list-disc pl-4">{estado.registro.map((r, i) => <li key={i}>{r}</li>)}</ul>
-          </details>
-        )}
       </div>
     </Tarjeta>
   );
@@ -44,16 +38,15 @@ export function Trazas() {
   const conIA = trazas.filter((t) => !t.sin_conexion).length;
   return (
     <Tarjeta titulo="Uso de la IA" icono="🤖" acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} con Claude` : "sin conexión"}</Chip>}>
-      <p className="text-xs text-suave mb-2">La IA da voz; los números los calcula el motor. Cada llamada queda aquí.</p>
+      <p className="text-xs text-suave mb-2">Cada llamada a la IA</p>
       {trazas.length === 0 ? <p className="text-xs text-suave">Aún no hay llamadas.</p> : (
         <ul className="text-xs space-y-1 max-h-48 overflow-auto font-mono">
           {trazas.map((t, i) => (
-            <li key={i} className="flex flex-wrap gap-x-2 border-b border-borde/60 pb-1">
+            <li key={i} className="flex flex-wrap gap-x-2 border-b border-borde/60 pb-1" title={t.error || undefined}>
               <strong>{t.tarea}</strong>
               <span className="text-suave">{t.modelo}</span>
               <span>{t.ms} ms</span>
-              {t.tokens_entrada !== undefined && <span>{t.tokens_entrada}→{t.tokens_salida} tok · caché {t.cache_leida}</span>}
-              {t.sin_conexion && <span className="text-[var(--mal-texto)]">sin conexión{t.error ? ` (${t.error})` : ""}</span>}
+              {t.sin_conexion && <span className="text-[var(--mal-texto)]">sin conexión</span>}
             </li>
           ))}
         </ul>

@@ -67,36 +67,33 @@ export function Acciones() {
           className="flex-1 min-w-36 border border-borde rounded-lg px-3 py-1.5 text-sm bg-papel" />
         <label className="text-xs flex items-center gap-1.5"><input type="checkbox" checked={soloDisponibles} onChange={(e) => setSoloDisponibles(e.target.checked)} /> Solo disponibles</label>
       </div>
-      <p className="text-xs text-suave mb-2">
-        Las políticas de barrio se aplican en <strong style={{ color: COLOR_CONSELL[destino] }}>{nombreCorto(destino)}</strong>
-        {zona ? "" : " (el consell más tenso; elige otro en las pestañas)"}.
-      </p>
-
       {filas.length === 0 ? (
         <Vacio icono={ambito === "activas" ? "🗂️" : "🔍"}>{ambito === "activas" ? "Aún no has activado ninguna política. Mira en «Del Pacte» o en «Todas»." : "No hay políticas con ese filtro."}</Vacio>
       ) : (
         <ul className="space-y-2 max-h-[520px] overflow-auto pr-1">
           {filas.map(({ a, activa, ok, sat }) => {
+            // Consell de destino (solo para las de barrio) y motivo de bloqueo, en el title del botón.
+            const donde = a.alcance === "zona" ? `Se aplica en ${nombreCorto(destino)}${zona ? "" : " (el consell más tenso; elige otro en las pestañas)"}` : "";
+            const ayudaBoton = [donde, ok.motivo].filter(Boolean).join(" · ") || undefined;
             return (
               <li key={a.id} className={`rounded-xl border p-3 text-sm ${activa ? "border-[var(--bien)] bg-[var(--bien-suave)]/40" : "border-borde"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-semibold leading-snug">{a.nombre}</div>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {a.real && <Chip tono="info" title="Acción real del Pacte per la Convivència i el Civisme 2026">Pacte 2026</Chip>}
-                      <Chip>{a.alcance === "zona" ? "📍 Barrio" : "🏙️ Ciudad"}</Chip>
-                      <Chip title="Coste de entrada en puntos de presupuesto">€ {COSTE[a.coste]}</Chip>
-                      <Chip title="Mantenimiento por semana">🔁 {a.coste_mantenimiento}</Chip>
-                      <Chip>⏱️ {a.duracion}</Chip>
+                    {a.real && (
+                      <div className="mt-1"><Chip tono="info" title="Acción real del Pacte per la Convivència i el Civisme 2026">Pacte 2026</Chip></div>
+                    )}
+                    <div className="text-[11px] text-suave mt-0.5" title="Alcance · coste de entrada en puntos de presupuesto · mantenimiento por semana · duración">
+                      {a.alcance === "zona" ? "Barrio" : "Ciudad"} · coste {COSTE[a.coste]} · mant. {a.coste_mantenimiento} · {a.duracion}
                     </div>
                   </div>
                   {activa ? (
                     <button onClick={() => desactivar(a.id)} className="boton boton-secundario text-xs py-1 shrink-0">Retirar</button>
                   ) : (
-                    <button onClick={() => activar(a.id)} disabled={!ok.ok} title={ok.motivo} className="boton boton-primario text-xs py-1 shrink-0">Activar</button>
+                    <button onClick={() => activar(a.id)} disabled={!ok.ok} title={ayudaBoton} className="boton boton-primario text-xs py-1 shrink-0">Activar</button>
                   )}
                 </div>
-                <p className="text-xs text-suave mt-2">{a.descripcion}</p>
+                <p className="text-xs text-suave mt-2 line-clamp-2" title={a.descripcion}>{a.descripcion}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {Object.entries(a.efectos).map(([k, d]) => {
                     const bueno = /^P\d+$/.test(k) ? d > 0 : subirEsBueno(k) ? d > 0 : d < 0;

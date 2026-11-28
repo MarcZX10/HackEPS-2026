@@ -1,5 +1,5 @@
 "use client";
-// Avisos flotantes: eventos, reglas que saltan, confirmaciones y errores.
+// Avisos flotantes: eventos, reglas que saltan (desplazamientos incluidos) y errores.
 
 import { useShallow } from "zustand/react/shallow";
 import { usePartida } from "@/estado/partida";

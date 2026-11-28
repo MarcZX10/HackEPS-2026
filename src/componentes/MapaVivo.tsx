@@ -255,8 +255,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
   const [encima, setEncima] = useState<Encima>(null);
-  const [verGente, setVerGente] = useState(true);
-  const [verCoches, setVerCoches] = useState(true);
   const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
   const [reloj, setReloj] = useState(0);
   const [cuantos, setCuantos] = useState(0);
@@ -508,75 +506,71 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       }
       // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? SIN_AGENTES;
-      if (verCoches) {
-        for (const a of agentes) {
-          if (a.tipo !== "coche") continue;
-          const conductor = a.conductor ? VECINO_POR_ID.get(a.conductor) : undefined;
-          const aparcado = a.estado === "aparcado";
-          const furgo = Boolean(a.furgoneta);
-          const largo = Math.max((furgo ? 5.6 : 4.4) / METROS_POR_UNIDAD, 7 * px);
-          const ancho = Math.max((furgo ? 2.1 : 1.85) / METROS_POR_UNIDAD, 3.4 * px);
-          const { p, rumbo } = posicionAgente(a, GRAFO);
-          const [x, y] = proyectar(p);
-          const hov = enc?.tipo === "coche" && enc.id === a.id;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(-rumbo); // el lienzo tiene la y hacia abajo
-          ctx.globalAlpha = aparcado ? 0.55 : 1;
-          ctx.fillStyle = conductor ? COLOR_CONSELL[conductor.zona_casa] : "#5d6470";
-          ctx.strokeStyle = hov ? (noche ? "#fff" : tinta) : "rgba(0,0,0,.45)";
-          ctx.lineWidth = (hov ? 2 : 0.8) * px;
-          ctx.beginPath();
-          ctx.roundRect(-largo / 2, -ancho / 2, largo, ancho, Math.min(largo, ancho) * 0.25);
-          ctx.fill();
-          ctx.stroke();
-          // Parabrisas y, si va en marcha, la cabeza del conductor (color = su ánimo).
-          ctx.fillStyle = "rgba(20,30,45,.55)";
-          ctx.fillRect(largo * 0.12, -ancho * 0.38, largo * 0.16, ancho * 0.76);
-          if (!aparcado && conductor) {
-            ctx.fillStyle = colorAnimo(estado.vecinos[conductor.id]?.animo ?? 50);
-            ctx.strokeStyle = "#fff";
-            ctx.lineWidth = 0.8 * px;
-            ctx.beginPath();
-            ctx.arc(-largo * 0.05, ancho * 0.18, ancho * 0.26, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          }
-          if (noche && !aparcado) {
-            ctx.fillStyle = "rgba(255,240,180,.35)";
-            ctx.beginPath();
-            ctx.moveTo(largo / 2, -ancho / 2);
-            ctx.lineTo(largo * 1.5, -ancho);
-            ctx.lineTo(largo * 1.5, ancho);
-            ctx.lineTo(largo / 2, ancho / 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-      if (verGente) {
-        for (const a of agentes) {
-          if (a.tipo !== "persona") continue;
-          const pos = posicionAgente(a, GRAFO);
-          if (pos.enCoche) continue; // va dentro de su coche
-          const [x, y] = proyectar(pos.p);
-          const hov = enc?.tipo === "vecino" && enc.id === a.id;
-          const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
-          const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * Math.min(1.8, 0.8 + k / 5) * px;
-          ctx.fillStyle = color;
+      for (const a of agentes) {
+        if (a.tipo !== "coche") continue;
+        const conductor = a.conductor ? VECINO_POR_ID.get(a.conductor) : undefined;
+        const aparcado = a.estado === "aparcado";
+        const furgo = Boolean(a.furgoneta);
+        const largo = Math.max((furgo ? 5.6 : 4.4) / METROS_POR_UNIDAD, 7 * px);
+        const ancho = Math.max((furgo ? 2.1 : 1.85) / METROS_POR_UNIDAD, 3.4 * px);
+        const { p, rumbo } = posicionAgente(a, GRAFO);
+        const [x, y] = proyectar(p);
+        const hov = enc?.tipo === "coche" && enc.id === a.id;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-rumbo); // el lienzo tiene la y hacia abajo
+        ctx.globalAlpha = aparcado ? 0.55 : 1;
+        ctx.fillStyle = conductor ? COLOR_CONSELL[conductor.zona_casa] : "#5d6470";
+        ctx.strokeStyle = hov ? (noche ? "#fff" : tinta) : "rgba(0,0,0,.45)";
+        ctx.lineWidth = (hov ? 2 : 0.8) * px;
+        ctx.beginPath();
+        ctx.roundRect(-largo / 2, -ancho / 2, largo, ancho, Math.min(largo, ancho) * 0.25);
+        ctx.fill();
+        ctx.stroke();
+        // Parabrisas y, si va en marcha, la cabeza del conductor (color = su ánimo).
+        ctx.fillStyle = "rgba(20,30,45,.55)";
+        ctx.fillRect(largo * 0.12, -ancho * 0.38, largo * 0.16, ancho * 0.76);
+        if (!aparcado && conductor) {
+          ctx.fillStyle = colorAnimo(estado.vecinos[conductor.id]?.animo ?? 50);
           ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 1.2 * px;
+          ctx.lineWidth = 0.8 * px;
           ctx.beginPath();
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.arc(-largo * 0.05, ancho * 0.18, ancho * 0.26, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          if (k > 5 || hov) {
-            const pila = PILA_POR_ID.get(a.id);
-            if (pila) {
-              ctx.font = `600 ${10 * px}px system-ui`;
-              ctx.fillStyle = noche ? "#f1ebe3" : tinta;
-              ctx.fillText(pila, x, y - 12 * px);
-            }
+        }
+        if (noche && !aparcado) {
+          ctx.fillStyle = "rgba(255,240,180,.35)";
+          ctx.beginPath();
+          ctx.moveTo(largo / 2, -ancho / 2);
+          ctx.lineTo(largo * 1.5, -ancho);
+          ctx.lineTo(largo * 1.5, ancho);
+          ctx.lineTo(largo / 2, ancho / 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      for (const a of agentes) {
+        if (a.tipo !== "persona") continue;
+        const pos = posicionAgente(a, GRAFO);
+        if (pos.enCoche) continue; // va dentro de su coche
+        const [x, y] = proyectar(pos.p);
+        const hov = enc?.tipo === "vecino" && enc.id === a.id;
+        const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
+        const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * Math.min(1.8, 0.8 + k / 5) * px;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.2 * px;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (k > 5 || hov) {
+          const pila = PILA_POR_ID.get(a.id);
+          if (pila) {
+            ctx.font = `600 ${10 * px}px system-ui`;
+            ctx.fillStyle = noche ? "#f1ebe3" : tinta;
+            ctx.fillText(pila, x, y - 12 * px);
           }
         }
       }
@@ -617,7 +611,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       document.removeEventListener("visibilitychange", alVisibilidad);
       medioOscuro.removeEventListener("change", leerTema);
     };
-  }, [estado, zona, capa, franja, verGente, verCoches, velocidad, contexto, foco]);
+  }, [estado, zona, capa, franja, velocidad, contexto, foco]);
 
   // Qué hay bajo el puntero (en coordenadas base).
   const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
@@ -626,21 +620,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const t = transformacion.current, s = r.width / W;
     const bx = (mx - t.x) / t.k / s, by = (my - t.y) / t.k / s;
     const radio = 9 / (t.k * s);
-    if (verGente) {
-      for (const a of mundo.current?.agentes ?? []) {
-        if (a.tipo !== "persona") continue;
-        const pos = posicionAgente(a, GRAFO);
-        if (pos.enCoche) continue;
-        const [x, y] = proyectar(pos.p);
-        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: mx, y: my };
-      }
+    for (const a of mundo.current?.agentes ?? []) {
+      if (a.tipo !== "persona") continue;
+      const pos = posicionAgente(a, GRAFO);
+      if (pos.enCoche) continue;
+      const [x, y] = proyectar(pos.p);
+      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: mx, y: my };
     }
-    if (verCoches) {
-      for (const a of mundo.current?.agentes ?? []) {
-        if (a.tipo !== "coche" || !a.conductor) continue;
-        const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
-        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: mx, y: my };
-      }
+    for (const a of mundo.current?.agentes ?? []) {
+      if (a.tipo !== "coche" || !a.conductor) continue;
+      const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
+      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: mx, y: my };
     }
     const lonlat = PROY.invert?.([bx, by]);
     if (!lonlat) return null;
@@ -674,14 +664,14 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const contenido = (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <div className="flex gap-1 overflow-x-auto sin-barra" role="group" aria-label="Franja del día">
+      <div className="flex items-center gap-2 text-xs overflow-x-auto sin-barra">
+        <div className="flex shrink-0 gap-1" role="group" aria-label="Franja del día">
           {FRANJAS.map((f) => (
             <button key={f} onClick={() => setFranja(f)} aria-pressed={franja === f}
               className={`text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{NOMBRE_FRANJA[f]}</button>
           ))}
         </div>
-        <div className="ml-auto flex items-center gap-2 text-xs">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <span className="font-mono tabular-nums" title="Hora simulada">🕒 {String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:{String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}</span>
           <div className="flex rounded-full border border-borde overflow-hidden" role="group" aria-label="Velocidad del tiempo">
             {VELOCIDADES.map((v) => (
@@ -689,8 +679,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
                 className={`px-2 py-0.5 ${velocidad === v ? "bg-tinta text-[var(--papel)]" : "hover:bg-[var(--hundido)]"}`} title={v === 1 ? "Tiempo real" : `${v} veces más rápido`}>{v}×</button>
             ))}
           </div>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={verGente} onChange={(e) => setVerGente(e.target.checked)} /> Gente</label>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={verCoches} onChange={(e) => setVerCoches(e.target.checked)} /> Coches</label>
         </div>
       </div>
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
@@ -714,20 +702,18 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         <div className="absolute right-2 top-2 flex flex-col gap-1">
           <button onClick={() => acercar(1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Acercar">+</button>
           <button onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Alejar">−</button>
-          <button onClick={() => elegirZona(null)} className="boton boton-secundario size-8 p-0 text-sm" aria-label="Ver toda la ciudad" title="Ver toda la ciudad">⤢</button>
         </div>
         <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-[11px] flex flex-wrap gap-x-3 gap-y-0.5 items-center">
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d29a22] inline-block" /> regular</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
-          <span className="text-suave">{cuantos} vecinos en la calle · cada coche lleva a un vecino</span>
         </div>
       </div>
       {resumen.length > 0 && (
         <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite" data-demo="calle">
-          <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>
+          {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>}
           <ul className="space-y-1 text-sm">
-            {resumen.map((r, i) => (
+            {resumen.slice(0, 3).map((r, i) => (
               <li key={i} className="flex gap-2">
                 <span aria-hidden>{r.tipo === "reune" ? "👥" : r.tipo === "dispersa" ? "↗️" : r.tipo === "evita" ? "🚫" : r.tipo === "usa" ? "✨" : "🙂"}</span>
                 <button className="text-left hover:underline" onClick={() => elegirZona(r.zona)}>{r.texto}</button>
@@ -736,15 +722,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           </ul>
         </div>
       )}
-      <p className="text-[11px] text-suave">
-        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) por las aceras, cruza y pasea por plazas y parques. Cada coche lleva a un vecino al volante. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
-      </p>
+      <p className="text-[10px] text-suave">© OpenStreetMap contributors · límites aproximados</p>
     </div>
   );
 
   if (compacto) return contenido;
   return (
-    <Tarjeta titulo="Lleida, en vivo" icono="🗺️"
+    <Tarjeta titulo="Lleida, en vivo"
       acciones={
         <select className="border border-borde rounded-lg px-2 py-1 text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label="Indicador que colorea los barrios">
           {CAPAS.map((c) => <option key={c} value={c}>{NOMBRE_INDICADOR[c]}</option>)}

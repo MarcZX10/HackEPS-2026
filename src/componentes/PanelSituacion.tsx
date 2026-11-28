@@ -5,7 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
-import { Chip, Delta, Esqueleto, Tarjeta, Tecla } from "./ui";
+import { Chip, Delta, Esqueleto, Tarjeta } from "./ui";
 
 const TIPO: Record<string, { nombre: string; icono: string }> = {
   sancion: { nombre: "Sanción", icono: "🚓" },
@@ -36,15 +36,13 @@ export function PanelSituacion() {
       <div className="pt-3 space-y-3" aria-live="polite">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="rounded-full px-2 py-0.5 text-white font-semibold" style={{ background: color }}>{nombreZona(zona)}</span>
-          {sit.lugar && <Chip>📍 {sit.lugar}</Chip>}
-          <Chip>🕒 {sit.franja}</Chip>
-          {sit.validado === false && <Chip title="Escena plausible creada para el juego, no un hecho medido">escena de juego</Chip>}
+          {sit.lugar && <span className="text-suave">📍 {sit.lugar}</span>}
         </div>
         <h2 className="text-xl font-bold leading-snug">{sit.titulo}</h2>
         <p className="text-[15px] leading-relaxed">{sit.descripcion}</p>
 
         <ol className="space-y-2" data-demo="opciones">
-          {sit.opciones.map((o, i) => {
+          {sit.opciones.map((o) => {
             const ef = Object.entries(o.efectos);
             const ganan = ef.filter(([k, d]) => esPerfil(k) && d > 0);
             const pierden = ef.filter(([k, d]) => esPerfil(k) && d < 0);
@@ -55,16 +53,14 @@ export function PanelSituacion() {
             return (
               <li key={o.id} data-demo={`opcion-${o.id}`}>
                 <button onClick={() => disp.ok && decidir(o.id)} disabled={!disp.ok} title={disp.motivo}
-                  className="group w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel disabled:opacity-55 disabled:hover:border-borde disabled:hover:shadow-none disabled:cursor-not-allowed">
+                  className="w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel disabled:opacity-55 disabled:hover:border-borde disabled:hover:shadow-none disabled:cursor-not-allowed">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold leading-snug flex gap-2">
-                      <Tecla>{i + 1}</Tecla>
-                      <span>{o.texto}</span>
-                    </span>
-                    <span className="text-xs text-suave whitespace-nowrap text-right">
-                      {tipo && <span className="block">{tipo.icono} {tipo.nombre}</span>}
-                      <span className="block" title={`Coste ${o.coste}`}>{COSTE[o.coste] ?? o.coste}</span>
-                    </span>
+                    <span className="font-semibold leading-snug">{o.texto}</span>
+                    {(tipo || COSTE[o.coste]) && (
+                      <span className="text-xs text-suave whitespace-nowrap" title={`Coste ${o.coste}`}>
+                        {[tipo && `${tipo.icono} ${tipo.nombre}`, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
                   </div>
                   {(!disp.ok || rinde < 0.99) && (
                     <div className="mt-2 flex flex-wrap gap-1 text-xs">
@@ -89,7 +85,6 @@ export function PanelSituacion() {
                         })}</div>
                     )}
                   </div>
-                  {o.consecuencia_larga && <p className="mt-2 text-xs text-suave hidden group-hover:block group-focus-visible:block">🔮 {o.consecuencia_larga}</p>}
                 </button>
               </li>
             );
@@ -112,7 +107,7 @@ function ResultadoDecision() {
   const cambiosInd = Object.keys(resultado.despues)
     .map((k) => ({ k, d: Math.round(resultado.despues[k] - resultado.antes[k]) }))
     .filter((x) => x.d !== 0);
-  const afectados = Object.entries(resultado.cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
+  const afectados = Object.entries(resultado.cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   const reaccion = (id: string) => reacciones.find((r) => r.id === id);
 
   return (
@@ -137,9 +132,10 @@ function ResultadoDecision() {
             </div>
           </div>
         )}
-        {resultado.retardados.length > 0 && (
-          <p className="text-xs text-suave">⏳ Más adelante: {resultado.retardados.map((r) => `${NOMBRE_INDICADOR[r.clave] ?? nombrePerfil(r.clave)} ${r.delta > 0 ? "+" : ""}${r.delta} en ${r.semanas} sem.`).join(" · ")}</p>
-        )}
+        {resultado.retardados.length > 0 && (() => {
+          const txt = `⏳ Más adelante: ${resultado.retardados.map((r) => `${NOMBRE_INDICADOR[r.clave] ?? nombrePerfil(r.clave)} ${r.delta > 0 ? "+" : ""}${r.delta} en ${r.semanas} sem.`).join(" · ")}`;
+          return <p className="text-xs text-suave truncate" title={txt}>{txt}</p>;
+        })()}
 
         <div>
           <h3 className="text-xs font-semibold text-suave mb-1">Cómo lo viven los vecinos</h3>
@@ -165,7 +161,7 @@ function ResultadoDecision() {
         </div>
 
         <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {turno + 2} → <Tecla>N</Tecla>
+          Pasar a la semana {turno + 2} →
         </button>
       </div>
     </Tarjeta>
@@ -180,9 +176,9 @@ function SinSituacion() {
   return (
     <Tarjeta titulo={`Semana ${turno + 1}`} icono="🗓️">
       <div className="space-y-3">
-        <p className="text-sm text-suave">Esta semana no hay ninguna situación abierta. Revisa el barrio, activa políticas o pasa a la siguiente.</p>
+        <p className="text-sm text-suave">Sin situación abierta esta semana.</p>
         <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {turno + 2} → <Tecla>N</Tecla>
+          Pasar a la semana {turno + 2} →
         </button>
       </div>
     </Tarjeta>

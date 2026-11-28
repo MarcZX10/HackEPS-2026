@@ -20,27 +20,21 @@ const RELACION: Record<string, string> = { familia: "👪", amistad: "🫶", vec
 
 const caraAnimo = (a: number) => (a < 20 ? "😫" : a < 40 ? "😠" : a < 60 ? "😐" : a < 80 ? "🙂" : "😄");
 
-type Orden = "animo" | "cambio" | "nombre";
-
 export function ListaVecinos() {
   const { estado, zona, vecino, elegirVecino, pensamientos } = usePartida(useShallow((p) => ({
     estado: p.estado, zona: p.zona, vecino: p.vecino, elegirVecino: p.elegirVecino, pensamientos: p.pensamientos,
   })));
   const [busca, setBusca] = useState("");
-  const [orden, setOrden] = useState<Orden>("animo");
   const [perfil, setPerfil] = useState("");
 
+  // Orden fijo: peor ánimo primero.
   const lista = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return vecinosDeZona(zona)
       .filter((v) => !perfil || v.perfil === perfil)
       .filter((v) => !q || v.nombre.toLowerCase().includes(q) || (DATOS.perfiles.find((p) => p.id === v.perfil)?.nombre ?? "").toLowerCase().includes(q))
-      .sort((a, b) => {
-        if (orden === "nombre") return a.nombre.localeCompare(b.nombre);
-        if (orden === "cambio") return estado.vecinos[a.id].ultimoCambio - estado.vecinos[b.id].ultimoCambio;
-        return estado.vecinos[a.id].animo - estado.vecinos[b.id].animo;
-      });
-  }, [zona, busca, orden, perfil, estado]);
+      .sort((a, b) => estado.vecinos[a.id].animo - estado.vecinos[b.id].animo);
+  }, [zona, busca, perfil, estado]);
 
   const perfilesZona = useMemo(() => [...new Set(vecinosDeZona(zona).map((v) => v.perfil))], [zona]);
 
@@ -52,11 +46,6 @@ export function ListaVecinos() {
         <select value={perfil} onChange={(e) => setPerfil(e.target.value)} aria-label="Filtrar por perfil" className="border border-borde rounded-lg px-2 py-1.5 text-sm bg-papel max-w-44">
           <option value="">Todos los perfiles</option>
           {perfilesZona.map((p) => <option key={p} value={p}>{DATOS.perfiles.find((x) => x.id === p)?.nombre}</option>)}
-        </select>
-        <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="border border-borde rounded-lg px-2 py-1.5 text-sm bg-papel">
-          <option value="animo">Peor ánimo primero</option>
-          <option value="cambio">Más bajada primero</option>
-          <option value="nombre">Nombre</option>
         </select>
       </div>
       {lista.length === 0 ? <Vacio icono="🔍">Nadie coincide con la búsqueda.</Vacio> : (

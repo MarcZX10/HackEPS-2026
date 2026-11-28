@@ -39,8 +39,7 @@ export function SatisfaccionPerfiles() {
   }, [estado, historia, zona]);
 
   return (
-    <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono="📈" color={colorConsell(zona)}
-      acciones={<span className="text-xs text-suave">los que peor están, arriba</span>}>
+    <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono="📈" color={colorConsell(zona)}>
       {filas.length === 0 ? <Vacio icono="🫥">No hay vecinos en esta zona.</Vacio> : (
         <ul className="space-y-2">
           {(todos ? filas : filas.slice(0, 6)).map((f) => (

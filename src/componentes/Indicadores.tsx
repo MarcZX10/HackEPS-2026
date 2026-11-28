@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { DATOS, INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
+import { INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
@@ -46,6 +46,7 @@ export function Indicadores() {
           const pintable = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"].includes(ind);
           return (
             <button key={ind} onClick={() => pintable && elegirCapa(ind as Capa)} aria-pressed={sel} disabled={!pintable}
+              title={pintable ? `Pintar ${NOMBRE_INDICADOR[ind]} en el mapa` : NOMBRE_INDICADOR[ind]}
               className={`text-left rounded-xl p-3 border transition ${sel ? "border-tinta ring-1 ring-tinta" : "border-borde hover:bg-[var(--hundido)]"} disabled:cursor-default`}>
               <div className="flex items-center justify-between text-xs text-suave">
                 <span className="truncate">{ICONO_INDICADOR[ind]} {NOMBRE_INDICADOR[ind]}</span>
@@ -62,12 +63,6 @@ export function Indicadores() {
           );
         })}
       </div>
-      <p className="text-xs text-suave mt-3">Pulsa un indicador para pintarlo en el mapa.</p>
-      {zona && (
-        <p className="text-xs text-suave mt-1">
-          Espacios comprobados: {DATOS.zonas.find((z) => z.id === zona)?.espacios.filter((e) => e.verificado).map((e) => e.nombre).join(", ") || "ninguno registrado aún"}.
-        </p>
-      )}
     </Tarjeta>
   );
 }

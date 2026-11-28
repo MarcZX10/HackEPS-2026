@@ -9,7 +9,7 @@ import { DATOS, buscarSituacion, indicadoresGlobales, mes, opcionDisponible, par
 import { usePartida } from "@/estado/partida";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
 import { MapaPrincipal } from "./MapaPrincipal";
-import { Barra, Esqueleto, Tarjeta, Tecla } from "./ui";
+import { Barra, Esqueleto, Tarjeta } from "./ui";
 
 /** Termómetro del barrio: nombres sencillos para indicadores reales. */
 const TERMOMETRO = [
@@ -72,7 +72,6 @@ export function VistaInfantil() {
                   className="rounded-2xl border-2 border-borde bg-papel p-4 text-left hover:border-[var(--acento)] hover:-translate-y-0.5 hover:shadow-lg transition focus-visible:border-[var(--acento)]">
                   <span className="block text-4xl mb-2" aria-hidden>{o.emoji ?? ["🅰️", "🅱️", "©️", "🇩"][i]}</span>
                   <span className="block font-bold leading-snug">{o.texto}</span>
-                  <span className="mt-2 inline-block"><Tecla>{i + 1}</Tecla></span>
                 </button>
               ))}
             </div>
@@ -87,7 +86,7 @@ export function VistaInfantil() {
 
       {!sit && !fin && (
         <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-4 text-lg rounded-2xl">
-          ¡Siguiente semana! → <Tecla>N</Tecla>
+          ¡Siguiente semana! →
         </button>
       )}
 
@@ -105,7 +104,6 @@ export function VistaInfantil() {
             );
           })}
         </div>
-        <p className="text-sm text-suave mt-3">Toca un barrio en el mapa para verlo. Toca otra vez para ver toda la ciudad.</p>
       </Tarjeta>
 
       <MapaPrincipal compacto />

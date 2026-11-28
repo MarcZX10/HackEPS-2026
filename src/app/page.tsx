@@ -10,10 +10,8 @@ import { PanelSituacion } from "@/componentes/PanelSituacion";
 import { FichaVecino } from "@/componentes/Vecinos";
 import { InformeFinal } from "@/componentes/Cronica";
 import { Explora } from "@/componentes/Explora";
-import { Guia } from "@/componentes/Guia";
 import { VistaInfantil } from "@/componentes/VistaInfantil";
 import { Avisos } from "@/componentes/Avisos";
-import { Intro } from "@/componentes/Intro";
 import { VisitaGuiada } from "@/componentes/VisitaGuiada";
 
 /**
@@ -50,21 +48,17 @@ export default function Inicio() {
   return (
     <>
       <Cabecera />
-      <Intro />
       <main className="mx-auto w-full max-w-[1320px] px-3 sm:px-5 pt-4 pb-16 space-y-6">
         {modo === "infantil" ? <VistaInfantil /> : (
           <>
-            <Guia />
-            {fin && <div className="entrar"><InformeFinal /></div>}
+            {fin &&<div className="entrar"><InformeFinal /></div>}
 
             {/* Lo importante: la decisión de la semana y el mapa. */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
               <div className="space-y-2 min-w-0">
-                <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Esta semana</h2>
                 <div data-demo="situacion"><PanelSituacion /></div>
               </div>
               <div className="space-y-2 min-w-0">
-                <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Tu ciudad</h2>
                 <div data-demo="consells"><PestanasConsell /></div>
                 <div data-demo="mapa"><MapaPrincipal /></div>
               </div>
@@ -73,9 +67,6 @@ export default function Inicio() {
             <Explora />
           </>
         )}
-        <footer className="text-xs text-suave pt-2">
-          Prototipo para el reto HackEPS 2026 del Ajuntament de Lleida. Vecinos y escenas ficticios; lo comprobado está en docs/lleida/contexto.md.
-        </footer>
       </main>
       <FichaVecino />
       <VisitaGuiada />

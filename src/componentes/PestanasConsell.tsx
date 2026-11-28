@@ -41,7 +41,6 @@ export function PestanasConsell() {
           <span className="text-xl" aria-hidden>🏙️</span>
           <span>
             <span className="block font-semibold">Overview · Lleida</span>
-            <span className={`block text-xs ${activo ? "opacity-70" : "text-suave"}`}>Media de los 15 consells de barri</span>
           </span>
         </span>
         <span className="text-right">

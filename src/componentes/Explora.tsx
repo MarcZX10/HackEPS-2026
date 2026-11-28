@@ -11,25 +11,21 @@ import { ListaVecinos } from "./Vecinos";
 import { Acciones } from "./Acciones";
 import { Cronica, InformeFinal, Trazas } from "./Cronica";
 
-const PESTANAS: { id: Pestana; icono: string; nombre: string; ayuda: string }[] = [
-  { id: "barrio", icono: "📍", nombre: "El barrio", ayuda: "Cómo está la zona y cada tipo de vecino" },
-  { id: "vecinos", icono: "👥", nombre: "Vecinos", ayuda: "Las 40 personas: pulsa a alguien para conocerle. En el mapa de arriba las ves caminar" },
-  { id: "politicas", icono: "🏛️", nombre: "Políticas", ayuda: "Medidas que puedes activar cuando quieras" },
-  { id: "evolucion", icono: "📉", nombre: "Evolución", ayuda: "Cómo cambia todo semana a semana" },
-  { id: "cronica", icono: "📰", nombre: "Crónica", ayuda: "El periódico del barrio, el informe y el uso de la IA" },
+const PESTANAS: { id: Pestana; icono: string; nombre: string }[] = [
+  { id: "barrio", icono: "📍", nombre: "El barrio" },
+  { id: "vecinos", icono: "👥", nombre: "Vecinos" },
+  { id: "politicas", icono: "🏛️", nombre: "Políticas" },
+  { id: "evolucion", icono: "📉", nombre: "Evolución" },
+  { id: "cronica", icono: "📰", nombre: "Crónica" },
 ];
 
 export function Explora() {
   // Explora solo cambia con la pestaña o el consell: el resto del store (avisos, IA, estado…) no la re-renderiza.
   const { pestana, elegirPestana, zona } = usePartida(useShallow((p) => ({ pestana: p.pestana, elegirPestana: p.elegirPestana, zona: p.zona })));
-  const actual = PESTANAS.find((p) => p.id === pestana)!;
   return (
     <section aria-label="Explora" className="space-y-3 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold">Explora {zona ? <span style={{ color: colorConsell(zona) }}>· {nombreCorto(zona)}</span> : "· toda Lleida"}</h2>
-          <p className="text-sm text-suave">{actual.ayuda}</p>
-        </div>
+        <h2 className="text-lg font-bold">Explora {zona ? <span style={{ color: colorConsell(zona) }}>· {nombreCorto(zona)}</span> : "· toda Lleida"}</h2>
       </div>
       <div role="tablist" aria-label="Secciones" className="flex gap-1 overflow-x-auto sin-barra border-b border-borde">
         {PESTANAS.map((p) => (
