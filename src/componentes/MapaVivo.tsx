@@ -366,37 +366,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           const [x, y] = proyectar(pos.p);
           const hov = enc?.tipo === "vecino" && enc.id === a.id;
           const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
-          if (k > 3.5) {
-            // Figurita que camina: cabeza, cuerpo y dos piernas que se balancean según los pasos.
-            const alto = (hov ? 1.3 : 1) * Math.min(26, 6 + k * 1.4) * px;
-            const fase = pos.parado ? 0 : Math.sin(pos.pasos * 3.2);
-            const pierna = alto * 0.42;
-            ctx.lineCap = "round";
-            ctx.strokeStyle = noche ? "#0e1220" : "rgba(40,30,20,.55)";
-            ctx.lineWidth = 3.6 * px;
-            ctx.beginPath();
-            ctx.moveTo(x, y - alto * 0.35);
-            ctx.lineTo(x, y);
-            ctx.stroke();
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2.2 * px;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + fase * pierna * 0.55, y + pierna);
-            ctx.moveTo(x, y);
-            ctx.lineTo(x - fase * pierna * 0.55, y + pierna);
-            ctx.moveTo(x, y);
-            ctx.lineTo(x, y - alto * 0.35);
-            ctx.stroke();
-            ctx.fillStyle = color;
-            ctx.strokeStyle = "#fff";
-            ctx.lineWidth = 1 * px;
-            ctx.beginPath();
-            ctx.arc(x, y - alto * 0.5, alto * 0.16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          } else {
-            const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * px;
+          {
+            const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * Math.min(1.8, 0.8 + k / 5) * px;
             ctx.fillStyle = color;
             ctx.strokeStyle = "#fff";
             ctx.lineWidth = 1.2 * px;
@@ -410,7 +381,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
             if (v) {
               ctx.font = `600 ${10 * px}px system-ui`;
               ctx.fillStyle = noche ? "#f1ebe3" : tinta;
-              ctx.fillText(v.nombre.split(" ")[0], x, y - (k > 3.5 ? 20 : 10) * px);
+              ctx.fillText(v.nombre.split(" ")[0], x, y - 12 * px);
             }
           }
         }
@@ -524,7 +495,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         </div>
       </div>
       <p className="text-[11px] text-suave">
-        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) por las aceras, cruza y pasea por plazas y parques: acércate para verla andar. Cada coche lleva a un vecino al volante. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
+        Rueda o pellizco para acercar, arrastra para moverte. La gente camina a velocidad real (1×) por las aceras, cruza y pasea por plazas y parques. Cada coche lleva a un vecino al volante. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
       </p>
     </div>
   );
