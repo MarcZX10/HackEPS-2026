@@ -33,6 +33,12 @@
     "P2": -1,
     "confianza": -1
    },
+   "desplaza": {
+    "efectos": {
+     "ruido": 1
+    },
+    "a": "vecina_mas_tranquila"
+   },
    "una_vez": false
   },
   {
@@ -64,9 +70,12 @@
    "si": "Se refuerza la seguridad nocturna en una zona y supera 70.",
    "si_expr": "accion.activa(A026) && zona.seguridad_noche > 70",
    "entonces": "La fiesta se traslada a la zona vecina: allí sube el ruido y baja la seguridad nocturna.",
-   "efectos": {
-    "ruido": 1,
-    "seguridad_noche": -1
+   "desplaza": {
+    "efectos": {
+     "ruido": 1,
+     "seguridad_noche": -1
+    },
+    "a": "vecina_mas_tranquila"
    },
    "una_vez": false
   },

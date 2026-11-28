@@ -1,10 +1,10 @@
 // Núcleo determinista del juego. Funciones puras: reciben un Estado y devuelven uno nuevo.
 // La IA nunca decide números: solo narra lo que este motor calcula.
 
-import { COSTE_PUNTOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
+import { COSTE_PUNTOS, DATOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
 import { analizar, evaluar, separarTurnos, usaZona, type Contexto, type Nodo, type Valor } from "./reglas";
 import { elegirPonderado, siguiente } from "./rng";
-import type { Accion, Datos, Efectos, Estado, Modo, Situacion, Valores } from "./tipos";
+import type { Accion, Datos, Desplaza, Desplazamiento, Efectos, Estado, Modo, Opcion, Situacion, Valores } from "./tipos";
 import { conflictos, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
 
 const limitar = (x: number) => Math.max(0, Math.min(100, x));
@@ -21,6 +21,16 @@ const INERCIA = 0.08;
 /** Tope de la memoria de decisiones de un vecino, en puntos de ánimo. */
 export const MEMORIA_MAX = 40;
 const ENFRIAMIENTO_SITUACION = 10;
+/** Saturación: cuenta los usos previos de la misma medida en esta ventana de turnos (incluido el actual). */
+const VENTANA_SATURACION = 6;
+/** Saturación: factor = 1 / (1 + PESO_SATURACION · n), con n = usos previos en la ventana y la zona. */
+const PESO_SATURACION = 0.5;
+/** Sanción en un tema de ruido u ocio: probabilidad de que la mitad de su efecto negativo se vaya a la vecina. */
+const PROB_DESPLAZAMIENTO_SANCION = 0.5;
+/** Temas que cuentan como botellón, ruido, ocio, fiesta, grafiti o patinete (texto sin tildes). */
+const TEMA_DESPLAZA = /botellon|ruido|ocio|fiesta|grafiti|patinet/;
+/** Cuántos desplazamientos guarda el estado para la interfaz. */
+const MAX_DESPLAZAMIENTOS = 20;
 
 // ---------- Creación ----------
 
@@ -61,6 +71,7 @@ export function crearPartida(datos: Datos, semilla = 2026, modo: Modo = "adulto"
     usadas: {},
     encadenadas: [],
     registro: [],
+    desplazamientos: [],
   };
   // Calentamiento: las necesidades y el ánimo se asientan sobre los indicadores iniciales,
   // para que la primera semana no arranque con una caída artificial.
@@ -165,10 +176,7 @@ function puntuarSituacion(x: Situacion, s: Estado, datos: Datos, m: string, conf
   else if (temp && !temp.includes("todo") && !temp.includes(estacion(m))) p *= 0.4;
   const zona = x.zona ?? zonaMasTensa(s);
   const z = s.zonas[zona];
-  if (z) {
-    const malestar = (100 - z.convivencia + z.ruido + (100 - z.limpieza) + (100 - z.seguridad_noche)) / 4;
-    p += malestar / 25;
-  }
+  if (z) p += malestarZona(z) / 25;
   const tema = `${x.tema ?? ""} ${x.titulo}`.toLowerCase();
   if (conf.some((c) => c.zona === zona) && /ruido|botell|ocio|noche|fiesta|terraza/.test(tema)) p += 2;
   if (!x.zona) p *= 0.5; // las genéricas, menos
@@ -186,19 +194,31 @@ export function zonaMasTensa(s: Estado): string {
   return Object.entries(s.zonas).sort((a, b) => a[1].convivencia - b[1].convivencia)[0][0];
 }
 
-/** El jugador elige una opción de la situación actual. */
+/**
+ * El jugador elige una opción de la situación actual. Lanza si la opción no está disponible
+ * (ver `opcionDisponible`) o si no existe. Aplica la saturación de su tipo en la zona.
+ */
 export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado {
   if (!estado.situacion) throw new Error("No hay situación abierta");
   const sit = buscarSituacion(datos, estado.situacion!.id);
   const op = sit?.opciones.find((o) => o.id === opcionId);
   if (!sit || !op) throw new Error(`Opción ${opcionId} no encontrada`);
+  const disponible = opcionDisponible(estado, sit, op, datos);
+  if (!disponible.ok) throw new Error(disponible.motivo ?? `Opción ${opcionId} no disponible`);
   const s = clonar(estado);
   const zona = s.situacion!.zona;
-  programarEfectos(s, datos, op.efectos, op.retardo, zona, `${sit.id}-${op.id}`);
+  const factor = saturacion(s, { tipo: op.tipo, zona }); // antes de anotar esta decisión
+  const origen = `${sit.id}-${op.id}`;
+  const { quedan, se_van, destino, motivo } = partirSancion(s, datos, sit, op, escalar(op.efectos, factor), zona);
+  programarEfectos(s, datos, quedan, op.retardo, zona, origen);
   s.presupuesto -= COSTE_PUNTOS[op.coste] ?? 0;
   s.historial.push({ turno: s.turno, clase: "situacion", id: sit.id, opcion: op.id, tipo: op.tipo, zona });
   for (const e of sit.encadena ?? []) if (!s.encadenadas.includes(e)) s.encadenadas.push(e);
   s.registro.push(`Decisión en ${sit.titulo}: ${op.texto}`);
+  if (destino && motivo) {
+    programarEfectos(s, datos, se_van, op.retardo, destino, origen);
+    registrarDesplazamiento(s, datos, zona, destino, motivo);
+  }
   s.situacion = undefined;
   return s;
 }
@@ -224,7 +244,7 @@ function duracionTurnos(a: Accion): number | undefined {
   return a.duracion.startsWith("permanente") || !m ? undefined : Number(m[1]);
 }
 
-/** Activa una acción. Sus efectos se aplican al activarla (con sus retardos). */
+/** Activa una acción. Sus efectos se aplican al activarla (con sus retardos y la saturación si se repite). */
 export function activarAccion(estado: Estado, datos: Datos, accionId: string, zona?: string): Estado {
   const chequeo = puedeActivar(estado, datos, accionId);
   if (!chequeo.ok) throw new Error(chequeo.motivo);
@@ -232,9 +252,10 @@ export function activarAccion(estado: Estado, datos: Datos, accionId: string, zo
   const s = clonar(estado);
   const z = a.alcance === "zona" ? zona ?? zonaMasTensa(s) : undefined;
   const dur = duracionTurnos(a);
+  const factor = saturacion(s, { accionId: a.id, zona: z }); // antes de anotar esta activación
   s.activas.push({ id: a.id, zona: z, desde: s.turno, hasta: dur ? s.turno + dur : undefined });
   s.presupuesto -= COSTE_PUNTOS[a.coste] ?? 0;
-  programarEfectos(s, datos, a.efectos, a.retardo, z, a.id);
+  programarEfectos(s, datos, escalar(a.efectos, factor), a.retardo, z, a.id);
   s.historial.push({ turno: s.turno, clase: "accion", id: a.id, tipo: a.tipo, zona: z });
   s.registro.push(`Activada: ${a.nombre}${z ? ` en ${z}` : ""}`);
   return s;
@@ -250,6 +271,155 @@ export function desactivarAccion(estado: Estado, datos: Datos, accionId: string)
   aplicarEfectos(s, datos, a.efectos, act.zona, -0.5);
   s.registro.push(`Desactivada: ${a.nombre}`);
   return s;
+}
+
+// ---------- Saturación ----------
+
+/**
+ * Rendimiento de una medida repetida en la misma zona: 1 / (1 + 0,5·n), donde n son los usos previos
+ * del mismo tipo (opciones, con `tipo`) o de la misma acción (con `accionId`) en los últimos 6 turnos
+ * y en esa zona. 1 = sin saturar. La interfaz avisa con «esta medida ya rinde un X %».
+ */
+export function saturacion(estado: Estado, q: { tipo?: string; accionId?: string; zona?: string }): number {
+  if (!q.accionId && !q.tipo) return 1;
+  const desde = estado.turno - (VENTANA_SATURACION - 1);
+  const n = estado.historial.filter((h) =>
+    h.turno >= desde &&
+    h.zona === q.zona &&
+    (q.accionId ? h.clase === "accion" && h.id === q.accionId : h.clase === "situacion" && h.tipo === q.tipo),
+  ).length;
+  return 1 / (1 + PESO_SATURACION * n);
+}
+
+/** Escala los efectos por un factor (saturación). Deltas fraccionarios. */
+function escalar(efectos: Efectos, factor: number): Efectos {
+  return Object.fromEntries(Object.entries(efectos).map(([k, d]): [string, number] => [k, d * factor]));
+}
+
+// ---------- Condiciones de opciones ----------
+
+/** Minúsculas y sin tildes: así se comparan los textos de condición con los patrones. */
+function normalizar(t: string): string {
+  return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/**
+ * Requisito de texto de la opción: si un patrón casa con su condición y ninguna de sus acciones
+ * está activa (en la zona de la situación o en toda la ciudad), no se cumple.
+ */
+function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos): { ok: boolean; motivo?: string } {
+  if (!opcion.condicion) return { ok: true };
+  const texto = normalizar(opcion.condicion);
+  const enCurso = estado.situacion && estado.situacion.id === situacion.id ? estado.situacion.zona : undefined;
+  const zona = enCurso ?? situacion.zona;
+  for (const p of datos.condiciones) {
+    if (!texto.includes(normalizar(p.contiene))) continue;
+    const activa = estado.activas.some((a) => p.requiere_accion_alguna.includes(a.id) && (!a.zona || !zona || a.zona === zona));
+    if (!activa) return { ok: false, motivo: `No disponible: hace falta ${p.descripcion.toLowerCase()}` };
+  }
+  return { ok: true };
+}
+
+/**
+ * ¿Se puede elegir esta opción ahora? Mira las condiciones de `docs/datos/condiciones.json`.
+ * Si ninguna opción de la situación queda disponible, la de no intervenir (o la primera) sigue disponible.
+ * Ejemplo de motivo: «No disponible: hace falta educadores de calle activos».
+ */
+export function opcionDisponible(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos = DATOS): { ok: boolean; motivo?: string } {
+  const chequeo = condicionCumplida(estado, situacion, opcion, datos);
+  if (chequeo.ok) return chequeo;
+  const respaldo = situacion.opciones.find((o) => o.tipo === "no_intervenir") ?? situacion.opciones[0];
+  const ninguna = situacion.opciones.every((o) => !condicionCumplida(estado, situacion, o, datos).ok);
+  return respaldo?.id === opcion.id && ninguna ? { ok: true } : chequeo;
+}
+
+/** Opciones de la situación que se pueden elegir ahora. */
+export function opcionesDisponibles(estado: Estado, situacion: Situacion, datos: Datos = DATOS): Opcion[] {
+  return situacion.opciones.filter((o) => opcionDisponible(estado, situacion, o, datos).ok);
+}
+
+// ---------- Desplazamiento ----------
+
+/** Malestar de una zona (0-100): cuanto más alto, peor. Decide a dónde se va un problema. */
+function malestarZona(z: Valores): number {
+  return (100 - z.convivencia + z.ruido + (100 - z.limpieza) + (100 - z.seguridad_noche)) / 4;
+}
+
+/** Consells vecinos de una zona, según docs/datos/mapa/vecindad.json. Copia: se puede modificar. */
+export function vecinosDe(zona: string, datos: Datos = DATOS): string[] {
+  return [...(datos.vecindad[zona] ?? [])];
+}
+
+/** Zonas destino: la vecina de menor malestar («vecina_mas_tranquila») o todas. Solo las que tienen datos. */
+function destinosDesplazamiento(s: Estado, datos: Datos, origen: string, a: Desplaza["a"]): string[] {
+  const vecinas = vecinosDe(origen, datos).filter((z) => s.zonas[z]);
+  if (a === "todas_vecinas") return vecinas;
+  const menor = [...vecinas].sort((x, y) => malestarZona(s.zonas[x]) - malestarZona(s.zonas[y]) || x.localeCompare(y))[0];
+  return menor ? [menor] : [];
+}
+
+function nombreZona(datos: Datos, id: string): string {
+  return datos.zonas.find((z) => z.id === id)?.nombre ?? id;
+}
+
+/** Anota el desplazamiento (lista de la interfaz, últimos 20) y el mensaje del turno. */
+function registrarDesplazamiento(s: Estado, datos: Datos, desde: string, a: string, motivo: string): void {
+  const d: Desplazamiento = { turno: s.turno, desde, a, motivo };
+  s.desplazamientos = [...s.desplazamientos, d].slice(-MAX_DESPLAZAMIENTOS);
+  s.registro.push(`El problema se desplaza de ${nombreZona(datos, desde)} a ${nombreZona(datos, a)}`);
+}
+
+/** Zona de la última decisión de tipo sanción del historial. */
+function ultimaZonaSancion(s: Estado): string | undefined {
+  return s.historial.filter((h) => h.clase === "situacion" && h.tipo === "sancion").at(-1)?.zona;
+}
+
+/**
+ * Regla con `desplaza` (R003, R006): sus efectos recaen en la vecina, no en el origen.
+ * Si la regla es global (sin zona, como R003), el origen es la zona de la última sanción.
+ */
+function desplazarRegla(s: Estado, datos: Datos, nombre: string, d: Desplaza, zona: string | undefined): void {
+  const origen = zona ?? ultimaZonaSancion(s);
+  if (!origen) return;
+  for (const destino of destinosDesplazamiento(s, datos, origen, d.a)) {
+    aplicarEfectos(s, datos, d.efectos, destino);
+    registrarDesplazamiento(s, datos, origen, destino, nombre);
+  }
+}
+
+/** Reparto de los efectos de una sanción: lo que se queda en la zona y lo que se va a la vecina. */
+interface Reparto {
+  quedan: Efectos;
+  se_van: Efectos;
+  destino?: string;
+  motivo?: string;
+}
+
+/**
+ * Sanción en botellón, ruido, ocio, fiesta, grafiti o patinete: con probabilidad 0,5 (RNG del estado)
+ * la mitad del efecto negativo sobre ruido o convivencia «se va» a la vecina más tranquila.
+ * «Negativo» es ruido positivo y convivencia negativa. Devuelve lo que se queda y lo que se va.
+ */
+function partirSancion(s: Estado, datos: Datos, sit: Situacion, op: Opcion, efectos: Efectos, zona: string): Reparto {
+  const sinMover: Reparto = { quedan: efectos, se_van: {} };
+  if (op.tipo !== "sancion" || !TEMA_DESPLAZA.test(normalizar(`${sit.tema ?? ""} ${sit.titulo}`))) return sinMover;
+  const quedan: Efectos = { ...efectos };
+  const se_van: Efectos = {};
+  for (const k of ["ruido", "convivencia"]) {
+    const d = efectos[k] ?? 0;
+    const malo = k === "ruido" ? Math.max(0, d) : Math.min(0, d);
+    if (malo !== 0) {
+      quedan[k] = d - malo / 2;
+      se_van[k] = malo / 2;
+    }
+  }
+  if (!Object.keys(se_van).length) return sinMover;
+  const [r, rng] = siguiente(s.rng);
+  s.rng = rng;
+  if (r >= PROB_DESPLAZAMIENTO_SANCION) return sinMover;
+  const destino = destinosDesplazamiento(s, datos, zona, "vecina_mas_tranquila")[0];
+  if (!destino) return sinMover;
+  return { quedan, se_van, destino, motivo: `Sanción: ${sit.titulo}` };
 }
 
 // ---------- Reglas ----------
@@ -327,6 +497,7 @@ export function evaluarReglas(estado: Estado, datos: Datos): Estado {
       s.enfriamiento[clave] = s.turno + ENFRIAMIENTO_REGLA;
       s.historial.push({ turno: s.turno, clase: "regla", id: r.id, zona: z });
       s.registro.push(`${r.nombre}${z ? ` (${z})` : ""}: ${r.entonces}`);
+      if (r.desplaza) desplazarRegla(s, datos, r.nombre, r.desplaza, z);
       if (r.una_vez) { s.reglasUnaVez.push(r.id); break; }
     }
   }

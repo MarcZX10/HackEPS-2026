@@ -1,6 +1,6 @@
 "use client";
 
-import { DATOS, buscarSituacion, partidaTerminada } from "@/motor";
+import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Chip, Delta, Esqueleto, Tarjeta, Tecla } from "./ui";
@@ -47,10 +47,12 @@ export function PanelSituacion() {
             const pierden = ef.filter(([k, d]) => esPerfil(k) && d < 0);
             const inds = ef.filter(([k]) => !esPerfil(k));
             const tipo = TIPO[o.tipo ?? ""];
+            const disp = opcionDisponible(estado, sit, o);
+            const rinde = saturacion(estado, { tipo: o.tipo, zona });
             return (
               <li key={o.id}>
-                <button onClick={() => decidir(o.id)}
-                  className="group w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel">
+                <button onClick={() => disp.ok && decidir(o.id)} disabled={!disp.ok} title={disp.motivo}
+                  className="group w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel disabled:opacity-55 disabled:hover:border-borde disabled:hover:shadow-none disabled:cursor-not-allowed">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold leading-snug flex gap-2">
                       <Tecla>{i + 1}</Tecla>
@@ -61,6 +63,12 @@ export function PanelSituacion() {
                       <span className="block" title={`Coste ${o.coste}`}>{COSTE[o.coste] ?? o.coste}</span>
                     </span>
                   </div>
+                  {(!disp.ok || rinde < 0.99) && (
+                    <div className="mt-2 flex flex-wrap gap-1 text-xs">
+                      {!disp.ok && <Chip tono="mal">⛔ {disp.motivo}</Chip>}
+                      {disp.ok && rinde < 0.99 && <Chip tono="info" title="Repetir la misma medida en el mismo consell rinde menos">↓ Ya lo has hecho aquí: rinde un {Math.round(rinde * 100)} %</Chip>}
+                    </div>
+                  )}
                   <div className="mt-2 grid gap-1 text-xs">
                     {ganan.length > 0 && (
                       <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Ganan</span>

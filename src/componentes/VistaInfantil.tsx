@@ -3,7 +3,7 @@
 // quién soy → qué pasa → qué hago → cómo se sienten → cómo está mi barrio.
 // Sin presupuesto ni políticas; los personajes (docs/datos/situaciones-infantiles.json) dan la voz.
 
-import { DATOS, buscarSituacion, indicadoresGlobales, mes, partidaTerminada, type Personaje } from "@/motor";
+import { DATOS, buscarSituacion, indicadoresGlobales, mes, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
 import { MapaPrincipal } from "./MapaPrincipal";
@@ -63,7 +63,7 @@ export function VistaInfantil() {
             <p className="leading-relaxed">{sit.descripcion}</p>
             <div className={`grid gap-3 sm:grid-cols-2 ${sit.opciones.length === 3 ? "md:grid-cols-3" : ""}`}>
               {sit.opciones.map((o, i) => (
-                <button key={o.id} onClick={() => decidir(o.id)}
+                <button key={o.id} onClick={() => opcionDisponible(estado, sit, o).ok && decidir(o.id)} disabled={!opcionDisponible(estado, sit, o).ok}
                   className="rounded-2xl border-2 border-borde bg-papel p-4 text-left hover:border-[var(--acento)] hover:-translate-y-0.5 hover:shadow-lg transition focus-visible:border-[var(--acento)]">
                   <span className="block text-4xl mb-2" aria-hidden>{o.emoji ?? ["🅰️", "🅱️", "©️", "🇩"][i]}</span>
                   <span className="block font-bold leading-snug">{o.texto}</span>

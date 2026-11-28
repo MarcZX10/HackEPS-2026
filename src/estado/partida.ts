@@ -144,7 +144,13 @@ export const usePartida = create<Partida>((set, get) => ({
     const op = sit?.opciones.find((o) => o.id === opcionId);
     if (!sit || !op || !antes.situacion) return;
     const zona = antes.situacion.zona;
-    const despues = decidir(antes, DATOS, opcionId);
+    let despues: Estado;
+    try {
+      despues = decidir(antes, DATOS, opcionId);
+    } catch (e) {
+      get().avisar(e instanceof Error ? e.message : String(e), "error");
+      return;
+    }
     const cambios: Record<string, number> = {};
     for (const v of DATOS.vecinos) {
       const d = despues.vecinos[v.id].memoria - antes.vecinos[v.id].memoria;

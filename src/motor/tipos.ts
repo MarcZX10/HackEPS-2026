@@ -97,6 +97,13 @@ export interface Evento {
   modifica?: string;
 }
 
+/** Desplazamiento de un problema a una zona vecina: los efectos recaen allí, no en la zona de origen. */
+export interface Desplaza {
+  efectos: Efectos;
+  /** vecina_mas_tranquila: la de menor malestar. todas_vecinas: cada una recibe los efectos. */
+  a: "vecina_mas_tranquila" | "todas_vecinas";
+}
+
 export interface Regla {
   id: string;
   nombre: string;
@@ -104,6 +111,7 @@ export interface Regla {
   si_expr: string;
   entonces: string;
   efectos?: Efectos;
+  desplaza?: Desplaza;
   desbloquea?: string[];
   bloquea?: string[];
   una_vez: boolean;
@@ -154,7 +162,20 @@ export interface Personaje {
   descripcion: string;
 }
 
+/** Requisito de una opción según su texto de condición (docs/datos/condiciones.json). */
+export interface PatronCondicion {
+  /** Texto a buscar en la condición, en minúsculas y sin tildes. */
+  contiene: string;
+  /** Basta con que una de estas acciones esté activa (en la zona de la situación o en toda la ciudad). */
+  requiere_accion_alguna: string[];
+  descripcion: string;
+}
+
 export interface Datos {
+  /** Vecindad real entre consells (docs/datos/mapa/vecindad.json). */
+  vecindad: Record<string, string[]>;
+  /** Requisitos de opciones según su texto de condición. */
+  condiciones: PatronCondicion[];
   situacionesInfantiles: Situacion[];
   personajes: Personaje[];
   perfiles: Perfil[];
@@ -204,6 +225,14 @@ export interface EntradaHistorial {
   zona?: string;
 }
 
+/** Un problema que se va de una zona a otra. Lo dibuja la interfaz como flecha. */
+export interface Desplazamiento {
+  turno: number;
+  desde: string; // zona de origen (Zxx)
+  a: string; // zona de destino (Zxx)
+  motivo: string;
+}
+
 export interface Estado {
   modo: Modo;
   turno: number; // 0 = primera semana de enero
@@ -226,4 +255,5 @@ export interface Estado {
   usadas: Record<string, number>; // situacion -> último turno en que salió
   encadenadas: string[]; // situaciones desbloqueadas por decisiones previas
   registro: string[]; // mensajes legibles del último turno (para la UI y la IA)
+  desplazamientos: Desplazamiento[]; // últimos 20
 }

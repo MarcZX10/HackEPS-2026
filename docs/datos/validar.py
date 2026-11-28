@@ -2,6 +2,7 @@
 import json
 import pathlib
 import sys
+import unicodedata
 
 D = pathlib.Path(__file__).parent
 cargar = lambda n: json.loads((D / n).read_text(encoding="utf-8"))
@@ -100,6 +101,47 @@ reglas = cargar("reglas.json")["reglas"]
 unicos("reglas", reglas)
 for r in reglas:
     efectos(r["id"], r.get("efectos"))
+    if "desplaza" in r:
+        d = r["desplaza"]
+        if d.get("a") not in ("vecina_mas_tranquila", "todas_vecinas"):
+            errores.append(f"{r['id']}: desplaza.a '{d.get('a')}' no valido")
+        if not d.get("efectos"):
+            errores.append(f"{r['id']}: desplaza sin efectos")
+        efectos(f"{r['id']}.desplaza", d.get("efectos"))
+
+# Condiciones de opciones (docs/datos/condiciones.json): patrones sobre el texto `condicion`
+def normalizar(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn").lower()
+
+textos_condicion = [o["condicion"] for s in sits + sits_inf for o in s["opciones"] if o.get("condicion")]
+for p in cargar("condiciones.json")["patrones"]:
+    c = p.get("contiene", "")
+    donde = f"condiciones: '{c}'"
+    if not c or c != normalizar(c):
+        errores.append(f"{donde}: 'contiene' debe ir en minusculas y sin tildes")
+    elif not any(c in normalizar(t) for t in textos_condicion):
+        errores.append(f"{donde}: no casa con ninguna condicion de las situaciones")
+    if not p.get("descripcion"):
+        errores.append(f"{donde}: falta descripcion")
+    req = p.get("requiere_accion_alguna") or []
+    if not req:
+        errores.append(f"{donde}: requiere_accion_alguna vacio")
+    for a in req:
+        if a not in ids_acc:
+            errores.append(f"{donde}: accion {a}, que no existe")
+
+# Vecindad real entre consells (docs/datos/mapa/vecindad.json)
+vecindad = cargar("mapa/vecindad.json")["vecindad"]
+for z in sorted(zonas - set(vecindad)):
+    errores.append(f"vecindad: falta la zona {z}")
+for z, vs in vecindad.items():
+    if z not in zonas:
+        errores.append(f"vecindad: zona desconocida {z}")
+    for v in vs:
+        if v == z or v not in zonas:
+            errores.append(f"vecindad: {z} -> {v} no es valido")
+        elif z not in vecindad.get(v, []):
+            errores.append(f"vecindad: {z}-{v} no es simetrica")
 
 # Vecinos
 rasgos = {r["id"] for r in cargar("rasgos.json")["rasgos"]}

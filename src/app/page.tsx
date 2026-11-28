@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DATOS, buscarSituacion, partidaTerminada } from "@/motor";
+import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Cabecera } from "@/componentes/Cabecera";
 import { PestanasConsell } from "@/componentes/PestanasConsell";
@@ -25,7 +25,7 @@ function useAtajos() {
       const sit = buscarSituacion(DATOS, estado.situacion?.id);
       if (sit && /^[1-9]$/.test(e.key)) {
         const op = sit.opciones[Number(e.key) - 1];
-        if (op) { e.preventDefault(); decidir(op.id); }
+        if (op && opcionDisponible(estado, sit, op).ok) { e.preventDefault(); decidir(op.id); }
       } else if (!sit && (e.key === "n" || e.key === "N")) {
         e.preventDefault();
         avanzar();

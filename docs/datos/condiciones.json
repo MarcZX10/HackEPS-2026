@@ -1,0 +1,25 @@
+{
+  "_nota": "Requisitos de las opciones según su texto `condicion` en situaciones*.json. Un patrón casa si `contiene` aparece en el texto de la condición, normalizado (minúsculas, sin tildes). Si casa y ninguna acción de `requiere_accion_alguna` está activa (en la zona de la situación o en toda la ciudad), la opción no está disponible. Los textos que son modificadores de efecto («P5 +1 solo si…», «sin campaña previa: confianza -1») no son requisitos y no aparecen aquí.",
+  "patrones": [
+    {
+      "contiene": "requiere educador",
+      "requiere_accion_alguna": ["A021"],
+      "descripcion": "Educadores de calle activos"
+    },
+    {
+      "contiene": "requiere control tecnico",
+      "requiere_accion_alguna": ["A012"],
+      "descripcion": "Unidad de inspección y civismo activa (control técnico)"
+    },
+    {
+      "contiene": "catalogo del pacte",
+      "requiere_accion_alguna": ["A005"],
+      "descripcion": "Catálogo educativo de convivencia activo"
+    }
+  ],
+  "sin_mapear": [
+    "«Requiere acuerdo con la operadora (a confirmar)» (S03-C): no hay acción de operadora en acciones.json.",
+    "«Depende de un acuerdo con operadores» (S14-B): la acción equivalente sería A038, que es la propia opción; no se mapea.",
+    "«Requiere permisos» (S09-B): los permisos no son una acción del catálogo."
+  ]
+}

@@ -9,10 +9,14 @@ import rasgos from "../../docs/datos/rasgos.json";
 import necesidades from "../../docs/datos/necesidades.json";
 import vecinos from "../../docs/datos/vecinos.json";
 import infantiles from "../../docs/datos/situaciones-infantiles.json";
+import condiciones from "../../docs/datos/condiciones.json";
+import mapaVecindad from "../../docs/datos/mapa/vecindad.json";
 import type { Datos } from "./tipos";
 
 /** Todos los datos del juego, leídos de docs/datos (fuente única). */
 export const DATOS: Datos = {
+  vecindad: mapaVecindad.vecindad,
+  condiciones: condiciones.patrones,
   perfiles: perfiles.perfiles,
   indicadores: indicadores.indicadores,
   zonas: zonas.zonas,

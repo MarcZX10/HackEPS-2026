@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DATOS, mantenimientoTotal, puedeActivar, zonaMasTensa } from "@/motor";
+import { DATOS, mantenimientoTotal, puedeActivar, saturacion, zonaMasTensa } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { COLOR_CONSELL, ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
 import { Chip, Tarjeta, Vacio } from "./ui";
@@ -95,6 +95,9 @@ export function Acciones() {
                 </div>
                 {activa?.zona && <p className="text-xs mt-1" style={{ color: COLOR_CONSELL[activa.zona] }}>Activa en {nombreCorto(activa.zona)} desde la semana {activa.desde + 1}{activa.hasta ? ` hasta la ${activa.hasta}` : ""}</p>}
                 {!activa && !ok.ok && <p className="text-xs text-[var(--mal-texto)] mt-1">⛔ {ok.motivo}</p>}
+                {!activa && ok.ok && saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) < 0.99 && (
+                  <p className="text-xs text-[var(--info-texto)] mt-1">↓ Ya la usaste hace poco: rinde un {Math.round(saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) * 100)} %</p>
+                )}
                 <details className="text-xs mt-1"><summary className="cursor-pointer text-suave">Qué puede salir mal</summary><p className="mt-1">{a.efectos_secundarios}</p></details>
               </li>
             );
