@@ -140,7 +140,16 @@ Las casillas «Gente» y «Coches», sobre el mapa, solo ocultan el dibujo: la s
 
 ### Pie del mapa
 
-Un texto recuerda cómo usar el mapa (rueda o pellizco para acercar, arrastrar para moverse) y pone la atribución: «Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL)».
+Una línea con la atribución: «© OpenStreetMap contributors · límites aproximados».
+
+### Rendimiento
+
+- Lo fijo (barrios, parques, calles, río, nombres) va a una **capa cacheada**. Encima, en cada fotograma, solo se dibuja lo que se mueve.
+- **Zoom y arrastre:** mientras el mapa se mueve no se repintan las calles; se reutiliza la imagen escalada y se repinta nítida al parar (140 ms quieto, o antes si la imagen ya está estirada más de 1,6×). Al alejarse, lo que no cubre se rellena con una capa de la ciudad entera que se prepara en un momento libre (`requestIdleCallback`).
+- **Calles en teselas** (rejilla 8×6): al acercarse solo se trazan las teselas que se ven.
+- La hora simulada y el globo del ratón se escriben directamente en el DOM: el componente no se re-renderiza cada minuto simulado ni con cada movimiento del puntero. «Qué pasa en la calle» solo se actualiza si cambia el texto.
+- Los lugares (plazas y parques por consell) se calculan una vez y se reutilizan; `actualizarContexto` pasa de ~10 ms a <1 ms (`npx tsx scripts/medir-contexto.ts`).
+- **Visita guiada:** el recuadro y la tarjeta se colocan escribiendo `transform` en cada fotograma (sin transiciones CSS ni re-render). Siguen a la pieza al instante mientras la página se desplaza y solo viajan, 320 ms, al cambiar de paso. El bucle se duerme cuando nada se mueve y lo despiertan el scroll, los cambios de tamaño o los cambios en la página.
 
 ### Limitaciones actuales
 

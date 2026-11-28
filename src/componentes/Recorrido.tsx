@@ -4,7 +4,7 @@
 // el índice y ejecuta las acciones.
 // Ojo: recuadro y tarjeta son position: fixed; móntalo fuera de ancestros con transform, filter o perspective.
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type JSX } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore, type JSX } from "react";
 
 export interface PasoRecorrido {
   id: string;
@@ -18,7 +18,6 @@ export interface PasoRecorrido {
 }
 
 type Rect = { top: number; left: number; width: number; height: number };
-type Medida = { rect: Rect | null; vw: number; vh: number; alto: number };
 
 const CONSULTA_MOVIL = "(max-width: 767px)"; // por debajo de md (768 px)
 const MARGEN = 16;          // margen mínimo a los bordes de la ventana
@@ -27,6 +26,8 @@ const ANCHO_TARJETA = 380;
 const MARGEN_PIEZA = 8;     // aire alrededor de la pieza resaltada
 const ESPERA_PIEZA_MS = 1500;
 const ALTO_ESTIMADO = 300;  // hasta medir la tarjeta real
+const VIAJE_MS = 320;       // lo que tarda el recuadro en ir de una pieza a la siguiente
+const QUIETO_FRAMES = 45;   // fotogramas sin cambios antes de dormir el bucle
 
 function suscribirMovil(avisar: () => void) {
   const mq = window.matchMedia(CONSULTA_MOVIL);
@@ -37,10 +38,10 @@ function esMovil() {
   return window.matchMedia(CONSULTA_MOVIL).matches;
 }
 
-function iguales(a: Medida, b: Medida) {
-  const r = a.rect, s = b.rect;
-  const mismoRect = r === s || (!!r && !!s && r.top === s.top && r.left === s.left && r.width === s.width && r.height === s.height);
-  return mismoRect && a.vw === b.vw && a.vh === b.vh && a.alto === b.alto;
+const suave = (u: number) => 1 - (1 - u) ** 3;
+const mezclar = (a: number, b: number, e: number) => a + (b - a) * e;
+function mezclarRect(a: Rect, b: Rect, e: number): Rect {
+  return { top: mezclar(a.top, b.top, e), left: mezclar(a.left, b.left, e), width: mezclar(a.width, b.width, e), height: mezclar(a.height, b.height, e) };
 }
 
 /** Desplaza la pieza para que se vea. En móvil, la hoja inferior tapa la mitad de abajo: si la pieza cae ahí (o fuera), la subimos a un tercio. */
@@ -100,51 +101,111 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   const tituloId = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   const tarjetaRef = useRef<HTMLDivElement>(null);
-  const [medida, setMedida] = useState<Medida>({ rect: null, vw: 1280, vh: 800, alto: ALTO_ESTIMADO });
+  const marcoRef = useRef<HTMLDivElement>(null);
+  const veloRef = useRef<HTMLDivElement>(null);
+  // Lo que se ve ahora (para que el siguiente paso salga desde aquí).
+  const visto = useRef<{ rect: Rect | null; tarjeta: { left: number; top: number } | null }>({ rect: null, tarjeta: null });
 
-  // Seguimiento de la pieza y de la ventana: un bucle rAF mientras el paso esté activo.
-  // Solo actualiza el estado si algo cambió, así no re-renderiza en cada frame sin motivo.
+  // Seguimiento de la pieza. Escribe la posición directamente en el DOM (sin re-render por fotograma):
+  // el recuadro y la tarjeta siguen a la pieza al instante mientras la página se desplaza, y solo al
+  // cambiar de paso viajan de la pieza anterior a la nueva. El bucle duerme si nada cambia.
   useEffect(() => {
     if (!idPaso) return;
     const mqMovil = window.matchMedia(CONSULTA_MOVIL);
     const mqReducir = window.matchMedia("(prefers-reduced-motion: reduce)");
     let el: HTMLElement | null = null;
-    let buscando = true;
+    let buscando = !!objetivo;
     let inicio = performance.now();
     let encuadrado = false;
     let raf = 0;
+    let dormido = true;
+    let quieto = 0;
+    let firma = "";
+    const t0 = performance.now();
+    const rectDesde = visto.current.rect;
+    const tarjetaDesde = visto.current.tarjeta;
 
     const frame = (ahora: number) => {
       if (objetivo) {
         if (el && !el.isConnected) { el = null; buscando = true; inicio = ahora; }
         if (!el && buscando) {
           el = document.querySelector<HTMLElement>(`[data-demo="${CSS.escape(objetivo)}"]`);
-          if (!el && ahora - inicio >= ESPERA_PIEZA_MS) buscando = false;
+          if (el) buscando = false;
+          else if (ahora - inicio >= ESPERA_PIEZA_MS) buscando = false;
         }
       }
-      let rect: Rect | null = null;
+      let vivo: Rect | null = null;
       if (el) {
-        if (!encuadrado) {
-          encuadrado = true;
-          encuadrar(el, mqMovil.matches, mqReducir.matches);
-        }
+        if (!encuadrado) { encuadrado = true; encuadrar(el, mqMovil.matches, mqReducir.matches); }
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
-          rect = {
-            top: Math.round(r.top - MARGEN_PIEZA),
-            left: Math.round(r.left - MARGEN_PIEZA),
-            width: Math.round(r.width + 2 * MARGEN_PIEZA),
-            height: Math.round(r.height + 2 * MARGEN_PIEZA),
-          };
+          vivo = { top: r.top - MARGEN_PIEZA, left: r.left - MARGEN_PIEZA, width: r.width + 2 * MARGEN_PIEZA, height: r.height + 2 * MARGEN_PIEZA };
         }
       }
-      const alto = tarjetaRef.current?.offsetHeight ?? 0;
-      const siguiente: Medida = { rect, vw: window.innerWidth, vh: window.innerHeight, alto: alto || ALTO_ESTIMADO };
-      setMedida(prev => (iguales(prev, siguiente) ? prev : siguiente));
+      const u = mqReducir.matches ? 1 : Math.min(1, (ahora - t0) / VIAJE_MS);
+      const e = suave(u);
+      const rect = vivo && rectDesde && u < 1 ? mezclarRect(rectDesde, vivo, e) : vivo;
+
+      const marco = marcoRef.current;
+      if (marco && rect) {
+        // Posición con transform (lo mueve el compositor, sin repintar la sombra); el tamaño solo si cambia.
+        marco.style.transform = `translate3d(${Math.round(rect.left)}px, ${Math.round(rect.top)}px, 0)`;
+        const w = `${Math.round(rect.width)}px`, h = `${Math.round(rect.height)}px`;
+        if (marco.style.width !== w) marco.style.width = w;
+        if (marco.style.height !== h) marco.style.height = h;
+      }
+      if (marco) marco.style.display = rect ? "" : "none";
+      if (veloRef.current) veloRef.current.style.display = rect ? "none" : "";
+
+      const tarjeta = tarjetaRef.current;
+      let pos: { left: number; top: number } | null = null;
+      if (tarjeta) {
+        if (mqMovil.matches) {
+          tarjeta.style.transform = "";
+          tarjeta.style.width = "";
+        } else {
+          const vw = window.innerWidth, vh = window.innerHeight;
+          const ancho = Math.min(ANCHO_TARJETA, vw - 2 * MARGEN);
+          const destino = colocarTarjeta(vivo, vw, vh, ancho, tarjeta.offsetHeight || ALTO_ESTIMADO);
+          pos = tarjetaDesde && u < 1
+            ? { left: mezclar(tarjetaDesde.left, destino.left, e), top: mezclar(tarjetaDesde.top, destino.top, e) }
+            : destino;
+          tarjeta.style.width = `${ancho}px`;
+          tarjeta.style.transform = `translate3d(${Math.round(pos.left)}px, ${Math.round(pos.top)}px, 0)`;
+        }
+        tarjeta.style.visibility = "visible";
+      }
+      visto.current = { rect, tarjeta: pos };
+
+      // ¿Algo se ha movido? Si no, el bucle se duerme hasta que haya scroll o cambios de tamaño o de contenido.
+      const f = `${rect ? `${Math.round(rect.top)},${Math.round(rect.left)},${Math.round(rect.width)},${Math.round(rect.height)}` : "-"}|${pos ? `${Math.round(pos.left)},${Math.round(pos.top)}` : "-"}`;
+      quieto = f === firma && u >= 1 && !buscando ? quieto + 1 : 0;
+      firma = f;
+      if (quieto > QUIETO_FRAMES) { dormido = true; return; }
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    const despertar = () => {
+      quieto = 0;
+      if (!dormido) return;
+      dormido = false;
+      raf = requestAnimationFrame(frame);
+    };
+    despertar();
+    window.addEventListener("scroll", despertar, { passive: true, capture: true });
+    window.addEventListener("resize", despertar);
+    const ro = new ResizeObserver(despertar);
+    ro.observe(document.body);
+    if (tarjetaRef.current) ro.observe(tarjetaRef.current);
+    // Cambios en la página (aparece la pieza, se abre un panel…): solo despiertan el bucle.
+    const mo = new MutationObserver(despertar);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", despertar, { capture: true });
+      window.removeEventListener("resize", despertar);
+      ro.disconnect();
+      mo.disconnect();
+    };
   }, [idPaso, objetivo]);
 
   // Foco al título en cada paso, para lectores de pantalla.
@@ -179,29 +240,17 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   if (!paso) return null;
 
   const accion = paso.accion;
-  // Con el paso sin objetivo, o si la pieza aún no existe, no hay recuadro: la tarjeta va centrada.
-  const rect = objetivo ? medida.rect : null;
-  const ancho = Math.min(ANCHO_TARJETA, medida.vw - 2 * MARGEN);
-  const pos = colocarTarjeta(rect, medida.vw, medida.vh, ancho, medida.alto);
 
   return (
     <>
-      {rect ? (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed z-[60] rounded-2xl border-[3px] border-acento"
-          style={{
-            top: rect.top,
-            left: rect.left,
-            width: rect.width,
-            height: rect.height,
-            boxShadow: "0 0 0 9999px rgba(0,0,0,.45)",
-            transition: "top 250ms ease, left 250ms ease, width 250ms ease, height 250ms ease",
-          }}
-        />
-      ) : (
-        <div aria-hidden className="pointer-events-none fixed inset-0 z-[60] bg-black/45" />
-      )}
+      {/* Recuadro alrededor de la pieza (oscurece el resto) o, sin pieza, velo entero. El bucle decide cuál se ve. */}
+      <div
+        ref={marcoRef}
+        aria-hidden
+        className="pointer-events-none fixed z-[60] rounded-2xl border-[3px] border-acento"
+        style={{ display: "none", top: 0, left: 0, boxShadow: "0 0 0 9999px rgba(0,0,0,.45)", willChange: "transform" }}
+      />
+      <div ref={veloRef} aria-hidden className="pointer-events-none fixed inset-0 z-[60] bg-black/45" />
 
       <div
         ref={tarjetaRef}
@@ -214,7 +263,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
         style={
           movil
             ? { boxShadow: "var(--sombra)" }
-            : { left: pos.left, top: pos.top, width: ancho, boxShadow: "var(--sombra)", transition: "left 250ms ease, top 250ms ease" }
+            : { left: 0, top: 0, boxShadow: "var(--sombra)", visibility: "hidden", willChange: "transform" }
         }
       >
         <div

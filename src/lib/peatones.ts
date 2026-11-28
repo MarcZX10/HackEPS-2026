@@ -350,8 +350,23 @@ function nodosCerca(base: BaseGrafo, g: Grafo, xy: XY, r: number): number[] {
   return salida;
 }
 
+type ListaPlazas = { n: string; c: [number, number] }[];
+type ListaParques = { n?: string; c: [number, number][] }[];
+const SIN_PARQUES: ListaParques = [];
+/** Los lugares solo dependen del grafo y de las listas (que no cambian): se calculan una vez por combinación. */
+const cacheLugares = new WeakMap<Grafo, WeakMap<ListaPlazas, WeakMap<ListaParques, LugaresMundo>>>();
+function construirLugares(g: Grafo, base: BaseGrafo, plazas: ListaPlazas, parques: ListaParques): LugaresMundo {
+  let porPlazas = cacheLugares.get(g);
+  if (!porPlazas) cacheLugares.set(g, (porPlazas = new WeakMap()));
+  let porParques = porPlazas.get(plazas);
+  if (!porParques) porPlazas.set(plazas, (porParques = new WeakMap()));
+  let lug = porParques.get(parques);
+  if (!lug) porParques.set(parques, (lug = calcularLugares(g, base, plazas, parques)));
+  return lug;
+}
+
 /** Asocia plazas y parques a las zonas con nodos del componente principal cerca. */
-function construirLugares(
+function calcularLugares(
   g: Grafo,
   base: BaseGrafo,
   plazas: { n: string; c: [number, number] }[],
@@ -1143,7 +1158,7 @@ export function puntoFoco(
   const nodos = base.nodosPorZona.get(zona) ?? [];
   if (nodos.length === 0) return { punto: [g.origen[0], g.origen[1]], nombre: zona };
   const centro = centroide(nodos.map((id) => g.nodos[id].xy));
-  const delZona = new Set((construirLugares(g, base, plazas, []).plazas.get(zona) ?? []).map((d) => d.nombre));
+  const delZona = new Set((construirLugares(g, base, plazas, SIN_PARQUES).plazas.get(zona) ?? []).map((d) => d.nombre));
   let mejor: { punto: [number, number]; nombre: string; d: number } | null = null;
   for (const pl of plazas) {
     if (!delZona.has(pl.n)) continue;

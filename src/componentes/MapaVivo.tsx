@@ -91,13 +91,28 @@ function trazar(p: Path2D, pts: [number, number][], cerrar: boolean) {
   if (cerrar) p.closePath();
 }
 
-/** Todas las calles de un mismo tipo en un único Path2D: un solo trazo por tipo y pasada. */
-const GRUPOS_CALLES: { tipo: Calle["t"]; path: Path2D }[] = [];
+/**
+ * Calles en teselas: la ciudad se parte en una rejilla y, dentro de cada tesela, todas las calles de un
+ * mismo tipo van en un único Path2D. Al acercarse solo se trazan las teselas que se ven.
+ * Cada tesela guarda la caja real de sus calles (una calle larga puede salirse de su celda).
+ */
+const TESELAS_X = 8, TESELAS_Y = 6;
+interface Tesela { x0: number; y0: number; x1: number; y1: number; paths: Map<Calle["t"], Path2D> }
+const TIPOS_CALLE: Calle["t"][] = [];
+const TESELAS: Tesela[] = Array.from({ length: TESELAS_X * TESELAS_Y }, () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, paths: new Map() }));
 for (const cl of CALLES_XY) {
-  let grupo = GRUPOS_CALLES.find((g) => g.tipo === cl.t);
-  if (!grupo) GRUPOS_CALLES.push((grupo = { tipo: cl.t, path: new Path2D() }));
-  trazar(grupo.path, cl.xy, false);
+  if (!TIPOS_CALLE.includes(cl.t)) TIPOS_CALLE.push(cl.t);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of cl.xy) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const cx = Math.min(TESELAS_X - 1, Math.max(0, Math.floor(((x0 + x1) / 2 / W) * TESELAS_X)));
+  const cy = Math.min(TESELAS_Y - 1, Math.max(0, Math.floor(((y0 + y1) / 2 / H) * TESELAS_Y)));
+  const ts = TESELAS[cy * TESELAS_X + cx];
+  ts.x0 = Math.min(ts.x0, x0); ts.y0 = Math.min(ts.y0, y0); ts.x1 = Math.max(ts.x1, x1); ts.y1 = Math.max(ts.y1, y1);
+  let path = ts.paths.get(cl.t);
+  if (!path) ts.paths.set(cl.t, (path = new Path2D()));
+  trazar(path, cl.xy, false);
 }
+const TESELAS_LLENAS = TESELAS.filter((ts) => ts.paths.size > 0);
 /** Todos los parques en un solo relleno. */
 const PARQUES_PATH = new Path2D();
 for (const pq of PARQUES_XY) trazar(PARQUES_PATH, pq, true);
@@ -116,6 +131,10 @@ const SIN_GUION: number[] = [];
 function colorIndicador(q: number, alfa: number) {
   return `hsl(${Math.round((q / 100) * 120)} 65% 48% / ${alfa})`;
 }
+/** Hora simulada «hh:mm» a partir del inicio de la franja y los segundos transcurridos. */
+function textoReloj(franja: Franja, reloj: number) {
+  return `${String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:${String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}`;
+}
 const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4f9a3a");
 
 // ---------- Capa fija (cacheada) ----------
@@ -130,11 +149,19 @@ interface Clave {
 }
 interface Fija { lienzo: HTMLCanvasElement; clave: Clave | null }
 
-function distinta(a: Clave, b: Clave) {
-  return a.k !== b.k || a.x !== b.x || a.y !== b.y || a.cw !== b.cw || a.ch !== b.ch || a.dpr !== b.dpr
+/** ¿Cambia algo aparte del encuadre (zoom y desplazamiento)? */
+function distintoFondo(a: Clave, b: Clave) {
+  return a.cw !== b.cw || a.ch !== b.ch || a.dpr !== b.dpr
     || a.zona !== b.zona || a.capa !== b.capa || a.zonas !== b.zonas || a.noche !== b.noche
-    || a.oscuro !== b.oscuro || a.tinta !== b.tinta || a.hover !== b.hover;
+    || a.oscuro !== b.oscuro || a.tinta !== b.tinta;
 }
+function distinta(a: Clave, b: Clave) {
+  return a.k !== b.k || a.x !== b.x || a.y !== b.y || a.hover !== b.hover || distintoFondo(a, b);
+}
+/** Mientras el mapa se mueve, la capa fija no se repinta: se reutiliza escalada. Se repinta nítida al parar. */
+const QUIETO_MS = 140;
+/** Durante un zoom largo, se repinta nítida si la imagen reutilizada ya está escalada más de esto. */
+const ESCALA_MAX = 1.6;
 
 /** Pinta lo que no se mueve, en el mismo orden de siempre: fondo, consells, parques, calles, río, bordes, nombres y números. */
 function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
@@ -160,17 +187,25 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
   // Parques.
   f.fillStyle = noche ? "rgba(70,120,70,.45)" : "rgba(108,160,90,.55)";
   f.fill(PARQUES_PATH);
-  // Calles: borde y relleno. Un trazo por tipo y pasada; el grosor se fija por tipo antes del trazo.
+  // Calles: borde y relleno. Un trazo por tipo, pasada y tesela visible; el grosor se fija por tipo.
   f.lineCap = "round";
   f.lineJoin = "round";
+  // Lo que se ve, en coordenadas base, con margen para el grosor de las calles.
+  const holgura = 12 * px + 30 / METROS_POR_UNIDAD;
+  const vx0 = -x / (k * s) - holgura, vy0 = -y / (k * s) - holgura;
+  const vx1 = (cw - x) / (k * s) + holgura, vy1 = (ch - y) / (k * s) + holgura;
+  const visibles = TESELAS_LLENAS.filter((ts) => ts.x1 >= vx0 && ts.x0 <= vx1 && ts.y1 >= vy0 && ts.y0 <= vy1);
   for (const pasada of [0, 1]) {
-    for (const grupo of GRUPOS_CALLES) {
+    f.strokeStyle = pasada === 0 ? (noche ? "#0f131d" : "rgba(120,104,84,.55)") : noche ? "#566078" : "#fffdf8";
+    for (const tipo of TIPOS_CALLE) {
       // Anchura real de la calle en metros, con un mínimo visible cuando se ve la ciudad entera.
-      const real = (ANCHO_CALLE[grupo.tipo] ?? 9) / METROS_POR_UNIDAD;
-      const g = Math.max((GROSOR[grupo.tipo] ?? 1) * px, real);
-      f.strokeStyle = pasada === 0 ? (noche ? "#0f131d" : "rgba(120,104,84,.55)") : noche ? "#566078" : "#fffdf8";
+      const real = (ANCHO_CALLE[tipo] ?? 9) / METROS_POR_UNIDAD;
+      const g = Math.max((GROSOR[tipo] ?? 1) * px, real);
       f.lineWidth = pasada === 0 ? g + 1.2 * px : g;
-      f.stroke(grupo.path);
+      for (const ts of visibles) {
+        const path = ts.paths.get(tipo);
+        if (path) f.stroke(path);
+      }
     }
   }
   // Río Segre.
@@ -248,6 +283,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const capaFija = useRef<Fija | null>(null);
+  const capaGeneral = useRef<Fija | null>(null);
+  const relojRef = useRef<HTMLSpanElement>(null);
+  const globoRef = useRef<HTMLDivElement>(null);
   const transformacion = useRef<ZoomTransform>(zoomIdentity);
   const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
   const mundo = useRef<Mundo | null>(null);
@@ -256,7 +294,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const [franja, setFranja] = useState<Franja>("tarde");
   const [encima, setEncima] = useState<Encima>(null);
   const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
-  const [reloj, setReloj] = useState(0);
   const [cuantos, setCuantos] = useState(0);
   const [resumen, setResumen] = useState<ReturnType<typeof resumenCalle>>([]);
   const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
@@ -296,6 +333,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   // Crea el mundo (personas y coches) al cambiar la franja, el ánimo o la semana.
   useEffect(() => {
+    minutoMostrado.current = -1;
     mundo.current = crearMundo({
       grafo: GRAFO, vecinos: DATOS.vecinos, animos, franja, semilla: estado.turno * 7 + 3,
       plazas: CALLES.plazas, parques: CALLES.parques, coches: 14, contexto: conDesde(contexto),
@@ -310,7 +348,12 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   // Resumen de lo que pasa en la calle, cada 2 s.
   useEffect(() => {
-    const id = setInterval(() => { if (mundo.current) setResumen(resumenCalle(mundo.current, contexto)); }, 2000);
+    const id = setInterval(() => {
+      if (!mundo.current) return;
+      const nuevo = resumenCalle(mundo.current, contexto);
+      // Sin re-render si la calle cuenta lo mismo.
+      setResumen((prev) => (JSON.stringify(prev) === JSON.stringify(nuevo) ? prev : nuevo));
+    }, 2000);
     return () => clearInterval(id);
   }, [contexto]);
 
@@ -375,6 +418,10 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     if (!capaFija.current) capaFija.current = { lienzo: document.createElement("canvas"), clave: null };
     const fija = capaFija.current;
     const fctx = fija.lienzo.getContext("2d")!;
+    // Ciudad entera (zoom 1): rellena lo que la capa fija reutilizada no cubre al alejarse.
+    if (!capaGeneral.current) capaGeneral.current = { lienzo: document.createElement("canvas"), clave: null };
+    const general = capaGeneral.current;
+    const gctx = general.lienzo.getContext("2d")!;
 
     // Tema: se lee del CSS al empezar y cada vez que cambia el esquema del sistema (nunca en cada fotograma).
     const tema = { oscuro: false, tinta: "#26211d" };
@@ -401,6 +448,26 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const focoPos = foco ? proyectar(foco.punto) : null;
     const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}` : "";
     const guion: number[] = [0, 0];
+    let ultK = transformacion.current.k, ultX = transformacion.current.x, ultY = transformacion.current.y;
+    let ultimoMovimiento = -Infinity;
+    let ultimoPintado = -Infinity;
+    /** Pinta la ciudad entera (zoom 1) si ha cambiado algo de lo que depende. */
+    const prepararGeneral = () => {
+      const vg: Clave = { ...vista, k: 1, x: 0, y: 0, hover: null };
+      if (vg.cw === 0 || (general.clave && !distinta(vg, general.clave))) return;
+      if (general.lienzo.width !== c.width) general.lienzo.width = c.width;
+      if (general.lienzo.height !== c.height) general.lienzo.height = c.height;
+      pintarFija(gctx, vg);
+      general.clave = vg;
+    };
+    // Se deja preparada en un momento libre, para que el primer alejamiento no dé un tirón.
+    const ocioso = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    let idOcioso = 0;
+    const prepararLuego = () => {
+      if (idOcioso) return;
+      const f = () => { idOcioso = 0; prepararGeneral(); };
+      idOcioso = ocioso ? ocioso(f, { timeout: 2000 }) : window.setTimeout(f, 400);
+    };
 
     let ultimo = performance.now();
     let frame = 0;
@@ -416,7 +483,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       if (mundo.current) {
         mundo.current = pasoMundo(mundo.current, GRAFO, dt * velocidad);
         const minuto = Math.floor(mundo.current.reloj / 60);
-        if (minuto !== minutoMostrado.current) { minutoMostrado.current = minuto; setReloj(mundo.current.reloj); }
+        if (minuto !== minutoMostrado.current && relojRef.current) {
+          // La hora se escribe directamente: sin re-render del mapa cada minuto simulado.
+          minutoMostrado.current = minuto;
+          relojRef.current.textContent = textoReloj(franja, mundo.current.reloj);
+        }
       }
 
       const tIni = medir ? performance.now() : 0;
@@ -437,17 +508,44 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       vista.cw = r.width; vista.ch = r.height; vista.dpr = dpr;
       vista.oscuro = tema.oscuro; vista.tinta = tinta;
       vista.hover = enc?.tipo === "consell" ? enc.zona : null;
-      if (!fija.clave || distinta(vista, fija.clave)) {
+      if (k !== ultK || t.x !== ultX || t.y !== ultY) { ultimoMovimiento = ahora; ultK = k; ultX = t.x; ultY = t.y; }
+      const c0 = fija.clave;
+      let reutilizar = false;
+      if (c0 && distinta(vista, c0)) {
+        // Solo ha cambiado el encuadre y el mapa sigue moviéndose: se reutiliza la imagen escalada,
+        // salvo que ya esté muy estirada y haga rato que no se repinta.
+        const moviendo = ahora - ultimoMovimiento < QUIETO_MS;
+        const estirada = Math.abs(Math.log(k / c0.k)) > Math.log(ESCALA_MAX) && ahora - ultimoPintado > 120;
+        reutilizar = moviendo && !distintoFondo(vista, c0) && !estirada;
+      }
+      if (!reutilizar && (!c0 || distinta(vista, c0))) {
         if (fija.lienzo.width !== c.width) fija.lienzo.width = c.width;
         if (fija.lienzo.height !== c.height) fija.lienzo.height = c.height;
         pintarFija(fctx, vista);
         fija.clave = { ...vista };
+        ultimoPintado = ahora;
+        prepararLuego();
       }
 
-      // 2) Se copia la capa fija tal cual y encima va lo que se mueve.
+      // 2) Se copia la capa fija y encima va lo que se mueve.
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(fija.lienzo, 0, 0);
+      const cf = fija.clave!;
+      if (!reutilizar) {
+        ctx.drawImage(fija.lienzo, 0, 0);
+      } else {
+        const esc = k / cf.k;
+        const ox = t.x - esc * cf.x, oy = t.y - esc * cf.y; // esquina de la imagen reutilizada, en px CSS
+        const cubre = ox <= 0.5 && oy <= 0.5 && ox + esc * cf.cw >= r.width - 0.5 && oy + esc * cf.ch >= r.height - 0.5;
+        if (!cubre) {
+          // Al alejarse, la imagen no llega a los bordes: debajo va la ciudad entera.
+          prepararGeneral();
+          ctx.setTransform(k, 0, 0, k, t.x * dpr, t.y * dpr);
+          ctx.drawImage(general.lienzo, 0, 0);
+        }
+        ctx.setTransform(esc, 0, 0, esc, ox * dpr, oy * dpr);
+        ctx.drawImage(fija.lienzo, 0, 0);
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.translate(t.x, t.y);
       ctx.scale(k * s, k * s);
@@ -607,6 +705,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
     return () => {
       parar();
+      if (idOcioso) (window.cancelIdleCallback ?? window.clearTimeout)(idOcioso);
       observador?.disconnect();
       document.removeEventListener("visibilitychange", alVisibilidad);
       medioOscuro.removeEventListener("change", leerTema);
@@ -641,8 +740,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const enMovimiento = (ev: React.PointerEvent<HTMLCanvasElement>) => {
     const e = buscar(ev);
+    const antes = encimaRef.current;
     encimaRef.current = e;
-    setEncima(e);
+    const mismo = !!antes && !!e && antes.tipo === e.tipo
+      && (e.tipo === "consell" ? (antes as { zona: string }).zona === e.zona : (antes as { id: string }).id === (e as { id: string }).id);
+    if (mismo && globoRef.current) {
+      // Lo mismo bajo el puntero: solo se mueve el globo, sin re-render.
+      globoRef.current.style.left = `${e!.x}px`;
+      globoRef.current.style.top = `${e!.y - 12}px`;
+      return;
+    }
+    if (antes !== null || e !== null) setEncima(e);
   };
   const alPulsar = (ev: React.MouseEvent<HTMLCanvasElement>) => {
     const e = encimaRef.current;
@@ -672,7 +780,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ))}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="font-mono tabular-nums" title="Hora simulada">🕒 {String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:{String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}</span>
+          <span className="font-mono tabular-nums" title="Hora simulada">🕒 <span ref={relojRef} /></span>
           <div className="flex rounded-full border border-borde overflow-hidden" role="group" aria-label="Velocidad del tiempo">
             {VELOCIDADES.map((v) => (
               <button key={v} onClick={() => setVelocidad(v)} aria-pressed={velocidad === v}
@@ -687,7 +795,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           role="img" aria-label={`Mapa de Lleida con calles y ${cuantos} vecinos caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
         {/* Tooltip */}
         {encima && (
-          <div className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
+          <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
             {vecinoEncima ? (
               <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}
                 {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
