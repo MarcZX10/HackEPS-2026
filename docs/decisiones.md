@@ -6,11 +6,11 @@ Una fila por decisión. Cuando se cierre una, cambia el estado a **Decidida**, a
 
 | # | Decisión | Opciones | Recomendación | Estado |
 | --- | --- | --- | --- | --- |
-| D1 | Proyecto base | Ver [propuesta.md](propuesta.md) | Plaça Viva + Mediació + modo asamblea | Abierta |
-| D2 | ¿La IA decide números? | (a) La IA sólo escribe y asigna el texto libre a una opción con efectos fijos · (b) La IA propone deltas acotados que el motor recorta | (a) es más auditable; (b) deja más claro que la IA cambia el estado | Abierta |
+| D1 | Proyecto base | Ver [propuesta.md](propuesta.md) y [juego/](juego/README.md) | **Lleida Viva**: simulación de vecinos con mapa de los 15 consells de barri (evolución de Plaça Viva) | Aplicada en el código, falta que el equipo la confirme |
+| D2 | ¿La IA decide números? | (a) La IA sólo escribe y da voz · (b) La IA propone deltas acotados que el motor recorta | (a) para la demo; (b) como modo libre opcional (esquema `SituacionNueva` ya preparado) | (a) aplicada en el código, falta confirmar |
 | D3 | Idioma del juego | Catalán · castellano · ambos | Ambos, con el catalán como principal | Abierta |
-| D4 | Proveedor de IA en directo | Sólo API · API + modelo local · API + banco pregenerado | API + banco pregenerado como mínimo | Abierta |
-| D5 | Situaciones de la demo | 2 de las 14 de [datos/situaciones.json](datos/situaciones.json) | S01 (botellón) y S03 (patinetes) | Abierta |
+| D4 | Proveedor de IA en directo | Sólo API · API + modelo local · API + banco pregenerado | API + modo sin conexión generado por el motor | Aplicada (`src/ia/offline.ts`), falta confirmar |
+| D5 | Situaciones de la demo | 2 de las 104 de [datos/situaciones.json](datos/situaciones.json) | Ver [juego/demo.md](juego/demo.md); una en Z01 (Centre Històric) y otra en otra zona | Abierta |
 | D6 | Signo del indicador `ruido` en los datos | Un delta negativo significa menos ruido | Unificar; ver la incidencia I1 | Abierta |
 
 ## Preguntas para la organización y el equipo
@@ -33,6 +33,9 @@ Una fila por decisión. Cuando se cierre una, cambia el estado a **Decidida**, a
 | I3 | S01-B, S05-C, S10-C | Efectos condicionados (que haya educadores, la probabilidad según la confianza). Están en el campo `condicion` |
 | I4 | S100–S329 | Generadas por IA y ambientadas en zonas reales. Hay que revisarlas con alguien que conozca cada barrio. Prioridad: S304–S307 y S327 (discursos de odio) y S317–S318 y S119 (personas en situación de calle) |
 | I5 | acciones.json | Las 14 acciones del Pacte: la fuente solo nombra 12. Las marcadas `real: true` incluyen además los recursos (mediación, educadores, EstimaLleida) y la unidad de civismo |
+| I6 | situaciones.json `franja` | Usa `dia`, `tarde`, `noche`, `madrugada` (y algún `manana`); los vecinos usan `manana`. El motor no usa la franja de la situación; la interfaz la muestra tal cual. Unificar si se usa para algo |
+| I7 | Mapa | El mapa es una cuadrícula esquemática, no geográfica (`src/componentes/MapaZonas.tsx`). Sustituir por un GeoJSON de los barrios con licencia abierta si se encuentra |
+| I8 | Indicadores iniciales | Los valores iniciales por zona son ficticios (50 ± 10, semilla). No representan datos reales de Lleida |
 
 ## Decididas
 

@@ -1,0 +1,210 @@
+// Tipos del motor. Los datos vienen de docs/datos/*.json (fuente única).
+
+export type Efectos = Record<string, number>;
+export type Coste = "cero" | "bajo" | "medio" | "medio-alto" | "alto" | "ahorro";
+export type Franja = "manana" | "tarde" | "noche" | "madrugada";
+
+export interface Perfil {
+  id: string;
+  nombre: string;
+  demo?: boolean;
+  valora?: string[];
+  le_molesta?: string[];
+  indicadores_clave: string[];
+  nota?: string;
+}
+
+export interface Indicador {
+  id: string;
+  nombre: string;
+  rango?: [number, number];
+  mejor: "alto" | "bajo";
+  por_perfil?: boolean;
+}
+
+export interface Zona {
+  id: string;
+  consell: number;
+  nombre: string;
+  espacios: { nombre: string; tipo: string; verificado: boolean; nota?: string }[];
+}
+
+export interface Opcion {
+  id: string;
+  texto: string;
+  tipo?: string;
+  coste: Coste;
+  efectos: Efectos;
+  retardo?: Record<string, number>;
+  condicion?: string;
+  nota?: string;
+  consecuencia_larga?: string;
+}
+
+export interface Situacion {
+  id: string;
+  titulo: string;
+  tema?: string;
+  zona?: string;
+  lugar?: string;
+  franja: string;
+  temporada?: string;
+  perfiles: string[];
+  descripcion: string;
+  opciones: Opcion[];
+  trade_off: string;
+  evento?: string;
+  encadena?: string[];
+  pacte?: string;
+  validado?: boolean;
+  demo?: boolean;
+}
+
+export interface Accion {
+  id: string;
+  nombre: string;
+  ambito: string;
+  tipo: string;
+  descripcion: string;
+  real: boolean;
+  alcance: "zona" | "ciudad";
+  coste: Coste;
+  coste_mantenimiento: "cero" | "bajo" | "medio" | "alto";
+  duracion: string; // "permanente" | "N turnos"
+  efectos: Efectos;
+  retardo?: Record<string, number>;
+  efectos_secundarios: string;
+  requiere?: string[];
+  incompatible?: string[];
+  pacte?: string;
+}
+
+export interface Evento {
+  id: string;
+  nombre: string;
+  tipo: "calendario" | "clima" | "social" | "aleatorio";
+  cuando: string; // mes en castellano o "aleatorio"
+  fecha_verificada: boolean;
+  zona: string; // "Zxx" | "ciudad"
+  probabilidad?: number;
+  descripcion: string;
+  efectos: Efectos;
+  modifica?: string;
+}
+
+export interface Regla {
+  id: string;
+  nombre: string;
+  si: string;
+  si_expr: string;
+  entonces: string;
+  efectos?: Efectos;
+  desbloquea?: string[];
+  bloquea?: string[];
+  una_vez: boolean;
+}
+
+export interface Rasgo {
+  id: string;
+  nombre: string;
+  bajo: string;
+  alto: string;
+}
+
+export interface Necesidad {
+  id: string;
+  nombre: string;
+  fuentes: Record<string, number>;
+  modulador?: string;
+  franjas?: string[];
+}
+
+export interface Vecino {
+  id: string;
+  nombre: string;
+  edad: number;
+  pronombres: string;
+  perfil: string;
+  zona_casa: string;
+  rasgos: Record<string, number>;
+  pesos_necesidades: Record<string, number>;
+  necesidades: Record<string, number>;
+  animo: number;
+  rutina: { franja: Franja; zona: string; lugar: string; actividad: string }[];
+  relaciones: { con: string; tipo: string; intensidad: number }[];
+  historia: string;
+  voz: string;
+  preocupacion: string;
+  demo: boolean;
+}
+
+export interface Datos {
+  perfiles: Perfil[];
+  indicadores: Indicador[];
+  zonas: Zona[];
+  situaciones: Situacion[];
+  acciones: Accion[];
+  eventos: Evento[];
+  reglas: Regla[];
+  rasgos: Rasgo[];
+  necesidades: Necesidad[];
+  vecinos: Vecino[];
+}
+
+// ---------- Estado de la partida ----------
+
+export type Valores = Record<string, number>; // indicador -> 0..100
+
+export interface VecinoEstado {
+  necesidades: Record<string, number>;
+  animo: number;
+  memoria: number; // efecto acumulado de las decisiones; decae cada turno
+  ultimoCambio: number; // variación del ánimo en el último turno
+}
+
+export interface AccionActiva {
+  id: string;
+  zona?: string;
+  desde: number;
+  hasta?: number; // turno en que expira (excluido)
+}
+
+export interface Pendiente {
+  turno: number;
+  zona?: string; // sin zona = toda la ciudad
+  clave: string;
+  delta: number;
+  origen: string;
+}
+
+export interface EntradaHistorial {
+  turno: number;
+  clase: "situacion" | "accion" | "evento" | "regla";
+  id: string;
+  opcion?: string;
+  tipo?: string; // tipo de medida (sancion, mediacion...)
+  zona?: string;
+}
+
+export interface Estado {
+  turno: number; // 0 = primera semana de enero
+  semilla: number;
+  rng: number;
+  zonas: Record<string, Valores>;
+  vecinos: Record<string, VecinoEstado>;
+  activas: AccionActiva[];
+  bloqueadas: string[];
+  desbloqueadas: string[];
+  eventosActivos: string[];
+  pendientes: Pendiente[];
+  historial: EntradaHistorial[];
+  contadores: Record<string, number>; // reglas con "turnos >= N", clave regla|zona
+  enfriamiento: Record<string, number>; // regla|zona -> turno desde el que puede volver a disparar
+  reglasUnaVez: string[];
+  finales: string[];
+  presupuesto: number;
+  situacion?: { id: string; zona: string };
+  usadas: Record<string, number>; // situacion -> último turno en que salió
+  encadenadas: string[]; // situaciones desbloqueadas por decisiones previas
+  registro: string[]; // mensajes legibles del último turno (para la UI y la IA)
+}

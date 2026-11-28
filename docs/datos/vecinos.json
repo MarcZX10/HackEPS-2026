@@ -1,0 +1,3065 @@
+{
+ "_nota": "Vecinos ficticios de Lleida para la simulación. Rasgos individuales (no derivados de origen, género o edad). Lugares solo de zonas.json o genéricos; situaciones plausibles, no medidas.",
+ "vecinos": [
+  {
+   "id": "V01",
+   "nombre": "Montserrat Vidal",
+   "edad": 58,
+   "pronombres": "ella",
+   "perfil": "P1",
+   "zona_casa": "Z01",
+   "rasgos": {
+    "tolerancia_ruido": 20,
+    "sociabilidad": 45,
+    "miedo_noche": 55,
+    "arraigo": 90,
+    "paciencia": 40,
+    "civismo": 85,
+    "confianza_institucional": 50,
+    "apertura": 40
+   },
+   "pesos_necesidades": {
+    "descanso": 0.3,
+    "seguridad": 0.15,
+    "social": 0.1,
+    "movilidad": 0.1,
+    "entorno": 0.25,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 35,
+    "seguridad": 60,
+    "social": 50,
+    "movilidad": 55,
+    "entorno": 45,
+    "pertenencia": 55
+   },
+   "animo": 47,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "baja a comprar y saluda a los porteros"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Mercat de Sant Lluís",
+     "actividad": "compra y charla con las vendedoras"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "su piso en un bloque del Carrer Major",
+     "actividad": "cena y ve la tele con la ventana cerrada"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z01",
+     "lugar": "su piso en un bloque del Carrer Major",
+     "actividad": "duerme a ratos; el ruido de la calle la despierta"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V06",
+     "tipo": "tension",
+     "intensidad": 3
+    },
+    {
+     "con": "V19",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V11",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Vive desde hace treinta años en un bloque del Carrer Major y conoce a medio vecindario. Le importa dormir, que el portal esté limpio y que la calle siga siendo un sitio para saludarse, no solo de paso.",
+   "voz": "Castellano con palabras en catalán («mira», «és que»); educada, pero tajante cuando se cansa.",
+   "preocupacion": "El ruido de la plaza que la despierta a las dos de la madrugada.",
+   "demo": true
+  },
+  {
+   "id": "V02",
+   "nombre": "Joaquín Pérez",
+   "edad": 71,
+   "pronombres": "él",
+   "perfil": "P1",
+   "zona_casa": "Z02",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 85,
+    "miedo_noche": 30,
+    "arraigo": 80,
+    "paciencia": 65,
+    "civismo": 70,
+    "confianza_institucional": 60,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.1,
+    "social": 0.3,
+    "movilidad": 0.15,
+    "entorno": 0.15,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 65,
+    "seguridad": 70,
+    "social": 70,
+    "movilidad": 60,
+    "entorno": 55,
+    "pertenencia": 65
+   },
+   "animo": 65,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z02",
+     "lugar": "Rambla de Ferran",
+     "actividad": "paseo y café con conocidos"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z02",
+     "lugar": "Ribera del Segre",
+     "actividad": "se sienta en un banco a charlar"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "portal de su bloque",
+     "actividad": "toma el fresco con los vecinos"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z02",
+     "lugar": "su piso",
+     "actividad": "duerme sin problema"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V12",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V28",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Jubilado de oficina, vive en un bloque cercano a la Rambla. Duerme con ruido y no le molesta la gente; lo que le importa es que la calle tenga vida y que los mayores no se queden sin conversación.",
+   "voz": "Castellano campechano, con «oye» y «fíjate»; habla despacio y pregunta mucho.",
+   "preocupacion": "Que los jóvenes ya no se paren a hablar con los mayores.",
+   "demo": false
+  },
+  {
+   "id": "V03",
+   "nombre": "Nuria Solé",
+   "edad": 34,
+   "pronombres": "ella",
+   "perfil": "P1",
+   "zona_casa": "Z03",
+   "rasgos": {
+    "tolerancia_ruido": 25,
+    "sociabilidad": 40,
+    "miedo_noche": 45,
+    "arraigo": 55,
+    "paciencia": 30,
+    "civismo": 75,
+    "confianza_institucional": 55,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.3,
+    "seguridad": 0.2,
+    "social": 0.05,
+    "movilidad": 0.1,
+    "entorno": 0.25,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 40,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 60,
+    "entorno": 45,
+    "pertenencia": 60
+   },
+   "animo": 49,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "teletrabaja con las ventanas cerradas"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z03",
+     "lugar": "Pont de Pardinyes",
+     "actividad": "sale a despejarse un rato"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "cena y se acuesta pronto"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "se despierta con cualquier ruido de la calle"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V24",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V40",
+     "tipo": "familia",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Diseñadora que trabaja desde casa en un bloque de Pardinyes. Necesita silencio de día y de noche, y recoge del portal lo que otros dejan. Cree que casi todo se arregla hablando, pero se le acaba la paciencia pronto.",
+   "voz": "Castellano rápido y directo; «vale», «o sea». Se corrige y pide perdón después.",
+   "preocupacion": "El ruido de los fines de semana bajo su ventana.",
+   "demo": false
+  },
+  {
+   "id": "V04",
+   "nombre": "Hassan Benali",
+   "edad": 45,
+   "pronombres": "él",
+   "perfil": "P1",
+   "zona_casa": "Z08",
+   "rasgos": {
+    "tolerancia_ruido": 30,
+    "sociabilidad": 55,
+    "miedo_noche": 20,
+    "arraigo": 60,
+    "paciencia": 70,
+    "civismo": 80,
+    "confianza_institucional": 65,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.3,
+    "seguridad": 0.1,
+    "social": 0.1,
+    "movilidad": 0.1,
+    "entorno": 0.2,
+    "pertenencia": 0.2
+   },
+   "necesidades": {
+    "descanso": 45,
+    "seguridad": 65,
+    "social": 60,
+    "movilidad": 60,
+    "entorno": 60,
+    "pertenencia": 65
+   },
+   "animo": 57,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "duerme después del turno de noche"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z08",
+     "lugar": "Plaça Ricard Vinyes",
+     "actividad": "lleva a su hija a jugar"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "cena en familia y sale a trabajar"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z08",
+     "lugar": "Avinguda Blondel",
+     "actividad": "vuelve del trabajo en silencio"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V32",
+     "tipo": "familia",
+     "intensidad": 3
+    },
+    {
+     "con": "V35",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Trabaja por turnos y duerme a horas raras, así que el silencio de día le importa tanto como a cualquiera de noche. Vive con su pareja y su hija en un bloque de la Zona Alta y le gusta que el barrio sea mezcla.",
+   "voz": "Castellano pausado, con «a ver» y «tranquilos»; alguna frase en catalán con los vecinos.",
+   "preocupacion": "Dormir lo suficiente sin que las obras o la fiesta de abajo se lo impidan.",
+   "demo": false
+  },
+  {
+   "id": "V05",
+   "nombre": "Pilar Gómez",
+   "edad": 63,
+   "pronombres": "ella",
+   "perfil": "P1",
+   "zona_casa": "Z11",
+   "rasgos": {
+    "tolerancia_ruido": 75,
+    "sociabilidad": 60,
+    "miedo_noche": 35,
+    "arraigo": 85,
+    "paciencia": 55,
+    "civismo": 90,
+    "confianza_institucional": 25,
+    "apertura": 50
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.15,
+    "social": 0.15,
+    "movilidad": 0.15,
+    "entorno": 0.3,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 70,
+    "seguridad": 60,
+    "social": 55,
+    "movilidad": 55,
+    "entorno": 35,
+    "pertenencia": 50
+   },
+   "animo": 52,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z11",
+     "lugar": "acera frente a su portal",
+     "actividad": "barre su trozo de calle"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z11",
+     "lugar": "portal de su bloque",
+     "actividad": "charla con las vecinas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z11",
+     "lugar": "su piso",
+     "actividad": "cena y ve la tele"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z11",
+     "lugar": "su piso",
+     "actividad": "duerme de un tirón"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V40",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Duerme con la plaza llena, pero no soporta ver bolsas fuera del contenedor. Barre ella misma el trozo de acera de su portal y recoge papeles ajenos, aunque cree que en el ayuntamiento nadie mira.",
+   "voz": "Castellano con catalán suelto; «mira que…», «això no pot ser».",
+   "preocupacion": "Bolsas de basura fuera del contenedor y que nadie venga a verlo.",
+   "demo": false
+  },
+  {
+   "id": "V06",
+   "nombre": "Aleix Ferrer",
+   "edad": 19,
+   "pronombres": "él",
+   "perfil": "P2",
+   "zona_casa": "Z01",
+   "rasgos": {
+    "tolerancia_ruido": 85,
+    "sociabilidad": 90,
+    "miedo_noche": 15,
+    "arraigo": 70,
+    "paciencia": 35,
+    "civismo": 50,
+    "confianza_institucional": 40,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.35,
+    "movilidad": 0.2,
+    "entorno": 0.05,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 50,
+    "social": 45,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 45
+   },
+   "animo": 48,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "Plaça de l'Ereta (Centre Cívic Ereta)",
+     "actividad": "taller y clases en el centro cívico"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "queda con la pandilla"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "charla y música baja con los amigos"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z01",
+     "lugar": "Pont Vell",
+     "actividad": "vuelve a casa a pie"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V01",
+     "tipo": "tension",
+     "intensidad": 3
+    },
+    {
+     "con": "V09",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Se ha criado en el centro y la plaza es su salón. Es muy sociable y se lleva bien con casi todo el mundo, pero está harto de que cada grupo de jóvenes parezca sospechoso.",
+   "voz": "Mezcla catalán y castellano; «tio», «o sigui», «bro».",
+   "preocupacion": "Que le echen de la plaza sin decirle adónde puede ir.",
+   "demo": true
+  },
+  {
+   "id": "V07",
+   "nombre": "Daniela Rojas",
+   "edad": 17,
+   "pronombres": "ella",
+   "perfil": "P2",
+   "zona_casa": "Z07",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 20,
+    "miedo_noche": 50,
+    "arraigo": 50,
+    "paciencia": 60,
+    "civismo": 70,
+    "confianza_institucional": 45,
+    "apertura": 75
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.15,
+    "social": 0.15,
+    "movilidad": 0.15,
+    "entorno": 0.15,
+    "pertenencia": 0.3
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 50,
+    "social": 35,
+    "movilidad": 60,
+    "entorno": 60,
+    "pertenencia": 40
+   },
+   "animo": 48,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z07",
+     "lugar": "Institut Sant Ignasi",
+     "actividad": "va a clase"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z07",
+     "lugar": "un rincón tranquilo del barrio",
+     "actividad": "busca un sitio donde estar sin que la miren"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z07",
+     "lugar": "su casa",
+     "actividad": "videollamadas con amigas de otros barrios"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z07",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V34",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Va al instituto y prefiere estar a su aire. La plaza llena le agobia, pero necesita un sitio suyo fuera de su cuarto, y le gustaría que alguien le preguntara antes de decidir por ella.",
+   "voz": "Castellano de frases cortas, algo seca; «bueno», «supongo».",
+   "preocupacion": "No tener un sitio suyo que no sea su habitación.",
+   "demo": false
+  },
+  {
+   "id": "V08",
+   "nombre": "Pau Closa",
+   "edad": 22,
+   "pronombres": "él",
+   "perfil": "P2",
+   "zona_casa": "Z12",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 70,
+    "miedo_noche": 20,
+    "arraigo": 75,
+    "paciencia": 60,
+    "civismo": 85,
+    "confianza_institucional": 70,
+    "apertura": 70
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.2,
+    "movilidad": 0.15,
+    "entorno": 0.15,
+    "pertenencia": 0.35
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 65,
+    "social": 55,
+    "movilidad": 55,
+    "entorno": 60,
+    "pertenencia": 60
+   },
+   "animo": 59,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z12",
+     "lugar": "su trabajo",
+     "actividad": "media jornada"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z12",
+     "lugar": "reunión del consell de barri",
+     "actividad": "participa como voz joven"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z12",
+     "lugar": "parque del barrio",
+     "actividad": "entrena con amigos"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z12",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V38",
+     "tipo": "trabajo",
+     "intensidad": 2
+    },
+    {
+     "con": "V23",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Participa en el consell de barri y cree que, si se pregunta a la gente joven, las cosas cambian. Le molesta que la juventud solo salga en las noticias cuando hay un problema.",
+   "voz": "Casi todo en catalán; «doncs», «ho veus?».",
+   "preocupacion": "Que le consulten y luego no cambie nada.",
+   "demo": false
+  },
+  {
+   "id": "V09",
+   "nombre": "Noor Chaudhry",
+   "edad": 21,
+   "pronombres": "elle",
+   "perfil": "P2",
+   "zona_casa": "Z05",
+   "rasgos": {
+    "tolerancia_ruido": 70,
+    "sociabilidad": 75,
+    "miedo_noche": 25,
+    "arraigo": 40,
+    "paciencia": 50,
+    "civismo": 60,
+    "confianza_institucional": 35,
+    "apertura": 95
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.3,
+    "movilidad": 0.2,
+    "entorno": 0.05,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 45,
+    "movilidad": 50,
+    "entorno": 50,
+    "pertenencia": 45
+   },
+   "animo": 48,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z05",
+     "lugar": "su piso",
+     "actividad": "estudia y manda currículums"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "pasea con amistades y mira tiendas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "se junta con la pandilla"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z05",
+     "lugar": "su piso",
+     "actividad": "vuelve y duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V06",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V29",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Elle vive en Balafia y baja al centro porque allí hay más ambiente. Le gusta la gente distinta y se lleva con casi todos, pero le cansa que la miren mal solo por ir en grupo.",
+   "voz": "Castellano ágil con alguna palabra en inglés y catalán; «literal», «o sea».",
+   "preocupacion": "Que la miren con sospecha solo por ir en grupo.",
+   "demo": false
+  },
+  {
+   "id": "V10",
+   "nombre": "Iván Sorribes",
+   "edad": 24,
+   "pronombres": "él",
+   "perfil": "P2",
+   "zona_casa": "Z15",
+   "rasgos": {
+    "tolerancia_ruido": 90,
+    "sociabilidad": 50,
+    "miedo_noche": 10,
+    "arraigo": 80,
+    "paciencia": 25,
+    "civismo": 35,
+    "confianza_institucional": 15,
+    "apertura": 50
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.25,
+    "movilidad": 0.25,
+    "entorno": 0.1,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 55,
+    "social": 40,
+    "movilidad": 45,
+    "entorno": 55,
+    "pertenencia": 35
+   },
+   "animo": 44,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z15",
+     "lugar": "su casa",
+     "actividad": "duerme hasta tarde"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z15",
+     "lugar": "espacio abierto del barrio",
+     "actividad": "juega a la pelota con colegas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z15",
+     "lugar": "un banco del barrio",
+     "actividad": "charla con unas cervezas"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z15",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V25",
+     "tipo": "tension",
+     "intensidad": 2
+    },
+    {
+     "con": "V26",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Se queda en el barrio de toda la vida y no se ve en ningún otro. Poca paciencia y poca fe en la Paeria; si hay un sitio donde juntarse, lo cuida, y si solo hay prohibiciones, se enfada.",
+   "voz": "Castellano directo; «tío», «flipas», «mira».",
+   "preocupacion": "Que la nueva ordenanza solo sirva para multar.",
+   "demo": false
+  },
+  {
+   "id": "V11",
+   "nombre": "Rosa Camats",
+   "edad": 52,
+   "pronombres": "ella",
+   "perfil": "P3",
+   "zona_casa": "Z01",
+   "rasgos": {
+    "tolerancia_ruido": 65,
+    "sociabilidad": 80,
+    "miedo_noche": 25,
+    "arraigo": 85,
+    "paciencia": 45,
+    "civismo": 60,
+    "confianza_institucional": 50,
+    "apertura": 60
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.2,
+    "movilidad": 0.25,
+    "entorno": 0.15,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 50,
+    "seguridad": 60,
+    "social": 65,
+    "movilidad": 40,
+    "entorno": 55,
+    "pertenencia": 55
+   },
+   "animo": 54,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "su bar en la Plaça de Sant Joan",
+     "actividad": "abre y recibe a los proveedores"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "su terraza",
+     "actividad": "sirve comidas y cafés"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "su terraza",
+     "actividad": "cena y cierra tarde"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z01",
+     "lugar": "su bar",
+     "actividad": "recoge y vuelve a casa"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V01",
+     "tipo": "tension",
+     "intensidad": 2
+    },
+    {
+     "con": "V20",
+     "tipo": "tension",
+     "intensidad": 3
+    },
+    {
+     "con": "V12",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V37",
+     "tipo": "trabajo",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Lleva un bar con terraza en el centro desde hace años y vive encima. Necesita que la clientela llegue y poder trabajar sin sorpresas, aunque sabe que su terraza no le va bien a todo el mundo.",
+   "voz": "Castellano con «cariño», «ay, filla»; mezcla catalán cuando se emociona.",
+   "preocupacion": "Cortes de calle o cambios de terraza sin avisar.",
+   "demo": true
+  },
+  {
+   "id": "V12",
+   "nombre": "Lin Zhang",
+   "edad": 39,
+   "pronombres": "ella",
+   "perfil": "P3",
+   "zona_casa": "Z02",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 65,
+    "miedo_noche": 30,
+    "arraigo": 70,
+    "paciencia": 70,
+    "civismo": 80,
+    "confianza_institucional": 60,
+    "apertura": 75
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.15,
+    "movilidad": 0.3,
+    "entorno": 0.2,
+    "pertenencia": 0.2
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 60,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 60
+   },
+   "animo": 55,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z02",
+     "lugar": "su papelería en la Rambla de Ferran",
+     "actividad": "coloca el género"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z02",
+     "lugar": "su papelería",
+     "actividad": "atiende al público"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "su piso",
+     "actividad": "cena y prepara pedidos"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z02",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V11",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V02",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Tiene una papelería-librería en los bajos de la Rambla. Recoge cajas y papeles del suelo sin que nadie se lo pida y se fía de quien conoce de vista.",
+   "voz": "Castellano cuidado, algún «bon dia»; «bueno», «veamos».",
+   "preocupacion": "Que la carga y descarga se complique con la calle llena.",
+   "demo": false
+  },
+  {
+   "id": "V13",
+   "nombre": "Marc Torrelles",
+   "edad": 44,
+   "pronombres": "él",
+   "perfil": "P3",
+   "zona_casa": "Z04",
+   "rasgos": {
+    "tolerancia_ruido": 70,
+    "sociabilidad": 55,
+    "miedo_noche": 15,
+    "arraigo": 85,
+    "paciencia": 30,
+    "civismo": 65,
+    "confianza_institucional": 40,
+    "apertura": 45
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.1,
+    "movilidad": 0.3,
+    "entorno": 0.15,
+    "pertenencia": 0.3
+   },
+   "necesidades": {
+    "descanso": 45,
+    "seguridad": 60,
+    "social": 50,
+    "movilidad": 40,
+    "entorno": 50,
+    "pertenencia": 50
+   },
+   "animo": 48,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z04",
+     "lugar": "su panadería",
+     "actividad": "atiende el mostrador"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z04",
+     "lugar": "su panadería",
+     "actividad": "vende y cuenta la caja"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z04",
+     "lugar": "su casa",
+     "actividad": "cena y duerme pronto"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z04",
+     "lugar": "su obrador",
+     "actividad": "amasa de madrugada"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V34",
+     "tipo": "trabajo",
+     "intensidad": 2
+    },
+    {
+     "con": "V22",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V38",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Panadería de padre a hijo. Se levanta antes que nadie y odia las trabas: que una furgoneta no pueda parar o que cambien las reglas sin avisar le cuesta clientela.",
+   "voz": "Catalán con «escolta» y «vinga»; algo seco por la mañana.",
+   "preocupacion": "Que los repartos no puedan parar y pierda pedidos.",
+   "demo": false
+  },
+  {
+   "id": "V14",
+   "nombre": "Abdoulaye Diallo",
+   "edad": 36,
+   "pronombres": "él",
+   "perfil": "P3",
+   "zona_casa": "Z10",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 85,
+    "miedo_noche": 20,
+    "arraigo": 55,
+    "paciencia": 60,
+    "civismo": 70,
+    "confianza_institucional": 55,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.25,
+    "movilidad": 0.2,
+    "entorno": 0.15,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 60,
+    "social": 70,
+    "movilidad": 45,
+    "entorno": 55,
+    "pertenencia": 55
+   },
+   "animo": 57,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z10",
+     "lugar": "su peluquería",
+     "actividad": "abre y atiende"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z10",
+     "lugar": "su peluquería",
+     "actividad": "charla con la clientela"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z10",
+     "lugar": "La Banqueta",
+     "actividad": "pasea con su pareja"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z10",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V20",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V26",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Peluquería de barrio en Cappont: allí se habla de todo. Sociable, bromista, y le gusta que el barrio se mezcle. Lo que le preocupa es que una obra le deje la puerta sin clientela.",
+   "voz": "Castellano y catalán fluidos; bromea, «venga, siéntate».",
+   "preocupacion": "Que unas obras ahuyenten a la clientela.",
+   "demo": false
+  },
+  {
+   "id": "V15",
+   "nombre": "Carla Mas",
+   "edad": 27,
+   "pronombres": "ella",
+   "perfil": "P4",
+   "zona_casa": "Z09",
+   "rasgos": {
+    "tolerancia_ruido": 50,
+    "sociabilidad": 70,
+    "miedo_noche": 70,
+    "arraigo": 50,
+    "paciencia": 40,
+    "civismo": 65,
+    "confianza_institucional": 45,
+    "apertura": 70
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.4,
+    "social": 0.1,
+    "movilidad": 0.2,
+    "entorno": 0.05,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 50,
+    "seguridad": 35,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 50
+   },
+   "animo": 45,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z09",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z09",
+     "lugar": "Castell de Gardeny",
+     "actividad": "sale a correr"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "trabaja de camarera"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z01",
+     "lugar": "Pont Vell",
+     "actividad": "vuelve a casa a pie con el móvil en la mano"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V17",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V16",
+     "tipo": "amistad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Trabaja de camarera y vuelve cada noche cuando ya no queda casi nadie. Sale igual, pero elige por dónde va; le gustaría que el camino de vuelta fuera claro y con gente.",
+   "voz": "Castellano con «vale» y «uf»; catalán con las amigas.",
+   "preocupacion": "El tramo oscuro y vacío de vuelta a casa.",
+   "demo": true
+  },
+  {
+   "id": "V16",
+   "nombre": "Lucas Beltrán",
+   "edad": 31,
+   "pronombres": "él",
+   "perfil": "P4",
+   "zona_casa": "Z14",
+   "rasgos": {
+    "tolerancia_ruido": 70,
+    "sociabilidad": 45,
+    "miedo_noche": 10,
+    "arraigo": 60,
+    "paciencia": 55,
+    "civismo": 55,
+    "confianza_institucional": 60,
+    "apertura": 60
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.3,
+    "social": 0.1,
+    "movilidad": 0.2,
+    "entorno": 0.1,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 55,
+    "social": 50,
+    "movilidad": 55,
+    "entorno": 55,
+    "pertenencia": 55
+   },
+   "animo": 55,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z14",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z14",
+     "lugar": "Parc de la Mitjana",
+     "actividad": "pasea y desconecta"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z14",
+     "lugar": "parada del autobús",
+     "actividad": "va al trabajo en el turno de noche"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z14",
+     "lugar": "calle del barrio",
+     "actividad": "vuelve en bici"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V15",
+     "tipo": "amistad",
+     "intensidad": 1
+    },
+    {
+     "con": "V30",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Enfermero con turno de noche. Camina tranquilo de noche, pero se fija en quién va sola por la calle. Le cuesta la rutina, no el barrio.",
+   "voz": "Castellano tranquilo; «bueno, pues», «ya veremos».",
+   "preocupacion": "Que sus compañeras vuelvan solas de noche.",
+   "demo": false
+  },
+  {
+   "id": "V17",
+   "nombre": "Amina El Idrissi",
+   "edad": 23,
+   "pronombres": "ella",
+   "perfil": "P4",
+   "zona_casa": "Z06",
+   "rasgos": {
+    "tolerancia_ruido": 40,
+    "sociabilidad": 55,
+    "miedo_noche": 80,
+    "arraigo": 45,
+    "paciencia": 55,
+    "civismo": 70,
+    "confianza_institucional": 55,
+    "apertura": 75
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.4,
+    "social": 0.1,
+    "movilidad": 0.2,
+    "entorno": 0.05,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 45,
+    "seguridad": 30,
+    "social": 50,
+    "movilidad": 50,
+    "entorno": 50,
+    "pertenencia": 50
+   },
+   "animo": 42,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z06",
+     "lugar": "su piso",
+     "actividad": "estudia por la mañana"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z06",
+     "lugar": "su piso",
+     "actividad": "descansa antes de entrar a trabajar"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "Estació de tren",
+     "actividad": "espera el último bus"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z06",
+     "lugar": "calle del barrio",
+     "actividad": "vuelve a casa por una calle poco iluminada"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V15",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V21",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Trabaja de cajera con cierre tardío. Le da miedo la vuelta, y se nota; no quiere que se lo tomen a broma. Con una calle iluminada y alguien cerca, cambia mucho.",
+   "voz": "Castellano cuidadoso; «la verdad», «es que»; se ríe con los nervios.",
+   "preocupacion": "Esperar sola en la parada a las once de la noche.",
+   "demo": false
+  },
+  {
+   "id": "V18",
+   "nombre": "Berta Subirats",
+   "edad": 49,
+   "pronombres": "ella",
+   "perfil": "P4",
+   "zona_casa": "Z13",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 50,
+    "miedo_noche": 55,
+    "arraigo": 90,
+    "paciencia": 60,
+    "civismo": 80,
+    "confianza_institucional": 45,
+    "apertura": 35
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.35,
+    "social": 0.1,
+    "movilidad": 0.2,
+    "entorno": 0.1,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 40,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 55
+   },
+   "animo": 49,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z13",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z13",
+     "lugar": "Caminos de l'Horta",
+     "actividad": "pasea al sol"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z10",
+     "lugar": "su trabajo en una residencia",
+     "actividad": "trabaja el turno de noche"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z13",
+     "lugar": "Caminos de l'Horta",
+     "actividad": "vuelve a casa por un camino sin farolas"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V39",
+     "tipo": "vecindad",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Auxiliar en una residencia, hace noches. Conoce cada camino de l'Horta desde niña, pero de madrugada se le hacen larguísimos.",
+   "voz": "Catalán con «vaja» y «noia»; bajito, sin prisa.",
+   "preocupacion": "El camino a oscuras de vuelta, sin farolas.",
+   "demo": false
+  },
+  {
+   "id": "V19",
+   "nombre": "Antònia Roca",
+   "edad": 82,
+   "pronombres": "ella",
+   "perfil": "P5",
+   "zona_casa": "Z01",
+   "rasgos": {
+    "tolerancia_ruido": 50,
+    "sociabilidad": 80,
+    "miedo_noche": 40,
+    "arraigo": 95,
+    "paciencia": 70,
+    "civismo": 70,
+    "confianza_institucional": 65,
+    "apertura": 45
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.15,
+    "social": 0.2,
+    "movilidad": 0.35,
+    "entorno": 0.1,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 60,
+    "movilidad": 40,
+    "entorno": 50,
+    "pertenencia": 60
+   },
+   "animo": 51,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "sale a recados con el andador"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "se sienta en un banco"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "su piso",
+     "actividad": "cena y llama a su hija"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z01",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V01",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V20",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Se mueve con andador y ha visto el centro cambiar. Sociable y de mucha paciencia, pero cada acera ocupada es un día menos de pasear. Le gusta que alguien le pregunte qué necesita.",
+   "voz": "Catalán con castellano; «nena», «és que ja ho veus».",
+   "preocupacion": "Los patinetes y las mesas en la acera que le cortan el paso.",
+   "demo": true
+  },
+  {
+   "id": "V20",
+   "nombre": "Emilio Navarro",
+   "edad": 68,
+   "pronombres": "él",
+   "perfil": "P5",
+   "zona_casa": "Z10",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 65,
+    "miedo_noche": 25,
+    "arraigo": 60,
+    "paciencia": 25,
+    "civismo": 70,
+    "confianza_institucional": 40,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.15,
+    "movilidad": 0.45,
+    "entorno": 0.1,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 60,
+    "social": 55,
+    "movilidad": 30,
+    "entorno": 50,
+    "pertenencia": 50
+   },
+   "animo": 43,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z10",
+     "lugar": "La Banqueta",
+     "actividad": "pasea con la silla"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "recados; maniobra entre terrazas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z10",
+     "lugar": "su casa",
+     "actividad": "cena y lee"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z10",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V11",
+     "tipo": "tension",
+     "intensidad": 3
+    },
+    {
+     "con": "V19",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V14",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Va en silla de ruedas y sale todos los días. Poca paciencia con quien bloquea el paso, y no se calla; pero también defiende que los bares vivan y que todos podamos pasar.",
+   "voz": "Castellano con ironía; «claro, claro», «a ver cómo paso».",
+   "preocupacion": "Terrazas y mesas que no dejan sitio a la silla.",
+   "demo": true
+  },
+  {
+   "id": "V21",
+   "nombre": "Teresa Bosch",
+   "edad": 75,
+   "pronombres": "ella",
+   "perfil": "P5",
+   "zona_casa": "Z06",
+   "rasgos": {
+    "tolerancia_ruido": 40,
+    "sociabilidad": 25,
+    "miedo_noche": 60,
+    "arraigo": 95,
+    "paciencia": 60,
+    "civismo": 75,
+    "confianza_institucional": 55,
+    "apertura": 35
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.2,
+    "social": 0.1,
+    "movilidad": 0.3,
+    "entorno": 0.1,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 50,
+    "social": 60,
+    "movilidad": 45,
+    "entorno": 55,
+    "pertenencia": 60
+   },
+   "animo": 52,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z06",
+     "lugar": "calle del barrio",
+     "actividad": "va a por el pan con su bastón"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z06",
+     "lugar": "su casa",
+     "actividad": "descansa y cose"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z06",
+     "lugar": "su casa",
+     "actividad": "cena sola"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z06",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V17",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Camina con bastón y sale poco; prefiere su casa y su rutina. Toda la vida en el mismo barrio y mucho cuidado en lo que se ve. Un escalón o una obra le pueden cambiar la semana.",
+   "voz": "Catalán sereno, frases cortas; «bé», «ja veurem».",
+   "preocupacion": "Los escalones y los obstáculos del camino a la tienda.",
+   "demo": false
+  },
+  {
+   "id": "V22",
+   "nombre": "Josep Maria Pons",
+   "edad": 79,
+   "pronombres": "él",
+   "perfil": "P5",
+   "zona_casa": "Z04",
+   "rasgos": {
+    "tolerancia_ruido": 50,
+    "sociabilidad": 85,
+    "miedo_noche": 20,
+    "arraigo": 90,
+    "paciencia": 75,
+    "civismo": 70,
+    "confianza_institucional": 70,
+    "apertura": 60
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.15,
+    "social": 0.2,
+    "movilidad": 0.35,
+    "entorno": 0.1,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 60,
+    "social": 65,
+    "movilidad": 45,
+    "entorno": 50,
+    "pertenencia": 60
+   },
+   "animo": 55,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z04",
+     "lugar": "calle del barrio",
+     "actividad": "pasea con su bastón blanco"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z04",
+     "lugar": "un banco del barrio",
+     "actividad": "tertulia con otros mayores"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z04",
+     "lugar": "su casa",
+     "actividad": "cena y escucha la radio"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z04",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V13",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V38",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Tiene baja visión y conoce el barrio de memoria, pero necesita que no cambien las cosas de sitio. Le gusta charlar y es muy paciente.",
+   "voz": "Catalán, voz grave; «escolta», «ja ho sé jo».",
+   "preocupacion": "Que muevan obstáculos sin avisar y no pueda anticiparlos.",
+   "demo": false
+  },
+  {
+   "id": "V23",
+   "nombre": "Fatiha Ouali",
+   "edad": 66,
+   "pronombres": "ella",
+   "perfil": "P5",
+   "zona_casa": "Z12",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 70,
+    "miedo_noche": 45,
+    "arraigo": 55,
+    "paciencia": 60,
+    "civismo": 75,
+    "confianza_institucional": 55,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.15,
+    "social": 0.2,
+    "movilidad": 0.3,
+    "entorno": 0.15,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 55,
+    "social": 60,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 50
+   },
+   "animo": 54,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z12",
+     "lugar": "calle del barrio",
+     "actividad": "va a comprar con el carro"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z12",
+     "lugar": "parque del barrio",
+     "actividad": "descansa en un banco"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z12",
+     "lugar": "su casa",
+     "actividad": "cena y habla con su familia"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z12",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V08",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Con una prótesis de rodilla, lleva bien lo de caminar despacio. Llegó hace años y siente el barrio como suyo; le importan los bancos y las aceras sin tropiezos.",
+   "voz": "Castellano cálido, con alguna palabra en catalán; «pues mira», «hija».",
+   "preocupacion": "Bancos que desaparecen y aceras con tropiezos.",
+   "demo": false
+  },
+  {
+   "id": "V24",
+   "nombre": "Sergio Marín",
+   "edad": 38,
+   "pronombres": "él",
+   "perfil": "P6",
+   "zona_casa": "Z03",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 60,
+    "miedo_noche": 30,
+    "arraigo": 60,
+    "paciencia": 45,
+    "civismo": 75,
+    "confianza_institucional": 50,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.2,
+    "social": 0.2,
+    "movilidad": 0.15,
+    "entorno": 0.3,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 40,
+    "pertenencia": 55
+   },
+   "animo": 50,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z03",
+     "lugar": "escuela de su hijo",
+     "actividad": "lleva a Biel al colegio"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z03",
+     "lugar": "parque del barrio",
+     "actividad": "juega con Biel"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "cena en familia"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V03",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V31",
+     "tipo": "familia",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Padre de Biel, vive en Pardinyes. Le importa que el parque esté limpio, que no haya coches sobre la acera y que su hijo pueda jugar sin regañinas.",
+   "voz": "Castellano con «venga, Biel»; paciente pero firme.",
+   "preocupacion": "Excrementos en el parque y coches sobre la acera.",
+   "demo": false
+  },
+  {
+   "id": "V25",
+   "nombre": "Laia Font",
+   "edad": 35,
+   "pronombres": "ella",
+   "perfil": "P6",
+   "zona_casa": "Z15",
+   "rasgos": {
+    "tolerancia_ruido": 40,
+    "sociabilidad": 55,
+    "miedo_noche": 40,
+    "arraigo": 70,
+    "paciencia": 40,
+    "civismo": 85,
+    "confianza_institucional": 55,
+    "apertura": 55
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.25,
+    "social": 0.2,
+    "movilidad": 0.15,
+    "entorno": 0.25,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 50,
+    "seguridad": 50,
+    "social": 50,
+    "movilidad": 50,
+    "entorno": 50,
+    "pertenencia": 50
+   },
+   "animo": 50,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z15",
+     "lugar": "su trabajo",
+     "actividad": "trabaja media jornada"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z15",
+     "lugar": "parque del barrio",
+     "actividad": "va con sus dos hijos"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z15",
+     "lugar": "su piso",
+     "actividad": "cena en familia"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z15",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V10",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Madre de dos criaturas. Le importa el parque limpio y que las pelotas no vayan a la cara de los pequeños. Habla con quien haga falta, pero sin gritar.",
+   "voz": "Catalán y castellano; «escolta», «val».",
+   "preocupacion": "Que las pelotas y patinetes vayan sin control junto a los pequeños.",
+   "demo": false
+  },
+  {
+   "id": "V26",
+   "nombre": "Òscar Lladós",
+   "edad": 28,
+   "pronombres": "él",
+   "perfil": "P7",
+   "zona_casa": "Z10",
+   "rasgos": {
+    "tolerancia_ruido": 75,
+    "sociabilidad": 60,
+    "miedo_noche": 10,
+    "arraigo": 50,
+    "paciencia": 35,
+    "civismo": 55,
+    "confianza_institucional": 30,
+    "apertura": 70
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.15,
+    "movilidad": 0.4,
+    "entorno": 0.1,
+    "pertenencia": 0.2
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 60,
+    "social": 55,
+    "movilidad": 40,
+    "entorno": 55,
+    "pertenencia": 50
+   },
+   "animo": 49,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z02",
+     "lugar": "Rambla de Ferran",
+     "actividad": "va al trabajo en patinete"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z10",
+     "lugar": "La Banqueta",
+     "actividad": "pasea en patinete"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z10",
+     "lugar": "calle del barrio",
+     "actividad": "vuelve a casa en patinete"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z10",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V10",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V27",
+     "tipo": "tension",
+     "intensidad": 2
+    },
+    {
+     "con": "V14",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Se mueve en patinete eléctrico para todo. Sabe que a veces molesta, pero no sabe dónde aparcar ni por dónde ir sin que le multen.",
+   "voz": "Castellano directo; «tranqui», «va, que no pasa nada».",
+   "preocupacion": "No saber dónde aparcar ni por dónde puede ir sin multa.",
+   "demo": false
+  },
+  {
+   "id": "V27",
+   "nombre": "Camila Herrera",
+   "edad": 41,
+   "pronombres": "ella",
+   "perfil": "P7",
+   "zona_casa": "Z08",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 50,
+    "miedo_noche": 35,
+    "arraigo": 45,
+    "paciencia": 55,
+    "civismo": 80,
+    "confianza_institucional": 60,
+    "apertura": 80
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.1,
+    "movilidad": 0.4,
+    "entorno": 0.15,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 50,
+    "movilidad": 45,
+    "entorno": 55,
+    "pertenencia": 55
+   },
+   "animo": 50,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "carril bici",
+     "actividad": "va a trabajar en bici"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z08",
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "vuelve en bici por el campus"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "cena"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V26",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Va en bici cada día y le gusta que haya carril; le molestan los patinetes que lo invaden y los coches aparcados encima. Aun así, cree en poder entenderse.",
+   "voz": "Castellano claro; «a ver», «escucha».",
+   "preocupacion": "Que el carril esté ocupado o cortado sin alternativa.",
+   "demo": false
+  },
+  {
+   "id": "V28",
+   "nombre": "Rafael Ortega",
+   "edad": 54,
+   "pronombres": "él",
+   "perfil": "P8",
+   "zona_casa": "Z02",
+   "rasgos": {
+    "tolerancia_ruido": 90,
+    "sociabilidad": 55,
+    "miedo_noche": 30,
+    "arraigo": 75,
+    "paciencia": 80,
+    "civismo": 85,
+    "confianza_institucional": 30,
+    "apertura": 70
+   },
+   "pesos_necesidades": {
+    "descanso": 0.25,
+    "seguridad": 0.25,
+    "social": 0.1,
+    "movilidad": 0.1,
+    "entorno": 0.05,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 40,
+    "seguridad": 45,
+    "social": 45,
+    "movilidad": 50,
+    "entorno": 60,
+    "pertenencia": 40
+   },
+   "animo": 44,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z02",
+     "lugar": "Ribera del Segre",
+     "actividad": "recoge sus cosas y ordena su rincón"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z02",
+     "lugar": "Rambla de Ferran",
+     "actividad": "charla con Joaquín y ayuda con recados"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "Estació de tren",
+     "actividad": "busca un sitio resguardado"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z02",
+     "lugar": "Ribera del Segre",
+     "actividad": "descansa"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V02",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V37",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Fue carpintero y atraviesa una mala racha; no se ve como un problema, sino como un vecino con una temporada difícil. Cuida el sitio donde duerme y saluda a todos por su nombre.",
+   "voz": "Castellano sereno; «con permiso», «no se preocupe».",
+   "preocupacion": "Pasar la noche con frío sin que le pidan que se vaya sin más.",
+   "demo": false
+  },
+  {
+   "id": "V29",
+   "nombre": "Olena Kovalenko",
+   "edad": 33,
+   "pronombres": "ella",
+   "perfil": "P9",
+   "zona_casa": "Z05",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 75,
+    "miedo_noche": 40,
+    "arraigo": 20,
+    "paciencia": 70,
+    "civismo": 80,
+    "confianza_institucional": 60,
+    "apertura": 90
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.2,
+    "movilidad": 0.15,
+    "entorno": 0.1,
+    "pertenencia": 0.35
+   },
+   "necesidades": {
+    "descanso": 50,
+    "seguridad": 55,
+    "social": 40,
+    "movilidad": 55,
+    "entorno": 55,
+    "pertenencia": 35
+   },
+   "animo": 45,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z05",
+     "lugar": "su piso",
+     "actividad": "estudia catalán"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Plaça de l'Ereta (Centre Cívic Ereta)",
+     "actividad": "clase de conversación"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z05",
+     "lugar": "su piso",
+     "actividad": "cena y llama a su familia"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z05",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V36",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V09",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Llegó hace tres meses a Lleida y quiere formar parte. Busca dónde practicar el idioma y conocer gente; le importa más que le expliquen los trámites que que la protejan.",
+   "voz": "Castellano aún con tropiezos, intenta catalán; «perdona», «¿cómo se dice?».",
+   "preocupacion": "No entender los trámites y los rumores sobre quienes llegan.",
+   "demo": true
+  },
+  {
+   "id": "V30",
+   "nombre": "Mamadou Sow",
+   "edad": 29,
+   "pronombres": "él",
+   "perfil": "P9",
+   "zona_casa": "Z14",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 60,
+    "miedo_noche": 45,
+    "arraigo": 25,
+    "paciencia": 65,
+    "civismo": 70,
+    "confianza_institucional": 45,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.15,
+    "movilidad": 0.2,
+    "entorno": 0.1,
+    "pertenencia": 0.35
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 50,
+    "social": 50,
+    "movilidad": 55,
+    "entorno": 55,
+    "pertenencia": 35
+   },
+   "animo": 46,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z14",
+     "lugar": "su piso compartido",
+     "actividad": "estudia y manda currículums"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z14",
+     "lugar": "calle del barrio",
+     "actividad": "busca trabajo"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "Rambla de Ferran",
+     "actividad": "pasea y conoce el centro"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z14",
+     "lugar": "su piso compartido",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V16",
+     "tipo": "vecindad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Electricista llegado hace pocos meses. Se abre a cualquier conversación y aprende rápido; lo que le duele es que le señalen sin conocerle.",
+   "voz": "Castellano pausado y claro, aprende catalán; «gracias, de verdad».",
+   "preocupacion": "Que le señalen por ser nuevo sin conocerle.",
+   "demo": false
+  },
+  {
+   "id": "V31",
+   "nombre": "Biel Marín",
+   "edad": 8,
+   "pronombres": "él",
+   "perfil": "P10",
+   "zona_casa": "Z03",
+   "rasgos": {
+    "tolerancia_ruido": 80,
+    "sociabilidad": 85,
+    "miedo_noche": 30,
+    "arraigo": 60,
+    "paciencia": 25,
+    "civismo": 50,
+    "confianza_institucional": 70,
+    "apertura": 80
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.2,
+    "social": 0.2,
+    "movilidad": 0.2,
+    "entorno": 0.15,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 65,
+    "seguridad": 60,
+    "social": 60,
+    "movilidad": 45,
+    "entorno": 40,
+    "pertenencia": 60
+   },
+   "animo": 54,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z03",
+     "lugar": "escuela",
+     "actividad": "va a clase"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z03",
+     "lugar": "parque del barrio",
+     "actividad": "juega con pelota y patines"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "cena con su padre y duerme"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z03",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V24",
+     "tipo": "familia",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Tiene ocho años y le encanta la pelota. Quiere un parque sin cacas y que nadie le diga que no puede jugar.",
+   "voz": "Catalán con castellano; frases cortas: «papa, mira!».",
+   "preocupacion": "Que le digan que no puede jugar a la pelota.",
+   "demo": false
+  },
+  {
+   "id": "V32",
+   "nombre": "Aya Benali",
+   "edad": 10,
+   "pronombres": "ella",
+   "perfil": "P10",
+   "zona_casa": "Z08",
+   "rasgos": {
+    "tolerancia_ruido": 45,
+    "sociabilidad": 55,
+    "miedo_noche": 50,
+    "arraigo": 55,
+    "paciencia": 55,
+    "civismo": 80,
+    "confianza_institucional": 65,
+    "apertura": 80
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.25,
+    "social": 0.2,
+    "movilidad": 0.2,
+    "entorno": 0.15,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 45,
+    "entorno": 45,
+    "pertenencia": 55
+   },
+   "animo": 52,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "escuela",
+     "actividad": "va a clase"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z08",
+     "lugar": "Plaça Ricard Vinyes",
+     "actividad": "patines con amigas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "cena con su familia"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z08",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V04",
+     "tipo": "familia",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Tiene diez años, patina y observa mucho. Le molesta que los coches corran junto al cole y que haya suciedad en el parque.",
+   "voz": "Castellano con catalán de la escuela; «oye, ¿sabes qué?».",
+   "preocupacion": "Coches que corren cerca del colegio.",
+   "demo": false
+  },
+  {
+   "id": "V33",
+   "nombre": "Marta Gili",
+   "edad": 47,
+   "pronombres": "ella",
+   "perfil": "P11",
+   "zona_casa": "Z09",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 65,
+    "miedo_noche": 30,
+    "arraigo": 65,
+    "paciencia": 40,
+    "civismo": 85,
+    "confianza_institucional": 45,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.25,
+    "movilidad": 0.15,
+    "entorno": 0.25,
+    "pertenencia": 0.2
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 60,
+    "movilidad": 45,
+    "entorno": 50,
+    "pertenencia": 55
+   },
+   "animo": 54,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z09",
+     "lugar": "Castell de Gardeny",
+     "actividad": "pasea con su perro"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z13",
+     "lugar": "Caminos de l'Horta",
+     "actividad": "paseo largo con su perro"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z09",
+     "lugar": "calle del barrio",
+     "actividad": "último paseo con linterna"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z09",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V39",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Su perro, Nuka, es medio día de su vida. Recoge siempre, pero no tiene claro dónde puede soltarlo; le molestan las multas generales.",
+   "voz": "Castellano con «mira» y «a ver»; hablando al perro, en catalán.",
+   "preocupacion": "No tener pipicán cerca y ser multada por soltar al perro.",
+   "demo": false
+  },
+  {
+   "id": "V34",
+   "nombre": "Diego Quispe",
+   "edad": 30,
+   "pronombres": "él",
+   "perfil": "P12",
+   "zona_casa": "Z07",
+   "rasgos": {
+    "tolerancia_ruido": 80,
+    "sociabilidad": 55,
+    "miedo_noche": 15,
+    "arraigo": 40,
+    "paciencia": 30,
+    "civismo": 60,
+    "confianza_institucional": 40,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.15,
+    "movilidad": 0.3,
+    "entorno": 0.1,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 50,
+    "social": 50,
+    "movilidad": 35,
+    "entorno": 50,
+    "pertenencia": 45
+   },
+   "animo": 44,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "reparte a comercios"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z08",
+     "lugar": "Avinguda Blondel",
+     "actividad": "reparte en moto"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z07",
+     "lugar": "su moto aparcada",
+     "actividad": "se toma un respiro"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z07",
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V07",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V13",
+     "tipo": "trabajo",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Reparte en moto todo el día. Sabe que molesta cuando para en doble fila, pero no hay sitio donde esperar; le importa hacer su ruta limpia y rápido.",
+   "voz": "Castellano rápido; «dale», «un minuto y me voy».",
+   "preocupacion": "Multas por parar un minuto y calles cortadas.",
+   "demo": false
+  },
+  {
+   "id": "V35",
+   "nombre": "Júlia Andreu",
+   "edad": 20,
+   "pronombres": "ella",
+   "perfil": "P13",
+   "zona_casa": "Z08",
+   "rasgos": {
+    "tolerancia_ruido": 70,
+    "sociabilidad": 85,
+    "miedo_noche": 20,
+    "arraigo": 35,
+    "paciencia": 40,
+    "civismo": 55,
+    "confianza_institucional": 55,
+    "apertura": 80
+   },
+   "pesos_necesidades": {
+    "descanso": 0.1,
+    "seguridad": 0.1,
+    "social": 0.3,
+    "movilidad": 0.15,
+    "entorno": 0.1,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 50,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 55,
+    "entorno": 55,
+    "pertenencia": 50
+   },
+   "animo": 53,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "clases"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z08",
+     "lugar": "biblioteca",
+     "actividad": "estudia con amigas"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z08",
+     "lugar": "piso compartido",
+     "actividad": "cena y fiesta pequeña"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z08",
+     "lugar": "piso compartido",
+     "actividad": "estudia hasta tarde"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V04",
+     "tipo": "tension",
+     "intensidad": 2
+    },
+    {
+     "con": "V36",
+     "tipo": "amistad",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Comparte piso en un bloque donde casi todo el mundo es mayor. Sabe que sus fiestas suenan; también que le hacen mala cara solo por joven.",
+   "voz": "Mezcla catalán y castellano; «tia», «buah».",
+   "preocupacion": "Los prejuicios por ser estudiante y ser juzgada de antemano.",
+   "demo": false
+  },
+  {
+   "id": "V36",
+   "nombre": "Thiago Lima",
+   "edad": 23,
+   "pronombres": "él",
+   "perfil": "P13",
+   "zona_casa": "Z05",
+   "rasgos": {
+    "tolerancia_ruido": 75,
+    "sociabilidad": 45,
+    "miedo_noche": 25,
+    "arraigo": 30,
+    "paciencia": 55,
+    "civismo": 70,
+    "confianza_institucional": 50,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.2,
+    "movilidad": 0.3,
+    "entorno": 0.1,
+    "pertenencia": 0.25
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 55,
+    "pertenencia": 50
+   },
+   "animo": 52,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "máster"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z05",
+     "lugar": "su piso compartido",
+     "actividad": "estudia y cocina"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z02",
+     "lugar": "Rambla de Ferran",
+     "actividad": "sale en bici con amigas"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z05",
+     "lugar": "su piso compartido",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V35",
+     "tipo": "amistad",
+     "intensidad": 3
+    },
+    {
+     "con": "V29",
+     "tipo": "amistad",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Estudia un máster y vive en un piso compartido. Se mueve en bici y busca ocio asequible; le encanta que haya gente distinta.",
+   "voz": "Castellano fluido con algún portuguesismo; «cara, qué guay».",
+   "preocupacion": "Los precios, los horarios cortos y los prejuicios.",
+   "demo": false
+  },
+  {
+   "id": "V37",
+   "nombre": "Ignacio Lasheras",
+   "edad": 55,
+   "pronombres": "él",
+   "perfil": "P14",
+   "zona_casa": "Z02",
+   "rasgos": {
+    "tolerancia_ruido": 50,
+    "sociabilidad": 65,
+    "miedo_noche": 30,
+    "arraigo": 10,
+    "paciencia": 55,
+    "civismo": 80,
+    "confianza_institucional": 60,
+    "apertura": 85
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.15,
+    "social": 0.15,
+    "movilidad": 0.25,
+    "entorno": 0.25,
+    "pertenencia": 0.05
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 60,
+    "social": 60,
+    "movilidad": 50,
+    "entorno": 50,
+    "pertenencia": 55
+   },
+   "animo": 55,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z01",
+     "lugar": "Turó de la Seu Vella",
+     "actividad": "visita el monumento"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z01",
+     "lugar": "Carrer Major",
+     "actividad": "compra y come"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z01",
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "cena en una terraza"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z02",
+     "lugar": "su alojamiento cerca de la estación",
+     "actividad": "descansa"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V11",
+     "tipo": "trabajo",
+     "intensidad": 1
+    },
+    {
+     "con": "V28",
+     "tipo": "vecindad",
+     "intensidad": 1
+    }
+   ],
+   "historia": "Visitante de otra ciudad: quiere ver la Seu Vella y pasear. Respetuoso y curioso, pero a veces no encuentra el camino ni las indicaciones.",
+   "voz": "Castellano de otra región; «oiga, perdone», «vaya».",
+   "preocupacion": "Señalización pobre; no encuentra la subida a la Seu Vella.",
+   "demo": true
+  },
+  {
+   "id": "V38",
+   "nombre": "Enriqueta Marsal",
+   "edad": 61,
+   "pronombres": "ella",
+   "perfil": "P15",
+   "zona_casa": "Z04",
+   "rasgos": {
+    "tolerancia_ruido": 60,
+    "sociabilidad": 90,
+    "miedo_noche": 20,
+    "arraigo": 90,
+    "paciencia": 60,
+    "civismo": 85,
+    "confianza_institucional": 55,
+    "apertura": 65
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.1,
+    "social": 0.25,
+    "movilidad": 0.1,
+    "entorno": 0.2,
+    "pertenencia": 0.3
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 60,
+    "movilidad": 55,
+    "entorno": 55,
+    "pertenencia": 60
+   },
+   "animo": 58,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z04",
+     "lugar": "local de la asociación",
+     "actividad": "prepara actividades"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z04",
+     "lugar": "calle del barrio",
+     "actividad": "visita comercios y vecinos"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z04",
+     "lugar": "su piso",
+     "actividad": "cena y llama a vecinas"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z04",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V13",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V22",
+     "tipo": "amistad",
+     "intensidad": 2
+    },
+    {
+     "con": "V08",
+     "tipo": "trabajo",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Preside una asociación vecinal. Le importa que se escuche y que se informe a tiempo; sabe de papeles y reuniones y hace de puente entre vecindario y Paeria.",
+   "voz": "Catalán formal; «ens hem de posar d'acord».",
+   "preocupacion": "Que se decida sin consultar al consell de barri.",
+   "demo": false
+  },
+  {
+   "id": "V39",
+   "nombre": "Ramon Castellà",
+   "edad": 57,
+   "pronombres": "él",
+   "perfil": "P16",
+   "zona_casa": "Z13",
+   "rasgos": {
+    "tolerancia_ruido": 80,
+    "sociabilidad": 50,
+    "miedo_noche": 25,
+    "arraigo": 95,
+    "paciencia": 65,
+    "civismo": 85,
+    "confianza_institucional": 35,
+    "apertura": 40
+   },
+   "pesos_necesidades": {
+    "descanso": 0.15,
+    "seguridad": 0.2,
+    "social": 0.1,
+    "movilidad": 0.15,
+    "entorno": 0.3,
+    "pertenencia": 0.1
+   },
+   "necesidades": {
+    "descanso": 60,
+    "seguridad": 55,
+    "social": 55,
+    "movilidad": 50,
+    "entorno": 40,
+    "pertenencia": 55
+   },
+   "animo": 50,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z13",
+     "lugar": "Caminos de l'Horta",
+     "actividad": "trabaja su huerto"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z13",
+     "lugar": "su finca",
+     "actividad": "repara y riega"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z13",
+     "lugar": "su casa",
+     "actividad": "cena y duerme"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z13",
+     "lugar": "su finca",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V18",
+     "tipo": "vecindad",
+     "intensidad": 3
+    },
+    {
+     "con": "V33",
+     "tipo": "tension",
+     "intensidad": 2
+    }
+   ],
+   "historia": "Horticultor de toda la vida. Valora la tranquilidad y los caminos limpios; se enfada con los vertidos y los robos de herramientas, pero sabe escuchar.",
+   "voz": "Catalán de payés; «noi», «ja ho veus».",
+   "preocupacion": "Vertidos en el camino y robos de herramientas.",
+   "demo": false
+  },
+  {
+   "id": "V40",
+   "nombre": "Gloria Baeza",
+   "edad": 50,
+   "pronombres": "ella",
+   "perfil": "P17",
+   "zona_casa": "Z11",
+   "rasgos": {
+    "tolerancia_ruido": 55,
+    "sociabilidad": 55,
+    "miedo_noche": 30,
+    "arraigo": 60,
+    "paciencia": 35,
+    "civismo": 55,
+    "confianza_institucional": 40,
+    "apertura": 55
+   },
+   "pesos_necesidades": {
+    "descanso": 0.05,
+    "seguridad": 0.15,
+    "social": 0.1,
+    "movilidad": 0.35,
+    "entorno": 0.2,
+    "pertenencia": 0.15
+   },
+   "necesidades": {
+    "descanso": 55,
+    "seguridad": 55,
+    "social": 50,
+    "movilidad": 40,
+    "entorno": 50,
+    "pertenencia": 50
+   },
+   "animo": 48,
+   "rutina": [
+    {
+     "franja": "manana",
+     "zona": "Z08",
+     "lugar": "Avinguda Blondel y aparcamiento",
+     "actividad": "busca aparcar para su ruta"
+    },
+    {
+     "franja": "tarde",
+     "zona": "Z02",
+     "lugar": "Estació de tren",
+     "actividad": "visita clientes en coche"
+    },
+    {
+     "franja": "noche",
+     "zona": "Z11",
+     "lugar": "su piso",
+     "actividad": "cena"
+    },
+    {
+     "franja": "madrugada",
+     "zona": "Z11",
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ],
+   "relaciones": [
+    {
+     "con": "V05",
+     "tipo": "vecindad",
+     "intensidad": 2
+    },
+    {
+     "con": "V03",
+     "tipo": "familia",
+     "intensidad": 3
+    }
+   ],
+   "historia": "Comercial que va en coche; para ella aparcar es parte del trabajo. Respeta a quien camina, pero se pone nerviosa con cada plaza perdida.",
+   "voz": "Castellano; «madre mía», «es que no hay manera».",
+   "preocupacion": "Perder plazas de aparcamiento con cada cambio.",
+   "demo": false
+  }
+ ]
+}

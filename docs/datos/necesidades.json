@@ -1,0 +1,92 @@
+{
+ "_nota": "Necesidades 0-100 (100 = cubierta). Se recalculan cada turno a partir de los indicadores de las zonas de su rutina y de sus rasgos. 'fuentes' indica qué indicadores las alimentan y con qué peso; 'ruido' entra invertido (100-ruido).",
+ "escala_delta": "1 punto de delta de una situación = 5 puntos en el indicador de la zona",
+ "necesidades": [
+  {
+   "id": "descanso",
+   "nombre": "Descanso",
+   "fuentes": {
+    "ruido": -1.0
+   },
+   "modulador": "tolerancia_ruido",
+   "franjas": [
+    "noche",
+    "madrugada"
+   ]
+  },
+  {
+   "id": "seguridad",
+   "nombre": "Seguridad",
+   "fuentes": {
+    "seguridad_dia": 0.4,
+    "seguridad_noche": 0.6
+   },
+   "modulador": "miedo_noche"
+  },
+  {
+   "id": "social",
+   "nombre": "Vida social",
+   "fuentes": {
+    "actividad": 0.6,
+    "convivencia": 0.4
+   },
+   "modulador": "sociabilidad"
+  },
+  {
+   "id": "movilidad",
+   "nombre": "Moverse bien",
+   "fuentes": {
+    "uso_espacio": 0.6,
+    "inclusion": 0.4
+   }
+  },
+  {
+   "id": "entorno",
+   "nombre": "Entorno cuidado",
+   "fuentes": {
+    "limpieza": 0.7,
+    "convivencia": 0.3
+   },
+   "modulador": "civismo"
+  },
+  {
+   "id": "pertenencia",
+   "nombre": "Sentirse parte",
+   "fuentes": {
+    "inclusion": 0.5,
+    "confianza": 0.5
+   },
+   "modulador": "arraigo"
+  }
+ ],
+ "animo": {
+  "formula": "media ponderada de necesidades (pesos del perfil) + memoria de decisiones (decae un 20 % por turno) + contagio de relaciones (10 %)",
+  "estados": [
+   [
+    0,
+    20,
+    "desbordada"
+   ],
+   [
+    20,
+    40,
+    "harta"
+   ],
+   [
+    40,
+    60,
+    "a la expectativa"
+   ],
+   [
+    60,
+    80,
+    "a gusto"
+   ],
+   [
+    80,
+    101,
+    "encantada"
+   ]
+  ]
+ }
+}

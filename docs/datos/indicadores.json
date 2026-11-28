@@ -1,20 +1,115 @@
 {
-  "_fuente": "analisis/06-mecanicas-demo.md §4",
-  "_nota": "Los deltas de las situaciones se aplican sobre el valor bruto. Para 'ruido', un delta positivo significa MAS ruido (peor).",
-  "indicadores": [
-    {"id": "convivencia", "nombre": "Convivencia", "rango": [0, 100], "mejor": "alto"},
-    {"id": "satisfaccion", "nombre": "Satisfaccion (por perfil)", "rango": [0, 100], "mejor": "alto", "por_perfil": true,
-     "calculo": "Media ponderada de los indicadores clave del perfil; si un indicador de linea roja baja del umbral, se limita a un techo"},
-    {"id": "seguridad_dia", "nombre": "Seguridad percibida (dia)", "rango": [0, 100], "mejor": "alto"},
-    {"id": "seguridad_noche", "nombre": "Seguridad percibida (noche)", "rango": [0, 100], "mejor": "alto"},
-    {"id": "inclusion", "nombre": "Inclusion y accesibilidad", "rango": [0, 100], "mejor": "alto"},
-    {"id": "actividad", "nombre": "Actividad", "rango": [0, 100], "mejor": "alto"},
-    {"id": "ruido", "nombre": "Ruido", "rango": [0, 100], "mejor": "bajo"},
-    {"id": "limpieza", "nombre": "Limpieza", "rango": [0, 100], "mejor": "alto"},
-    {"id": "coste", "nombre": "Coste", "unidad": "EUR ficticios", "mejor": "bajo",
-     "escala_cualitativa": ["cero", "bajo", "medio", "medio-alto", "alto"]},
-    {"id": "uso_espacio", "nombre": "Uso equilibrado del espacio", "rango": [0, 100], "mejor": "alto"},
-    {"id": "confianza", "nombre": "Confianza del vecindario", "rango": [0, 100], "mejor": "alto", "opcional": true}
-  ],
-  "delta_rango": [-3, 3]
+ "_fuente": "analisis/06-mecanicas-demo.md §4",
+ "_nota": "Los deltas de las situaciones se aplican sobre el valor bruto. Para 'ruido', un delta positivo significa MAS ruido (peor).",
+ "indicadores": [
+  {
+   "id": "convivencia",
+   "nombre": "Convivencia",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "satisfaccion",
+   "nombre": "Satisfaccion (por perfil)",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto",
+   "por_perfil": true,
+   "calculo": "Media del ánimo de los vecinos de ese perfil (src/motor/vecinos.ts)"
+  },
+  {
+   "id": "seguridad_dia",
+   "nombre": "Seguridad percibida (dia)",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "seguridad_noche",
+   "nombre": "Seguridad percibida (noche)",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "inclusion",
+   "nombre": "Inclusion y accesibilidad",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "actividad",
+   "nombre": "Actividad",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "ruido",
+   "nombre": "Ruido",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "bajo"
+  },
+  {
+   "id": "limpieza",
+   "nombre": "Limpieza",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "coste",
+   "nombre": "Coste",
+   "unidad": "EUR ficticios",
+   "mejor": "bajo",
+   "escala_cualitativa": [
+    "cero",
+    "bajo",
+    "medio",
+    "medio-alto",
+    "alto"
+   ]
+  },
+  {
+   "id": "uso_espacio",
+   "nombre": "Uso equilibrado del espacio",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  },
+  {
+   "id": "confianza",
+   "nombre": "Confianza del vecindario",
+   "rango": [
+    0,
+    100
+   ],
+   "mejor": "alto"
+  }
+ ],
+ "delta_rango": [
+  -3,
+  3
+ ]
 }

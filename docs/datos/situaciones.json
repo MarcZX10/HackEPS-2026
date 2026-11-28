@@ -1276,9 +1276,6 @@
       "P1": 1,
       "P2": 1
      },
-     "retardo": {
-      "confianza": 2
-     },
      "consecuencia_larga": "El acuerdo fortalece la confianza de cara a la siguiente edición."
     },
     {
@@ -1342,9 +1339,6 @@
       "P4": 1,
       "P13": -2,
       "P2": -2
-     },
-     "retardo": {
-      "ruido": 1
      },
      "consecuencia_larga": "El grupo se desplaza y el fenómeno se mantiene en otro punto."
     },
@@ -1426,9 +1420,6 @@
       "P2": -2,
       "P10": 1
      },
-     "retardo": {
-      "confianza": -1
-     },
      "consecuencia_larga": "El grupo se queja y busca otro lugar sin control; sube la tensión."
     },
     {
@@ -1441,9 +1432,6 @@
       "P2": 2,
       "P1": 1,
       "seguridad_noche": 1
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "El trámite se aprende para la próxima edición; si falla, queda frustración."
     },
@@ -1509,9 +1497,6 @@
       "P15": -3,
       "confianza": -1,
       "P1": 1
-     },
-     "retardo": {
-      "actividad": -1
      },
      "consecuencia_larga": "La entidad deja de organizar o pide más ayudas; se pierde actividad."
     },
@@ -1609,9 +1594,6 @@
       "P17": -1,
       "convivencia": 1
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "El nuevo reparto mejora el paso; los conductores pierden plazas de aparcamiento."
     },
     {
@@ -1675,9 +1657,6 @@
       "P10": -3,
       "P2": -1,
       "uso_espacio": -1
-     },
-     "retardo": {
-      "seguridad_dia": -1
      },
      "consecuencia_larga": "Los niños se van a la calle y se vuelve menos seguro; el malestar crece."
     },
@@ -1842,9 +1821,6 @@
       "P2": -2,
       "P4": 1
      },
-     "retardo": {
-      "ruido": 1
-     },
      "consecuencia_larga": "El control disuade en parte, pero se busca otro sitio."
     },
     {
@@ -1873,9 +1849,6 @@
       "P1": 1,
       "P11": -1,
       "actividad": 1
-     },
-     "retardo": {
-      "ruido": 1
      },
      "consecuencia_larga": "Se concentra el ruido en un punto, aunque no desaparece."
     },
@@ -1940,9 +1913,6 @@
       "P15": 2,
       "P1": 1,
       "P2": 1
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "El acuerdo da continuidad a la fiesta y reduce quejas."
     },
@@ -2123,9 +2093,6 @@
       "P2": -3,
       "actividad": -2
      },
-     "retardo": {
-      "uso_espacio": -1
-     },
      "consecuencia_larga": "Se desplaza el problema a otros puntos."
     },
     {
@@ -2177,9 +2144,6 @@
       "P5": 1,
       "P2": -2
      },
-     "retardo": {
-      "actividad": -1
-     },
      "consecuencia_larga": "La fiesta pierde parte de su ambiente, pero baja la tensión vecinal."
     },
     {
@@ -2192,9 +2156,6 @@
       "P1": 1,
       "P3": 1,
       "P5": 1
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "Todo el mundo cede un poco; mejora el ambiente de la siguiente edición."
     },
@@ -2343,9 +2304,6 @@
       "inclusion": -2,
       "P8": -2
      },
-     "retardo": {
-      "actividad": -1
-     },
      "consecuencia_larga": "La plaza se vacía y pierde vida social."
     },
     {
@@ -2359,9 +2317,6 @@
       "inclusion": 1,
       "P1": 1
      },
-     "retardo": {
-      "confianza": 2
-     },
      "consecuencia_larga": "El diálogo mantiene el espacio con reglas compartidas."
     },
     {
@@ -2374,9 +2329,6 @@
       "inclusion": 1,
       "P10": 1,
       "P1": -1
-     },
-     "retardo": {
-      "uso_espacio": 1
      },
      "consecuencia_larga": "Más uso por más gente y algo más de ruido."
     },
@@ -2758,9 +2710,6 @@
       "P2": -1,
       "seguridad_noche": 1
      },
-     "retardo": {
-      "actividad": -1
-     },
      "consecuencia_larga": "Se reduce el ruido pero el paseo pierde actividad."
     },
     {
@@ -2789,9 +2738,6 @@
       "P4": 2,
       "P7": 1,
       "P2": 1
-     },
-     "retardo": {
-      "uso_espacio": 1
      },
      "consecuencia_larga": "La zonificación reparte usos aunque cuesta."
     },
@@ -2841,9 +2787,6 @@
       "P15": -3,
       "P2": -2
      },
-     "retardo": {
-      "confianza": -2
-     },
      "consecuencia_larga": "La asociación se siente desoída y la confianza baja."
     },
     {
@@ -2856,9 +2799,6 @@
       "P15": 2,
       "P1": 1,
       "P11": 1
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "La fiesta se celebra con reglas y vuelve el año siguiente."
     },
@@ -3010,9 +2950,6 @@
       "actividad": -1,
       "P14": -1
      },
-     "retardo": {
-      "confianza": -1
-     },
      "consecuencia_larga": "La entidad busca otro lugar y la relación se enfría."
     },
     {
@@ -3025,9 +2962,6 @@
       "P16": 1,
       "P15": 2,
       "P14": 1
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "Se aprende a hacer la fiesta cuidando el entorno."
     },
@@ -3092,9 +3026,6 @@
       "seguridad_noche": 1,
       "P2": -2,
       "confianza": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "Hay menos pintadas mientras dura el control."
     },
@@ -3175,9 +3106,6 @@
       "P10": -3,
       "P2": -2,
       "uso_espacio": -1
-     },
-     "retardo": {
-      "seguridad_dia": -1
      },
      "consecuencia_larga": "Los chicos se trasladan a la calle y se pierde el juego libre."
     },
@@ -3412,9 +3340,6 @@
       "P14": 1,
       "P13": -1
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "Con pintura se ordena algo, pero los picos de llegada de trenes la desbordan."
     },
     {
@@ -3466,9 +3391,6 @@
       "P5": 1,
       "P17": -2
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "Cabe más gente en bici y crece la queja de quien viene en coche."
     },
     {
@@ -3483,8 +3405,7 @@
       "P17": -1
      },
      "retardo": {
-      "confianza": 2,
-      "uso_espacio": 1
+      "confianza": 2
      },
      "consecuencia_larga": "El plan nace con apoyo y se mantiene si se cuida; se retrasa la solución inmediata."
     },
@@ -3498,9 +3419,6 @@
       "inclusion": 2,
       "P13": -2,
       "P7": -2
-     },
-     "retardo": {
-      "confianza": -1
      },
      "consecuencia_larga": "Los accesos quedan limpios, pero se resiente la relación con el alumnado."
     },
@@ -3569,9 +3487,6 @@
       "inclusion": 1,
       "P3": 1
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "La parada ordenada reduce los conflictos, aunque hay que vigilar su uso."
     },
     {
@@ -3599,8 +3514,7 @@
       "confianza": 1
      },
      "retardo": {
-      "convivencia": 1,
-      "seguridad_dia": 1
+      "convivencia": 1
      },
      "consecuencia_larga": "Mejora tras unas semanas y exige que el centro escolar se implique."
     },
@@ -3671,9 +3585,6 @@
       "ruido": -1,
       "P1": 1
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "Con horarios se ordena el tráfico, aunque exige comunicar bien y vigilar."
     },
     {
@@ -3687,10 +3598,6 @@
       "P14": 1,
       "P12": -1,
       "P3": -1
-     },
-     "retardo": {
-      "ruido": -1,
-      "actividad": -1
      },
      "consecuencia_larga": "Baja el ruido y el tráfico, y sube el coste para el comercio."
     },
@@ -3777,10 +3684,6 @@
       "P17": -3,
       "P3": -1
      },
-     "retardo": {
-      "actividad": 1,
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "El centro gana calidad de estancia y se notan las quejas de quien conduce."
     },
     {
@@ -3794,9 +3697,6 @@
       "P3": 1,
       "P17": -1,
       "P5": 1
-     },
-     "retardo": {
-      "actividad": 1
      },
      "consecuencia_larga": "Es un punto intermedio y algo confuso; algunos comercios ganan con la afluencia."
     },
@@ -3826,9 +3726,6 @@
       "P5": 1,
       "P3": 1,
       "P1": -1
-     },
-     "retardo": {
-      "ruido": 1
      },
      "consecuencia_larga": "Se evita el conflicto y se mantiene un entorno ruidoso."
     },
@@ -3981,8 +3878,7 @@
       "P2": -1
      },
      "retardo": {
-      "seguridad_noche": 1,
-      "uso_espacio": 1
+      "seguridad_noche": 1
      },
      "consecuencia_larga": "Se anima a usar el paseo con luz suave; algunos grupos se mudan a otro rincón."
     },
@@ -3998,8 +3894,7 @@
       "seguridad_noche": 1
      },
      "retardo": {
-      "convivencia": 1,
-      "confianza": 1
+      "convivencia": 1
      },
      "consecuencia_larga": "La presencia positiva ayuda, pero depende de la disponibilidad de personal."
     },
@@ -4030,9 +3925,6 @@
       "P2": 1,
       "P1": -1,
       "ruido": 1
-     },
-     "retardo": {
-      "seguridad_noche": 1
      },
      "consecuencia_larga": "Se llena el espacio de gente y con ello crece algo el ruido."
     },
@@ -4100,9 +3992,6 @@
       "P6": 1,
       "P7": -1,
       "seguridad_dia": 1
-     },
-     "retardo": {
-      "convivencia": 1
      },
      "consecuencia_larga": "Se corrige la conducta de quien se informa; no frena a quien no mira."
     },
@@ -4184,8 +4073,7 @@
       "P17": -2
      },
      "retardo": {
-      "seguridad_dia": 1,
-      "uso_espacio": 1
+      "seguridad_dia": 1
      },
      "consecuencia_larga": "Es una zona de juego y paseo en esas franjas, aunque requiere gestión del acceso de vecinos."
     },
@@ -4218,8 +4106,7 @@
       "convivencia": 1
      },
      "retardo": {
-      "confianza": 2,
-      "seguridad_dia": 1
+      "confianza": 2
      },
      "consecuencia_larga": "La comisión se convierte en espacio estable; se necesitan meses para ver resultados."
     },
@@ -4303,9 +4190,6 @@
       "P9": 1,
       "inclusion": 1
      },
-     "retardo": {
-      "actividad": 1
-     },
      "consecuencia_larga": "Se espera menos, y se encarece el servicio."
     },
     {
@@ -4318,9 +4202,6 @@
       "P5": 1,
       "inclusion": 1,
       "P1": -1
-     },
-     "retardo": {
-      "seguridad_noche": 1
      },
      "consecuencia_larga": "Se acorta el trayecto y se necesitan reglas claras para su uso."
     },
@@ -4487,8 +4368,7 @@
       "P15": 1
      },
      "retardo": {
-      "seguridad_noche": 1,
-      "confianza": 1
+      "seguridad_noche": 1
      },
      "consecuencia_larga": "Se percibe más seguridad, y el punto se mantiene si hay personal estable."
     },
@@ -4520,8 +4400,7 @@
       "P2": 1
      },
      "retardo": {
-      "confianza": 2,
-      "inclusion": 1
+      "confianza": 2
      },
      "consecuencia_larga": "El protocolo nace con consenso, algo lento para esta edición."
     },
@@ -4589,8 +4468,7 @@
       "P6": 1
      },
      "retardo": {
-      "inclusion": 1,
-      "uso_espacio": 1
+      "inclusion": 1
      },
      "consecuencia_larga": "Se usa más la subida y el mantenimiento exige atención."
     },
@@ -5090,7 +4968,6 @@
       "P13": 1
      },
      "retardo": {
-      "seguridad_noche": 1,
       "inclusion": 1
      },
      "consecuencia_larga": "Cubre el último tramo, con coste elevado."
@@ -5276,8 +5153,7 @@
       "P1": 1
      },
      "retardo": {
-      "seguridad_noche": 1,
-      "confianza": 1
+      "seguridad_noche": 1
      },
      "consecuencia_larga": "Se percibe más seguridad en el evento y requiere personal formado."
     },
@@ -5475,8 +5351,7 @@
       "P1": -1
      },
      "retardo": {
-      "seguridad_noche": 1,
-      "inclusion": 1
+      "seguridad_noche": 1
      },
      "consecuencia_larga": "Es un camino conocido y se usa más."
     },
@@ -5669,9 +5544,6 @@
       "P7": 1,
       "P17": -1
      },
-     "retardo": {
-      "uso_espacio": 1
-     },
      "consecuencia_larga": "Se despeja la calzada y se pierde alguna plaza."
     },
     {
@@ -5713,9 +5585,6 @@
       "P5": 1,
       "P12": -2,
       "P17": -1
-     },
-     "retardo": {
-      "uso_espacio": 1
      },
      "consecuencia_larga": "Se protege a la bici y complica la carga."
     },
@@ -5863,8 +5732,7 @@
       "P1": -1
      },
      "retardo": {
-      "inclusion": 1,
-      "uso_espacio": 1
+      "inclusion": 1
      },
      "consecuencia_larga": "La plaza se usa más y la actividad crece."
     },
@@ -6050,9 +5918,6 @@
       "seguridad_dia": 2,
       "P17": -2,
       "P3": -1
-     },
-     "retardo": {
-      "uso_espacio": 2
      },
      "consecuencia_larga": "La conexión anima a más gente a usar la bici, y quita calzada."
     },
@@ -8532,9 +8397,6 @@
       "P9": 2,
       "P15": 2,
       "actividad": 2
-     },
-     "retardo": {
-      "confianza": 2
      },
      "consecuencia_larga": "La fiesta crea vínculos y se pide repetirla, aunque exige organización."
     },

@@ -66,7 +66,45 @@ unicos("reglas", reglas)
 for r in reglas:
     efectos(r["id"], r.get("efectos"))
 
+for s in sits:
+    for o in s["opciones"]:
+        for k in (o.get("retardo") or {}):
+            if k not in o["efectos"]:
+                errores.append(f"{s['id']}-{o['id']}: retardo de '{k}' sin efecto")
+
+# Vecinos
+rasgos = {r["id"] for r in cargar("rasgos.json")["rasgos"]}
+necesidades = {n["id"] for n in cargar("necesidades.json")["necesidades"]}
+vecinos = cargar("vecinos.json")["vecinos"]
+ids_vec = unicos("vecinos", vecinos)
+rel = {}
+for v in vecinos:
+    i = v["id"]
+    if v["perfil"] not in perfiles:
+        errores.append(f"{i}: perfil {v['perfil']}")
+    if v["zona_casa"] not in zonas:
+        errores.append(f"{i}: zona {v['zona_casa']}")
+    if set(v["rasgos"]) != rasgos:
+        errores.append(f"{i}: rasgos no coinciden con rasgos.json")
+    if set(v["necesidades"]) != necesidades or set(v["pesos_necesidades"]) != necesidades:
+        errores.append(f"{i}: necesidades no coinciden con necesidades.json")
+    if abs(sum(v["pesos_necesidades"].values()) - 1) > 0.02:
+        errores.append(f"{i}: los pesos no suman 1")
+    for x in list(v["rasgos"].values()) + list(v["necesidades"].values()) + [v["animo"]]:
+        if not 0 <= x <= 100:
+            errores.append(f"{i}: valor fuera de 0-100")
+    for r in v["rutina"]:
+        if r["zona"] not in zonas:
+            errores.append(f"{i}: rutina en zona {r['zona']}")
+    for r in v["relaciones"]:
+        rel[(i, r["con"])] = r["tipo"]
+for (a, b), t in rel.items():
+    if b not in ids_vec:
+        errores.append(f"{a}: relación con {b}, que no existe")
+    elif rel.get((b, a)) != t:
+        errores.append(f"{a}-{b}: relación no simétrica")
+
 print(f"{len(sits)} situaciones, {len(acciones)} acciones, {len(eventos)} eventos, "
-      f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas")
+      f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas, {len(vecinos)} vecinos")
 print("\n".join(errores) or "Sin errores")
 sys.exit(1 if errores else 0)

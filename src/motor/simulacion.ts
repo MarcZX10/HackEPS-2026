@@ -1,0 +1,400 @@
+// Núcleo determinista del juego. Funciones puras: reciben un Estado y devuelven uno nuevo.
+// La IA nunca decide números: solo narra lo que este motor calcula.
+
+import { COSTE_PUNTOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
+import { analizar, evaluar, separarTurnos, usaZona, type Contexto, type Nodo, type Valor } from "./reglas";
+import { elegirPonderado, siguiente } from "./rng";
+import type { Accion, Datos, Efectos, Estado, Situacion, Valores } from "./tipos";
+import { conflictos, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
+
+const limitar = (x: number) => Math.max(0, Math.min(100, x));
+const clonar = <T>(x: T): T => structuredClone(x);
+const esPerfil = (k: string) => /^P\d+$/.test(k);
+
+export const PRESUPUESTO_INICIAL = 20;
+export const PRESUPUESTO_POR_TURNO = 2;
+export const TURNOS_POR_PARTIDA = 52;
+const ENFRIAMIENTO_REGLA = 4;
+/** Los efectos de ciudad (eventos y reglas sin zona) se reparten: cada zona recibe esta fracción. */
+export const FACTOR_CIUDAD = 0.4;
+const INERCIA = 0.08;
+/** Tope de la memoria de decisiones de un vecino, en puntos de ánimo. */
+export const MEMORIA_MAX = 40;
+const ENFRIAMIENTO_SITUACION = 10;
+
+// ---------- Creación ----------
+
+export function crearPartida(datos: Datos, semilla = 2026): Estado {
+  let rng = semilla >>> 0;
+  const zonas: Record<string, Valores> = {};
+  for (const z of datos.zonas) {
+    const v: Valores = {};
+    for (const ind of INDICADORES_ZONA) {
+      // Valores iniciales ficticios: 50 ± 10. No representan datos reales de Lleida.
+      const [r, n] = siguiente(rng);
+      rng = n;
+      v[ind] = Math.round((ind === "ruido" ? 40 : 55) + (r - 0.5) * 20);
+    }
+    zonas[z.id] = v;
+  }
+  const vecinos: Estado["vecinos"] = {};
+  for (const v of datos.vecinos) vecinos[v.id] = vecinoInicial(v);
+
+  const estado: Estado = {
+    turno: 0,
+    semilla,
+    rng,
+    zonas,
+    vecinos,
+    activas: [],
+    bloqueadas: ["A028", "A044", "A048", "A049"].filter((id) => datos.acciones.some((a) => a.id === id)),
+    desbloqueadas: [],
+    eventosActivos: [],
+    pendientes: [],
+    historial: [],
+    contadores: {},
+    enfriamiento: {},
+    reglasUnaVez: [],
+    finales: [],
+    presupuesto: PRESUPUESTO_INICIAL,
+    usadas: {},
+    encadenadas: [],
+    registro: [],
+  };
+  // Calentamiento: las necesidades y el ánimo se asientan sobre los indicadores iniciales,
+  // para que la primera semana no arranque con una caída artificial.
+  for (let i = 0; i < 8; i++) recalcularVecinos(estado, datos);
+  for (const v of Object.values(estado.vecinos)) v.ultimoCambio = 0;
+  return estado;
+}
+
+// ---------- Consultas ----------
+
+export function mes(estado: Estado): string {
+  return MESES[Math.min(11, Math.floor((estado.turno % TURNOS_POR_PARTIDA) / (TURNOS_POR_PARTIDA / 12)))];
+}
+
+export function indicadoresGlobales(estado: Estado): Valores {
+  const res: Valores = {};
+  const ids = Object.keys(estado.zonas);
+  for (const ind of INDICADORES_ZONA) {
+    res[ind] = Math.round(ids.reduce((a, z) => a + estado.zonas[z][ind], 0) / ids.length);
+  }
+  return res;
+}
+
+export function mantenimientoTotal(estado: Estado, datos: Datos): number {
+  return estado.activas.reduce((a, x) => {
+    const acc = datos.acciones.find((y) => y.id === x.id);
+    return a + (acc ? MANTENIMIENTO_PUNTOS[acc.coste_mantenimiento] ?? 0 : 0);
+  }, 0);
+}
+
+// ---------- Efectos ----------
+
+/**
+ * Aplica efectos. Indicadores: a la zona indicada o, sin zona, a todas.
+ * Perfiles: a la memoria de sus vecinos (×1 si viven o pasan por la zona, ×`lejos` si no).
+ */
+export function aplicarEfectos(estado: Estado, datos: Datos, efectos: Efectos, zona: string | undefined, factor = 1, lejos = 0.5): void {
+  for (const [clave, delta] of Object.entries(efectos)) {
+    const puntos = delta * ESCALA_DELTA * factor;
+    if (esPerfil(clave)) {
+      for (const v of datos.vecinos.filter((x) => x.perfil === clave)) {
+        const cerca = !zona || v.zona_casa === zona || v.rutina.some((r) => r.zona === zona);
+        const ve = estado.vecinos[v.id];
+        ve.memoria = Math.max(-MEMORIA_MAX, Math.min(MEMORIA_MAX, ve.memoria + puntos * (cerca ? 1 : lejos)));
+      }
+    } else if ((INDICADORES_ZONA as readonly string[]).includes(clave)) {
+      const enZona = Boolean(zona && estado.zonas[zona]);
+      const zonas = enZona ? [zona!] : Object.keys(estado.zonas);
+      const p = enZona ? puntos : puntos * FACTOR_CIUDAD;
+      for (const z of zonas) estado.zonas[z][clave] = limitar(estado.zonas[z][clave] + p);
+    }
+  }
+}
+
+/** Separa efectos inmediatos de los retardados y programa estos últimos. */
+function programarEfectos(estado: Estado, datos: Datos, efectos: Efectos, retardo: Record<string, number> | undefined, zona: string | undefined, origen: string): void {
+  const ahora: Efectos = {};
+  for (const [k, d] of Object.entries(efectos)) {
+    const t = retardo?.[k];
+    if (t && t > 0) estado.pendientes.push({ turno: estado.turno + t, zona, clave: k, delta: d, origen });
+    else ahora[k] = d;
+  }
+  aplicarEfectos(estado, datos, ahora, zona);
+}
+
+// ---------- Situaciones ----------
+
+/** Puntúa las situaciones candidatas y elige una con el RNG. */
+export function elegirSituacion(estado: Estado, datos: Datos): Estado {
+  const s = clonar(estado);
+  const m = mes(s);
+  const conf = conflictos(s, datos);
+  const candidatas = datos.situaciones.filter((x) => (s.usadas[x.id] ?? -Infinity) <= s.turno - ENFRIAMIENTO_SITUACION);
+  const pesos = candidatas.map((x) => puntuarSituacion(x, s, datos, m, conf));
+  const [i, rng] = elegirPonderado(pesos, s.rng);
+  s.rng = rng;
+  if (i < 0) return s;
+  const elegida = candidatas[i];
+  const zona = elegida.zona ?? zonaMasTensa(s);
+  s.situacion = { id: elegida.id, zona };
+  s.usadas[elegida.id] = s.turno;
+  s.encadenadas = s.encadenadas.filter((id) => id !== elegida.id);
+  return s;
+}
+
+function puntuarSituacion(x: Situacion, s: Estado, datos: Datos, m: string, conf: ReturnType<typeof conflictos>): number {
+  let p = 1;
+  if (s.encadenadas.includes(x.id)) p += 4;
+  const temp = (x.temporada ?? "").toLowerCase();
+  if (temp.includes(m)) p += 3;
+  else if (temp && !temp.includes("todo") && !temp.includes(estacion(m))) p *= 0.4;
+  const zona = x.zona ?? zonaMasTensa(s);
+  const z = s.zonas[zona];
+  if (z) {
+    const malestar = (100 - z.convivencia + z.ruido + (100 - z.limpieza) + (100 - z.seguridad_noche)) / 4;
+    p += malestar / 25;
+  }
+  const tema = `${x.tema ?? ""} ${x.titulo}`.toLowerCase();
+  if (conf.some((c) => c.zona === zona) && /ruido|botell|ocio|noche|fiesta|terraza/.test(tema)) p += 2;
+  if (!x.zona) p *= 0.5; // las genéricas, menos
+  return p;
+}
+
+function estacion(m: string): string {
+  if (["diciembre", "enero", "febrero"].includes(m)) return "invierno";
+  if (["marzo", "abril", "mayo"].includes(m)) return "primavera";
+  if (["junio", "julio", "agosto"].includes(m)) return "verano";
+  return "otoño";
+}
+
+export function zonaMasTensa(s: Estado): string {
+  return Object.entries(s.zonas).sort((a, b) => a[1].convivencia - b[1].convivencia)[0][0];
+}
+
+/** El jugador elige una opción de la situación actual. */
+export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado {
+  if (!estado.situacion) throw new Error("No hay situación abierta");
+  const sit = datos.situaciones.find((x) => x.id === estado.situacion!.id);
+  const op = sit?.opciones.find((o) => o.id === opcionId);
+  if (!sit || !op) throw new Error(`Opción ${opcionId} no encontrada`);
+  const s = clonar(estado);
+  const zona = s.situacion!.zona;
+  programarEfectos(s, datos, op.efectos, op.retardo, zona, `${sit.id}-${op.id}`);
+  s.presupuesto -= COSTE_PUNTOS[op.coste] ?? 0;
+  s.historial.push({ turno: s.turno, clase: "situacion", id: sit.id, opcion: op.id, tipo: op.tipo, zona });
+  for (const e of sit.encadena ?? []) if (!s.encadenadas.includes(e)) s.encadenadas.push(e);
+  s.registro.push(`Decisión en ${sit.titulo}: ${op.texto}`);
+  s.situacion = undefined;
+  return s;
+}
+
+// ---------- Acciones ----------
+
+export function puedeActivar(estado: Estado, datos: Datos, accionId: string): { ok: boolean; motivo?: string } {
+  const a = datos.acciones.find((x) => x.id === accionId);
+  if (!a) return { ok: false, motivo: "No existe" };
+  if (estado.bloqueadas.includes(a.id) && !estado.desbloqueadas.includes(a.id)) return { ok: false, motivo: "Bloqueada" };
+  if (estado.activas.some((x) => x.id === a.id)) return { ok: false, motivo: "Ya está activa" };
+  const falta = (a.requiere ?? []).filter((r) => !estado.activas.some((x) => x.id === r));
+  if (falta.length) return { ok: false, motivo: `Requiere ${falta.join(", ")}` };
+  const choca = (a.incompatible ?? []).filter((r) => estado.activas.some((x) => x.id === r));
+  if (choca.length) return { ok: false, motivo: `Incompatible con ${choca.join(", ")}` };
+  const coste = COSTE_PUNTOS[a.coste] ?? 0;
+  if (estado.presupuesto < coste) return { ok: false, motivo: "Sin presupuesto" };
+  return { ok: true };
+}
+
+function duracionTurnos(a: Accion): number | undefined {
+  const m = /(\d+)/.exec(a.duracion);
+  return a.duracion.startsWith("permanente") || !m ? undefined : Number(m[1]);
+}
+
+/** Activa una acción. Sus efectos se aplican al activarla (con sus retardos). */
+export function activarAccion(estado: Estado, datos: Datos, accionId: string, zona?: string): Estado {
+  const chequeo = puedeActivar(estado, datos, accionId);
+  if (!chequeo.ok) throw new Error(chequeo.motivo);
+  const a = datos.acciones.find((x) => x.id === accionId)!;
+  const s = clonar(estado);
+  const z = a.alcance === "zona" ? zona ?? zonaMasTensa(s) : undefined;
+  const dur = duracionTurnos(a);
+  s.activas.push({ id: a.id, zona: z, desde: s.turno, hasta: dur ? s.turno + dur : undefined });
+  s.presupuesto -= COSTE_PUNTOS[a.coste] ?? 0;
+  programarEfectos(s, datos, a.efectos, a.retardo, z, a.id);
+  s.historial.push({ turno: s.turno, clase: "accion", id: a.id, tipo: a.tipo, zona: z });
+  s.registro.push(`Activada: ${a.nombre}${z ? ` en ${z}` : ""}`);
+  return s;
+}
+
+/** Desactivar devuelve la mitad del efecto: lo construido no se pierde del todo. */
+export function desactivarAccion(estado: Estado, datos: Datos, accionId: string): Estado {
+  const s = clonar(estado);
+  const act = s.activas.find((x) => x.id === accionId);
+  const a = datos.acciones.find((x) => x.id === accionId);
+  if (!act || !a) return s;
+  s.activas = s.activas.filter((x) => x.id !== accionId);
+  aplicarEfectos(s, datos, a.efectos, act.zona, -0.5);
+  s.registro.push(`Desactivada: ${a.nombre}`);
+  return s;
+}
+
+// ---------- Reglas ----------
+
+const cacheAst = new Map<string, { resto: Nodo | null; minimo: number; zonal: boolean }>();
+function compilar(expr: string) {
+  let c = cacheAst.get(expr);
+  if (!c) {
+    const ast = analizar(expr);
+    const { resto, minimo } = separarTurnos(ast);
+    c = { resto, minimo, zonal: usaZona(ast) };
+    cacheAst.set(expr, c);
+  }
+  return c;
+}
+
+function contexto(s: Estado, datos: Datos, zona: string | undefined): Contexto {
+  const glob = indicadoresGlobales(s);
+  return {
+    variable(ruta) {
+      const [a, b] = ruta;
+      if (a === "zona") return b === "id" ? zona ?? "" : (zona ? s.zonas[zona][b] : glob[b]) ?? 0;
+      if (a === "global") {
+        if (b === "mantenimiento_total") return mantenimientoTotal(s, datos);
+        if (b === "satisfaccion_media" || b === "satisfaccion_min") {
+          const v = Object.values(satisfaccionPerfiles(s, datos));
+          return b === "satisfaccion_media" ? v.reduce((x, y) => x + y, 0) / v.length : Math.min(...v);
+        }
+        return glob[b] ?? 0;
+      }
+      return 0;
+    },
+    funcion(nombre, args, nombrados): Valor {
+      const ultimos = Number(nombrados.ultimos ?? 3);
+      const recientes = s.historial.filter((h) => h.clase === "situacion" || h.clase === "accion").slice(-ultimos);
+      switch (nombre) {
+        case "accion.activa": return s.activas.some((x) => x.id === String(args[0]) && (!zona || !x.zona || x.zona === zona));
+        case "evento.activo": return s.eventosActivos.includes(String(args[0]));
+        case "historial.tipo": return recientes.filter((h) => h.tipo === String(args[0])).length;
+        case "historial.accion_repetida": {
+          const ids = recientes.map((h) => h.id);
+          return ids.length ? Math.max(...ids.map((id) => ids.filter((x) => x === id).length)) : 0;
+        }
+        case "historial.zonas": return new Set(s.historial.filter((h) => h.id === String(args[0])).map((h) => h.zona)).size;
+        default: return false; // función desconocida: la regla no dispara
+      }
+    },
+  };
+}
+
+/** Evalúa todas las reglas y aplica las que disparan. */
+export function evaluarReglas(estado: Estado, datos: Datos): Estado {
+  const s = clonar(estado);
+  for (const r of datos.reglas) {
+    if (r.una_vez && s.reglasUnaVez.includes(r.id)) continue;
+    let c;
+    try { c = compilar(r.si_expr); } catch { continue; }
+    const zonas = c.zonal ? Object.keys(s.zonas) : [undefined];
+    for (const z of zonas) {
+      const clave = `${r.id}|${z ?? "ciudad"}`;
+      const cumple = c.resto ? Boolean(evaluar(c.resto, contexto(s, datos, z))) : true;
+      s.contadores[clave] = cumple ? (s.contadores[clave] ?? 0) + 1 : 0;
+      // Un bloqueo de una regla repetible se levanta cuando deja de cumplirse (p. ej. R038 al bajar el mantenimiento).
+      if (!cumple && !r.una_vez && r.bloquea?.length) s.bloqueadas = s.bloqueadas.filter((b) => !r.bloquea!.includes(b));
+      if (!cumple || s.contadores[clave] < Math.max(1, c.minimo)) continue;
+      if ((s.enfriamiento[clave] ?? -1) > s.turno) continue;
+      // Dispara
+      // Regla de zona: solo afecta a los vecinos que viven o pasan por ella.
+      if (r.efectos) aplicarEfectos(s, datos, r.efectos, z, 1, z ? 0 : 0.5);
+      for (const d of r.desbloquea ?? []) {
+        if (d.startsWith("FIN_")) { if (!s.finales.includes(d)) s.finales.push(d); }
+        else if (!s.desbloqueadas.includes(d)) s.desbloqueadas.push(d);
+      }
+      for (const b of r.bloquea ?? []) if (!s.bloqueadas.includes(b)) s.bloqueadas.push(b);
+      s.enfriamiento[clave] = s.turno + ENFRIAMIENTO_REGLA;
+      s.historial.push({ turno: s.turno, clase: "regla", id: r.id, zona: z });
+      s.registro.push(`${r.nombre}${z ? ` (${z})` : ""}: ${r.entonces}`);
+      if (r.una_vez) { s.reglasUnaVez.push(r.id); break; }
+    }
+  }
+  return s;
+}
+
+// ---------- Eventos ----------
+
+function lanzarEventos(s: Estado, datos: Datos): void {
+  s.eventosActivos = [];
+  const m = mes(s);
+  const primeraSemanaDelMes = mes({ ...s, turno: s.turno - 1 }) !== m || s.turno === 0;
+  for (const e of datos.eventos) {
+    let ocurre = false;
+    const cuando = e.cuando.toLowerCase();
+    const ESTACIONES = ["primavera", "verano", "otoño", "invierno"];
+    const tieneMes = MESES.some((x) => cuando.includes(x));
+    const tieneEstacion = ESTACIONES.some((x) => cuando.includes(x));
+    if (!tieneMes && !tieneEstacion && cuando !== "aleatorio") continue; // fecha sin fijar: no se lanza sola
+    const enSuMes = tieneMes ? cuando.includes(m) : tieneEstacion ? cuando.includes(estacion(m)) : true;
+    if (!enSuMes) continue;
+    if (cuando === "aleatorio" || e.probabilidad !== undefined) {
+      // Aleatorio, o probable dentro de su mes (p. ej. ola de calor en julio): tirada cada semana.
+      const [r, n] = siguiente(s.rng);
+      s.rng = n;
+      ocurre = r < (e.probabilidad ?? 0.05);
+    } else {
+      // De calendario: la primera semana de su mes (o del primer mes de su estación).
+      const primerMesEstacion = ["marzo", "junio", "septiembre", "diciembre"].includes(m);
+      ocurre = primeraSemanaDelMes && (tieneMes || primerMesEstacion);
+    }
+    if (!ocurre) continue;
+    s.eventosActivos.push(e.id);
+    aplicarEfectos(s, datos, e.efectos, e.zona === "ciudad" ? undefined : e.zona);
+    s.historial.push({ turno: s.turno, clase: "evento", id: e.id, zona: e.zona });
+    s.registro.push(`Evento: ${e.nombre}`);
+  }
+}
+
+// ---------- Turno ----------
+
+/**
+ * Avanza una semana:
+ * 1. pendientes y caducidad de acciones, 2. inercia, 3. eventos, 4. reglas,
+ * 5. vecinos, 6. presupuesto, 7. nueva situación.
+ */
+export function avanzarTurno(estado: Estado, datos: Datos): Estado {
+  let s = clonar(estado);
+  s.turno += 1;
+  s.registro = [];
+
+  // 1. Efectos retardados que vencen y acciones que caducan.
+  const vencen = s.pendientes.filter((p) => p.turno <= s.turno);
+  s.pendientes = s.pendientes.filter((p) => p.turno > s.turno);
+  for (const p of vencen) aplicarEfectos(s, datos, { [p.clave]: p.delta }, p.zona);
+  for (const a of s.activas.filter((x) => x.hasta !== undefined && x.hasta <= s.turno)) {
+    s.registro.push(`Termina: ${datos.acciones.find((x) => x.id === a.id)?.nombre ?? a.id}`);
+  }
+  s.activas = s.activas.filter((x) => x.hasta === undefined || x.hasta > s.turno);
+
+  // 2. Inercia: sin intervención, cada indicador vuelve un 8 % hacia su punto de equilibrio.
+  for (const z of Object.values(s.zonas)) {
+    for (const ind of INDICADORES_ZONA) {
+      const eq = ind === "ruido" ? 40 : 55;
+      z[ind] = limitar(z[ind] + (eq - z[ind]) * INERCIA);
+    }
+  }
+
+  // 3-5.
+  lanzarEventos(s, datos);
+  s = evaluarReglas(s, datos);
+  recalcularVecinos(s, datos);
+
+  // 6. Presupuesto: ingreso semanal menos mantenimiento.
+  s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
+
+  // 7.
+  return elegirSituacion(s, datos);
+}
+
+export function partidaTerminada(s: Estado): boolean {
+  return s.turno >= TURNOS_POR_PARTIDA || s.finales.length > 0;
+}

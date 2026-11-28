@@ -1,0 +1,53 @@
+{
+ "_nota": "Rasgos de personalidad de cada vecino, 0-100. Son individuales: nunca se asignan por colectivo.",
+ "rasgos": [
+  {
+   "id": "tolerancia_ruido",
+   "nombre": "Tolerancia al ruido",
+   "bajo": "se despierta con cualquier cosa",
+   "alto": "duerme con la plaza llena"
+  },
+  {
+   "id": "sociabilidad",
+   "nombre": "Sociabilidad",
+   "bajo": "prefiere estar en casa",
+   "alto": "necesita la calle y la gente"
+  },
+  {
+   "id": "miedo_noche",
+   "nombre": "Inquietud nocturna",
+   "bajo": "camina tranquila de noche",
+   "alto": "evita salir de noche"
+  },
+  {
+   "id": "arraigo",
+   "nombre": "Arraigo al barrio",
+   "bajo": "está de paso",
+   "alto": "toda la vida aquí"
+  },
+  {
+   "id": "paciencia",
+   "nombre": "Paciencia",
+   "bajo": "se harta enseguida",
+   "alto": "aguanta mucho antes de quejarse"
+  },
+  {
+   "id": "civismo",
+   "nombre": "Cuidado de lo común",
+   "bajo": "no le preocupa dejar rastro",
+   "alto": "recoge hasta lo de otros"
+  },
+  {
+   "id": "confianza_institucional",
+   "nombre": "Confianza en la Paeria",
+   "bajo": "cree que nadie escucha",
+   "alto": "cree que las cosas se arreglan"
+  },
+  {
+   "id": "apertura",
+   "nombre": "Apertura a lo diferente",
+   "bajo": "le cuesta lo nuevo",
+   "alto": "le gusta la mezcla"
+  }
+ ]
+}

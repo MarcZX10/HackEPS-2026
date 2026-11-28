@@ -4,11 +4,11 @@ Reto del Ajuntament de Lleida: un juego web en el que cada decisión sobre el es
 
 ## En 30 segundos
 
-- **Qué construimos (propuesta):** *Plaça Viva*, una web por turnos. La IA genera los conflictos y las reacciones de los perfiles, y un motor determinista aplica los efectos. Encima se añaden una pantalla de mediación por chat y un modo asamblea con los móviles como mando.
-- **Stack propuesto:** TypeScript · Next.js · Tailwind · Recharts · Socket.IO · SQLite · SDK de Anthropic · Zod.
-- **Demo:** 3–5 min, dos situaciones (botellón y patinetes), 5 perfiles y la IA visible en 3 momentos.
-- **Versión Lleida (nueva):** mapa con los 15 consells de barri, 104 situaciones (434 opciones), 60 acciones, 35 eventos, 40 reglas encadenadas y 17 perfiles. Ver [lleida/diseno.md](lleida/diseno.md).
-- **Pendiente:** ver [decisiones.md](decisiones.md).
+- **Qué construimos:** *Lleida Viva*. Decides en la Paeria y 40 vecinos ficticios de los 15 consells de barri reaccionan según su personalidad, sus necesidades y su rutina. El juego tiene mapa, plaza 2D, fichas de vecino, gráficos, 60 políticas, eventos y reglas encadenadas.
+- **Estado:** el prototipo ya funciona (`npm run dev`). Motor con tests, IA con modo sin conexión y CI.
+- **Stack:** Next.js 16 · TypeScript · Tailwind · Zustand · Recharts · PixiJS · Zod · SDK de Anthropic · Vitest.
+- **IA:** da voz (pensamientos, reacciones, conversación, crónica e informe); los números los decide el motor.
+- **Pendiente:** ver [decisiones.md](decisiones.md) y [juego/plan.md](juego/plan.md).
 
 ## Qué leer según lo que necesites
 
@@ -16,7 +16,9 @@ Reto del Ajuntament de Lleida: un juego web en el que cada decisión sobre el es
 | --- | --- | --- |
 | Entender el reto | [reto.md](reto.md) | 2 min |
 | Saber qué es real de Lleida (Pacte, ordenanza, barrios) | [lleida/contexto.md](lleida/contexto.md) | 3 min |
-| Ver el diseño del juego en Lleida | [lleida/diseno.md](lleida/diseno.md) | 3 min |
+| Ver el diseño completo del juego | [juego/](juego/README.md) | 15 min |
+| Saber qué falta y quién lo hace | [juego/plan.md](juego/plan.md) | 3 min |
+| Preparar la demo | [juego/demo.md](juego/demo.md) | 5 min |
 | Ver qué proponemos y por qué | [propuesta.md](propuesta.md) | 5 min |
 | Saber qué falta decidir | [decisiones.md](decisiones.md) | 2 min |
 | Cargar perfiles, indicadores o situaciones en código | [datos/](datos/) | — |
@@ -32,12 +34,16 @@ docs/
 ├── propuesta.md           ← 8 opciones web comparadas + recomendación
 ├── decisiones.md          ← decisiones abiertas e incógnitas
 ├── repte-hackEPS-2026.pdf ← enunciado oficial
+├── juego/                 ← diseño de Lleida Viva (bucle, vecinos, motor, IA, interfaz, demo, plan)
 ├── lleida/
 │   ├── contexto.md        ← hechos comprobados de Lleida, con fuentes
-│   └── diseno.md          ← diseño del juego: mapa, capas y turno
+│   └── diseno.md          ← primer diseño (sustituido por juego/)
 ├── datos/                 ← JSON listos para el código (fuente única)
 │   ├── README.md
 │   ├── validar.py         ← python docs/datos/validar.py
+│   ├── vecinos.json       ← 40 personas: rasgos, necesidades, rutina, relaciones
+│   ├── rasgos.json        ← 8 rasgos de personalidad
+│   ├── necesidades.json   ← 6 necesidades y de qué indicadores salen
 │   ├── perfiles.json      ← 17
 │   ├── indicadores.json   ← 11
 │   ├── zonas.json         ← 15 consells de barri
@@ -64,3 +70,5 @@ docs/
 - **Lleida real, problemas no medidos:** las situaciones S100+ llevan `validado: false`. Nunca digas que un barrio «tiene» un problema sin fuente.
 - **Nada sin medir:** los precios, latencias y esfuerzos son estimaciones. Si mides algo, anota la cifra y la fecha.
 - **Idioma:** la documentación en castellano; los textos del juego, en catalán y castellano (pendiente de decidir).
+
+El documento colaborativo inicial «Convivència en joc — opciones web» sigue en https://claude.ai/artifact/GsN9CEDBhDtb123TyENsrp. Su contenido está resumido en `propuesta.md` y `analisis/`.

@@ -1,4 +1,6 @@
-# Diseño: Lleida en joc
+# Diseño: Lleida en joc (primera versión)
+
+> Sustituido por [../juego/](../juego/README.md), que añade los vecinos individuales y está alineado con el código. Se guarda como referencia.
 
 Gestionas la convivencia de Lleida durante un año de juego. Cada turno es una semana. Tomas muchas decisiones y ves cómo afectan a cada barrio y a cada perfil, en gráficos y en texto.
 
