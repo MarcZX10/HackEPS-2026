@@ -4,7 +4,7 @@ Reto del Ajuntament de Lleida: un juego web en el que cada decisión sobre el es
 
 ## En 30 segundos
 
-- **Qué construimos:** *Lleida Viva*. Decides en la Paeria y 40 vecinos ficticios de los 15 consells de barri reaccionan según su personalidad, sus necesidades y su rutina. El juego tiene mapa, plaza 2D, fichas de vecino, gráficos, 60 políticas, eventos y reglas encadenadas.
+- **Qué construimos:** *Lleida Viva*. Decides en la Paeria y 40 vecinos ficticios de los 15 consells de barri reaccionan según su personalidad, sus necesidades y su rutina. Tiene dos modos con el mismo motor: **adulto** (gestión, con presupuesto y políticas) e **infantil** (el barrio visto por niñas y niños). El mapa dibuja los 15 consells con límites aproximados; la plaza 2D, las fichas de vecino, los gráficos, 60 políticas, eventos y reglas encadenadas completan el juego.
 - **Estado:** el prototipo ya funciona (`npm run dev`). Motor con tests, IA con modo sin conexión y CI.
 - **Stack:** Next.js 16 · TypeScript · Tailwind · Zustand · Recharts · PixiJS · Zod · SDK de Anthropic · Vitest.
 - **IA:** da voz (pensamientos, reacciones, conversación, crónica e informe); los números los decide el motor.
@@ -34,7 +34,7 @@ docs/
 ├── propuesta.md           ← 8 opciones web comparadas + recomendación
 ├── decisiones.md          ← decisiones abiertas e incógnitas
 ├── repte-hackEPS-2026.pdf ← enunciado oficial
-├── juego/                 ← diseño de Lleida Viva (bucle, vecinos, motor, IA, interfaz, demo, plan)
+├── juego/                 ← diseño de Lleida Viva (bucle, vecinos, motor, IA, interfaz, modo infantil, demo, plan)
 ├── lleida/
 │   ├── contexto.md        ← hechos comprobados de Lleida, con fuentes
 │   └── diseno.md          ← primer diseño (sustituido por juego/)
@@ -47,7 +47,9 @@ docs/
 │   ├── perfiles.json      ← 17
 │   ├── indicadores.json   ← 11
 │   ├── zonas.json         ← 15 consells de barri
-│   ├── situaciones.json   ← 104
+│   ├── situaciones.json   ← 104 (modo adulto)
+│   ├── situaciones-infantiles.json ← K01–K24 y personajes C1–C6 (modo infantil)
+│   ├── mapa/              ← límites aproximados de los 15 consells y río Segre
 │   ├── acciones.json      ← 60
 │   ├── eventos.json       ← 35
 │   ├── reglas.json        ← 40
@@ -67,7 +69,7 @@ docs/
 - **Las decisiones van en [decisiones.md](decisiones.md):** quién decidió qué y cuándo. Una fila por decisión.
 - **Los análisis de `analisis/` son de referencia** y no se actualizan. Lo vigente está en `propuesta.md` y `datos/`.
 - **Valida antes de subir:** `python docs/datos/validar.py` tiene que decir «Sin errores».
-- **Lleida real, problemas no medidos:** las situaciones S100+ llevan `validado: false`. Nunca digas que un barrio «tiene» un problema sin fuente.
+- **Lleida real, problemas no medidos:** las situaciones S100+ y las infantiles K01–K24 llevan `validado: false`. Nunca digas que un barrio «tiene» un problema sin fuente.
 - **Nada sin medir:** los precios, latencias y esfuerzos son estimaciones. Si mides algo, anota la cifra y la fecha.
 - **Idioma:** la documentación en castellano; los textos del juego, en catalán y castellano (pendiente de decidir).
 
