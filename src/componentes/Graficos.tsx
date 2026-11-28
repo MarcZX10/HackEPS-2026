@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useMemo, useState } from "react";
 import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorCalidad, colorConsell, nombreCorto } from "@/lib/consells";
 import { Barra, Delta, Tarjeta, Vacio } from "./ui";
+import { GraficaLineas } from "./GraficaLineas";
 
 const LINEAS = [
   { id: "convivencia", color: "#4f9a3a" },
@@ -60,7 +60,11 @@ export function SatisfaccionPerfiles() {
 export function Evolucion() {
   const { historia, zona } = usePartida();
   const [activas, setActivas] = useState<string[]>(["convivencia", "ruido", "seguridad_noche", "confianza"]);
-  const datos = historia.map((h) => ({ semana: h.semana, ...(zona ? h.zonas[zona] : h.global) }));
+  const datos = useMemo(() => historia.map((h) => ({ semana: h.semana, ...(zona ? h.zonas[zona] : h.global) })), [historia, zona]);
+  const series = useMemo(
+    () => LINEAS.filter((l) => activas.includes(l.id)).map((l) => ({ id: l.id, nombre: NOMBRE_INDICADOR[l.id], color: l.color })),
+    [activas],
+  );
   const alternar = (id: string) => setActivas((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
 
   return (
@@ -75,19 +79,7 @@ export function Evolucion() {
         ))}
       </div>
       {datos.length < 2 ? <Vacio icono="⏳">La gráfica aparece al pasar la primera semana.</Vacio> : (
-        <div className="h-56 sm:h-64">
-          <ResponsiveContainer>
-            <LineChart data={datos} margin={{ left: -18, right: 8, top: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--borde)" />
-              <XAxis dataKey="semana" fontSize={11} stroke="var(--suave)" />
-              <YAxis domain={[0, 100]} fontSize={11} stroke="var(--suave)" />
-              <Tooltip contentStyle={{ background: "var(--papel)", border: "1px solid var(--borde)", borderRadius: 12, fontSize: 12 }} labelFormatter={(s) => `Semana ${s}`} />
-              {LINEAS.filter((l) => activas.includes(l.id)).map((l) => (
-                <Line key={l.id} dataKey={l.id} name={NOMBRE_INDICADOR[l.id]} stroke={l.color} dot={false} strokeWidth={2.5} isAnimationActive={false} />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <GraficaLineas datos={datos} series={series} min={0} max={100} alto={240} />
       )}
     </Tarjeta>
   );

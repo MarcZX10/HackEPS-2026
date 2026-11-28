@@ -2,7 +2,7 @@
 
 Estado: alineado con el código a 28/11/2026
 
-Web de escritorio como objetivo principal (demo en pantalla o portátil). En pantallas pequeñas, las secciones se apilan en una sola columna. Next.js (App Router), Tailwind, Zustand, Recharts, d3 (geo, selección y zoom) y PixiJS (solo en la plaza).
+Web de escritorio como objetivo principal (demo en pantalla o portátil). En pantallas pequeñas, las secciones se apilan en una sola columna. Next.js (App Router), Tailwind, Zustand, Recharts y d3 (geo, selección y zoom). No hay PixiJS: la plaza 2D se quitó y el mapa vivo la sustituye.
 
 Hay **dos modos**, con el mismo motor: **adulto** (gestión de la ciudad, con presupuesto y políticas) e **infantil** (el barrio visto por niñas y niños). Se cambian con el selector de la cabecera.
 
@@ -28,7 +28,7 @@ Una sola ruta (`/`, `src/app/page.tsx`). La portada enseña lo que hay que decid
 - **Tu ciudad**: `PestanasConsell.tsx` (Overview y una pestaña de color por consell, con el valor del indicador elegido y un punto si hay situación abierta; ← → cambia de consell cuando el foco está en las pestañas) y `MapaPrincipal.tsx`, que muestra «Lleida, en vivo» (sección 3).
 - **Explora** (`Explora.tsx`): cinco pestañas, una visible cada vez.
   - **El barrio:** indicadores (`Indicadores.tsx`) y ánimo por perfil (`Graficos.tsx`).
-  - **Vecinos:** plaza 2D (`Plaza.tsx`) y lista de vecinos (`Vecinos.tsx`).
+  - **Vecinos:** lista de vecinos (`Vecinos.tsx`), a todo el ancho. Las personas caminan por el mapa de arriba (sección 3), que sustituye a la antigua plaza 2D.
   - **Políticas:** `Acciones.tsx`.
   - **Evolución:** gráfico de líneas con indicadores activables (`Graficos.tsx`).
   - **Crónica:** «La Veu del Barri», informe final y uso de la IA (`Cronica.tsx`).
@@ -164,16 +164,15 @@ Un texto recuerda cómo usar el mapa (rueda o pellizco para acercar, arrastrar p
 | Explora | `src/componentes/Explora.tsx` | Las cinco pestañas: El barrio, Vecinos, Políticas, Evolución y Crónica |
 | Indicadores | `src/componentes/Indicadores.tsx` | Ánimo medio y cinco indicadores principales (o los nueve), con tendencia, minigráfico y, en un consell, la media de la ciudad. Pulsar uno pinta ese indicador en el mapa |
 | Ánimo por perfil y evolución | `src/componentes/Graficos.tsx` | Ánimo por perfil de la selección, peor arriba (seis, o todos). Evolución con Recharts y líneas activables |
-| Plaza | `src/componentes/Plaza.tsx` | Plaza 2D (PixiJS) del consell elegido (Centre Històric en overview), con franjas del día, vecinos que caminan (color = ánimo) y nombre al pasar por encima. Está en «Explora › Vecinos» |
 | Vecinos | `src/componentes/Vecinos.tsx` | Lista con búsqueda, filtro por perfil y orden. Ficha de vecino como panel lateral (hoja en móvil) con chat |
 | Políticas | `src/componentes/Acciones.tsx` | Pestañas Activas, Del Pacte, Todas y por ámbito; búsqueda, «Solo disponibles», efectos, motivo de bloqueo, aviso de saturación y consell de destino |
 | Crónica, informe y trazas | `src/componentes/Cronica.tsx` | «La Veu del Barri», informe final, registro del motor y cada llamada a la IA |
 | Vista infantil | `src/componentes/VistaInfantil.tsx` | Vista del modo infantil (sección 2) |
 | Avisos | `src/componentes/Avisos.tsx` | Eventos, reglas, confirmaciones y errores, que se cierran solos |
 | Piezas comunes | `src/componentes/ui.tsx`, `src/lib/consells.ts` | Tarjeta, Chip, Barra (`role="meter"`), Sparkline, Delta, Tecla, Esqueleto, Vacío; colores y nombres de consell |
-| Sin uso | `src/componentes/MapaReal.tsx`, `src/componentes/MapaZonas.tsx` | Ningún archivo los importa. El mapa anterior de consells (SVG) y la cuadrícula esquemática. Candidatos a borrar (ver `plan.md`) |
+Se quitaron la plaza 2D de PixiJS (`Plaza.tsx`) y los mapas sin uso `MapaReal.tsx` (SVG de consells) y `MapaZonas.tsx` (cuadrícula esquemática). El mapa vivo («Lleida, en vivo») los sustituye: ahí se ven las personas caminar por las calles.
 
-`src/lib/caminantes.ts` sigue en uso como tipos (`Calle`, `Punto`) de `MapaVivo.tsx`, y tiene su test. No se puede borrar sin mover antes esos tipos.
+`src/lib/caminantes.ts` queda solo como re-export de los tipos `Calle` y `Punto`, que ahora están en `src/lib/red-calles.ts`. `MapaVivo.tsx` los importa de ahí. Su lógica y su test se quitaron porque solo los usaba la plaza.
 
 ## 5. Accesibilidad y uso
 
@@ -205,12 +204,12 @@ El diseño original proponía esto y el código no lo hace todavía.
   - lista alternativa para lector de pantalla y navegación por teclado del mapa;
   - foco en L'Horta (Z13), que hoy no tiene calles (ver «Limitaciones actuales»);
   - prueba en móvil.
-- **Plaza:** sprites propios, bocadillos de pensamientos y quejas, icono de roce con diálogo, objetos que reflejan `limpieza`, `ruido` y `seguridad_noche`, control de velocidad, modo ligero y reducción de movimiento, límite de 40 sprites con degradado a 20, A\* o malla de navegación.
+- **Vecinos en el mapa** (ideas de la antigua plaza PixiJS, ya quitada): sprites propios, bocadillos de pensamientos y quejas, icono de roce con diálogo, objetos que reflejan `limpieza`, `ruido` y `seguridad_noche`, control de velocidad, modo ligero y reducción de movimiento, límite de 40 sprites con degradado a 20, A\* o malla de navegación.
 - **Gráficos:** indicadores de ciudad en radar, comparación antes y después tras cada decisión, mini-barras de la zona, decisiones por tipo en el final, tabla de datos alternativa.
 - **Línea temporal** de semanas con eventos y decisiones, y crónica por semana; **tira de eventos** (hoy los eventos solo salen en el registro del motor).
 - **Informe final** con gráfico inicio → fin, mapa final, momentos clave, «Jugar otra vez» y «Descargar JSON de la partida».
 - **Rostros de ánimo** como iconos propios, no emojis.
 - **Idiomas es/ca:** `src/i18n/es.json` y `ca.json` (todavía no existen), traducción de datos y selector. Hoy todo está en castellano, también los textos infantiles. La decisión D3 sigue abierta en [../decisiones.md](../decisiones.md).
 - **Modo infantil:** revisión de textos por docentes antes de usarlo con alumnado (ver [plan.md](plan.md)).
-- **Accesibilidad pendiente de comprobar:** contraste de la paleta con una herramienta, navegación completa por teclado en la plaza, zoom al 200 %, sonido (apagado por defecto, ver [arte-y-sonido.md](arte-y-sonido.md)).
-- **Estructura de componentes** más fina (`src/ui/...`, todavía no existe): hoy hay 20 archivos en `src/componentes`, dos de ellos mapas sin uso.
+- **Accesibilidad pendiente de comprobar:** contraste de la paleta con una herramienta, navegación completa por teclado en el mapa, zoom al 200 %, sonido (apagado por defecto, ver [arte-y-sonido.md](arte-y-sonido.md)).
+- **Estructura de componentes** más fina (`src/ui/...`, todavía no existe): hoy hay 19 archivos en `src/componentes`.

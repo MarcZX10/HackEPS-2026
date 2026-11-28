@@ -2,7 +2,7 @@
 
 Estado: alineado con el código a 28/11/2026
 
-Este documento es la guía de dirección visual. **Lo implementado hoy** es mucho menos: paleta propia en CSS (`--fondo #f6f1e9`, `--papel #fffdf8`, `--tinta #2b2622`, `--suave`, `--borde`, `--acento #b3261e`, `--verde #4f7d3a`, `--ambar #c98a1b`, en `src/app/globals.css`), fuente del sistema, la plaza de `src/componentes/Plaza.tsx` hecha solo con formas de PixiJS `Graphics` (círculos de color por ánimo, bancos, árboles, farolas de noche, fondo por franja) y emojis para el ánimo. No hay sprites, iconos propios, sonido ni `ATTRIBUTIONS.md`. Todo lo que sigue (paleta con tokens `barro`, `ribera`…, sprites, iconos de ánimo, tipografías, sonido) es **diseño pendiente**.
+Este documento es la guía de dirección visual. **Lo implementado hoy** es mucho menos: paleta propia en CSS (`--fondo #f6f1e9`, `--papel #fffdf8`, `--tinta #2b2622`, `--suave`, `--borde`, `--acento #b3261e`, `--verde #4f7d3a`, `--ambar #c98a1b`, en `src/app/globals.css`), fuente del sistema, los vecinos del mapa vivo (`MapaVivo.tsx`, canvas 2D, un punto de color por ánimo) y emojis para el ánimo. La antigua plaza PixiJS (`Plaza.tsx`, con bancos, árboles y farolas) se quitó: el mapa vivo la sustituye. No hay sprites, iconos propios, sonido ni `ATTRIBUTIONS.md`. Todo lo que sigue (paleta con tokens `barro`, `ribera`…, sprites, iconos de ánimo, tipografías, sonido) es **diseño pendiente**.
 
 ## 1. Dirección visual: original
 
@@ -51,7 +51,7 @@ Tokens en `tailwind.config` (valores iniciales; comprobar contraste antes de con
 | Luz | Overlay de color por franja (mañana frío, tarde cálido, noche azul con puntos de farola, madrugada gris) |
 | Animación | 2 fotogramas de andar, 1 de quieto, 1 de «hablando». Sin más |
 
-Origen de las imágenes: **dibujadas por el equipo** a partir de formas geométricas (SVG exportado a PNG o dibujo en PixiJS Graphics). Los vecinos y la plaza se pueden construir en código con `Graphics` sin ningún archivo de imagen.
+Origen de las imágenes: **dibujadas por el equipo** a partir de formas geométricas (SVG exportado a PNG o dibujo en código). Los vecinos se pueden construir en código sin ningún archivo de imagen.
 
 ## 4. Iconos propios de estado de ánimo
 
@@ -108,7 +108,7 @@ Reglas:
 
 ## Pendiente / ideas
 
-Todo lo descrito en las secciones 1 a 7 es propuesta de diseño que el código aún no implementa, salvo la paleta CSS y la plaza con formas simples indicadas arriba:
+Todo lo descrito en las secciones 1 a 7 es propuesta de diseño que el código aún no implementa, salvo la paleta CSS y los vecinos del mapa vivo indicados arriba:
 
 - Tokens de paleta (`papel`, `barro`, `ribera`, `huerta`, `ocre`, `ciruela`, `piedra`, `noche`) en Tailwind y mapa de calor de un solo color con rayado crítico (hoy el mapa usa un degradado de rojo a verde).
 - Color y forma de marca por perfil, sprites de vecino con accesorios, animación de pasos y luz por franja con tilemap de 32 px.

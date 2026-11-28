@@ -39,6 +39,12 @@ export interface CalleEntrada {
   c: [number, number][];
 }
 
+/** [lon, lat] */
+export type Punto = [number, number];
+
+/** Formato de docs/datos/mapa/calles.json: t = tipo de vía, z = consell de barri (Z01..Z15) o null. */
+export type Calle = { t: string; n?: string; z: string | null; c: Punto[] };
+
 const METROS_GRADO_LON = 111320;
 const METROS_GRADO_LAT = 110540;
 const FUSION_DEFECTO = 6; // m

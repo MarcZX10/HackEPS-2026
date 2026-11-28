@@ -7,13 +7,12 @@ import { colorConsell, nombreCorto } from "@/lib/consells";
 import { Indicadores } from "./Indicadores";
 import { SatisfaccionPerfiles, Evolucion } from "./Graficos";
 import { ListaVecinos } from "./Vecinos";
-import { Plaza } from "./Plaza";
 import { Acciones } from "./Acciones";
 import { Cronica, InformeFinal, Trazas } from "./Cronica";
 
 const PESTANAS: { id: Pestana; icono: string; nombre: string; ayuda: string }[] = [
   { id: "barrio", icono: "📍", nombre: "El barrio", ayuda: "Cómo está la zona y cada tipo de vecino" },
-  { id: "vecinos", icono: "👥", nombre: "Vecinos", ayuda: "La plaza y las 40 personas: pulsa a alguien para conocerle" },
+  { id: "vecinos", icono: "👥", nombre: "Vecinos", ayuda: "Las 40 personas: pulsa a alguien para conocerle. En el mapa de arriba las ves caminar" },
   { id: "politicas", icono: "🏛️", nombre: "Políticas", ayuda: "Medidas que puedes activar cuando quieras" },
   { id: "evolucion", icono: "📉", nombre: "Evolución", ayuda: "Cómo cambia todo semana a semana" },
   { id: "cronica", icono: "📰", nombre: "Crónica", ayuda: "El periódico del barrio, el informe y el uso de la IA" },
@@ -45,12 +44,7 @@ export function Explora() {
             <SatisfaccionPerfiles />
           </div>
         )}
-        {pestana === "vecinos" && (
-          <div className="grid gap-4 lg:grid-cols-2 items-start">
-            <Plaza />
-            <ListaVecinos />
-          </div>
-        )}
+        {pestana === "vecinos" && <ListaVecinos />}
         {pestana === "politicas" && <Acciones />}
         {pestana === "evolucion" && <Evolucion />}
         {pestana === "cronica" && (
