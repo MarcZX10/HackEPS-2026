@@ -1,0 +1,14 @@
+{
+  "fecha": "2026-11-28",
+  "bbox": [
+    0.59091,
+    41.59495,
+    0.67403,
+    41.65771
+  ],
+  "consultas": {
+    "calles": "[out:json][timeout:300];way[\"highway\"~\"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian)$\"](41.59495,0.59091,41.65771,0.67403);out geom tags;",
+    "parques": "[out:json][timeout:300];(way[\"leisure\"=\"park\"](41.59495,0.59091,41.65771,0.67403);way[\"landuse\"~\"^(grass|recreation_ground)$\"](41.59495,0.59091,41.65771,0.67403);relation[\"leisure\"=\"park\"](41.59495,0.59091,41.65771,0.67403);relation[\"landuse\"~\"^(grass|recreation_ground)$\"](41.59495,0.59091,41.65771,0.67403););out geom tags;",
+    "plazas": "[out:json][timeout:300];(node[\"place\"=\"square\"][\"name\"~\"^Plaça\"](41.59495,0.59091,41.65771,0.67403);way[\"place\"=\"square\"][\"name\"~\"^Plaça\"](41.59495,0.59091,41.65771,0.67403);relation[\"place\"=\"square\"][\"name\"~\"^Plaça\"](41.59495,0.59091,41.65771,0.67403);way[\"highway\"=\"pedestrian\"][\"area\"=\"yes\"][\"name\"~\"^Plaça\"](41.59495,0.59091,41.65771,0.67403);relation[\"highway\"=\"pedestrian\"][\"area\"=\"yes\"][\"name\"~\"^Plaça\"](41.59495,0.59091,41.65771,0.67403););out center tags;"
+  }
+}

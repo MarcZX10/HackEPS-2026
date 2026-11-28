@@ -1,0 +1,1220 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-28T16:49:48Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 10737263501,
+  "lat": 41.6122341,
+  "lon": 0.6192698,
+  "tags": {
+    "name": "Plaça Catalunya",
+    "place": "square"
+  }
+},
+{
+  "type": "node",
+  "id": 12036432859,
+  "lat": 41.6128653,
+  "lon": 0.6117640,
+  "tags": {
+    "name": "Plaça de Galícia",
+    "name:ca": "Plaça de Galícia",
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 43948168,
+  "center": {
+    "lat": 41.6086751,
+    "lon": 0.6190930
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça d'Utxesa",
+    "name:ca": "Plaça d'Utxesa",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 48960619,
+  "center": {
+    "lat": 41.6159532,
+    "lon": 0.6123285
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Josep Estadella",
+    "name:ca": "Plaça de Josep Estadella",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 49493274,
+  "center": {
+    "lat": 41.6258465,
+    "lon": 0.6304652
+  },
+  "tags": {
+    "name": "Plaça de Manuel de Montsuar",
+    "name:ca": "Plaça de Manuel de Montsuar",
+    "place": "square",
+    "source": "knowledge"
+  }
+},
+{
+  "type": "way",
+  "id": 57371387,
+  "center": {
+    "lat": 41.6189222,
+    "lon": 0.6189410
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Ricard Vinyes",
+    "name:ca": "Plaça de Ricard Vinyes",
+    "name:etymology:wikidata": "Q11945548",
+    "surface": "paving_stones",
+    "wikidata": "Q110301731",
+    "wikipedia": "ca:Plaça Ricard Vinyes"
+  }
+},
+{
+  "type": "way",
+  "id": 83700700,
+  "center": {
+    "lat": 41.6336541,
+    "lon": 0.6209058
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Francesc Viadiu",
+    "name:ca": "Plaça de Francesc Viadiu",
+    "source": "PNOA",
+    "source:date": "02/11/2010"
+  }
+},
+{
+  "type": "way",
+  "id": 83700750,
+  "center": {
+    "lat": 41.6358620,
+    "lon": 0.6295868
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Pere",
+    "name:ca": "Plaça de Sant Pere",
+    "name:etymology:wikidata": "Q33923",
+    "source": "PNOA",
+    "source:date": "02/11/2010"
+  }
+},
+{
+  "type": "way",
+  "id": 85472779,
+  "center": {
+    "lat": 41.6160070,
+    "lon": 0.6274346
+  },
+  "tags": {
+    "area": "yes",
+    "check_date": "2024-08-22",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Joan",
+    "name:ca": "Plaça de Sant Joan",
+    "wikidata": "Q11942030",
+    "wikipedia": "ca:Plaça de Sant Joan (Lleida)"
+  }
+},
+{
+  "type": "way",
+  "id": 103153789,
+  "center": {
+    "lat": 41.6172554,
+    "lon": 0.6198447
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Pau Casals",
+    "name:ca": "Plaça de Pau Casals",
+    "name:etymology:wikidata": "Q208537",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 105133761,
+  "center": {
+    "lat": 41.6205514,
+    "lon": 0.6242302
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Caterina Albert",
+    "name:ca": "Plaça de Caterina Albert",
+    "name:etymology:wikidata": "Q2914475",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 132367656,
+  "center": {
+    "lat": 41.6280613,
+    "lon": 0.6205932
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Balàfia",
+    "name:ca": "Plaça de Balàfia",
+    "source": "PNOA, Walking Papers"
+  }
+},
+{
+  "type": "way",
+  "id": 132367657,
+  "center": {
+    "lat": 41.6273451,
+    "lon": 0.6204631
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Maria Rosell",
+    "name:ca": "Plaça de Maria Rosell",
+    "source": "PNOA, Walking Papers"
+  }
+},
+{
+  "type": "way",
+  "id": 132728745,
+  "center": {
+    "lat": 41.6217917,
+    "lon": 0.6191978
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça dels Amics de Lleida",
+    "name:ca": "Plaça dels Amics de Lleida",
+    "source": "PNOA, Knowledge",
+    "surface": "dirt"
+  }
+},
+{
+  "type": "way",
+  "id": 288211842,
+  "center": {
+    "lat": 41.6050549,
+    "lon": 0.6480701
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Tiurana",
+    "name:ca": "Plaça de Tiurana"
+  }
+},
+{
+  "type": "way",
+  "id": 288350556,
+  "center": {
+    "lat": 41.6389014,
+    "lon": 0.6282360
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de la Rioja",
+    "name:ca": "Plaça de la Rioja"
+  }
+},
+{
+  "type": "way",
+  "id": 288353218,
+  "center": {
+    "lat": 41.6147699,
+    "lon": 0.6199897
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Víctor Siurana",
+    "name:ca": "Plaça de Víctor Siurana",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 288518013,
+  "center": {
+    "lat": 41.6499653,
+    "lon": 0.6414789
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Parc de l'Aventura",
+    "name:ca": "Plaça del Parc de l'Aventura"
+  }
+},
+{
+  "type": "way",
+  "id": 288653106,
+  "center": {
+    "lat": 41.6141272,
+    "lon": 0.6296059
+  },
+  "tags": {
+    "lit": "yes",
+    "name": "Plaça d'en Bores",
+    "name:ca": "Plaça d'en Bores",
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 289183097,
+  "center": {
+    "lat": 41.6325142,
+    "lon": 0.6307112
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça",
+    "name:ca": "Plaça"
+  }
+},
+{
+  "type": "way",
+  "id": 289331314,
+  "center": {
+    "lat": 41.6191887,
+    "lon": 0.6321980
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de la Noguerola",
+    "name:ca": "Plaça de la Noguerola"
+  }
+},
+{
+  "type": "way",
+  "id": 289343978,
+  "center": {
+    "lat": 41.6127751,
+    "lon": 0.6231629
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de la Catedral",
+    "name:ca": "Plaça de la Catedral",
+    "surface": "sett"
+  }
+},
+{
+  "type": "way",
+  "id": 289343992,
+  "center": {
+    "lat": 41.6140796,
+    "lon": 0.6216983
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Josep",
+    "name:ca": "Plaça de Sant Josep",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 291866599,
+  "center": {
+    "lat": 41.6093707,
+    "lon": 0.6656075
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de l'Encarna López",
+    "name:ca": "Plaça de l'Encarna López"
+  }
+},
+{
+  "type": "way",
+  "id": 291866605,
+  "center": {
+    "lat": 41.6089405,
+    "lon": 0.6632291
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Joan XXIII",
+    "name:ca": "Plaça de Joan XXIII"
+  }
+},
+{
+  "type": "way",
+  "id": 336079271,
+  "center": {
+    "lat": 41.6259083,
+    "lon": 0.6363291
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Josep Piñol",
+    "name:ca": "Plaça de Josep Piñol"
+  }
+},
+{
+  "type": "way",
+  "id": 336084008,
+  "center": {
+    "lat": 41.6250168,
+    "lon": 0.6362761
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça d'Orvepard",
+    "name:ca": "Plaça d'Orvepard"
+  }
+},
+{
+  "type": "way",
+  "id": 336147677,
+  "center": {
+    "lat": 41.6229032,
+    "lon": 0.6392591
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Tragó de Noguera",
+    "name:ca": "Plaça del Tragó de Noguera",
+    "surface": "compacted"
+  }
+},
+{
+  "type": "way",
+  "id": 336147679,
+  "center": {
+    "lat": 41.6236324,
+    "lon": 0.6381324
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Josep Wehrle",
+    "name:ca": "Plaça de Josep Wehrle"
+  }
+},
+{
+  "type": "way",
+  "id": 336147684,
+  "center": {
+    "lat": 41.6246833,
+    "lon": 0.6369071
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Joan Santamaria",
+    "name:ca": "Plaça de Joan Santamaria",
+    "name:etymology:wikidata": "Q94465987"
+  }
+},
+{
+  "type": "way",
+  "id": 336150882,
+  "center": {
+    "lat": 41.6256582,
+    "lon": 0.6352063
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Miguel Servet",
+    "name:ca": "Plaça de Miguel Servet",
+    "name:etymology:wikidata": "Q185914"
+  }
+},
+{
+  "type": "way",
+  "id": 336150893,
+  "center": {
+    "lat": 41.6263825,
+    "lon": 0.6344287
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Voluntariat",
+    "name:ca": "Plaça del Voluntariat"
+  }
+},
+{
+  "type": "way",
+  "id": 336657538,
+  "center": {
+    "lat": 41.6150994,
+    "lon": 0.6227231
+  },
+  "tags": {
+    "area": "yes",
+    "check_date": "2026-09-18",
+    "check_date:lit": "2026-09-18",
+    "check_date:surface": "2025-05-01",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de l'Ereta",
+    "name:ca": "Plaça de l'Ereta",
+    "surface": "paving_stones",
+    "wikidata": "Q11942034",
+    "wikipedia": "ca:Plaça de l'Ereta (Lleida)"
+  }
+},
+{
+  "type": "way",
+  "id": 336657543,
+  "center": {
+    "lat": 41.6146632,
+    "lon": 0.6222226
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de l'Ensenyança",
+    "name:ca": "Plaça de l'Ensenyança",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 336657546,
+  "center": {
+    "lat": 41.6147024,
+    "lon": 0.6234690
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Josep Solans",
+    "name:ca": "Plaça de Josep Solans",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 336787147,
+  "center": {
+    "lat": 41.6164979,
+    "lon": 0.6239770
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de la Font dels Tritons",
+    "name:ca": "Plaça de la Font dels Tritons",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 336787150,
+  "center": {
+    "lat": 41.6165126,
+    "lon": 0.6243792
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "no",
+    "name": "Plaça de Wifred I",
+    "name:ca": "Plaça de Wifred I",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 336956404,
+  "center": {
+    "lat": 41.6145887,
+    "lon": 0.6216530
+  },
+  "tags": {
+    "area": "yes",
+    "check_date": "2024-08-22",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Llorenç",
+    "name:ca": "Plaça de Sant Llorenç",
+    "smoothness": "good",
+    "surface": "paving_stones",
+    "wikidata": "Q28712469",
+    "wikipedia": "ca:Plaça de Sant Llorenç (Lleida)"
+  }
+},
+{
+  "type": "way",
+  "id": 336957671,
+  "center": {
+    "lat": 41.6139675,
+    "lon": 0.6221657
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça d'Aurembiaix d'Urgell",
+    "name:ca": "Plaça d'Aurembiaix d'Urgell",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 336957675,
+  "center": {
+    "lat": 41.6162790,
+    "lon": 0.6223466
+  },
+  "tags": {
+    "area": "yes",
+    "check_date": "2026-08-15",
+    "check_date:lit": "2026-08-15",
+    "check_date:surface": "2025-08-08",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça del Dipòsit",
+    "name:ca": "Plaça del Dipòsit",
+    "surface": "paving_stones",
+    "wikidata": "Q17334913",
+    "wikipedia": "ca:Plaça del Dipòsit"
+  }
+},
+{
+  "type": "way",
+  "id": 336980169,
+  "center": {
+    "lat": 41.6016061,
+    "lon": 0.6398340
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de les Víctimes del Terrorisme",
+    "name:ca": "Plaça de les Víctimes del Terrorisme",
+    "surface": "compacted"
+  }
+},
+{
+  "type": "way",
+  "id": 336992990,
+  "center": {
+    "lat": 41.6243000,
+    "lon": 0.6334736
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Joan Vilagrasa",
+    "name:ca": "Plaça de Joan Vilagrasa"
+  }
+},
+{
+  "type": "way",
+  "id": 336993897,
+  "center": {
+    "lat": 41.6244254,
+    "lon": 0.6312217
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "motor_vehicle": "no",
+    "name": "Plaça de Jaume Gort",
+    "name:ca": "Plaça de Jaume Gort"
+  }
+},
+{
+  "type": "way",
+  "id": 337008089,
+  "center": {
+    "lat": 41.6142359,
+    "lon": 0.6263063
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Francesc",
+    "name:ca": "Plaça de Sant Francesc",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 337350833,
+  "center": {
+    "lat": 41.6206689,
+    "lon": 0.6280339
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça del Mossèn Cinto Verdaguer",
+    "name:ca": "Plaça del Mossèn Cinto Verdaguer",
+    "name:etymology:wikidata": "Q379290",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 337611695,
+  "center": {
+    "lat": 41.6080776,
+    "lon": 0.6440839
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Fontanet",
+    "name:ca": "Plaça de Fontanet"
+  }
+},
+{
+  "type": "way",
+  "id": 337769476,
+  "center": {
+    "lat": 41.6171553,
+    "lon": 0.6207476
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Josep Boneu",
+    "name:ca": "Plaça de Josep Boneu",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 337770448,
+  "center": {
+    "lat": 41.6138442,
+    "lon": 0.6206267
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Pepita Raimundi",
+    "name:ca": "Plaça de Pepita Raimundi",
+    "surface": "fine_gravel"
+  }
+},
+{
+  "type": "way",
+  "id": 337771460,
+  "center": {
+    "lat": 41.6076546,
+    "lon": 0.6640731
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Pare Nadal",
+    "name:ca": "Plaça del Pare Nadal"
+  }
+},
+{
+  "type": "way",
+  "id": 337773111,
+  "center": {
+    "lat": 41.6080980,
+    "lon": 0.6632522
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Francisco Sanjuán",
+    "name:ca": "Plaça de Francisco Sanjuán"
+  }
+},
+{
+  "type": "way",
+  "id": 337828399,
+  "center": {
+    "lat": 41.6273425,
+    "lon": 0.6401873
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Rosa Sensat",
+    "name:ca": "Plaça de Rosa Sensat",
+    "name:etymology:wikidata": "Q4780478"
+  }
+},
+{
+  "type": "way",
+  "id": 337831238,
+  "center": {
+    "lat": 41.6286758,
+    "lon": 0.6222398
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Federica Montseny",
+    "name:ca": "Plaça de Federica Montseny",
+    "name:etymology:wikidata": "Q549307",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 389004136,
+  "center": {
+    "lat": 41.6143280,
+    "lon": 0.6227417
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Sant Antoni Maria Claret",
+    "name:ca": "Plaça de Sant Antoni Maria Claret",
+    "name:etymology:wikidata": "Q162973",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 391101271,
+  "center": {
+    "lat": 41.6055260,
+    "lon": 0.6384072
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça dels Drets Humans",
+    "name:ca": "Plaça dels Drets Humans"
+  }
+},
+{
+  "type": "way",
+  "id": 391101274,
+  "center": {
+    "lat": 41.6053867,
+    "lon": 0.6394913
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Molí de Sant Anastasí",
+    "name:ca": "Plaça del Molí de Sant Anastasí"
+  }
+},
+{
+  "type": "way",
+  "id": 392084798,
+  "center": {
+    "lat": 41.6091198,
+    "lon": 0.6169417
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de l'Exèrcit",
+    "name:ca": "Plaça de l'Exèrcit"
+  }
+},
+{
+  "type": "way",
+  "id": 392160286,
+  "center": {
+    "lat": 41.6200470,
+    "lon": 0.6281702
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Josep Prenafeta",
+    "name:ca": "Plaça de Josep Prenafeta",
+    "name:etymology:wikidata": "Q11928869",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 392779903,
+  "center": {
+    "lat": 41.6311281,
+    "lon": 0.6032326
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Miquel Roig",
+    "name:ca": "Plaça de Miquel Roig"
+  }
+},
+{
+  "type": "way",
+  "id": 392779904,
+  "center": {
+    "lat": 41.6307220,
+    "lon": 0.6031624
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Manuel Giró",
+    "name:ca": "Plaça de Manuel Giró"
+  }
+},
+{
+  "type": "way",
+  "id": 394443905,
+  "center": {
+    "lat": 41.6111982,
+    "lon": 0.6290017
+  },
+  "tags": {
+    "alt_name": "Plaça del Paraigües",
+    "alt_name:ca": "Plaça del Paraigües",
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Cappont",
+    "name:ca": "Plaça de Cappont",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 405922551,
+  "center": {
+    "lat": 41.6175681,
+    "lon": 0.6106312
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Victorina Vila",
+    "name:ca": "Plaça de Victorina Vila"
+  }
+},
+{
+  "type": "way",
+  "id": 503754296,
+  "center": {
+    "lat": 41.6321615,
+    "lon": 0.6321033
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça d'Emili Subías",
+    "name:ca": "Plaça d'Emili Subías"
+  }
+},
+{
+  "type": "way",
+  "id": 546357794,
+  "center": {
+    "lat": 41.6100144,
+    "lon": 0.6300588
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de l'U d'Octubre",
+    "name:ca": "Plaça de l'U d'Octubre",
+    "name:etymology:wikidata": "Q27145747",
+    "old_name": "Carrer del Marquès de Leganés"
+  }
+},
+{
+  "type": "way",
+  "id": 551977375,
+  "center": {
+    "lat": 41.6237476,
+    "lon": 0.6200533
+  },
+  "tags": {
+    "highway": "pedestrian",
+    "name": "Plaça Victor Mateu i Moles",
+    "name:ca": "Plaça Victor Mateu i Moles",
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 557959598,
+  "center": {
+    "lat": 41.6109219,
+    "lon": 0.6078734
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Turó de Gardeny",
+    "name:ca": "Plaça del Turó de Gardeny",
+    "surface": "compacted"
+  }
+},
+{
+  "type": "way",
+  "id": 675449711,
+  "center": {
+    "lat": 41.6202754,
+    "lon": 0.6318047
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de Ramon Berenguer IV",
+    "name:ca": "Plaça de Ramon Berenguer IV",
+    "name:etymology:wikidata": "Q319439",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 710701167,
+  "center": {
+    "lat": 41.6119849,
+    "lon": 0.6165195
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça d'Esteve Cuito",
+    "name:ca": "Plaça d'Esteve Cuito",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 717900348,
+  "center": {
+    "lat": 41.6173955,
+    "lon": 0.6225721
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça Panera",
+    "name:ca": "Plaça Panera",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 717900349,
+  "center": {
+    "lat": 41.6175872,
+    "lon": 0.6222904
+  },
+  "tags": {
+    "area": "yes",
+    "check_date:surface": "2025-04-23",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça Pepita Cervera",
+    "name:ca": "Plaça Pepita Cervera",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 1082089266,
+  "center": {
+    "lat": 41.6131474,
+    "lon": 0.6149190
+  },
+  "tags": {
+    "name": "Plaça de Castella",
+    "name:ca": "Plaça de Castella",
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 1084223887,
+  "center": {
+    "lat": 41.6165199,
+    "lon": 0.6231942
+  },
+  "tags": {
+    "check_date": "2024-08-22",
+    "name": "Plaça dels Gramàtics",
+    "name:ca": "Plaça dels Gramàtics",
+    "place": "square",
+    "wikidata": "Q65204011",
+    "wikipedia": "ca:Plaça dels Gramàtics"
+  }
+},
+{
+  "type": "way",
+  "id": 1086459848,
+  "center": {
+    "lat": 41.6047528,
+    "lon": 0.6361677
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Parc de l'Aigua",
+    "name:ca": "Plaça del Parc de l'Aigua"
+  }
+},
+{
+  "type": "way",
+  "id": 1094011066,
+  "center": {
+    "lat": 41.6260214,
+    "lon": 0.6398417
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça del Rector de Vallfogona",
+    "name:ca": "Plaça del Rector de Vallfogona",
+    "name:etymology:wikidata": "Q8962226"
+  }
+},
+{
+  "type": "way",
+  "id": 1094011447,
+  "center": {
+    "lat": 41.6265909,
+    "lon": 0.6380358
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça dels Ferroviaris",
+    "name:ca": "Plaça dels Ferroviaris"
+  }
+},
+{
+  "type": "way",
+  "id": 1115792753,
+  "center": {
+    "lat": 41.6357247,
+    "lon": 0.6289221
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Carmela Zambrana"
+  }
+},
+{
+  "type": "way",
+  "id": 1145086406,
+  "center": {
+    "lat": 41.6157111,
+    "lon": 0.6390737
+  },
+  "tags": {
+    "name": "Plaça de la Sagrada Família",
+    "name:ca": "Plaça de la Sagrada Família",
+    "place": "square",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1249568751,
+  "center": {
+    "lat": 41.6085975,
+    "lon": 0.6620205
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de la Dona Treballadora de Magraners"
+  }
+},
+{
+  "type": "way",
+  "id": 1390626633,
+  "center": {
+    "lat": 41.6170088,
+    "lon": 0.6327598
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "name": "Plaça de Mercè Claverol Torm",
+    "name:ca": "Plaça de Mercè Claverol Torm"
+  }
+},
+{
+  "type": "way",
+  "id": 1422439688,
+  "center": {
+    "lat": 41.6280722,
+    "lon": 0.6220250
+  },
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "lit": "yes",
+    "name": "Plaça de les Cases Regionals",
+    "name:ca": "Plaça de les Cases Regionals"
+  }
+}
+
+  ]
+}

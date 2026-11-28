@@ -1,0 +1,396 @@
+"use client";
+// Mapa vivo de Lleida: calles, parques y río reales (OpenStreetMap, guardados en docs/datos/mapa),
+// los 15 consells coloreados por el indicador elegido y los vecinos caminando por las calles según
+// su rutina y la franja del día. Todo en un <canvas> con zoom y arrastre (d3-zoom).
+// Pasar el ratón: nombre del consell o del vecino. Clic: elige el consell o abre la ficha del vecino.
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { geoContains, geoMercator, geoPath, geoArea, type GeoPermissibleObjects } from "d3-geo";
+import { select } from "d3-selection";
+import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
+import consellsJson from "../../docs/datos/mapa/consells.json";
+import segreJson from "../../docs/datos/mapa/segre.json";
+import callesJson from "../../docs/datos/mapa/calles.json";
+import { DATOS, type Franja } from "@/motor";
+import { usePartida, type Capa } from "@/estado/partida";
+import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
+import { avanzar, crearCaminantes, crearRed, posicion, type Calle, type Caminante, type Punto } from "@/lib/caminantes";
+import { Tarjeta } from "./ui";
+
+// ---------- Datos y proyección (una sola vez) ----------
+
+interface PropsConsell { zona: string; consell: number; nombre: string; aproximado?: boolean }
+interface DatosCalles { calles: Calle[]; parques: { n?: string; c: Punto[] }[]; plazas: { n: string; c: Punto }[] }
+
+/** d3-geo es esférico: si un anillo sale «al revés» (área > media esfera) se le da la vuelta. */
+function enderezar(fc: FeatureCollection<Geometry, PropsConsell>) {
+  for (const f of fc.features) {
+    if (geoArea(f as GeoPermissibleObjects) <= 2 * Math.PI) continue;
+    const g = f.geometry as unknown as { type: string; coordinates: number[][][] | number[][][][] };
+    if (g.type === "Polygon") (g.coordinates as number[][][]).forEach((r) => r.reverse());
+    if (g.type === "MultiPolygon") (g.coordinates as number[][][][]).forEach((p) => p.forEach((r) => r.reverse()));
+  }
+  return fc;
+}
+
+const W = 1000, H = 720; // coordenadas base del dibujo
+const CONSELLS = enderezar(structuredClone(consellsJson) as unknown as FeatureCollection<Geometry, PropsConsell>);
+const URBANOS = { ...CONSELLS, features: CONSELLS.features.filter((f) => f.properties.zona !== "Z13") };
+const PROY = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], URBANOS as GeoPermissibleObjects);
+const CALLES = callesJson as unknown as DatosCalles;
+const RED = crearRed(CALLES.calles);
+
+const proyectar = (p: Punto): [number, number] => PROY(p) as [number, number];
+const CALLES_XY = CALLES.calles.map((c) => ({ t: c.t, n: c.n, xy: c.c.map(proyectar) }));
+const PARQUES_XY = CALLES.parques.map((p) => p.c.map(proyectar));
+const PLAZAS_XY = CALLES.plazas.map((p) => ({ n: p.n, xy: proyectar(p.c) }));
+const SEGRE_XY = ((segreJson as unknown as FeatureCollection).features ?? []).flatMap((f) => {
+  const g = f.geometry as { type: string; coordinates: number[][] | number[][][] };
+  return g.type === "LineString" ? [(g.coordinates as Punto[]).map(proyectar)] : (g.coordinates as Punto[][]).map((l) => l.map(proyectar));
+});
+const RUTA_CANVAS = geoPath(PROY);
+const CONSELLS_XY = CONSELLS.features.map((f) => ({
+  zona: f.properties.zona,
+  consell: f.properties.consell,
+  feature: f as Feature<Geometry, PropsConsell>,
+  path: new Path2D(RUTA_CANVAS(f as GeoPermissibleObjects) ?? ""),
+  centro: (f.properties.zona === "Z13" ? [W * 0.06, H * 0.07] : RUTA_CANVAS.centroid(f as GeoPermissibleObjects)) as [number, number],
+  caja: RUTA_CANVAS.bounds(f as GeoPermissibleObjects),
+}));
+
+// Grosor de calle por tipo (en píxeles de pantalla a zoom 1).
+const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.2, tertiary: 1.8, unclassified: 1.2, residential: 1.1, living_street: 1.1, pedestrian: 1.4 };
+
+const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
+const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
+const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
+const ESCALA_TIEMPO = 28; // 1 s real = 28 s de paseo, para que se vea el movimiento
+
+const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4f9a3a");
+function colorIndicador(q: number, alfa: number) {
+  return `hsl(${Math.round((q / 100) * 120)} 65% 48% / ${alfa})`;
+}
+
+type Encima = { tipo: "vecino"; id: string; x: number; y: number } | { tipo: "consell"; zona: string; x: number; y: number } | null;
+
+export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
+  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino } = usePartida();
+  const caja = useRef<HTMLDivElement>(null);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const transformacion = useRef<ZoomTransform>(zoomIdentity);
+  const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
+  const caminantes = useRef<Caminante[]>([]);
+  const encimaRef = useRef<Encima>(null);
+  const [franja, setFranja] = useState<Franja>("tarde");
+  const [encima, setEncima] = useState<Encima>(null);
+  const [verGente, setVerGente] = useState(true);
+  const [cuantos, setCuantos] = useState(0);
+
+  const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
+
+  // Crea los caminantes al cambiar la franja, el ánimo o el consell.
+  useEffect(() => {
+    caminantes.current = crearCaminantes({ vecinos: DATOS.vecinos, animos, franja, red: RED, semilla: estado.turno * 7 + 3, zona: null });
+    setCuantos(caminantes.current.length);
+  }, [franja, animos, estado.turno]);
+
+  // Zoom y arrastre.
+  useEffect(() => {
+    const c = lienzo.current!;
+    const z = d3zoom<HTMLCanvasElement, unknown>()
+      .scaleExtent([1, 14])
+      .on("zoom", (e) => { transformacion.current = e.transform; });
+    comportamiento.current = z;
+    const sel = select(c);
+    sel.call(z).on("dblclick.zoom", null);
+    const ajustarLimites = () => {
+      const r = c.getBoundingClientRect();
+      z.extent([[0, 0], [r.width, r.height]]).translateExtent([[0, 0], [r.width, r.height]]);
+    };
+    ajustarLimites();
+    const ro = new ResizeObserver(ajustarLimites);
+    ro.observe(c);
+    return () => { ro.disconnect(); sel.on(".zoom", null); };
+  }, []);
+
+  // Al elegir un consell, el mapa se acerca a él (y se aleja al volver a la media).
+  useEffect(() => {
+    const c = lienzo.current, z = comportamiento.current;
+    if (!c || !z) return;
+    const r = c.getBoundingClientRect();
+    const s = r.width / W;
+    let destino = zoomIdentity;
+    const pieza = CONSELLS_XY.find((p) => p.zona === zona);
+    if (pieza && zona !== "Z13") {
+      const [[x0, y0], [x1, y1]] = pieza.caja;
+      const k = Math.min(8, 0.8 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+      const cx = ((x0 + x1) / 2) * s, cy = ((y0 + y1) / 2) * s;
+      destino = zoomIdentity.translate(r.width / 2 - k * cx, r.height / 2 - k * cy).scale(k);
+    }
+    // Transición suave hecha a mano (sin d3-transition).
+    const desde = transformacion.current;
+    const t0 = performance.now();
+    let id = 0;
+    const paso = (ahora: number) => {
+      const u = Math.min(1, (ahora - t0) / 450);
+      const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      const k = desde.k + (destino.k - desde.k) * e;
+      const x = desde.x + (destino.x - desde.x) * e;
+      const y = desde.y + (destino.y - desde.y) * e;
+      select(c).call(z.transform, zoomIdentity.translate(x, y).scale(k));
+      if (u < 1) id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, [zona]);
+
+  // Bucle de dibujo y animación.
+  useEffect(() => {
+    const c = lienzo.current!;
+    const ctx = c.getContext("2d")!;
+    let id = 0;
+    let ultimo = performance.now();
+    const css = getComputedStyle(document.documentElement);
+    const oscuro = css.getPropertyValue("color-scheme").includes("dark");
+    const noche = franja === "noche" || franja === "madrugada";
+    const tinta = css.getPropertyValue("--tinta").trim() || "#26211d";
+
+    const dibujar = (ahora: number) => {
+      const dt = Math.min(0.1, (ahora - ultimo) / 1000);
+      ultimo = ahora;
+      if (verGente) caminantes.current = caminantes.current.map((w) => avanzar(w, dt * ESCALA_TIEMPO));
+
+      const dpr = window.devicePixelRatio || 1;
+      const r = c.getBoundingClientRect();
+      if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
+        c.width = Math.round(r.width * dpr);
+        c.height = Math.round(r.height * dpr);
+      }
+      const s = r.width / W;
+      const t = transformacion.current;
+      const k = t.k;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, r.width, r.height);
+      ctx.fillStyle = noche ? "#1d2333" : oscuro ? "#24211e" : "#efe6d6";
+      ctx.fillRect(0, 0, r.width, r.height);
+      ctx.translate(t.x, t.y);
+      ctx.scale(k * s, k * s);
+      const px = 1 / (k * s); // 1 píxel de pantalla en coordenadas base
+
+      // Consells coloreados por el indicador.
+      for (const p of CONSELLS_XY) {
+        const v = estado.zonas[p.zona]?.[capa] ?? 50;
+        const atenuado = zona !== null && zona !== p.zona;
+        ctx.fillStyle = colorIndicador(calidad(capa, v), atenuado ? 0.08 : p.zona === zona ? 0.32 : 0.22);
+        ctx.fill(p.path);
+      }
+      // Parques.
+      ctx.fillStyle = noche ? "rgba(70,120,70,.45)" : "rgba(108,160,90,.55)";
+      for (const pq of PARQUES_XY) {
+        ctx.beginPath();
+        pq.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Calles: borde y relleno.
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const pasada of [0, 1]) {
+        for (const cl of CALLES_XY) {
+          const g = (GROSOR[cl.t] ?? 1) * Math.min(3, Math.sqrt(k));
+          ctx.strokeStyle = pasada === 0 ? (noche ? "#0f131d" : "rgba(120,104,84,.55)") : noche ? "#566078" : "#fffdf8";
+          ctx.lineWidth = (pasada === 0 ? g + 1.2 : g) * px;
+          ctx.beginPath();
+          cl.xy.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          ctx.stroke();
+        }
+      }
+      // Río Segre.
+      ctx.strokeStyle = "#3b8fd0";
+      ctx.lineWidth = 5 * Math.min(3, Math.sqrt(k)) * px;
+      for (const l of SEGRE_XY) {
+        ctx.beginPath();
+        l.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.stroke();
+      }
+      // Bordes de consell.
+      const enc = encimaRef.current;
+      for (const p of CONSELLS_XY) {
+        const sel = p.zona === zona;
+        const hov = enc?.tipo === "consell" && enc.zona === p.zona;
+        ctx.strokeStyle = COLOR_CONSELL[p.zona];
+        ctx.globalAlpha = zona !== null && !sel ? 0.35 : 1;
+        ctx.lineWidth = (sel ? 4 : hov ? 3.2 : 1.8) * px;
+        ctx.stroke(p.path);
+        ctx.globalAlpha = 1;
+      }
+      // Nombres de plazas al acercarse.
+      if (k > 4.5) {
+        // Solo las plazas que no se pisan con otra ya escrita (en píxeles de pantalla).
+        ctx.font = `600 ${10 * px}px system-ui`;
+        ctx.fillStyle = noche ? "#e9e2d6" : "#5b4f43";
+        ctx.textAlign = "center";
+        const escritas: [number, number][] = [];
+        for (const pl of PLAZAS_XY) {
+          const sx = pl.xy[0] / px, sy = pl.xy[1] / px;
+          if (escritas.some(([x, y]) => Math.abs(x - sx) < 90 && Math.abs(y - sy) < 16)) continue;
+          escritas.push([sx, sy]);
+          ctx.fillText(pl.n, pl.xy[0], pl.xy[1]);
+        }
+      }
+      // Nombres de calles principales al acercarse mucho.
+      if (k > 7) {
+        ctx.font = `${10 * px}px system-ui`;
+        ctx.fillStyle = noche ? "#c9c2b6" : "#7a6c5d";
+        for (const cl of CALLES_XY) {
+          if (!cl.n || !["primary", "secondary", "tertiary", "pedestrian"].includes(cl.t)) continue;
+          const m = cl.xy[Math.floor(cl.xy.length / 2)];
+          ctx.fillText(cl.n, m[0], m[1] - 3 * px);
+        }
+      }
+      // Número de cada consell.
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const p of CONSELLS_XY) {
+        if (zona !== null && p.zona !== zona && k > 2) continue;
+        ctx.font = `800 ${16 * px}px system-ui`;
+        ctx.lineWidth = 4 * px;
+        ctx.strokeStyle = noche ? "#1d2333" : "#fffdf8";
+        ctx.strokeText(String(p.consell), p.centro[0], p.centro[1]);
+        ctx.fillStyle = noche ? "#f1ebe3" : tinta;
+        ctx.fillText(String(p.consell), p.centro[0], p.centro[1]);
+      }
+      // Situación abierta: círculo rojo que late.
+      const zs = estado.situacion?.zona;
+      const ps = CONSELLS_XY.find((p) => p.zona === zs);
+      if (ps) {
+        const latido = 1 + 0.25 * Math.sin(ahora / 250);
+        ctx.fillStyle = "rgba(200,40,40,.25)";
+        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 13 * latido * px, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#c62828";
+        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 8 * px, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
+        ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
+      }
+      // Vecinos caminando.
+      if (verGente) {
+        for (const w of caminantes.current) {
+          const [x, y] = proyectar(posicion(w));
+          const hov = enc?.tipo === "vecino" && enc.id === w.id;
+          const rad = (hov ? 7 : 4.5) * Math.min(1.8, 0.8 + k / 5) * px;
+          ctx.fillStyle = colorAnimo(estado.vecinos[w.id]?.animo ?? w.animo);
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5 * px;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (k > 4 || hov) {
+            const v = DATOS.vecinos.find((q) => q.id === w.id);
+            if (v) {
+              ctx.font = `600 ${10 * px}px system-ui`;
+              ctx.fillStyle = noche ? "#f1ebe3" : tinta;
+              ctx.fillText(v.nombre.split(" ")[0], x, y - rad - 6 * px);
+            }
+          }
+        }
+      }
+      id = requestAnimationFrame(dibujar);
+    };
+    id = requestAnimationFrame(dibujar);
+    return () => cancelAnimationFrame(id);
+  }, [estado, zona, capa, franja, verGente]);
+
+  // Qué hay bajo el puntero (en coordenadas base).
+  const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    const t = transformacion.current, s = r.width / W;
+    const bx = (mx - t.x) / t.k / s, by = (my - t.y) / t.k / s;
+    const radio = 9 / (t.k * s);
+    if (verGente) {
+      for (const w of caminantes.current) {
+        const [x, y] = proyectar(posicion(w));
+        if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: w.id, x: mx, y: my };
+      }
+    }
+    const lonlat = PROY.invert?.([bx, by]);
+    if (!lonlat) return null;
+    const urbano = CONSELLS_XY.find((p) => p.zona !== "Z13" && geoContains(p.feature as GeoPermissibleObjects, lonlat));
+    const pieza = urbano ?? CONSELLS_XY.find((p) => geoContains(p.feature as GeoPermissibleObjects, lonlat));
+    return pieza ? { tipo: "consell", zona: pieza.zona, x: mx, y: my } : null;
+  };
+
+  const enMovimiento = (ev: React.PointerEvent<HTMLCanvasElement>) => {
+    const e = buscar(ev);
+    encimaRef.current = e;
+    setEncima(e);
+  };
+  const alPulsar = (ev: React.MouseEvent<HTMLCanvasElement>) => {
+    const e = encimaRef.current;
+    if (ev.defaultPrevented || !e) return;
+    if (e.tipo === "vecino") elegirVecino(e.id);
+    else elegirZona(zona === e.zona ? null : e.zona);
+  };
+  const acercar = (factor: number) => {
+    const c = lienzo.current, z = comportamiento.current;
+    if (c && z) select(c).call(z.scaleBy, factor);
+  };
+
+  const vecinoEncima = encima?.tipo === "vecino" ? DATOS.vecinos.find((v) => v.id === encima.id) : null;
+  const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
+
+  const contenido = (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex gap-1 overflow-x-auto sin-barra" role="group" aria-label="Franja del día">
+          {FRANJAS.map((f) => (
+            <button key={f} onClick={() => setFranja(f)} aria-pressed={franja === f}
+              className={`text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{NOMBRE_FRANJA[f]}</button>
+          ))}
+        </div>
+        <label className="ml-auto text-xs flex items-center gap-1.5"><input type="checkbox" checked={verGente} onChange={(e) => setVerGente(e.target.checked)} /> Ver a la gente</label>
+      </div>
+      <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
+        <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
+          onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
+          role="img" aria-label={`Mapa de Lleida con calles y ${cuantos} vecinos caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
+        {/* Tooltip */}
+        {encima && (
+          <div className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
+            {vecinoEncima ? (
+              <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+            ) : consellEncima ? (
+              <><strong>{nombreZona(consellEncima)}</strong><br />{NOMBRE_INDICADOR[capa]}: {Math.round(estado.zonas[consellEncima][capa])}{estado.situacion?.zona === consellEncima ? <><br /><span className="text-acento font-semibold">Hay una situación abierta</span></> : null}</>
+            ) : null}
+          </div>
+        )}
+        {/* Controles de zoom */}
+        <div className="absolute right-2 top-2 flex flex-col gap-1">
+          <button onClick={() => acercar(1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Acercar">+</button>
+          <button onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Alejar">−</button>
+          <button onClick={() => elegirZona(null)} className="boton boton-secundario size-8 p-0 text-sm" aria-label="Ver toda la ciudad" title="Ver toda la ciudad">⤢</button>
+        </div>
+        <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-[11px] flex flex-wrap gap-x-3 gap-y-0.5 items-center">
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d29a22] inline-block" /> regular</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
+          <span className="text-suave">{cuantos} vecinos en la calle</span>
+        </div>
+      </div>
+      <p className="text-[11px] text-suave">
+        Rueda o pellizco para acercar, arrastra para moverte. Calles y límites aproximados de los consells: © OpenStreetMap contributors (ODbL).
+      </p>
+    </div>
+  );
+
+  if (compacto) return contenido;
+  return (
+    <Tarjeta titulo="Lleida, en vivo" icono="🗺️"
+      acciones={
+        <select className="border border-borde rounded-lg px-2 py-1 text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label="Indicador que colorea los barrios">
+          {CAPAS.map((c) => <option key={c} value={c}>{NOMBRE_INDICADOR[c]}</option>)}
+        </select>
+      }>
+      {contenido}
+    </Tarjeta>
+  );
+}
