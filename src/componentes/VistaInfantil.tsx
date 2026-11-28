@@ -18,6 +18,10 @@ const TERMOMETRO = [
   { id: "inclusion", nombre: "Todos caben", icono: "🫶" },
 ];
 
+const EMOJI_PERFIL: Record<string, string> = {
+  P4: "🌙", P6: "👨‍👩‍👧", P7: "🚲", P8: "🧥", P9: "🧳", P12: "📦", P13: "🎓", P14: "📸", P15: "🏘️", P16: "🌾", P17: "🚗",
+};
+
 const cara = (v: number) => (v < 30 ? "😟" : v < 50 ? "😐" : v < 70 ? "🙂" : "😄");
 const colorNino = (v: number) => (v < 30 ? "var(--mal)" : v < 50 ? "var(--regular)" : "var(--bien)");
 
@@ -120,8 +124,13 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
   const sit = buscarSituacion(DATOS, resultado.situacionId);
   const op = sit?.opciones.find((o) => o.id === resultado.opcionId);
   const efectoDe = (perfil: string) => op?.efectos[perfil] ?? 0;
-  // Primero los personajes a los que afecta la decisión.
-  const orden = [...personajes].sort((a, b) => Math.abs(efectoDe(b.perfil)) - Math.abs(efectoDe(a.perfil)));
+  // Personajes fijos más quien sale en la situación aunque no sea personaje (familias, bici…).
+  const extra: Personaje[] = (sit?.perfiles ?? [])
+    .filter((pf) => !personajes.some((p) => p.perfil === pf))
+    .map((pf) => ({ id: pf, nombre: DATOS.perfiles.find((x) => x.id === pf)?.nombre ?? pf, emoji: EMOJI_PERFIL[pf] ?? "🙂", perfil: pf, descripcion: "" }));
+  // Primero quien sale en la situación y a quien más afecta la decisión.
+  const enSituacion = (p: Personaje) => (sit?.perfiles.includes(p.perfil) ? 1 : 0);
+  const orden = [...personajes, ...extra].sort((a, b) => enSituacion(b) - enSituacion(a) || Math.abs(efectoDe(b.perfil)) - Math.abs(efectoDe(a.perfil)));
   const fraseDe = (p: Personaje) => {
     const propia = op?.reacciones?.[p.perfil];
     if (propia) return propia;
