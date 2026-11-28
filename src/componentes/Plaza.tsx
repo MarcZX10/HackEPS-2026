@@ -1,29 +1,34 @@
 "use client";
-// Vista 2D de una plaza del Centre Històric (PixiJS v8). Los vecinos que pasan por Z01 en la franja
-// actual caminan por la plaza; el color indica su ánimo. Pulsar a uno abre su ficha.
-// Arte provisional: círculos y formas simples. Sustituir por sprites CC0 (ver docs/juego/arte-y-sonido.md).
+// Vista 2D de una plaza del consell elegido (PixiJS v8). En overview se muestra el Centre Històric.
+// Los vecinos que pasan por la zona en la franja elegida caminan; el color indica su ánimo y su
+// velocidad también (quien está peor se mueve menos). Pulsar a alguien abre su ficha.
+// Arte provisional: formas simples. Sustituir por sprites CC0 (ver docs/juego/arte-y-sonido.md).
 
 import { useEffect, useRef, useState } from "react";
 import { DATOS, type Franja } from "@/motor";
 import { usePartida } from "@/estado/partida";
+import { COLOR_CONSELL, nombreZona } from "@/lib/consells";
+import { Tarjeta } from "./ui";
 
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
-const NOMBRE_FRANJA: Record<Franja, string> = { manana: "Mañana", tarde: "Tarde", noche: "Noche", madrugada: "Madrugada" };
-const FONDO: Record<Franja, number> = { manana: 0xe9dcc4, tarde: 0xe2c9a0, noche: 0x3a4660, madrugada: 0x232a3b };
-const ZONA = "Z01";
-const W = 640, H = 360;
+const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
+const CIELO: Record<Franja, number> = { manana: 0xeadfc8, tarde: 0xe6c99c, noche: 0x343f58, madrugada: 0x1f2535 };
+const SUELO: Record<Franja, number> = { manana: 0xd9c8a5, tarde: 0xd2b98d, noche: 0x56607a, madrugada: 0x3b4357 };
+const W = 720, H = 380;
 
-function colorAnimo(a: number): number {
-  return a < 35 ? 0xb3261e : a < 60 ? 0xc98a1b : 0x4f7d3a;
-}
+const colorAnimo = (a: number) => (a < 35 ? 0xc8463d : a < 55 ? 0xd29a22 : 0x4f9a3a);
+const hex = (c: string) => parseInt(c.replace("#", ""), 16);
 
 export function Plaza() {
   const caja = useRef<HTMLDivElement>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
   const estado = usePartida((p) => p.estado);
+  const zonaSel = usePartida((p) => p.zona);
   const pensamientos = usePartida((p) => p.pensamientos);
   const elegirVecino = usePartida((p) => p.elegirVecino);
-  const presentes = DATOS.vecinos.filter((v) => v.rutina.some((r) => r.zona === ZONA && r.franja === franja));
+  const zona = zonaSel ?? "Z01";
+  const presentes = DATOS.vecinos.filter((v) => v.rutina.some((r) => r.zona === zona && r.franja === franja));
+  const clave = presentes.map((v) => `${v.id}:${estado.vecinos[v.id].animo}:${pensamientos[v.id]?.emoji ?? ""}`).join("|");
 
   useEffect(() => {
     let destruida = false;
@@ -31,70 +36,93 @@ export function Plaza() {
     (async () => {
       const PIXI = await import("pixi.js");
       const a = new PIXI.Application();
-      await a.init({ width: W, height: H, background: FONDO[franja], antialias: true });
+      await a.init({ width: W, height: H, background: CIELO[franja], antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
       if (destruida) { a.destroy(true); return; }
       app = a;
       caja.current?.replaceChildren(a.canvas);
-      a.canvas.style.width = "100%";
-      a.canvas.style.height = "auto";
+      Object.assign(a.canvas.style, { width: "100%", height: "100%", display: "block" });
       a.canvas.setAttribute("aria-hidden", "true");
 
-      // Escenario: plaza, bancos, árboles, farolas (formas simples).
+      const noche = franja === "noche" || franja === "madrugada";
       const g = new PIXI.Graphics();
-      g.roundRect(40, 40, W - 80, H - 80, 24).fill(franja === "noche" || franja === "madrugada" ? 0x58627a : 0xd8c7a6);
-      for (const [x, y] of [[120, 90], [520, 90], [120, 270], [520, 270]]) g.circle(x, y, 26).fill(0x4f7d3a);
-      for (const [x, y] of [[250, 70], [390, 70], [250, 290], [390, 290]]) g.rect(x - 22, y - 5, 44, 10).fill(0x7a5b3a);
-      if (franja === "noche" || franja === "madrugada") for (const [x, y] of [[80, 180], [560, 180], [320, 60]]) g.circle(x, y, 40).fill({ color: 0xffe9a8, alpha: 0.18 });
+      // Suelo y borde con el color del consell.
+      g.roundRect(30, 30, W - 60, H - 60, 28).fill(SUELO[franja]).stroke({ width: 6, color: hex(COLOR_CONSELL[zona]), alpha: 0.8 });
+      // Baldosas.
+      for (let x = 60; x < W - 60; x += 40) g.moveTo(x, 40).lineTo(x, H - 40).stroke({ width: 1, color: 0xffffff, alpha: 0.07 });
+      // Fuente central.
+      g.circle(W / 2, H / 2, 38).fill(noche ? 0x445069 : 0xc7b38a).circle(W / 2, H / 2, 26).fill(noche ? 0x2f6b8f : 0x7fb6d6);
+      // Árboles, bancos y farolas.
+      for (const [x, y] of [[110, 95], [W - 110, 95], [110, H - 95], [W - 110, H - 95]]) g.circle(x + 4, y + 6, 30).fill({ color: 0x000000, alpha: 0.12 }).circle(x, y, 30).fill(0x4f7d3a).circle(x - 8, y - 8, 12).fill({ color: 0xffffff, alpha: 0.08 });
+      for (const [x, y] of [[260, 72], [W - 260, 72], [260, H - 72], [W - 260, H - 72]]) g.roundRect(x - 26, y - 6, 52, 12, 4).fill(0x7a5b3a);
+      for (const [x, y] of [[70, H / 2], [W - 70, H / 2], [W / 2, 56]]) {
+        g.circle(x, y, 5).fill(0x2b2622);
+        if (noche) g.circle(x, y, 56).fill({ color: 0xffe9a8, alpha: 0.16 });
+      }
       a.stage.addChild(g);
 
       const caminantes = presentes.map((v, i) => {
         const c = new PIXI.Container();
         const animo = estado.vecinos[v.id].animo;
-        const cuerpo = new PIXI.Graphics().circle(0, 0, 13).fill(colorAnimo(animo)).stroke({ width: 2, color: 0xfffdf8 });
+        const sombra = new PIXI.Graphics().ellipse(0, 14, 12, 4).fill({ color: 0x000000, alpha: 0.2 });
+        const cuerpo = new PIXI.Graphics().circle(0, 0, 14).fill(colorAnimo(animo)).stroke({ width: 3, color: hex(COLOR_CONSELL[v.zona_casa]) });
         const inicial = new PIXI.Text({ text: v.nombre[0], style: { fontSize: 13, fill: 0xffffff, fontWeight: "700" } });
         inicial.anchor.set(0.5);
         const emoji = new PIXI.Text({ text: pensamientos[v.id]?.emoji ?? "", style: { fontSize: 16 } });
         emoji.anchor.set(0.5);
-        emoji.y = -24;
-        c.addChild(cuerpo, inicial, emoji);
-        c.x = 80 + ((i * 97) % (W - 160));
-        c.y = 80 + ((i * 53) % (H - 160));
+        emoji.y = -26;
+        const nombre = new PIXI.Text({ text: v.nombre.split(" ")[0], style: { fontSize: 11, fill: noche ? 0xf1ebe3 : 0x26211d, fontWeight: "600" } });
+        nombre.anchor.set(0.5);
+        nombre.y = 26;
+        nombre.alpha = 0;
+        c.addChild(sombra, cuerpo, inicial, emoji, nombre);
+        c.x = 90 + ((i * 113) % (W - 180));
+        c.y = 90 + ((i * 67) % (H - 180));
         c.eventMode = "static";
         c.cursor = "pointer";
+        c.on("pointerover", () => { nombre.alpha = 1; c.scale.set(1.15); });
+        c.on("pointerout", () => { nombre.alpha = 0; c.scale.set(1); });
         c.on("pointertap", () => elegirVecino(v.id));
         a.stage.addChild(c);
-        // Los que están peor se mueven menos: el ánimo se ve también en el ritmo.
-        const velocidad = 0.3 + animo / 120;
-        return { c, dx: Math.cos(i * 1.7) * velocidad, dy: Math.sin(i * 2.3) * velocidad };
+        const velocidad = 0.25 + animo / 110;
+        return { c, dx: Math.cos(i * 1.7 + 0.3) * velocidad, dy: Math.sin(i * 2.3 + 0.7) * velocidad, fase: i };
       });
 
-      a.ticker.add((t) => {
+      let t = 0;
+      a.ticker.add((tk) => {
+        t += tk.deltaTime;
         for (const w of caminantes) {
-          w.c.x += w.dx * t.deltaTime;
-          w.c.y += w.dy * t.deltaTime;
-          if (w.c.x < 60 || w.c.x > W - 60) w.dx *= -1;
-          if (w.c.y < 60 || w.c.y > H - 60) w.dy *= -1;
+          w.c.x += w.dx * tk.deltaTime;
+          w.c.y += w.dy * tk.deltaTime + Math.sin((t + w.fase * 10) / 6) * 0.15; // pequeño balanceo al andar
+          if (w.c.x < 70 || w.c.x > W - 70) w.dx *= -1;
+          if (w.c.y < 70 || w.c.y > H - 70) w.dy *= -1;
+          // Esquivar la fuente.
+          const fx = w.c.x - W / 2, fy = w.c.y - H / 2;
+          if (fx * fx + fy * fy < 55 * 55) { w.dx = Math.sign(fx) * Math.abs(w.dx); w.dy = Math.sign(fy) * Math.abs(w.dy); }
         }
       });
     })();
     return () => { destruida = true; app?.destroy(true); };
-  }, [franja, estado, pensamientos, presentes.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [franja, zona, clave]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="tarjeta p-3" aria-label="Plaza del Centre Històric">
-      <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-        <h2 className="font-semibold">Una plaza del Centre Històric</h2>
-        <div className="flex gap-1" role="group" aria-label="Franja del día">
+    <Tarjeta titulo={`Una plaza de ${zonaSel ? nombreZona(zona) : "Centre Històric"}`} icono="⛲" color={COLOR_CONSELL[zona]}
+      acciones={
+        <div className="flex gap-1 overflow-x-auto sin-barra" role="group" aria-label="Franja del día">
           {FRANJAS.map((f) => (
             <button key={f} onClick={() => setFranja(f)} aria-pressed={franja === f}
-              className={`text-xs rounded px-2 py-0.5 border ${franja === f ? "bg-tinta text-white border-tinta" : "border-borde"}`}>{NOMBRE_FRANJA[f]}</button>
+              className={`text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{NOMBRE_FRANJA[f]}</button>
           ))}
         </div>
+      }>
+      <div ref={caja} className="rounded-xl overflow-hidden bg-[var(--hundido)]" style={{ aspectRatio: `${W}/${H}` }} />
+      <div className="mt-2 flex flex-wrap gap-1">
+        {presentes.length === 0 && <span className="text-xs text-suave">A esta hora no pasa nadie por aquí. Prueba otra franja.</span>}
+        {presentes.map((v) => (
+          <button key={v.id} onClick={() => elegirVecino(v.id)} className="text-xs rounded-full border border-borde px-2 py-0.5 hover:bg-[var(--hundido)]">
+            {pensamientos[v.id]?.emoji ?? "•"} {v.nombre.split(" ")[0]}
+          </button>
+        ))}
       </div>
-      <div ref={caja} className="rounded-lg overflow-hidden" style={{ aspectRatio: `${W}/${H}` }} />
-      <p className="text-xs text-suave mt-1">
-        {presentes.length ? `En la plaza: ${presentes.map((v) => v.nombre.split(" ")[0]).join(", ")}.` : "Ahora no pasa nadie por aquí."} Pulsa a alguien para ver su ficha.
-      </p>
-    </section>
+    </Tarjeta>
   );
 }

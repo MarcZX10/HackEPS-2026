@@ -1,70 +1,171 @@
 "use client";
 
-import { DATOS } from "@/motor";
+import { DATOS, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
+import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
+import { Chip, Delta, Esqueleto, Tarjeta, Tecla } from "./ui";
 
-const TIPO: Record<string, string> = {
-  sancion: "Sanción", mediacion: "Mediación", infraestructura: "Obra", educacion: "Educación",
-  participacion: "Participación", comunicacion: "Comunicación", no_intervenir: "No intervenir", mixta: "Mixta",
+const TIPO: Record<string, { nombre: string; icono: string }> = {
+  sancion: { nombre: "Sanción", icono: "🚓" },
+  mediacion: { nombre: "Mediación", icono: "🤝" },
+  infraestructura: { nombre: "Obra", icono: "🏗️" },
+  educacion: { nombre: "Educación", icono: "📚" },
+  participacion: { nombre: "Participación", icono: "🗳️" },
+  comunicacion: { nombre: "Comunicación", icono: "📣" },
+  no_intervenir: { nombre: "No intervenir", icono: "🤷" },
+  mixta: { nombre: "Mixta", icono: "🧩" },
 };
+const COSTE: Record<string, string> = { cero: "Gratis", bajo: "€", medio: "€€", "medio-alto": "€€€", alto: "€€€€", ahorro: "Ahorra" };
 
-const nombreClave = (k: string) =>
-  DATOS.perfiles.find((p) => p.id === k)?.nombre ?? DATOS.indicadores.find((i) => i.id === k)?.nombre ?? k;
+const esPerfil = (k: string) => /^P\d+$/.test(k);
+const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
 
 export function PanelSituacion() {
-  const { estado, decidir, avanzar, cargando, ultimaDecision, reacciones } = usePartida();
+  const { estado, decidir, resultado } = usePartida();
   const sit = DATOS.situaciones.find((s) => s.id === estado.situacion?.id);
-  const zona = DATOS.zonas.find((z) => z.id === estado.situacion?.zona);
 
-  if (!sit) {
-    return (
-      <section className="tarjeta p-4 space-y-3" aria-live="polite">
-        <h2 className="font-semibold">Semana {estado.turno + 1}</h2>
-        {ultimaDecision && <p className="text-sm">Has decidido: <strong>{ultimaDecision}</strong></p>}
-        {cargando === "reacciones" && <p className="text-sm text-suave">Los vecinos están reaccionando…</p>}
-        <ul className="space-y-2">
-          {reacciones.map((r) => {
-            const v = DATOS.vecinos.find((x) => x.id === r.id);
+  if (!sit) return resultado ? <ResultadoDecision /> : <SinSituacion />;
+
+  const zona = estado.situacion!.zona;
+  const color = colorConsell(zona);
+  return (
+    <Tarjeta color={color} className="entrar">
+      <div className="pt-3 space-y-3" aria-live="polite">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="rounded-full px-2 py-0.5 text-white font-semibold" style={{ background: color }}>{nombreZona(zona)}</span>
+          {sit.lugar && <Chip>📍 {sit.lugar}</Chip>}
+          <Chip>🕒 {sit.franja}</Chip>
+          {sit.validado === false && <Chip title="Escena plausible creada para el juego, no un hecho medido">escena de juego</Chip>}
+        </div>
+        <h2 className="text-xl font-bold leading-snug">{sit.titulo}</h2>
+        <p className="text-[15px] leading-relaxed">{sit.descripcion}</p>
+
+        <ol className="space-y-2">
+          {sit.opciones.map((o, i) => {
+            const ef = Object.entries(o.efectos);
+            const ganan = ef.filter(([k, d]) => esPerfil(k) && d > 0);
+            const pierden = ef.filter(([k, d]) => esPerfil(k) && d < 0);
+            const inds = ef.filter(([k]) => !esPerfil(k));
+            const tipo = TIPO[o.tipo ?? ""];
             return (
-              <li key={r.id} className="text-sm border-l-4 pl-2" style={{ borderColor: r.postura === "a favor" ? "var(--verde)" : r.postura === "en contra" ? "var(--acento)" : "var(--ambar)" }}>
-                <strong>{v?.nombre}</strong> <span className="text-suave">({r.postura})</span>: «{r.frase}»
+              <li key={o.id}>
+                <button onClick={() => decidir(o.id)}
+                  className="group w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold leading-snug flex gap-2">
+                      <Tecla>{i + 1}</Tecla>
+                      <span>{o.texto}</span>
+                    </span>
+                    <span className="text-xs text-suave whitespace-nowrap text-right">
+                      {tipo && <span className="block">{tipo.icono} {tipo.nombre}</span>}
+                      <span className="block" title={`Coste ${o.coste}`}>{COSTE[o.coste] ?? o.coste}</span>
+                    </span>
+                  </div>
+                  <div className="mt-2 grid gap-1 text-xs">
+                    {ganan.length > 0 && (
+                      <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Ganan</span>
+                        {ganan.map(([k, d]) => <Chip key={k} tono="bien">{nombrePerfil(k)} +{d}</Chip>)}</div>
+                    )}
+                    {pierden.length > 0 && (
+                      <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Pierden</span>
+                        {pierden.map(([k, d]) => <Chip key={k} tono="mal">{nombrePerfil(k)} {d}</Chip>)}</div>
+                    )}
+                    {inds.length > 0 && (
+                      <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Barrio</span>
+                        {inds.map(([k, d]) => {
+                          const bueno = subirEsBueno(k) ? d > 0 : d < 0;
+                          return <Chip key={k} tono={bueno ? "bien" : "mal"}>{ICONO_INDICADOR[k]} {NOMBRE_INDICADOR[k] ?? k} {d > 0 ? "+" : ""}{d}{o.retardo?.[k] ? ` · en ${o.retardo[k]} sem.` : ""}</Chip>;
+                        })}</div>
+                    )}
+                  </div>
+                  {o.consecuencia_larga && <p className="mt-2 text-xs text-suave hidden group-hover:block group-focus-visible:block">🔮 {o.consecuencia_larga}</p>}
+                </button>
               </li>
             );
           })}
-        </ul>
-        <button onClick={() => avanzar()} disabled={cargando !== null && cargando !== "reacciones"} className="w-full rounded-lg bg-acento text-white py-2 font-semibold disabled:opacity-50">
-          Pasar a la semana {estado.turno + 2} →
-        </button>
-      </section>
-    );
-  }
+        </ol>
+        <p className="text-sm rounded-xl bg-[var(--hundido)] p-3"><strong>Lo que está en juego:</strong> {sit.trade_off}</p>
+      </div>
+    </Tarjeta>
+  );
+}
+
+function ResultadoDecision() {
+  const { resultado, reacciones, cargando, avanzar, estado, elegirVecino, elegirVista } = usePartida();
+  if (!resultado) return null;
+  const color = colorConsell(resultado.zona);
+  const cambiosInd = Object.keys(resultado.despues)
+    .map((k) => ({ k, d: Math.round(resultado.despues[k] - resultado.antes[k]) }))
+    .filter((x) => x.d !== 0);
+  const afectados = Object.entries(resultado.cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8);
+  const reaccion = (id: string) => reacciones.find((r) => r.id === id);
 
   return (
-    <section className="tarjeta p-4 space-y-3" aria-live="polite">
-      <div className="text-xs text-suave">
-        Semana {estado.turno + 1} · {zona?.nombre} · {sit.lugar ?? ""} · {sit.franja}
-        {sit.validado === false && <span title="Escena plausible, no medida"> · escena de juego</span>}
-      </div>
-      <h2 className="text-lg font-semibold">{sit.titulo}</h2>
-      <p className="text-sm">{sit.descripcion}</p>
-      <div className="space-y-2">
-        {sit.opciones.map((o) => (
-          <button key={o.id} onClick={() => decidir(o.id)} className="w-full text-left rounded-lg border border-borde p-3 hover:border-acento focus-visible:border-acento">
-            <div className="flex justify-between gap-2">
-              <span className="font-medium">{o.id}. {o.texto}</span>
-              <span className="text-xs text-suave whitespace-nowrap">{TIPO[o.tipo ?? ""] ?? o.tipo} · coste {o.coste}</span>
-            </div>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {Object.entries(o.efectos).map(([k, d]) => (
-                <span key={k} className="text-[11px] rounded px-1.5 py-0.5" style={{ background: (k === "ruido" ? -d : d) > 0 ? "#e3efdc" : "#f6dcd9" }}>
-                  {nombreClave(k)} {d > 0 ? "+" : ""}{d}{o.retardo?.[k] ? ` (en ${o.retardo[k]} sem.)` : ""}
-                </span>
+    <Tarjeta color={color} titulo="Resultado de tu decisión" icono="📊" className="entrar">
+      <div className="space-y-4" aria-live="polite">
+        <div>
+          <p className="text-xs text-suave">{resultado.titulo} · {nombreZona(resultado.zona)}</p>
+          <p className="font-semibold">«{resultado.opcion}»</p>
+        </div>
+
+        {cambiosInd.length > 0 && (
+          <div>
+            <h3 className="text-xs font-semibold text-suave mb-1">En el barrio, ahora</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {cambiosInd.map(({ k, d }) => (
+                <div key={k} className="rounded-lg border border-borde px-2 py-1.5 flex items-center justify-between text-sm">
+                  <span>{ICONO_INDICADOR[k]} {NOMBRE_INDICADOR[k]}</span>
+                  <span className="tabular-nums text-xs">{Math.round(resultado.antes[k])} → <strong>{Math.round(resultado.despues[k])}</strong> <Delta valor={d} invertido={!subirEsBueno(k)} /></span>
+                </div>
               ))}
             </div>
-          </button>
-        ))}
+          </div>
+        )}
+        {resultado.retardados.length > 0 && (
+          <p className="text-xs text-suave">⏳ Más adelante: {resultado.retardados.map((r) => `${NOMBRE_INDICADOR[r.clave] ?? nombrePerfil(r.clave)} ${r.delta > 0 ? "+" : ""}${r.delta} en ${r.semanas} sem.`).join(" · ")}</p>
+        )}
+
+        <div>
+          <h3 className="text-xs font-semibold text-suave mb-1">Cómo lo viven los vecinos</h3>
+          {afectados.length === 0 && <p className="text-sm text-suave">Ningún vecino lo nota directamente.</p>}
+          <ul className="space-y-2">
+            {afectados.map(([id, d]) => {
+              const v = DATOS.vecinos.find((x) => x.id === id)!;
+              const r = reaccion(id);
+              return (
+                <li key={id} className="flex gap-2">
+                  <button onClick={() => { elegirVecino(id); elegirVista("vecinos"); }}
+                    className="shrink-0 grid place-items-center size-9 rounded-full text-white font-bold text-sm" style={{ background: d > 0 ? "var(--bien)" : "var(--mal)" }} aria-label={`Ver ficha de ${v.nombre}`}>
+                    {v.nombre[0]}
+                  </button>
+                  <div className="min-w-0 text-sm">
+                    <div className="flex items-center gap-2"><strong className="truncate">{v.nombre}</strong><Delta valor={d} /></div>
+                    {r ? <p className="text-[13px]">«{r.frase}»</p> : cargando === "reacciones" ? <Esqueleto lineas={1} /> : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <button onClick={() => avanzar()} disabled={partidaTerminada(estado) || cargando === "cronica"} className="boton boton-primario w-full py-3">
+          Pasar a la semana {estado.turno + 2} → <Tecla>N</Tecla>
+        </button>
       </div>
-      <p className="text-xs text-suave"><strong>Lo que está en juego:</strong> {sit.trade_off}</p>
-    </section>
+    </Tarjeta>
+  );
+}
+
+function SinSituacion() {
+  const { estado, avanzar, cargando } = usePartida();
+  return (
+    <Tarjeta titulo={`Semana ${estado.turno + 1}`} icono="🗓️">
+      <div className="space-y-3">
+        <p className="text-sm text-suave">Esta semana no hay ninguna situación abierta. Revisa el barrio, activa políticas o pasa a la siguiente.</p>
+        <button onClick={() => avanzar()} disabled={partidaTerminada(estado) || cargando === "cronica"} className="boton boton-primario w-full py-3">
+          Pasar a la semana {estado.turno + 2} → <Tecla>N</Tecla>
+        </button>
+      </div>
+    </Tarjeta>
   );
 }

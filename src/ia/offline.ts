@@ -21,21 +21,50 @@ export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
       const peor = NOMBRES_NEC[peorNecesidad(estado, id)];
-      const tendencia = ve.ultimoCambio > 2 ? "Esta semana algo ha mejorado." : ve.ultimoCambio < -2 ? "Esta semana ha ido a peor." : "Todo sigue igual.";
+      const tendencia = ve.ultimoCambio > 2
+        ? elegir(["Esta semana algo ha mejorado.", "Hoy se respira mejor por aquí.", "Parece que las cosas van a mejor."], id, estado.turno)
+        : ve.ultimoCambio < -2
+          ? elegir(["Esta semana ha ido a peor.", "Cada día cuesta un poco más.", "No sé cuánto más voy a aguantar así."], id, estado.turno)
+          : elegir(["Todo sigue igual.", "Otra semana más, sin grandes cambios.", "Ni mejor ni peor, la verdad."], id, estado.turno);
       return { id, pensamiento: `${tendencia} Lo que más echo en falta: ${peor}.`, emoji: emoji(ve.animo) };
     }),
   };
 }
+
+const FRASES = {
+  "a favor": [
+    "Por fin alguien piensa en gente como yo.",
+    "Esto sí se nota en el día a día.",
+    "Mira, no me lo esperaba, pero bien hecho.",
+    "Ya era hora. Ojalá dure.",
+    "Así da gusto bajar a la calle.",
+  ],
+  "en contra": [
+    "Otra vez decidiendo sin contar con nosotros.",
+    "Y a mí, ¿quién me pregunta?",
+    "Esto lo pagaremos los de siempre.",
+    "No sé quién lo ha pensado, pero no vive aquí.",
+    "Pues nada, a aguantarse toca.",
+  ],
+  dividida: [
+    "Ya veremos. Hay cosas buenas y cosas que no me convencen.",
+    "Ni fu ni fa. Habrá que ver cómo acaba.",
+    "Entiendo la idea, pero tengo mis dudas.",
+  ],
+} as const;
+
+/** Elección estable por vecino: el mismo vecino no repite la frase del de al lado. */
+const elegir = <T,>(lista: readonly T[], id: string, salto: number) =>
+  lista[(Number(id.replace(/\D/g, "")) + salto) % lista.length];
 
 export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
   return {
     reacciones: ids.map((id) => {
       const d = cambios[id] ?? 0;
       const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
-      const frase =
-        postura === "a favor" ? "Por fin alguien piensa en gente como yo." :
-        postura === "en contra" ? "Otra vez decidiendo sin contar con nosotros." :
-        "Ya veremos. Hay cosas buenas y cosas que no me convencen.";
+      const v = DATOS.vecinos.find((x) => x.id === id);
+      let frase: string = elegir(FRASES[postura], id, estado.turno);
+      if (postura === "en contra" && v) frase += ` Con lo que me preocupa ${v.preocupacion.charAt(0).toLowerCase()}${v.preocupacion.slice(1).replace(/\.$/, "")}…`;
       return { id, frase, postura };
     }),
   };

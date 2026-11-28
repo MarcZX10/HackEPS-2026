@@ -2,14 +2,48 @@
 
 /* Paleta propia de Lleida Viva: tierra del Segrià, verde de l'Horta, rojo de la Paeria. */
 :root {
-  --fondo: #f6f1e9;
-  --papel: #fffdf8;
-  --tinta: #2b2622;
-  --suave: #6f6459;
-  --borde: #e2d8c9;
+  --fondo: #f4efe6;
+  --papel: #fffdf9;
+  --hundido: #efe8dc;
+  --tinta: #26211d;
+  --suave: #6b6056;
+  --borde: #e3d9ca;
   --acento: #b3261e;
+  --acento-hover: #94201a;
   --verde: #4f7d3a;
   --ambar: #c98a1b;
+  --bien: #4f9a3a;
+  --regular: #d29a22;
+  --mal: #c8463d;
+  --bien-suave: #e3f1dc;
+  --bien-texto: #2f6b20;
+  --mal-suave: #f8e0dd;
+  --mal-texto: #9b2c24;
+  --info-suave: #e1ecf7;
+  --info-texto: #2b5a8a;
+  --sombra: 0 1px 2px rgb(38 33 29 / 0.06), 0 4px 16px rgb(38 33 29 / 0.05);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #171513;
+    --papel: #211e1b;
+    --hundido: #2c2824;
+    --tinta: #f1ebe3;
+    --suave: #b3a798;
+    --borde: #3a342e;
+    --acento: #e0564c;
+    --acento-hover: #f06a60;
+    --bien-suave: #20331a;
+    --bien-texto: #9fd88a;
+    --mal-suave: #3a1f1c;
+    --mal-texto: #f3a39b;
+    --info-suave: #1c2a38;
+    --info-texto: #9cc3ea;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -24,19 +58,46 @@
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+html { scroll-behavior: smooth; }
+
 body {
   background: var(--fondo);
   color: var(--tinta);
   font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tarjeta {
   background: var(--papel);
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: var(--sombra);
 }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border-radius: 10px; padding: .5rem .9rem; font-weight: 600; font-size: .875rem;
+  transition: background .15s, transform .05s, opacity .15s;
+}
+.boton:active { transform: translateY(1px); }
+.boton:disabled { opacity: .45; cursor: not-allowed; }
+.boton-primario { background: var(--acento); color: #fff; }
+.boton-primario:hover:not(:disabled) { background: var(--acento-hover); }
+.boton-secundario { border: 1px solid var(--borde); background: var(--papel); }
+.boton-secundario:hover:not(:disabled) { background: var(--hundido); }
+
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
 
 :focus-visible {
   outline: 3px solid var(--ambar);
   outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.entrar { animation: entrar .25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

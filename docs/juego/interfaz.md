@@ -6,48 +6,50 @@ Web de escritorio como objetivo principal (demo en pantalla o portátil), con re
 
 ## 1. Pantalla
 
-Hay **una sola pantalla**: `/` (`src/app/page.tsx`, componente `Inicio`). No existen `/juego`, `/informe` ni pantalla de título. `src/app/layout.tsx` fija `lang="es"` y el título «Lleida Viva».
-
-Disposición actual:
+Una sola ruta (`/`, `src/app/page.tsx`). **La selección de consell manda en toda la pantalla.**
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│ Lleida Viva · Semana N · mes      [Partida de demo][Nueva]    │
-│ (alerta de error)   (InformeFinal arriba si la partida acabó) │
-├─────────────────────────────────┬─────────────────────────────┤
-│ MapaZonas                       │ PanelSituacion              │
-│ Plaza (PixiJS)                  │ FichaVecino                 │
-│ Evolucion (líneas)              │ ListaVecinos                │
-├────────────────┬────────────────┴──────────┬──────────────────┤
-│ SatisfaccionPerfiles │ Acciones             │ Cronica          │
-│                      │                      │ Trazas           │
-│                      │                      │ InformeFinal*    │
-└──────────────────────┴──────────────────────┴──────────────────┘
+┌ Cabecera fija: logo · semana y mes · progreso del año · € presupuesto · [Siguiente semana] · ⋯ ┐
+├ Overview · Lleida (media de los 15)                                            55 Convivencia ┤
+├ [1 Centre Històric 54] [2 Noguerola 46] [3 Pardinyes 56] … pestañas de color, scroll horizontal ┤
+├──────────── columna principal (lg: 7/12) ────────────┬──── lateral (lg: 5/12) ──────────────┤
+│ Indicadores de la selección (ánimo + 9, tendencia)    │ Situación → Resultado de la decisión │
+│ Mapa de consells (pinta el indicador elegido)         │ Ficha de vecino                       │
+│ Plaza 2D del consell elegido (PixiJS)                 │ Lista de vecinos (buscar, filtrar)    │
+│ Evolución (líneas activables)                         │                                       │
+├────────────── Ánimo por perfil · Políticas · Crónica + Informe + Uso de la IA ────────────────┤
 ```
 
-Rejilla de dos columnas (`1.25fr / 1fr`) en pantallas grandes y tres columnas abajo. «Partida de demo» crea la partida con la semilla 2026; «Nueva partida», con una semilla aleatoria. (*) El botón «Pedir informe» abajo solo aparece si la partida no ha terminado.
+- **Escritorio (≥1024 px):** todo a la vez, en 2 columnas y una fila inferior de 3.
+- **Móvil y tableta:** navegación inferior con 5 secciones (Decidir, Ciudad, Vecinos, Políticas, Crónica). La ficha de vecino se abre como hoja deslizante desde abajo.
+- **Modo oscuro** automático (`prefers-color-scheme`), con tokens en `src/app/globals.css`.
 
 ## 2. Componentes reales
 
 | Componente | Archivo | Qué hace |
 | --- | --- | --- |
-| `Inicio` | `src/app/page.tsx` | Cabecera, botones de partida, composición de paneles, pie con aviso de datos ficticios |
-| `MapaZonas` | `src/componentes/MapaZonas.tsx` | Mapa esquemático SVG de los 15 consells de barri en cuadrícula 5×4 (disposición de diseño, no a escala). Selector de capa (convivencia, ruido, seguridad de noche, inclusión, limpieza, confianza, actividad); el ruido invierte el color. Clic o `Intro` selecciona zona; marca ❗ donde hay situación abierta; rótulo «Esquema, no a escala. Valores iniciales ficticios» |
-| `Plaza` | `src/componentes/Plaza.tsx` | Vista 2D PixiJS de una plaza del Centre Històric (Z01): vecinos con rutina en Z01 en la franja elegida (mañana, tarde, noche, madrugada) caminan; el color indica el ánimo (rojo < 35, ámbar < 60, verde); los de peor ánimo se mueven más despacio; muestran el emoji de su último pensamiento; pulsar abre la ficha. Arte provisional con formas simples |
-| `PanelSituacion` | `src/componentes/PanelSituacion.tsx` | Semana, zona, lugar y franja; título, descripción, opciones con tipo, coste y chips de efectos (con color y retardo); «lo que está en juego». Tras decidir muestra «Has decidido…», las reacciones de los vecinos (postura con color) y el botón «Pasar a la semana N» |
-| `FichaVecino`, `ListaVecinos` | `src/componentes/Vecinos.tsx` | Ficha (ánimo, pensamiento, 6 barras de necesidades con `role="meter"`, detalle plegable con historia, rasgos, rutina y relaciones, y conversación con IA) y lista de vecinos filtrada por zona, con ánimo y variación |
-| `SatisfaccionPerfiles`, `Evolucion` | `src/componentes/Graficos.tsx` | Recharts: barras horizontales del ánimo medio por perfil (color por tramo) y líneas por semana de convivencia, ruido, seguridad de noche, inclusión y confianza |
-| `Acciones` | `src/componentes/Acciones.tsx` | Políticas por ámbito (botones de filtro); presupuesto y mantenimiento por semana; marca «Pacte» en las reales; botón Activar (deshabilitado con el motivo) o Retirar; coste, mantenimiento y duración; «Qué puede salir mal» plegable. Las de alcance zona se activan en la zona seleccionada o, si no hay, en la más tensa |
-| `Cronica`, `Trazas`, `InformeFinal` | `src/componentes/Cronica.tsx` | «La Veu del Barri» (titular, entradilla, voces, pista y «Registro del motor» plegable); panel «Uso de la IA (trazabilidad)» con las últimas 30 llamadas; informe final (retrato, han ganado, han perdido, desplazado, pregunta final) |
-| `usePartida` | `src/estado/partida.ts` | Store Zustand: estado del motor, historial para el gráfico, zona, vecino y capa seleccionados, pensamientos, reacciones, crónica, informe, conversación, trazas, `cargando` y `error`. Llama al motor y a `/api/ia`; la UI nunca muta el estado del motor |
+| Cabecera | `src/componentes/Cabecera.tsx` | Semana, progreso del año, presupuesto y mantenimiento, botón de semana (bloqueado mientras haya una situación abierta) y menú (demo, partida aleatoria, ver introducción) |
+| Pestañas de consell | `src/componentes/PestanasConsell.tsx` | «Overview» con la media de la ciudad y, debajo, una pestaña de color por consell con el valor del indicador elegido y un punto rojo si hay situación abierta. Se navega con ← → |
+| Indicadores | `src/componentes/Indicadores.tsx` | Ánimo medio y 9 indicadores de la selección, con tendencia semanal, minigráfico y, en un consell, la media de la ciudad. Al pulsar uno, el mapa pasa a pintar ese indicador |
+| Mapa | `src/componentes/MapaZonas.tsx` | Cuadrícula esquemática (no geográfica) con el color de cada consell; atenúa los no elegidos |
+| Plaza | `src/componentes/Plaza.tsx` | Plaza 2D del consell elegido (Centre Històric en overview), con franjas del día, vecinos que caminan (color = ánimo, velocidad = ánimo) y nombre al pasar por encima |
+| Situación y resultado | `src/componentes/PanelSituacion.tsx` | Opciones con quién gana, quién pierde y qué cambia en el barrio; tras decidir, antes → después de la zona, efectos retardados y reacción de cada vecino afectado |
+| Vecinos | `src/componentes/Vecinos.tsx` | Lista con búsqueda, filtro por perfil y orden. Ficha con evolución del ánimo, necesidades, rasgos, rutina, relaciones (pulsables) y chat con preguntas sugeridas |
+| Gráficos | `src/componentes/Graficos.tsx` | Ánimo por perfil de la selección (HTML, peor arriba) y evolución con Recharts |
+| Políticas | `src/componentes/Acciones.tsx` | Pestañas Activas, Del Pacte, Todas y por ámbito; búsqueda, «solo disponibles», efectos, motivo de bloqueo y consell de destino |
+| Crónica, informe y trazas | `src/componentes/Cronica.tsx` | «La Veu del Barri», informe final y registro de cada llamada a la IA |
+| Avisos | `src/componentes/Avisos.tsx` | Eventos, reglas, confirmaciones y errores, que se cierran solos |
+| Introducción | `src/componentes/Intro.tsx` | Tres pasos la primera vez (se recuerda en localStorage) |
+| Navegación móvil | `src/componentes/NavMovil.tsx` | Barra inferior en pantallas pequeñas |
+| Piezas comunes | `src/componentes/ui.tsx`, `src/lib/consells.ts` | Tarjeta, Chip, Barra, Sparkline, Delta, Tecla, Esqueleto, Vacío; colores y nombres de consell |
 
-Flujo de una semana: se abre una situación, se elige una opción (`decidir`, llama a la IA para las reacciones), opcionalmente se activan o retiran políticas y se pulsa «Pasar a la semana N» (`avanzar`: motor, y en paralelo crónica y pensamientos). Si la partida termina (semana 52 o un `FIN_*`) se pide el informe automáticamente.
+## 3. Accesibilidad y experiencia de uso
 
-## 3. Accesibilidad y estilos implementados
-
-- Paleta propia en `src/app/globals.css` (`fondo`, `papel`, `tinta`, `suave`, `borde`, `acento`, `verde`, `ambar`), foco visible de 3 px.
-- Zonas del mapa operables con teclado (`role="button"`, `tabIndex`, `Intro`/`Espacio`, `aria-pressed`, `aria-label` con el valor); botones de filtro con `aria-pressed`; barras de necesidades con `role="meter"`; paneles de situación y crónica con `aria-live="polite"`; el canvas de la plaza es `aria-hidden` (los nombres de quienes están en la plaza salen en texto debajo).
-- El estado no depende solo del color en la ficha (número y etiqueta) y en la lista (número y flecha ▲/▼), pero el mapa y el gráfico de perfiles sí usan color con el valor escrito.
+- **Atajos:** 1–9 elige una opción, N pasa de semana, ← → cambia de consell y Esc cierra la ficha. Están desactivados mientras se escribe.
+- **Teclado y lectores de pantalla:** foco visible, `aria-pressed`/`aria-selected` en pestañas y filtros, `role="meter"` en las barras y `aria-live` en la situación, la crónica y los avisos.
+- **Movimiento:** con `prefers-reduced-motion` se apagan las animaciones.
+- **Estados vacíos y de carga** en todas las secciones (esqueletos mientras responde la IA).
+- **Sin conexión:** las reacciones y los pensamientos sin IA varían por vecino y semana (`src/ia/offline.ts`).
 
 ## Pendiente / ideas
 

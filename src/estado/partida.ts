@@ -1,52 +1,85 @@
 "use client";
-// Estado de la interfaz (Zustand). El motor es puro: aquí solo se guarda el Estado que devuelve
-// y lo que la IA ha narrado. Las llamadas a la IA pasan por /api/ia.
+// Estado de la interfaz (Zustand). El motor es puro: aquí solo se guarda el Estado que devuelve,
+// el historial para los gráficos y lo que la IA ha narrado. Las llamadas a la IA pasan por /api/ia.
 
 import { create } from "zustand";
 import {
   DATOS, activarAccion, avanzarTurno, crearPartida, decidir, desactivarAccion, elegirSituacion,
-  indicadoresGlobales, partidaTerminada, type Estado,
+  indicadoresGlobales, partidaTerminada, type Estado, type Valores,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import type { Traza } from "@/ia/cliente";
 
 export type Capa = "convivencia" | "ruido" | "seguridad_noche" | "inclusion" | "limpieza" | "confianza" | "actividad";
+export type Vista = "ciudad" | "decidir" | "vecinos" | "politicas" | "cronica";
 
-interface Punto { semana: number; [ind: string]: number }
+export interface Instantanea {
+  semana: number;
+  global: Valores;
+  zonas: Record<string, Valores>;
+  animo: Record<string, number>; // ánimo de cada vecino
+}
+
+export interface Resultado {
+  titulo: string;
+  opcion: string;
+  zona: string;
+  antes: Valores;
+  despues: Valores;
+  retardados: { clave: string; delta: number; semanas: number }[];
+  cambios: Record<string, number>; // vecino -> puntos de ánimo por la decisión
+}
+
+export interface Aviso {
+  id: number;
+  texto: string;
+  tipo: "evento" | "regla" | "info" | "error";
+}
 
 interface Partida {
   estado: Estado;
-  historia: Punto[];
-  zona: string | null;
+  historia: Instantanea[];
+  zona: string | null; // null = overview (media de la ciudad)
   vecino: string | null;
   capa: Capa;
+  vista: Vista;
   pensamientos: Record<string, { texto: string; emoji: string }>;
   reacciones: Reacciones["reacciones"];
-  ultimaDecision: string | null;
+  resultado: Resultado | null;
   cronica: Cronica | null;
   informe: Informe | null;
-  conversacion: { pregunta: string; respuesta: string }[];
+  conversaciones: Record<string, { pregunta: string; respuesta: string }[]>;
   trazas: Traza[];
   cargando: string | null;
-  error: string | null;
+  avisos: Aviso[];
 
   nueva: (semilla?: number) => void;
   elegirZona: (z: string | null) => void;
   elegirVecino: (v: string | null) => void;
   elegirCapa: (c: Capa) => void;
+  elegirVista: (v: Vista) => void;
   decidir: (opcion: string) => Promise<void>;
   avanzar: () => Promise<void>;
   activar: (accion: string) => void;
   desactivar: (accion: string) => void;
   preguntar: (pregunta: string) => Promise<void>;
   pedirInforme: () => Promise<void>;
+  avisar: (texto: string, tipo?: Aviso["tipo"]) => void;
+  quitarAviso: (id: number) => void;
 }
 
-const punto = (s: Estado): Punto => ({ semana: s.turno + 1, ...indicadoresGlobales(s) });
+let siguienteAviso = 1;
+
+const instantanea = (s: Estado): Instantanea => ({
+  semana: s.turno + 1,
+  global: indicadoresGlobales(s),
+  zonas: Object.fromEntries(Object.entries(s.zonas).map(([z, v]) => [z, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)]))])),
+  animo: Object.fromEntries(Object.entries(s.vecinos).map(([id, v]) => [id, v.animo])),
+});
 
 async function ia<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T; traza: Traza }> {
   const r = await fetch("/api/ia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
-  if (!r.ok) throw new Error(`IA: ${r.status}`);
+  if (!r.ok) throw new Error(`La IA no ha respondido (${r.status})`);
   return r.json();
 }
 
@@ -54,59 +87,89 @@ function inicial(semilla = 2026): Estado {
   return elegirSituacion(crearPartida(DATOS, semilla), DATOS);
 }
 
+const ESTADO_INICIAL = inicial();
+
 export const usePartida = create<Partida>((set, get) => ({
-  estado: inicial(),
-  historia: [punto(inicial())],
+  estado: ESTADO_INICIAL,
+  historia: [instantanea(ESTADO_INICIAL)],
   zona: null,
   vecino: null,
   capa: "convivencia",
+  vista: "decidir",
   pensamientos: {},
   reacciones: [],
-  ultimaDecision: null,
+  resultado: null,
   cronica: null,
   informe: null,
-  conversacion: [],
+  conversaciones: {},
   trazas: [],
   cargando: null,
-  error: null,
+  avisos: [],
 
   nueva: (semilla) => {
     const s = inicial(semilla ?? Math.floor(Math.random() * 1e6));
-    set({ estado: s, historia: [punto(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [], cronica: null, informe: null, conversacion: [], trazas: [], ultimaDecision: null });
+    set({
+      estado: s, historia: [instantanea(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [],
+      resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], vista: "decidir", avisos: [],
+    });
+    get().avisar(semilla === 2026 ? "Partida de demo (semilla 2026)" : "Nueva partida", "info");
   },
   elegirZona: (zona) => set({ zona }),
-  elegirVecino: (vecino) => set({ vecino, conversacion: [] }),
+  elegirVecino: (vecino) => set({ vecino }),
   elegirCapa: (capa) => set({ capa }),
+  elegirVista: (vista) => set({ vista }),
+
+  avisar: (texto, tipo = "info") => {
+    const id = siguienteAviso++;
+    set((p) => ({ avisos: [...p.avisos, { id, texto, tipo }].slice(-4) }));
+    setTimeout(() => get().quitarAviso(id), tipo === "error" ? 9000 : 6000);
+  },
+  quitarAviso: (id) => set((p) => ({ avisos: p.avisos.filter((a) => a.id !== id) })),
 
   decidir: async (opcionId) => {
     const antes = get().estado;
     const sit = DATOS.situaciones.find((x) => x.id === antes.situacion?.id);
     const op = sit?.opciones.find((o) => o.id === opcionId);
-    if (!sit || !op) return;
+    if (!sit || !op || !antes.situacion) return;
+    const zona = antes.situacion.zona;
     const despues = decidir(antes, DATOS, opcionId);
-    // Cambio por vecino = variación de su memoria por esta decisión (puntos de ánimo).
     const cambios: Record<string, number> = {};
     for (const v of DATOS.vecinos) {
       const d = despues.vecinos[v.id].memoria - antes.vecinos[v.id].memoria;
-      if (Math.abs(d) > 0.01) cambios[v.id] = Math.round(d);
+      if (Math.abs(d) >= 0.5) cambios[v.id] = Math.round(d);
     }
+    const resultado: Resultado = {
+      titulo: sit.titulo,
+      opcion: op.texto,
+      zona,
+      antes: { ...antes.zonas[zona] },
+      despues: { ...despues.zonas[zona] },
+      retardados: Object.entries(op.retardo ?? {}).map(([clave, semanas]) => ({ clave, delta: op.efectos[clave], semanas })),
+      cambios,
+    };
+    set({ estado: despues, resultado, reacciones: [], cargando: "reacciones" });
     const ids = Object.entries(cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([id]) => id);
-    set({ estado: despues, ultimaDecision: `${sit.titulo}: ${op.texto}`, reacciones: [], cargando: "reacciones" });
     if (!ids.length) return set({ cargando: null });
     try {
       const r = await ia<Reacciones>({ tarea: "reacciones", estado: despues, ids, decision: `${sit.titulo}: ${op.texto}`, cambios });
-      set((p) => ({ reacciones: r.datos.reacciones, trazas: [r.traza, ...p.trazas].slice(0, 30), cargando: null }));
+      set((p) => ({ reacciones: r.datos.reacciones, trazas: [r.traza, ...p.trazas].slice(0, 40), cargando: null }));
     } catch (e) {
-      set({ error: String(e), cargando: null });
+      set({ cargando: null });
+      get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 
   avanzar: async () => {
+    if (get().estado.situacion || partidaTerminada(get().estado)) return;
     const s = avanzarTurno(get().estado, DATOS);
-    set((p) => ({ estado: s, historia: [...p.historia, punto(s)], reacciones: [], cargando: "cronica" }));
+    set((p) => ({ estado: s, historia: [...p.historia, instantanea(s)], reacciones: [], resultado: null, cargando: "cronica" }));
+    for (const r of s.registro.slice(0, 4)) {
+      get().avisar(r.replace(/^Evento: /, ""), r.startsWith("Evento:") ? "evento" : r.startsWith("Termina:") ? "info" : "regla");
+    }
     try {
+      const z = get().zona;
       const visibles = DATOS.vecinos
-        .filter((v) => (get().zona ? v.zona_casa === get().zona || v.rutina.some((r) => r.zona === get().zona) : v.demo))
+        .filter((v) => (z ? v.zona_casa === z || v.rutina.some((r) => r.zona === z) : v.demo))
         .slice(0, 10)
         .map((v) => v.id);
       const [c, pz] = await Promise.all([
@@ -115,18 +178,28 @@ export const usePartida = create<Partida>((set, get) => ({
       ]);
       const pensamientos = { ...get().pensamientos };
       for (const x of pz.datos.pensamientos) pensamientos[x.id] = { texto: x.pensamiento, emoji: x.emoji };
-      set((p) => ({ cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 30), cargando: null }));
+      set((p) => ({ cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40), cargando: null }));
       if (partidaTerminada(s)) await get().pedirInforme();
     } catch (e) {
-      set({ error: String(e), cargando: null });
+      set({ cargando: null });
+      get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 
   activar: (accion) => {
-    try { set({ estado: activarAccion(get().estado, DATOS, accion, get().zona ?? undefined) }); }
-    catch (e) { set({ error: e instanceof Error ? e.message : String(e) }); }
+    try {
+      const s = activarAccion(get().estado, DATOS, accion, get().zona ?? undefined);
+      set({ estado: s });
+      get().avisar(s.registro.at(-1) ?? "Política activada", "info");
+    } catch (e) {
+      get().avisar(e instanceof Error ? e.message : String(e), "error");
+    }
   },
-  desactivar: (accion) => set({ estado: desactivarAccion(get().estado, DATOS, accion) }),
+  desactivar: (accion) => {
+    const s = desactivarAccion(get().estado, DATOS, accion);
+    set({ estado: s });
+    get().avisar(s.registro.at(-1) ?? "Política retirada", "info");
+  },
 
   preguntar: async (pregunta) => {
     const id = get().vecino;
@@ -134,9 +207,14 @@ export const usePartida = create<Partida>((set, get) => ({
     set({ cargando: "conversacion" });
     try {
       const r = await ia<Respuesta>({ tarea: "conversacion", estado: get().estado, id, pregunta });
-      set((p) => ({ conversacion: [...p.conversacion, { pregunta, respuesta: r.datos.respuesta }], trazas: [r.traza, ...p.trazas].slice(0, 30), cargando: null }));
+      set((p) => ({
+        conversaciones: { ...p.conversaciones, [id]: [...(p.conversaciones[id] ?? []), { pregunta, respuesta: r.datos.respuesta }] },
+        trazas: [r.traza, ...p.trazas].slice(0, 40),
+        cargando: null,
+      }));
     } catch (e) {
-      set({ error: String(e), cargando: null });
+      set({ cargando: null });
+      get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 
@@ -144,9 +222,20 @@ export const usePartida = create<Partida>((set, get) => ({
     set({ cargando: "informe" });
     try {
       const r = await ia<Informe>({ tarea: "informe", estado: get().estado });
-      set((p) => ({ informe: r.datos, trazas: [r.traza, ...p.trazas].slice(0, 30), cargando: null }));
+      set((p) => ({ informe: r.datos, trazas: [r.traza, ...p.trazas].slice(0, 40), cargando: null }));
     } catch (e) {
-      set({ error: String(e), cargando: null });
+      set({ cargando: null });
+      get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 }));
+
+/** Indicadores de la selección actual: la media de la ciudad (overview) o los de un consell. */
+export function valoresSeleccion(estado: Estado, zona: string | null): Valores {
+  return zona ? estado.zonas[zona] : indicadoresGlobales(estado);
+}
+
+/** Vecinos que viven o pasan por la zona (todos en overview). */
+export function vecinosDeZona(zona: string | null) {
+  return zona ? DATOS.vecinos.filter((v) => v.zona_casa === zona || v.rutina.some((r) => r.zona === zona)) : DATOS.vecinos;
+}
