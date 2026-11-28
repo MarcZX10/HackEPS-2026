@@ -91,7 +91,7 @@ export function PanelSituacion() {
 }
 
 function ResultadoDecision() {
-  const { resultado, reacciones, cargando, avanzar, estado, elegirVecino, elegirVista } = usePartida();
+  const { resultado, reacciones, cargando, avanzar, estado, elegirVecino } = usePartida();
   if (!resultado) return null;
   const color = colorConsell(resultado.zona);
   const cambiosInd = Object.keys(resultado.despues)
@@ -134,7 +134,7 @@ function ResultadoDecision() {
               const r = reaccion(id);
               return (
                 <li key={id} className="flex gap-2">
-                  <button onClick={() => { elegirVecino(id); elegirVista("vecinos"); }}
+                  <button onClick={() => elegirVecino(id)}
                     className="shrink-0 grid place-items-center size-9 rounded-full text-white font-bold text-sm" style={{ background: d > 0 ? "var(--bien)" : "var(--mal)" }} aria-label={`Ver ficha de ${v.nombre}`}>
                     {v.nombre[0]}
                   </button>

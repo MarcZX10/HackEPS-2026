@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DATOS, activarAccion, analizar, avanzarTurno, crearPartida, decidir, desactivarAccion,
+  DATOS, activarAccion, analizar, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
   elegirSituacion, evaluar, evaluarReglas, indicadoresGlobales, puedeActivar, satisfaccionPerfiles,
 } from "./index";
 import type { Contexto } from "./reglas";
@@ -87,6 +87,67 @@ describe("partida", () => {
     const g = indicadoresGlobales(s);
     for (const v of Object.values(g)) expect(v).toBeGreaterThanOrEqual(0);
     for (const v of Object.values(g)) expect(v).toBeLessThanOrEqual(100);
+    for (const v of Object.values(s.vecinos)) expect(v.animo).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("modo infantil", () => {
+  const hayInfantiles = DATOS.situacionesInfantiles.length > 0;
+
+  it("crearPartida guarda el modo", () => {
+    expect(crearPartida(DATOS, 1, "infantil").modo).toBe("infantil");
+    expect(crearPartida(DATOS, 1).modo).toBe("adulto");
+  });
+
+  it.skipIf(!hayInfantiles)("en modo infantil elige situaciones K", () => {
+    const s = elegirSituacion(crearPartida(DATOS, 1, "infantil"), DATOS);
+    expect(s.situacion).toBeDefined();
+    expect(s.situacion!.id.startsWith("K")).toBe(true);
+  });
+
+  it.skipIf(!hayInfantiles)("decidir funciona con una situación infantil", () => {
+    let s = elegirSituacion(crearPartida(DATOS, 1, "infantil"), DATOS);
+    expect(s.situacion).toBeDefined();
+    const id = s.situacion!.id;
+    const sit = buscarSituacion(DATOS, id);
+    expect(sit).toBeDefined();
+    s = decidir(s, DATOS, sit!.opciones[0].id);
+    expect(s.situacion).toBeUndefined();
+    expect(s.historial.at(-1)?.id).toBe(id);
+  });
+
+  it("el modo adulto nunca elige una situación K", () => {
+    expect(elegirSituacion(crearPartida(DATOS, 11), DATOS).situacion?.id ?? "").not.toMatch(/^K/);
+    let s = crearPartida(DATOS, 11);
+    for (let t = 0; t < 52; t++) {
+      s = avanzarTurno(s, DATOS);
+      if (s.situacion) {
+        expect(s.situacion.id.startsWith("K"), s.situacion.id).toBe(false);
+        s = decidir(s, DATOS, buscarSituacion(DATOS, s.situacion.id)!.opciones[0].id);
+      }
+    }
+  });
+
+  it("un año entero en modo infantil no rompe y deja valores en 0..100", () => {
+    let s = crearPartida(DATOS, 42, "infantil");
+    for (let t = 0; t < 52; t++) {
+      s = avanzarTurno(s, DATOS);
+      if (s.situacion) {
+        const sit = buscarSituacion(DATOS, s.situacion.id)!;
+        s = decidir(s, DATOS, sit.opciones[t % sit.opciones.length].id);
+      }
+    }
+    expect(s.modo).toBe("infantil");
+    for (const z of Object.values(s.zonas)) {
+      for (const v of Object.values(z)) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(100);
+      }
+    }
+    for (const v of Object.values(indicadoresGlobales(s))) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(100);
+    }
     for (const v of Object.values(s.vecinos)) expect(v.animo).toBeGreaterThanOrEqual(0);
   });
 });

@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { DATOS, crearPartida, type Situacion } from "@/motor";
+import { resumenCiudad } from "./contexto";
+import { cronicaOffline, informeOffline, pensamientosOffline, reaccionesOffline } from "./offline";
+import { SISTEMA_CONVERSACION, SISTEMA_CRONICA, sistemaPara } from "./prompts";
+
+describe("sistemaPara", () => {
+  it("devuelve el prompt infantil o el adulto según el modo", () => {
+    expect(sistemaPara("cronica", "infantil")).toContain("El Diari dels Petits");
+    expect(sistemaPara("informe", "infantil")).toContain("Lo que ha pasado en tu barrio");
+    expect(sistemaPara("cronica", "adulto")).toBe(SISTEMA_CRONICA);
+    expect(sistemaPara("conversacion", "adulto")).toBe(SISTEMA_CONVERSACION);
+  });
+});
+
+describe("textos sin conexión en modo infantil", () => {
+  it("pensamientos con lenguaje infantil", () => {
+    const estado = crearPartida(DATOS, 1, "infantil");
+    const ids = DATOS.vecinos.slice(0, 3).map((v) => v.id);
+    for (const p of pensamientosOffline(estado, ids).pensamientos) {
+      expect(p.pensamiento).toContain("Me gustaría");
+      expect(p.pensamiento).not.toContain("Lo que más echo en falta");
+    }
+  });
+
+  it("reacciones usan las frases de la opción elegida cuando existen", () => {
+    const estado = crearPartida(DATOS, 1, "infantil");
+    const v = DATOS.vecinos[0];
+    const situacion: Situacion = {
+      id: "TEST_INFANTIL", titulo: "Prueba", franja: "tarde", perfiles: [v.perfil],
+      descripcion: "Prueba", trade_off: "Prueba",
+      opciones: [{ id: "A", texto: "Opción", coste: "cero", efectos: {}, reacciones: { [v.perfil]: "¡Qué chulo, gracias!" } }],
+    };
+    DATOS.situacionesInfantiles.push(situacion);
+    try {
+      const conHistorial = {
+        ...estado,
+        historial: [...estado.historial, { turno: 0, clase: "situacion" as const, id: situacion.id, opcion: "A" }],
+      };
+      const r = reaccionesOffline(conHistorial, [v.id], { [v.id]: 5 });
+      expect(r.reacciones[0].frase).toBe("¡Qué chulo, gracias!");
+      expect(r.reacciones[0].postura).toBe("a favor");
+    } finally {
+      DATOS.situacionesInfantiles.splice(DATOS.situacionesInfantiles.indexOf(situacion), 1);
+    }
+  });
+
+  it("crónica e informe con titular y pregunta infantiles", () => {
+    const estado = crearPartida(DATOS, 1, "infantil");
+    expect(cronicaOffline(estado).titular).toMatch(/^Semana 1: el barrio se fija en /);
+    const informe = informeOffline(estado);
+    expect(informe.titulo).toBe("Lo que ha pasado en tu barrio");
+    expect(informe.pregunta_final).toContain("clase");
+  });
+
+  it("el resumen de la ciudad indica el modo", () => {
+    expect(resumenCiudad(crearPartida(DATOS, 1, "infantil")).modo).toBe("infantil");
+  });
+});

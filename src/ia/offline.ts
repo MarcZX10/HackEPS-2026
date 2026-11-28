@@ -1,7 +1,10 @@
 // Textos sin conexión: se generan a partir del estado del motor, sin IA.
 // Sirven para el plan B de la demo y para desarrollar sin clave.
+// Con estado.modo === "infantil" usan lenguaje sencillo para niñas y niños de 8 a 12 años.
 
-import { DATOS, etiquetaAnimo, indicadoresGlobales, satisfaccionPerfiles, type Estado } from "@/motor";
+import {
+  DATOS, buscarSituacion, etiquetaAnimo, indicadoresGlobales, satisfaccionPerfiles, type Estado, type Opcion,
+} from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "./esquemas";
 
 const NOMBRES_NEC: Record<string, string> = {
@@ -17,6 +20,7 @@ function peorNecesidad(estado: Estado, id: string): string {
 const emoji = (animo: number) => (animo < 20 ? "😫" : animo < 40 ? "😠" : animo < 60 ? "😐" : animo < 80 ? "🙂" : "😄");
 
 export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos {
+  if (estado.modo === "infantil") return pensamientosInfantiles(estado, ids);
   return {
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
@@ -58,6 +62,7 @@ const elegir = <T,>(lista: readonly T[], id: string, salto: number) =>
   lista[(Number(id.replace(/\D/g, "")) + salto) % lista.length];
 
 export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
+  if (estado.modo === "infantil") return reaccionesInfantiles(estado, ids, cambios);
   return {
     reacciones: ids.map((id) => {
       const d = cambios[id] ?? 0;
@@ -71,6 +76,7 @@ export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record
 }
 
 export function cronicaOffline(estado: Estado): Cronica {
+  if (estado.modo === "infantil") return cronicaInfantil(estado);
   const g = indicadoresGlobales(estado);
   const peor = Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0];
   return {
@@ -82,6 +88,7 @@ export function cronicaOffline(estado: Estado): Cronica {
 }
 
 export function informeOffline(estado: Estado): Informe {
+  if (estado.modo === "infantil") return informeInfantil(estado);
   const sat = Object.entries(satisfaccionPerfiles(estado, DATOS)).sort((a, b) => b[1] - a[1]);
   const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
   return {
@@ -96,8 +103,146 @@ export function informeOffline(estado: Estado): Informe {
 
 export function respuestaOffline(estado: Estado, id: string): Respuesta {
   const ve = estado.vecinos[id];
+  if (estado.modo === "infantil") {
+    return {
+      respuesta: `${animoInfantil(ve.animo)} Lo que más me gustaría es ${NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)]}.`,
+      animo_percibido: "igual",
+    };
+  }
   return {
     respuesta: `Ahora mismo estoy ${etiquetaAnimo(ve.animo)}. Lo que más me preocupa es ${NOMBRES_NEC[peorNecesidad(estado, id)]}.`,
     animo_percibido: "igual",
+  };
+}
+
+// ---------- Modo infantil ----------
+// Frases neutras en género (las etiquetas de etiquetaAnimo son adjetivos en femenino).
+
+const NOMBRES_NEC_INFANTIL: Record<string, string> = {
+  descanso: "dormir bien",
+  seguridad: "sentir calma en la calle",
+  social: "estar con otras personas",
+  movilidad: "moverme sin obstáculos",
+  entorno: "tener un barrio limpio y bonito",
+  pertenencia: "formar parte del barrio",
+};
+
+const PENSAMIENTOS_INFANTILES = {
+  mejor: [
+    "¡Hoy he podido jugar en la plaza!",
+    "¡Qué bien, la calle está más tranquila!",
+    "Hoy el barrio se siente más alegre.",
+  ],
+  peor: [
+    "Echo de menos jugar fuera.",
+    "Hoy el barrio no se siente tan bien.",
+    "Ojalá todo vuelva a estar como antes.",
+  ],
+  igual: [
+    "Hoy todo está como siempre.",
+    "Un día más, sin cambios grandes.",
+    "Ni mejor ni peor, la verdad.",
+  ],
+} as const;
+
+const FRASES_INFANTILES = {
+  "a favor": [
+    "¡Qué bien! Esto sí me gusta.",
+    "¡Genial, por fin algo bueno en el barrio!",
+    "¡Qué alegría! Así da gusto salir a la calle.",
+    "¡Gracias! Espero que dure mucho.",
+  ],
+  "en contra": [
+    "Uy, esto no me gusta nada.",
+    "Hmm, yo no lo habría elegido.",
+    "Esto me pone un poco triste.",
+    "¿Y a mí quién me pregunta?",
+  ],
+  dividida: [
+    "Hmm, hay cosas buenas y otras no tanto.",
+    "Ya veremos cómo sale.",
+    "Me gusta una parte, pero la otra no tanto.",
+  ],
+} as const;
+
+const NOMBRE_INDICADOR_INFANTIL: Record<string, string> = {
+  convivencia: "cómo nos llevamos",
+  satisfaccion: "lo contentos que estamos",
+  seguridad_dia: "la calma de día",
+  seguridad_noche: "la calma de noche",
+  inclusion: "la participación de todos",
+  actividad: "la vida en la calle",
+  ruido: "el ruido",
+  limpieza: "la limpieza",
+  coste: "el dinero",
+  uso_espacio: "el reparto de espacios",
+  confianza: "la confianza entre vecinos",
+};
+
+const animoInfantil = (animo: number) =>
+  animo < 20 ? "Hoy todo me cuesta mucho." :
+  animo < 40 ? "Hoy no es un buen día." :
+  animo < 60 ? "Hoy es un día normal." :
+  animo < 80 ? "Hoy me siento bastante bien." :
+  "¡Hoy es un día genial!";
+
+/** Opción elegida en la última decisión del historial (con sus reacciones por perfil, si las tiene). */
+function ultimaOpcion(estado: Estado): Opcion | undefined {
+  for (let i = estado.historial.length - 1; i >= 0; i--) {
+    const e = estado.historial[i];
+    if (e.clase === "situacion" && e.opcion) {
+      return buscarSituacion(DATOS, e.id)?.opciones.find((o) => o.id === e.opcion);
+    }
+  }
+  return undefined;
+}
+
+function pensamientosInfantiles(estado: Estado, ids: string[]): Pensamientos {
+  return {
+    pensamientos: ids.map((id) => {
+      const ve = estado.vecinos[id];
+      const falta = NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)];
+      const grupo = ve.ultimoCambio > 2 ? "mejor" : ve.ultimoCambio < -2 ? "peor" : "igual";
+      const frase = elegir(PENSAMIENTOS_INFANTILES[grupo], id, estado.turno);
+      return { id, pensamiento: `${frase} Me gustaría ${falta}.`, emoji: emoji(ve.animo) };
+    }),
+  };
+}
+
+function reaccionesInfantiles(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
+  const opcion = ultimaOpcion(estado);
+  return {
+    reacciones: ids.map((id) => {
+      const d = cambios[id] ?? 0;
+      const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
+      const perfil = DATOS.vecinos.find((x) => x.id === id)?.perfil;
+      const propia = perfil ? opcion?.reacciones?.[perfil] : undefined;
+      return { id, frase: propia ?? elegir(FRASES_INFANTILES[postura], id, estado.turno), postura };
+    }),
+  };
+}
+
+function cronicaInfantil(estado: Estado): Cronica {
+  const g = indicadoresGlobales(estado);
+  const peor = Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0];
+  return {
+    titular: `Semana ${estado.turno + 1}: el barrio se fija en ${NOMBRE_INDICADOR_INFANTIL[peor[0]] ?? peor[0]}`,
+    entradilla: estado.registro.slice(0, 3).join(". ") || "Esta semana el barrio ha estado tranquilo.",
+    voces: [],
+    pista: `Si seguimos así, la convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+  };
+}
+
+function informeInfantil(estado: Estado): Informe {
+  const g = indicadoresGlobales(estado);
+  const sat = Object.entries(satisfaccionPerfiles(estado, DATOS)).sort((a, b) => b[1] - a[1]);
+  const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
+  return {
+    titulo: "Lo que ha pasado en tu barrio",
+    retrato: `Después de ${estado.turno} semanas, el barrio se ha quedado así. La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+    ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado más contento que los demás." })),
+    perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado menos contento que los demás." })),
+    desplazados: "Mira en el historial qué problemas se han movido de un sitio a otro en vez de arreglarse.",
+    pregunta_final: "Para pensar en clase: ¿qué te gustaría cambiar en tu barrio y a quién le preguntarías primero?",
   };
 }

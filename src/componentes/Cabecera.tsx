@@ -4,9 +4,11 @@ import { useState } from "react";
 import { DATOS, TURNOS_POR_PARTIDA, mantenimientoTotal, mes, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Tecla } from "./ui";
+import { SelectorModo } from "./SelectorModo";
 
 export function Cabecera() {
-  const { estado, avanzar, nueva, cargando } = usePartida();
+  const { estado, avanzar, nueva, cargando, modo, avisar } = usePartida();
+  const nino = modo === "infantil";
   const [menu, setMenu] = useState(false);
   const abierta = Boolean(estado.situacion);
   const fin = partidaTerminada(estado);
@@ -26,24 +28,26 @@ export function Cabecera() {
           </div>
         </div>
 
-        <div className="hidden md:block flex-1 max-w-xs" aria-label={`Progreso del año: ${Math.round(progreso)} %`}>
+        <SelectorModo compacto />
+
+        <div className="hidden lg:block flex-1 max-w-xs" aria-label={`Progreso del año: ${Math.round(progreso)} %`}>
           <div className="h-1.5 rounded-full bg-[var(--hundido)] overflow-hidden">
             <div className="h-full bg-acento transition-[width] duration-500" style={{ width: `${progreso}%` }} />
           </div>
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden sm:flex flex-col items-end text-xs leading-tight" title="Presupuesto disponible y mantenimiento semanal de las políticas activas">
+          {!nino && <div className="hidden sm:flex flex-col items-end text-xs leading-tight" title="Presupuesto disponible y mantenimiento semanal de las políticas activas">
             <span className="font-semibold text-sm">€ {Math.round(estado.presupuesto)}</span>
             <span className="text-suave">−{mant}/sem.</span>
-          </div>
+          </div>}
           <button
             onClick={() => avanzar()}
             disabled={abierta || fin || cargando === "cronica"}
             title={abierta ? "Primero decide la situación abierta" : fin ? "La partida ha terminado" : "Pasar a la semana siguiente (N)"}
             className="boton boton-primario"
           >
-            <span className="hidden sm:inline">{abierta ? "Decide primero" : "Siguiente semana"}</span>
+            <span className="hidden sm:inline">{abierta ? (nino ? "¡Elige primero!" : "Decide primero") : nino ? "¡Siguiente!" : "Siguiente semana"}</span>
             <span className="sm:hidden">{abierta ? "Decide" : "Semana"}</span>
             <span aria-hidden>→</span>
             {!abierta && <Tecla>N</Tecla>}
@@ -52,8 +56,8 @@ export function Cabecera() {
             <button onClick={() => setMenu(!menu)} className="boton boton-secundario px-2.5" aria-haspopup="menu" aria-expanded={menu} aria-label="Menú de partida">⋯</button>
             {menu && (
               <div role="menu" className="absolute right-0 mt-2 w-56 tarjeta p-1 entrar" onMouseLeave={() => setMenu(false)}>
-                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); }}>🎬 Partida de demo (semilla 2026)</button>
-                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); }}>🎲 Nueva partida aleatoria</button>
+                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); avisar("Partida de demo (semilla 2026)"); }}>🎬 Partida de demo (semilla 2026)</button>
+                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); avisar("Nueva partida"); }}>🎲 Nueva partida aleatoria</button>
                 <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { try { localStorage.removeItem("lleida-viva-intro"); } catch {} location.reload(); }}>❓ Ver la introducción</button>
               </div>
             )}

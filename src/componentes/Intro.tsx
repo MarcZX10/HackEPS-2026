@@ -7,7 +7,8 @@ const CLAVE = "lleida-viva-intro";
 const PASOS = [
   { icono: "🏛️", titulo: "Decides en la Paeria", texto: "Cada semana aparece una situación de convivencia en un consell de barri. Eliges qué hacer. No hay respuesta correcta: siempre gana alguien y pierde alguien." },
   { icono: "👥", titulo: "40 vecinos lo viven", texto: "Cada vecino tiene personalidad, necesidades, rutina y amistades. Tus decisiones cambian su ánimo, y el ánimo se contagia. Pulsa a cualquiera para ver su ficha y hablar con él o ella." },
-  { icono: "🗺️", titulo: "Mira la ciudad entera o un barrio", texto: "«Overview» muestra la media de Lleida. Las pestañas de colores enseñan cada consell. Activa políticas, mira la crónica y, al final, el informe de lo que has construido." },
+  { icono: "🗺️", titulo: "Mira la ciudad entera o un barrio", texto: "«Overview» muestra la media de Lleida; las pestañas de colores y el mapa enseñan cada consell. Abajo, en «Explora», están los vecinos, las políticas, la evolución y la crónica." },
+  { icono: "🧒", titulo: "Dos modos", texto: "Arriba puedes cambiar al modo infantil: el mismo barrio visto por niñas y niños, con frases sencillas y personajes. Ideal para clase." },
 ];
 
 export function Intro() {

@@ -31,6 +31,7 @@ export function fichaVecino(estado: Estado, id: string) {
 export function resumenCiudad(estado: Estado) {
   const sat = satisfaccionPerfiles(estado, DATOS);
   return {
+    modo: estado.modo,
     semana: estado.turno + 1,
     mes: mes(estado),
     indicadores: indicadoresGlobales(estado),

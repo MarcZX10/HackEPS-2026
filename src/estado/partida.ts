@@ -5,13 +5,14 @@
 import { create } from "zustand";
 import {
   DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion, elegirSituacion,
-  indicadoresGlobales, partidaTerminada, type Estado, type Valores,
+  indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import type { Traza } from "@/ia/cliente";
 
 export type Capa = "convivencia" | "ruido" | "seguridad_noche" | "inclusion" | "limpieza" | "confianza" | "actividad";
-export type Vista = "ciudad" | "decidir" | "vecinos" | "politicas" | "cronica";
+/** Pestañas de la sección «Explora» (una visible cada vez para que la página sea sencilla). */
+export type Pestana = "barrio" | "vecinos" | "politicas" | "evolucion" | "cronica";
 
 export interface Instantanea {
   semana: number;
@@ -21,6 +22,8 @@ export interface Instantanea {
 }
 
 export interface Resultado {
+  situacionId: string;
+  opcionId: string;
   titulo: string;
   opcion: string;
   zona: string;
@@ -37,12 +40,13 @@ export interface Aviso {
 }
 
 interface Partida {
+  modo: Modo;
   estado: Estado;
   historia: Instantanea[];
   zona: string | null; // null = overview (media de la ciudad)
   vecino: string | null;
   capa: Capa;
-  vista: Vista;
+  pestana: Pestana;
   pensamientos: Record<string, { texto: string; emoji: string }>;
   reacciones: Reacciones["reacciones"];
   resultado: Resultado | null;
@@ -57,7 +61,8 @@ interface Partida {
   elegirZona: (z: string | null) => void;
   elegirVecino: (v: string | null) => void;
   elegirCapa: (c: Capa) => void;
-  elegirVista: (v: Vista) => void;
+  elegirPestana: (p: Pestana) => void;
+  cambiarModo: (m: Modo) => void;
   decidir: (opcion: string) => Promise<void>;
   avanzar: () => Promise<void>;
   activar: (accion: string) => void;
@@ -83,19 +88,20 @@ async function ia<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T; traza
   return r.json();
 }
 
-function inicial(semilla = 2026): Estado {
-  return elegirSituacion(crearPartida(DATOS, semilla), DATOS);
+function inicial(semilla = 2026, modo: Modo = "adulto"): Estado {
+  return elegirSituacion(crearPartida(DATOS, semilla, modo), DATOS);
 }
 
 const ESTADO_INICIAL = inicial();
 
 export const usePartida = create<Partida>((set, get) => ({
+  modo: "adulto",
   estado: ESTADO_INICIAL,
   historia: [instantanea(ESTADO_INICIAL)],
   zona: null,
   vecino: null,
   capa: "convivencia",
-  vista: "decidir",
+  pestana: "barrio",
   pensamientos: {},
   reacciones: [],
   resultado: null,
@@ -107,17 +113,23 @@ export const usePartida = create<Partida>((set, get) => ({
   avisos: [],
 
   nueva: (semilla) => {
-    const s = inicial(semilla ?? Math.floor(Math.random() * 1e6));
+    const s = inicial(semilla ?? Math.floor(Math.random() * 1e6), get().modo);
     set({
       estado: s, historia: [instantanea(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [],
-      resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], vista: "decidir", avisos: [],
+      resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], avisos: [],
     });
-    get().avisar(semilla === 2026 ? "Partida de demo (semilla 2026)" : "Nueva partida", "info");
   },
   elegirZona: (zona) => set({ zona }),
   elegirVecino: (vecino) => set({ vecino }),
   elegirCapa: (capa) => set({ capa }),
-  elegirVista: (vista) => set({ vista }),
+  elegirPestana: (pestana) => set({ pestana }),
+  cambiarModo: (modo) => {
+    if (modo === get().modo) return;
+    try { localStorage.setItem("lleida-viva-modo", modo); } catch {}
+    set({ modo });
+    get().nueva(2026);
+    get().avisar(modo === "infantil" ? "Modo infantil: el barrio visto por niñas y niños" : "Modo adulto", "info");
+  },
 
   avisar: (texto, tipo = "info") => {
     const id = siguienteAviso++;
@@ -139,6 +151,8 @@ export const usePartida = create<Partida>((set, get) => ({
       if (Math.abs(d) >= 0.5) cambios[v.id] = Math.round(d);
     }
     const resultado: Resultado = {
+      situacionId: sit.id,
+      opcionId: op.id,
       titulo: sit.titulo,
       opcion: op.texto,
       zona,

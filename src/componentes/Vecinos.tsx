@@ -101,13 +101,7 @@ export function FichaVecino() {
     return () => window.removeEventListener("keydown", cerrar);
   }, [elegirVecino]);
 
-  if (!v) {
-    return (
-      <div className="hidden lg:block">
-        <Tarjeta titulo="Ficha de vecino" icono="🪪"><Vacio icono="👆">Elige a alguien en la lista, en la plaza o en el resultado de una decisión.</Vacio></Tarjeta>
-      </div>
-    );
-  }
+  if (!v) return null;
   const ve = estado.vecinos[v.id];
   const perfil = DATOS.perfiles.find((p) => p.id === v.perfil);
   const conv = conversaciones[v.id] ?? [];
@@ -116,11 +110,11 @@ export function FichaVecino() {
 
   return (
     <>
-      <button className="lg:hidden fixed inset-0 z-40 bg-black/40" aria-label="Cerrar ficha" onClick={() => elegirVecino(null)} />
-      <div className="fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-auto rounded-t-3xl lg:static lg:z-auto lg:max-h-none lg:overflow-visible lg:rounded-none entrar" role="dialog" aria-label={`Ficha de ${v.nombre}`}>
-        <Tarjeta color={COLOR_CONSELL[v.zona_casa]} className="rounded-b-none lg:rounded-b-[16px]">
+      <button className="fixed inset-0 z-40 bg-black/40" aria-label="Cerrar ficha" onClick={() => elegirVecino(null)} />
+      <div className="fixed z-50 inset-x-0 bottom-0 max-h-[88vh] overflow-auto rounded-t-3xl md:inset-x-auto md:right-0 md:top-0 md:bottom-0 md:max-h-none md:h-full md:w-[440px] md:rounded-none entrar" role="dialog" aria-modal="true" aria-label={`Ficha de ${v.nombre}`}>
+        <Tarjeta color={COLOR_CONSELL[v.zona_casa]} className="rounded-b-none md:rounded-none md:min-h-full">
           <div className="pt-3 space-y-3">
-            <div className="lg:hidden mx-auto h-1.5 w-10 rounded-full bg-borde" aria-hidden />
+            <div className="md:hidden mx-auto h-1.5 w-10 rounded-full bg-borde" aria-hidden />
             <div className="flex items-start gap-3">
               <span className="relative grid place-items-center size-14 rounded-2xl text-white text-xl font-bold shrink-0" style={{ background: COLOR_CONSELL[v.zona_casa] }}>
                 {v.nombre[0]}

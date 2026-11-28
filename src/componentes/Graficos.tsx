@@ -20,6 +20,7 @@ const LINEAS = [
 /** Ánimo medio por perfil, de los vecinos de la selección. HTML puro: legible en cualquier ancho. */
 export function SatisfaccionPerfiles() {
   const { estado, zona, historia } = usePartida();
+  const [todos, setTodos] = useState(false);
   const previo = historia.at(-2);
   const vecinos = vecinosDeZona(zona);
   const filas = DATOS.perfiles
@@ -35,10 +36,10 @@ export function SatisfaccionPerfiles() {
 
   return (
     <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono="📈" color={colorConsell(zona)}
-      acciones={<span className="text-xs text-suave">peor arriba</span>}>
+      acciones={<span className="text-xs text-suave">los que peor están, arriba</span>}>
       {filas.length === 0 ? <Vacio icono="🫥">No hay vecinos en esta zona.</Vacio> : (
         <ul className="space-y-2">
-          {filas.map((f) => (
+          {(todos ? filas : filas.slice(0, 6)).map((f) => (
             <li key={f.id}>
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate">{f.nombre} <span className="text-xs text-suave">({f.n})</span></span>
@@ -47,6 +48,9 @@ export function SatisfaccionPerfiles() {
               <Barra valor={f.media} color={colorCalidad(f.media)} etiqueta={`Ánimo de ${f.nombre}`} />
             </li>
           ))}
+          {filas.length > 6 && (
+            <li><button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? "Ver solo los 6 peores" : `Ver los ${filas.length} perfiles`}</button></li>
+          )}
         </ul>
       )}
     </Tarjeta>
