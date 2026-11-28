@@ -1,6 +1,7 @@
 "use client";
 // Avisos flotantes: eventos, reglas que saltan, confirmaciones y errores.
 
+import { useShallow } from "zustand/react/shallow";
 import { usePartida } from "@/estado/partida";
 
 const ESTILO = {
@@ -11,7 +12,7 @@ const ESTILO = {
 } as const;
 
 export function Avisos() {
-  const { avisos, quitarAviso } = usePartida();
+  const { avisos, quitarAviso } = usePartida(useShallow((p) => ({ avisos: p.avisos, quitarAviso: p.quitarAviso })));
   return (
     <div className="fixed z-[60] bottom-20 lg:bottom-4 right-3 left-3 sm:left-auto sm:w-96 space-y-2 pointer-events-none" aria-live="polite" role="status">
       {avisos.map((a) => (

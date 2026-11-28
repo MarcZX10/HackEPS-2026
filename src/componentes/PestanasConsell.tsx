@@ -2,14 +2,17 @@
 // Selector de consell de barri: "Overview" (media de la ciudad) y, debajo, una pestaña de color por consell.
 // Lo que se elige aquí manda en toda la pantalla: indicadores, mapa, plaza, vecinos, gráficos y políticas.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, indicadoresGlobales } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, colorCalidad, nombreCorto } from "@/lib/consells";
 
 export function PestanasConsell() {
-  const { estado, zona, capa, elegirZona } = usePartida();
-  const glob = indicadoresGlobales(estado);
+  const { estado, zona, capa, elegirZona } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, capa: p.capa, elegirZona: p.elegirZona,
+  })));
+  const glob = useMemo(() => indicadoresGlobales(estado), [estado]);
   const fila = useRef<HTMLDivElement>(null);
 
   // Mantiene visible la pestaña seleccionada al cambiar desde el mapa.

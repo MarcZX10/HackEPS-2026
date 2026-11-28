@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorCalidad, colorConsell, nombreCorto } from "@/lib/consells";
@@ -19,20 +20,23 @@ const LINEAS = [
 
 /** Ánimo medio por perfil, de los vecinos de la selección. HTML puro: legible en cualquier ancho. */
 export function SatisfaccionPerfiles() {
-  const { estado, zona, historia } = usePartida();
+  const { estado, zona, historia } = usePartida(useShallow((p) => ({ estado: p.estado, zona: p.zona, historia: p.historia })));
   const [todos, setTodos] = useState(false);
-  const previo = historia.at(-2);
-  const vecinos = vecinosDeZona(zona);
-  const filas = DATOS.perfiles
-    .map((p) => {
-      const suyos = vecinos.filter((v) => v.perfil === p.id);
-      if (!suyos.length) return null;
-      const media = suyos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) / suyos.length;
-      const antes = previo ? suyos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / suyos.length : media;
-      return { id: p.id, nombre: p.nombre, media: Math.round(media), cambio: Math.round(media - antes), n: suyos.length };
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null)
-    .sort((a, b) => a.media - b.media);
+  // Medias por perfil: solo se recalculan cuando cambian el estado, la zona o el historial.
+  const filas = useMemo(() => {
+    const previo = historia.at(-2);
+    const vecinos = vecinosDeZona(zona);
+    return DATOS.perfiles
+      .map((p) => {
+        const suyos = vecinos.filter((v) => v.perfil === p.id);
+        if (!suyos.length) return null;
+        const media = suyos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) / suyos.length;
+        const antes = previo ? suyos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / suyos.length : media;
+        return { id: p.id, nombre: p.nombre, media: Math.round(media), cambio: Math.round(media - antes), n: suyos.length };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => a.media - b.media);
+  }, [estado, historia, zona]);
 
   return (
     <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono="📈" color={colorConsell(zona)}
@@ -58,7 +62,7 @@ export function SatisfaccionPerfiles() {
 }
 
 export function Evolucion() {
-  const { historia, zona } = usePartida();
+  const { historia, zona } = usePartida(useShallow((p) => ({ historia: p.historia, zona: p.zona })));
   const [activas, setActivas] = useState<string[]>(["convivencia", "ruido", "seguridad_noche", "confianza"]);
   const datos = useMemo(() => historia.map((h) => ({ semana: h.semana, ...(zona ? h.zonas[zona] : h.global) })), [historia, zona]);
   const series = useMemo(

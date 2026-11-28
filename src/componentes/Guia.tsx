@@ -1,12 +1,15 @@
 "use client";
 // Guía de tres pasos siempre a la vista: dice qué hacer ahora mismo.
 
+import { useShallow } from "zustand/react/shallow";
 import { partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 
 export function Guia() {
-  const { estado, resultado } = usePartida();
-  const paso = partidaTerminada(estado) ? 4 : estado.situacion ? 1 : resultado ? 3 : 3;
+  // Solo dos booleanos: la guía no se re-renderiza con cada cambio del estado.
+  const { fin, abierta } = usePartida(useShallow((p) => ({ fin: partidaTerminada(p.estado), abierta: Boolean(p.estado.situacion) })));
+  // Con una situación abierta es el paso 1; si no, el 3 (y el 4 al terminar la partida).
+  const paso = fin ? 4 : abierta ? 1 : 3;
   const pasos = [
     { n: 1, texto: "Lee lo que pasa en el barrio" },
     { n: 2, texto: "Elige qué hacer" },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, etiquetaAnimo } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { COLOR_CONSELL, colorCalidad, nombreCorto, nombreZona } from "@/lib/consells";
@@ -22,7 +23,9 @@ const caraAnimo = (a: number) => (a < 20 ? "😫" : a < 40 ? "😠" : a < 60 ? "
 type Orden = "animo" | "cambio" | "nombre";
 
 export function ListaVecinos() {
-  const { estado, zona, vecino, elegirVecino, pensamientos } = usePartida();
+  const { estado, zona, vecino, elegirVecino, pensamientos } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, vecino: p.vecino, elegirVecino: p.elegirVecino, pensamientos: p.pensamientos,
+  })));
   const [busca, setBusca] = useState("");
   const [orden, setOrden] = useState<Orden>("animo");
   const [perfil, setPerfil] = useState("");
@@ -39,7 +42,7 @@ export function ListaVecinos() {
       });
   }, [zona, busca, orden, perfil, estado]);
 
-  const perfilesZona = [...new Set(vecinosDeZona(zona).map((v) => v.perfil))];
+  const perfilesZona = useMemo(() => [...new Set(vecinosDeZona(zona).map((v) => v.perfil))], [zona]);
 
   return (
     <Tarjeta titulo={`Vecinos · ${zona ? nombreCorto(zona) : "toda Lleida"}`} icono="👥" acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
@@ -91,7 +94,10 @@ export function ListaVecinos() {
 
 /** Ficha del vecino: columna en escritorio, hoja deslizante en móvil. */
 export function FichaVecino() {
-  const { estado, vecino, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona } = usePartida();
+  const { estado, vecino, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona } = usePartida(useShallow((p) => ({
+    estado: p.estado, vecino: p.vecino, pensamientos: p.pensamientos, conversaciones: p.conversaciones, preguntar: p.preguntar,
+    cargando: p.cargando, elegirVecino: p.elegirVecino, historia: p.historia, elegirZona: p.elegirZona,
+  })));
   const [texto, setTexto] = useState("");
   const v = DATOS.vecinos.find((x) => x.id === vecino);
 

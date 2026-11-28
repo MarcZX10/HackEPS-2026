@@ -260,7 +260,15 @@ export function valoresSeleccion(estado: Estado, zona: string | null): Valores {
   return zona ? estado.zonas[zona] : indicadoresGlobales(estado);
 }
 
-/** Vecinos que viven o pasan por la zona (todos en overview). */
+/** Caché de vecinosDeZona: DATOS.vecinos no cambia, así que cada zona se filtra una sola vez. */
+const VECINOS_POR_ZONA = new Map<string | null, typeof DATOS.vecinos>();
+
+/** Vecinos que viven o pasan por la zona (todos en overview). Devuelve siempre el mismo array para una zona. */
 export function vecinosDeZona(zona: string | null) {
-  return zona ? DATOS.vecinos.filter((v) => v.zona_casa === zona || v.rutina.some((r) => r.zona === zona)) : DATOS.vecinos;
+  let lista = VECINOS_POR_ZONA.get(zona);
+  if (!lista) {
+    lista = zona ? DATOS.vecinos.filter((v) => v.zona_casa === zona || v.rutina.some((r) => r.zona === zona)) : DATOS.vecinos;
+    VECINOS_POR_ZONA.set(zona, lista);
+  }
+  return lista;
 }

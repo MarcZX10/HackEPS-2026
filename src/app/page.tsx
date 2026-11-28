@@ -16,13 +16,17 @@ import { Avisos } from "@/componentes/Avisos";
 import { Intro } from "@/componentes/Intro";
 import { VisitaGuiada } from "@/componentes/VisitaGuiada";
 
-/** Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe. */
+/**
+ * Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe.
+ * Lee el estado en el momento de pulsar (getState) en vez de suscribirse: así la página no se
+ * re-renderiza con cada cambio del store, y el listener no se vuelve a registrar en cada semana.
+ */
 function useAtajos() {
-  const { estado, decidir, avanzar } = usePartida();
   useEffect(() => {
     const manejar = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable]") || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if ((t instanceof Element && t.closest("input, textarea, select, [contenteditable]")) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const { estado, decidir, avanzar } = usePartida.getState();
       const sit = buscarSituacion(DATOS, estado.situacion?.id);
       if (sit && /^[1-9]$/.test(e.key)) {
         const op = sit.opciones[Number(e.key) - 1];
@@ -34,12 +38,13 @@ function useAtajos() {
     };
     window.addEventListener("keydown", manejar);
     return () => window.removeEventListener("keydown", manejar);
-  }, [estado, decidir, avanzar]);
+  }, []);
 }
 
 export default function Inicio() {
-  const { estado, modo } = usePartida();
-  const fin = partidaTerminada(estado);
+  // Solo dos valores: la página no se re-renderiza por cada cambio del estado (sus hijos son la mayoría del árbol).
+  const modo = usePartida((p) => p.modo);
+  const fin = usePartida((p) => partidaTerminada(p.estado));
   useAtajos();
 
   return (

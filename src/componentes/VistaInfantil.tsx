@@ -3,6 +3,8 @@
 // quién soy → qué pasa → qué hago → cómo se sienten → cómo está mi barrio.
 // Sin presupuesto ni políticas; los personajes (docs/datos/situaciones-infantiles.json) dan la voz.
 
+import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, indicadoresGlobales, mes, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
@@ -36,11 +38,14 @@ const POR_DEFECTO: Personaje[] = [
 ];
 
 export function VistaInfantil() {
-  const { estado, decidir, avanzar, resultado, cronica, cargando, zona } = usePartida();
+  const { estado, decidir, avanzar, resultado, cronica, cargando, zona } = usePartida(useShallow((p) => ({
+    estado: p.estado, decidir: p.decidir, avanzar: p.avanzar, resultado: p.resultado, cronica: p.cronica, cargando: p.cargando, zona: p.zona,
+  })));
   const personajes = DATOS.personajes.length ? DATOS.personajes : POR_DEFECTO;
   const yo = personajes.find((p) => p.perfil === "P10") ?? personajes[0];
-  const sit = buscarSituacion(DATOS, estado.situacion?.id);
-  const valores = zona ? estado.zonas[zona] : indicadoresGlobales(estado);
+  const situacionId = estado.situacion?.id;
+  const sit = useMemo(() => buscarSituacion(DATOS, situacionId), [situacionId]);
+  const valores = useMemo(() => (zona ? estado.zonas[zona] : indicadoresGlobales(estado)), [estado, zona]);
   const fin = partidaTerminada(estado);
 
   return (
@@ -119,7 +124,7 @@ export function VistaInfantil() {
 }
 
 function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
-  const { resultado, reacciones } = usePartida();
+  const { resultado, reacciones } = usePartida(useShallow((p) => ({ resultado: p.resultado, reacciones: p.reacciones })));
   if (!resultado) return null;
   const sit = buscarSituacion(DATOS, resultado.situacionId);
   const op = sit?.opciones.find((o) => o.id === resultado.opcionId);

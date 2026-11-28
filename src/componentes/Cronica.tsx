@@ -1,11 +1,14 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Chip, Esqueleto, Tarjeta, Vacio } from "./ui";
 
 export function Cronica() {
-  const { cronica, cargando, estado, elegirVecino } = usePartida();
+  const { cronica, cargando, estado, elegirVecino } = usePartida(useShallow((p) => ({
+    cronica: p.cronica, cargando: p.cargando, estado: p.estado, elegirVecino: p.elegirVecino,
+  })));
   return (
     <Tarjeta titulo={<span className="font-serif text-lg">La Veu del Barri</span>} icono="📰"
       acciones={<span className="text-xs text-suave">Edición semana {estado.turno + 1}</span>}>
@@ -60,14 +63,16 @@ export function Trazas() {
 }
 
 export function InformeFinal() {
-  const { informe, estado, pedirInforme, cargando } = usePartida();
-  const fin = partidaTerminada(estado);
+  // Solo la semana y si la partida ha acabado: no se re-renderiza con cada cambio del estado.
+  const { informe, turno, fin, pedirInforme, cargando } = usePartida(useShallow((p) => ({
+    informe: p.informe, turno: p.estado.turno, fin: partidaTerminada(p.estado), pedirInforme: p.pedirInforme, cargando: p.cargando,
+  })));
   if (!informe) {
     return (
       <div data-demo="informe"><Tarjeta titulo="Informe de la partida" icono="📋">
         <p className="text-sm text-suave mb-3">{fin ? "La partida ha terminado." : "Puedes pedir un balance en cualquier momento."} La IA escribe quién ha ganado y quién ha perdido con tus decisiones.</p>
         <button onClick={() => pedirInforme()} disabled={cargando === "informe"} className="boton boton-secundario w-full">
-          {cargando === "informe" ? "Escribiendo informe…" : `Pedir informe (semana ${estado.turno + 1})`}
+          {cargando === "informe" ? "Escribiendo informe…" : `Pedir informe (semana ${turno + 1})`}
         </button>
       </Tarjeta></div>
     );

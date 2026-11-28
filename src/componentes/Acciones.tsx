@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, mantenimientoTotal, puedeActivar, saturacion, zonaMasTensa } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { COLOR_CONSELL, ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
@@ -15,22 +16,33 @@ const COSTE: Record<string, string> = { cero: "0", bajo: "1", medio: "2", "medio
 const nombre = (k: string) => NOMBRE_INDICADOR[k] ?? DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
 
 export function Acciones() {
-  const { estado, activar, desactivar, zona } = usePartida();
+  const { estado, activar, desactivar, zona } = usePartida(useShallow((p) => ({
+    estado: p.estado, activar: p.activar, desactivar: p.desactivar, zona: p.zona,
+  })));
   const [ambito, setAmbito] = useState<string>("activas");
   const [busca, setBusca] = useState("");
   const [soloDisponibles, setSoloDisponibles] = useState(false);
   const ambitos = useMemo(() => [...new Set(DATOS.acciones.map((a) => a.ambito))], []);
-  const destino = zona ?? zonaMasTensa(estado);
+  const destino = useMemo(() => zona ?? zonaMasTensa(estado), [zona, estado]);
 
-  const lista = DATOS.acciones.filter((a) => {
-    const activa = estado.activas.some((x) => x.id === a.id);
-    if (ambito === "activas" && !activa) return false;
-    if (ambito === "pacte" && !a.real) return false;
-    if (!["activas", "pacte", "todas"].includes(ambito) && a.ambito !== ambito) return false;
-    if (soloDisponibles && !activa && !puedeActivar(estado, DATOS, a.id).ok) return false;
-    const q = busca.trim().toLowerCase();
-    return !q || a.nombre.toLowerCase().includes(q) || a.descripcion.toLowerCase().includes(q);
-  });
+  // Filtro y comprobaciones de cada política (si puede activarse, cuánto rinde): solo al cambiar el estado o el filtro.
+  const filas = useMemo(() => DATOS.acciones
+    .filter((a) => {
+      const activa = estado.activas.some((x) => x.id === a.id);
+      if (ambito === "activas" && !activa) return false;
+      if (ambito === "pacte" && !a.real) return false;
+      if (!["activas", "pacte", "todas"].includes(ambito) && a.ambito !== ambito) return false;
+      if (soloDisponibles && !activa && !puedeActivar(estado, DATOS, a.id).ok) return false;
+      const q = busca.trim().toLowerCase();
+      return !q || a.nombre.toLowerCase().includes(q) || a.descripcion.toLowerCase().includes(q);
+    })
+    .map((a) => {
+      const activa = estado.activas.find((x) => x.id === a.id);
+      const ok = puedeActivar(estado, DATOS, a.id);
+      // La saturación solo hace falta si se puede activar y aún no está activa.
+      const sat = !activa && ok.ok ? saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) : 1;
+      return { a, activa, ok, sat };
+    }), [estado, ambito, busca, soloDisponibles, destino]);
 
   const pestañas = [
     { id: "activas", nombre: `✅ Activas (${estado.activas.length})` },
@@ -60,13 +72,11 @@ export function Acciones() {
         {zona ? "" : " (el consell más tenso; elige otro en las pestañas)"}.
       </p>
 
-      {lista.length === 0 ? (
+      {filas.length === 0 ? (
         <Vacio icono={ambito === "activas" ? "🗂️" : "🔍"}>{ambito === "activas" ? "Aún no has activado ninguna política. Mira en «Del Pacte» o en «Todas»." : "No hay políticas con ese filtro."}</Vacio>
       ) : (
         <ul className="space-y-2 max-h-[520px] overflow-auto pr-1">
-          {lista.map((a) => {
-            const activa = estado.activas.find((x) => x.id === a.id);
-            const ok = puedeActivar(estado, DATOS, a.id);
+          {filas.map(({ a, activa, ok, sat }) => {
             return (
               <li key={a.id} className={`rounded-xl border p-3 text-sm ${activa ? "border-[var(--bien)] bg-[var(--bien-suave)]/40" : "border-borde"}`}>
                 <div className="flex items-start justify-between gap-2">
@@ -95,8 +105,8 @@ export function Acciones() {
                 </div>
                 {activa?.zona && <p className="text-xs mt-1" style={{ color: COLOR_CONSELL[activa.zona] }}>Activa en {nombreCorto(activa.zona)} desde la semana {activa.desde + 1}{activa.hasta ? ` hasta la ${activa.hasta}` : ""}</p>}
                 {!activa && !ok.ok && <p className="text-xs text-[var(--mal-texto)] mt-1">⛔ {ok.motivo}</p>}
-                {!activa && ok.ok && saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) < 0.99 && (
-                  <p className="text-xs text-[var(--info-texto)] mt-1">↓ Ya la usaste hace poco: rinde un {Math.round(saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) * 100)} %</p>
+                {!activa && ok.ok && sat < 0.99 && (
+                  <p className="text-xs text-[var(--info-texto)] mt-1">↓ Ya la usaste hace poco: rinde un {Math.round(sat * 100)} %</p>
                 )}
                 <details className="text-xs mt-1"><summary className="cursor-pointer text-suave">Qué puede salir mal</summary><p className="mt-1">{a.efectos_secundarios}</p></details>
               </li>

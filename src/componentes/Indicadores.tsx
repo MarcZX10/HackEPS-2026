@@ -1,15 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
 
+/** Indicadores que se ven por defecto (fuera del componente: no se recrea en cada render). */
+const PRINCIPALES = ["convivencia", "seguridad_noche", "ruido", "limpieza", "inclusion"];
+
 export function Indicadores() {
-  const { estado, zona, historia, capa, elegirCapa } = usePartida();
-  const valores = valoresSeleccion(estado, zona);
-  const glob = indicadoresGlobales(estado);
+  const { estado, zona, historia, capa, elegirCapa } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, historia: p.historia, capa: p.capa, elegirCapa: p.elegirCapa,
+  })));
+  const valores = useMemo(() => valoresSeleccion(estado, zona), [estado, zona]);
+  const glob = useMemo(() => indicadoresGlobales(estado), [estado]);
   const serie = (ind: string) => historia.map((h) => (zona ? h.zonas[zona]?.[ind] : h.global[ind]) ?? 0);
   const previo = historia.at(-2);
 
@@ -18,7 +24,6 @@ export function Indicadores() {
   const animoPrevio = previo ? Math.round(vecinos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / Math.max(1, vecinos.length)) : animo;
   const color = colorConsell(zona);
   const [todos, setTodos] = useState(false);
-  const PRINCIPALES = ["convivencia", "seguridad_noche", "ruido", "limpieza", "inclusion"];
   const visibles = todos ? [...INDICADORES_ZONA] : PRINCIPALES;
 
   return (

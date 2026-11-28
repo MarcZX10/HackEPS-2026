@@ -2,6 +2,7 @@
 // «Explora»: todo lo secundario en pestañas, una visible cada vez. Así la página principal
 // solo tiene dos cosas a la vista: la decisión de la semana y el mapa.
 
+import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Pestana } from "@/estado/partida";
 import { colorConsell, nombreCorto } from "@/lib/consells";
 import { Indicadores } from "./Indicadores";
@@ -19,7 +20,8 @@ const PESTANAS: { id: Pestana; icono: string; nombre: string; ayuda: string }[] 
 ];
 
 export function Explora() {
-  const { pestana, elegirPestana, zona } = usePartida();
+  // Explora solo cambia con la pestaña o el consell: el resto del store (avisos, IA, estado…) no la re-renderiza.
+  const { pestana, elegirPestana, zona } = usePartida(useShallow((p) => ({ pestana: p.pestana, elegirPestana: p.elegirPestana, zona: p.zona })));
   const actual = PESTANAS.find((p) => p.id === pestana)!;
   return (
     <section aria-label="Explora" className="space-y-3 min-w-0">

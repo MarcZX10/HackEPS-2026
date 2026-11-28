@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
@@ -21,8 +23,9 @@ const esPerfil = (k: string) => /^P\d+$/.test(k);
 const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
 
 export function PanelSituacion() {
-  const { estado, decidir, resultado } = usePartida();
-  const sit = buscarSituacion(DATOS, estado.situacion?.id);
+  const { estado, decidir, resultado } = usePartida(useShallow((p) => ({ estado: p.estado, decidir: p.decidir, resultado: p.resultado })));
+  const situacionId = estado.situacion?.id;
+  const sit = useMemo(() => buscarSituacion(DATOS, situacionId), [situacionId]);
 
   if (!sit) return resultado ? <ResultadoDecision /> : <SinSituacion />;
 
@@ -99,7 +102,11 @@ export function PanelSituacion() {
 }
 
 function ResultadoDecision() {
-  const { resultado, reacciones, cargando, avanzar, estado, elegirVecino } = usePartida();
+  // Semana y fin de partida, no el estado entero: esta tarjeta no se re-renderiza con cada cambio del motor.
+  const { resultado, reacciones, cargando, avanzar, turno, fin, elegirVecino } = usePartida(useShallow((p) => ({
+    resultado: p.resultado, reacciones: p.reacciones, cargando: p.cargando, avanzar: p.avanzar,
+    turno: p.estado.turno, fin: partidaTerminada(p.estado), elegirVecino: p.elegirVecino,
+  })));
   if (!resultado) return null;
   const color = colorConsell(resultado.zona);
   const cambiosInd = Object.keys(resultado.despues)
@@ -157,8 +164,8 @@ function ResultadoDecision() {
           </ul>
         </div>
 
-        <button onClick={() => avanzar()} disabled={partidaTerminada(estado) || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {estado.turno + 2} → <Tecla>N</Tecla>
+        <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
+          Pasar a la semana {turno + 2} → <Tecla>N</Tecla>
         </button>
       </div>
     </Tarjeta>
@@ -167,13 +174,15 @@ function ResultadoDecision() {
 }
 
 function SinSituacion() {
-  const { estado, avanzar, cargando } = usePartida();
+  const { turno, fin, avanzar, cargando } = usePartida(useShallow((p) => ({
+    turno: p.estado.turno, fin: partidaTerminada(p.estado), avanzar: p.avanzar, cargando: p.cargando,
+  })));
   return (
-    <Tarjeta titulo={`Semana ${estado.turno + 1}`} icono="🗓️">
+    <Tarjeta titulo={`Semana ${turno + 1}`} icono="🗓️">
       <div className="space-y-3">
         <p className="text-sm text-suave">Esta semana no hay ninguna situación abierta. Revisa el barrio, activa políticas o pasa a la siguiente.</p>
-        <button onClick={() => avanzar()} disabled={partidaTerminada(estado) || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {estado.turno + 2} → <Tecla>N</Tecla>
+        <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
+          Pasar a la semana {turno + 2} → <Tecla>N</Tecla>
         </button>
       </div>
     </Tarjeta>

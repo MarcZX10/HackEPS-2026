@@ -4,6 +4,7 @@
 // introducción o con ?demo=1 en la dirección. Siempre hay «Hazlo por mí» para no atascarse.
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, forzarDesplazamiento, forzarSituacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { nombreZona } from "@/lib/consells";
@@ -19,7 +20,8 @@ function conEstado(f: (s: ReturnType<typeof usePartida.getState>["estado"]) => R
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function VisitaGuiada() {
-  const { demo, irDemo, resultado } = usePartida();
+  // Sin el estado del juego: la visita solo necesita el paso, el resultado y su acción (no se re-renderiza en cada semana).
+  const { demo, irDemo, resultado } = usePartida(useShallow((p) => ({ demo: p.demo, irDemo: p.irDemo, resultado: p.resultado })));
   const entrado = useRef<number | null>(null);
 
   const sitBotellon = buscarSituacion(DATOS, G.botellon.situacion);

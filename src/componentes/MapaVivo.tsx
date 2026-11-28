@@ -13,6 +13,7 @@ import consellsJson from "../../docs/datos/mapa/consells.json";
 import segreJson from "../../docs/datos/mapa/segre.json";
 import callesJson from "../../docs/datos/mapa/calles.json";
 import { DATOS, buscarSituacion, type Estado, type Franja } from "@/motor";
+import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
@@ -240,7 +241,10 @@ type Encima =
   | null;
 
 export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
-  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino, resultado } = usePartida();
+  // Lo que el mapa dibuja (estado, zona, capa y reacción). Avisos, IA, pestañas o modo no lo repintan ni lo re-renderizan.
+  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino, resultado } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, capa: p.capa, elegirZona: p.elegirZona, elegirCapa: p.elegirCapa, elegirVecino: p.elegirVecino, resultado: p.resultado,
+  })));
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const capaFija = useRef<Fija | null>(null);

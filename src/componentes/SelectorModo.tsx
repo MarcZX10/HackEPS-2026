@@ -2,6 +2,7 @@
 // Interruptor entre el modo adulto y el infantil. Recuerda la elección en localStorage.
 
 import { useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import type { Modo } from "@/motor";
 import { usePartida } from "@/estado/partida";
 
@@ -11,7 +12,7 @@ const MODOS: { id: Modo; nombre: string; icono: string; ayuda: string }[] = [
 ];
 
 export function SelectorModo({ compacto = false }: { compacto?: boolean }) {
-  const { modo, cambiarModo } = usePartida();
+  const { modo, cambiarModo } = usePartida(useShallow((p) => ({ modo: p.modo, cambiarModo: p.cambiarModo })));
 
   // Recupera el modo guardado al cargar.
   useEffect(() => {

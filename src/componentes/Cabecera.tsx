@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { DATOS, TURNOS_POR_PARTIDA, mantenimientoTotal, mes, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Tecla } from "./ui";
 import { SelectorModo } from "./SelectorModo";
 
 export function Cabecera() {
-  const { estado, avanzar, nueva, cargando, modo, avisar, irDemo, demo } = usePartida();
+  const { estado, avanzar, nueva, cargando, modo, avisar, irDemo, demo } = usePartida(useShallow((p) => ({
+    estado: p.estado, avanzar: p.avanzar, nueva: p.nueva, cargando: p.cargando, modo: p.modo, avisar: p.avisar, irDemo: p.irDemo, demo: p.demo,
+  })));
   const nino = modo === "infantil";
   const [menu, setMenu] = useState(false);
   const abierta = Boolean(estado.situacion);
