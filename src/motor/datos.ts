@@ -8,6 +8,7 @@ import reglas from "../../docs/datos/reglas.json";
 import rasgos from "../../docs/datos/rasgos.json";
 import necesidades from "../../docs/datos/necesidades.json";
 import vecinos from "../../docs/datos/vecinos.json";
+import infantiles from "../../docs/datos/situaciones-infantiles.json";
 import type { Datos } from "./tipos";
 
 /** Todos los datos del juego, leídos de docs/datos (fuente única). */
@@ -22,6 +23,8 @@ export const DATOS: Datos = {
   rasgos: rasgos.rasgos,
   necesidades: necesidades.necesidades,
   vecinos: vecinos.vecinos,
+  situacionesInfantiles: infantiles.situaciones,
+  personajes: infantiles.personajes,
 } as unknown as Datos;
 
 /** Indicadores que viven por zona (0-100). 'coste' y 'satisfaccion' se calculan aparte. */

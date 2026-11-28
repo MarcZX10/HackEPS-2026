@@ -4,7 +4,7 @@
 import { COSTE_PUNTOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
 import { analizar, evaluar, separarTurnos, usaZona, type Contexto, type Nodo, type Valor } from "./reglas";
 import { elegirPonderado, siguiente } from "./rng";
-import type { Accion, Datos, Efectos, Estado, Situacion, Valores } from "./tipos";
+import type { Accion, Datos, Efectos, Estado, Modo, Situacion, Valores } from "./tipos";
 import { conflictos, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
 
 const limitar = (x: number) => Math.max(0, Math.min(100, x));
@@ -24,7 +24,7 @@ const ENFRIAMIENTO_SITUACION = 10;
 
 // ---------- Creación ----------
 
-export function crearPartida(datos: Datos, semilla = 2026): Estado {
+export function crearPartida(datos: Datos, semilla = 2026, modo: Modo = "adulto"): Estado {
   let rng = semilla >>> 0;
   const zonas: Record<string, Valores> = {};
   for (const z of datos.zonas) {
@@ -41,6 +41,7 @@ export function crearPartida(datos: Datos, semilla = 2026): Estado {
   for (const v of datos.vecinos) vecinos[v.id] = vecinoInicial(v);
 
   const estado: Estado = {
+    modo,
     turno: 0,
     semilla,
     rng,
@@ -127,12 +128,23 @@ function programarEfectos(estado: Estado, datos: Datos, efectos: Efectos, retard
 
 // ---------- Situaciones ----------
 
+/** Situaciones que tocan según el modo. Si el modo infantil aún no tiene datos, usa las de adultos. */
+export function situacionesDelModo(s: Pick<Estado, "modo">, datos: Datos): Situacion[] {
+  return s.modo === "infantil" && datos.situacionesInfantiles.length ? datos.situacionesInfantiles : datos.situaciones;
+}
+
+/** Busca una situación por id en cualquiera de los dos conjuntos. */
+export function buscarSituacion(datos: Datos, id: string | undefined): Situacion | undefined {
+  return datos.situaciones.find((x) => x.id === id) ?? datos.situacionesInfantiles.find((x) => x.id === id);
+}
+
 /** Puntúa las situaciones candidatas y elige una con el RNG. */
 export function elegirSituacion(estado: Estado, datos: Datos): Estado {
   const s = clonar(estado);
   const m = mes(s);
   const conf = conflictos(s, datos);
-  const candidatas = datos.situaciones.filter((x) => (s.usadas[x.id] ?? -Infinity) <= s.turno - ENFRIAMIENTO_SITUACION);
+  const pool = situacionesDelModo(s, datos);
+  const candidatas = pool.filter((x) => (s.usadas[x.id] ?? -Infinity) <= s.turno - ENFRIAMIENTO_SITUACION);
   const pesos = candidatas.map((x) => puntuarSituacion(x, s, datos, m, conf));
   const [i, rng] = elegirPonderado(pesos, s.rng);
   s.rng = rng;
@@ -177,7 +189,7 @@ export function zonaMasTensa(s: Estado): string {
 /** El jugador elige una opción de la situación actual. */
 export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado {
   if (!estado.situacion) throw new Error("No hay situación abierta");
-  const sit = datos.situaciones.find((x) => x.id === estado.situacion!.id);
+  const sit = buscarSituacion(datos, estado.situacion!.id);
   const op = sit?.opciones.find((o) => o.id === opcionId);
   if (!sit || !op) throw new Error(`Opción ${opcionId} no encontrada`);
   const s = clonar(estado);

@@ -1,6 +1,6 @@
 "use client";
 
-import { DATOS, partidaTerminada } from "@/motor";
+import { DATOS, buscarSituacion, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Chip, Delta, Esqueleto, Tarjeta, Tecla } from "./ui";
@@ -22,7 +22,7 @@ const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nomb
 
 export function PanelSituacion() {
   const { estado, decidir, resultado } = usePartida();
-  const sit = DATOS.situaciones.find((s) => s.id === estado.situacion?.id);
+  const sit = buscarSituacion(DATOS, estado.situacion?.id);
 
   if (!sit) return resultado ? <ResultadoDecision /> : <SinSituacion />;
 

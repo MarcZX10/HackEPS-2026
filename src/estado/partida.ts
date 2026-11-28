@@ -4,7 +4,7 @@
 
 import { create } from "zustand";
 import {
-  DATOS, activarAccion, avanzarTurno, crearPartida, decidir, desactivarAccion, elegirSituacion,
+  DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion, elegirSituacion,
   indicadoresGlobales, partidaTerminada, type Estado, type Valores,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
@@ -128,7 +128,7 @@ export const usePartida = create<Partida>((set, get) => ({
 
   decidir: async (opcionId) => {
     const antes = get().estado;
-    const sit = DATOS.situaciones.find((x) => x.id === antes.situacion?.id);
+    const sit = buscarSituacion(DATOS, antes.situacion?.id);
     const op = sit?.opciones.find((o) => o.id === opcionId);
     if (!sit || !op || !antes.situacion) return;
     const zona = antes.situacion.zona;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DATOS, partidaTerminada } from "@/motor";
+import { DATOS, buscarSituacion, partidaTerminada } from "@/motor";
 import { usePartida, type Vista } from "@/estado/partida";
 import { Cabecera } from "@/componentes/Cabecera";
 import { PestanasConsell } from "@/componentes/PestanasConsell";
@@ -24,7 +24,7 @@ function useAtajos() {
     const manejar = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]") || e.ctrlKey || e.metaKey || e.altKey) return;
-      const sit = DATOS.situaciones.find((s) => s.id === estado.situacion?.id);
+      const sit = buscarSituacion(DATOS, estado.situacion?.id);
       if (sit && /^[1-9]$/.test(e.key)) {
         const op = sit.opciones[Number(e.key) - 1];
         if (op) { e.preventDefault(); decidir(op.id); }

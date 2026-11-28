@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "d3-geo": "^3.1.2",
     "next": "16.4.6",
     "pixi.js": "^8.23.0",
     "react": "19.3.0",
@@ -27,9 +28,12 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@turf/turf": "^7.4.0",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "d3-delaunay": "^6.0.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",

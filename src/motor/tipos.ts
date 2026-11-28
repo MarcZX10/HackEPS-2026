@@ -39,6 +39,9 @@ export interface Opcion {
   condicion?: string;
   nota?: string;
   consecuencia_larga?: string;
+  /** Modo infantil: emoji de la opción y frase de cada personaje (id de perfil -> frase). */
+  emoji?: string;
+  reacciones?: Record<string, string>;
 }
 
 export interface Situacion {
@@ -58,6 +61,8 @@ export interface Situacion {
   pacte?: string;
   validado?: boolean;
   demo?: boolean;
+  /** Modo infantil: pregunta en voz de niño o niña. */
+  pregunta?: string;
 }
 
 export interface Accion {
@@ -138,7 +143,20 @@ export interface Vecino {
   demo: boolean;
 }
 
+export type Modo = "adulto" | "infantil";
+
+/** Personaje del modo infantil: una cara conocida que representa a un perfil. */
+export interface Personaje {
+  id: string;
+  nombre: string;
+  emoji: string;
+  perfil: string;
+  descripcion: string;
+}
+
 export interface Datos {
+  situacionesInfantiles: Situacion[];
+  personajes: Personaje[];
   perfiles: Perfil[];
   indicadores: Indicador[];
   zonas: Zona[];
@@ -187,6 +205,7 @@ export interface EntradaHistorial {
 }
 
 export interface Estado {
+  modo: Modo;
   turno: number; // 0 = primera semana de enero
   semilla: number;
   rng: number;
