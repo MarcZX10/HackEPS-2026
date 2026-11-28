@@ -23,7 +23,7 @@ export function Explora() {
   const { pestana, elegirPestana, zona } = usePartida();
   const actual = PESTANAS.find((p) => p.id === pestana)!;
   return (
-    <section aria-label="Explora" className="space-y-3">
+    <section aria-label="Explora" className="space-y-3 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold">Explora {zona ? <span style={{ color: colorConsell(zona) }}>· {nombreCorto(zona)}</span> : "· toda Lleida"}</h2>

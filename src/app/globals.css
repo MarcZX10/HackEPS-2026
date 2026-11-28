@@ -61,6 +61,7 @@
 html { scroll-behavior: smooth; }
 
 body {
+  overflow-x: hidden;
   background: var(--fondo);
   color: var(--tinta);
   font-family: var(--font-sans);

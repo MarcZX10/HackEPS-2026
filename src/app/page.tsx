@@ -52,12 +52,12 @@ export default function Inicio() {
             {fin && <div className="entrar"><InformeFinal /></div>}
 
             {/* Lo importante: la decisión de la semana y el mapa. */}
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+              <div className="space-y-2 min-w-0">
                 <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Esta semana</h2>
                 <PanelSituacion />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <h2 className="text-sm font-semibold text-suave uppercase tracking-wide">Tu ciudad</h2>
                 <PestanasConsell />
                 <MapaPrincipal />
