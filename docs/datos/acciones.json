@@ -1,0 +1,1433 @@
+{
+ "acciones": [
+  {
+   "id": "A001",
+   "nombre": "Plenari dels Infants i Joves",
+   "ambito": "educativo",
+   "tipo": "participacion",
+   "descripcion": "Un plenario donde la infancia y la juventud llevan sus propuestas al Ajuntament y ven qué se hace con ellas.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 1,
+    "P10": 1,
+    "confianza": 1,
+    "inclusion": 1
+   },
+   "retardo": {
+    "confianza": 2,
+    "inclusion": 1
+   },
+   "efectos_secundarios": "Si las propuestas no se ven reflejadas en unos turnos, la juventud lo vive como una cita de cara a la galería y la confianza se resiente. Quien no va al plenario queda fuera.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A002",
+   "nombre": "Aprendizaje-servicio",
+   "ambito": "educativo",
+   "tipo": "educativa",
+   "descripcion": "El alumnado aprende haciendo algo útil para el barrio: cuidar un parque, acompañar a personas mayores, mapear obstáculos.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 1,
+    "P13": 1,
+    "limpieza": 1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "convivencia": 2,
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Depende del calendario escolar y de que haya entidades que acojan al alumnado. Los resultados tardan y el profesorado asume más carga.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A003",
+   "nombre": "Educación no formal",
+   "ambito": "educativo",
+   "tipo": "educativa",
+   "descripcion": "Actividades educativas fuera del aula (ocio educativo, talleres, deporte) que ofrecen un lugar de encuentro asequible.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 2,
+    "P10": 1,
+    "actividad": 1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "convivencia": 2
+   },
+   "efectos_secundarios": "Llega sobre todo a quien ya participa en los circuitos de entidades; hay que salir a buscar al resto.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A004",
+   "nombre": "Plans Educatius d'Entorn",
+   "ambito": "educativo",
+   "tipo": "educativa",
+   "descripcion": "Escuelas, familias, entidades y servicios del barrio coordinan una misma línea educativa y de convivencia.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 1,
+    "P10": 1,
+    "seguridad_dia": 1,
+    "inclusion": 1
+   },
+   "retardo": {
+    "convivencia": 3,
+    "inclusion": 2
+   },
+   "efectos_secundarios": "Exige mucha coordinación y mucho tiempo antes de notarse. Si una de las partes se desengancha, el plan se queda en papel.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A005",
+   "nombre": "Catálogo educativo de convivencia",
+   "ambito": "educativo",
+   "tipo": "educativa",
+   "descripcion": "Un catálogo de recursos y talleres sobre convivencia que los centros pueden pedir a lo largo del curso.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "cero",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 1,
+    "P10": 1,
+    "P15": 1
+   },
+   "retardo": {
+    "convivencia": 3
+   },
+   "efectos_secundarios": "Un catálogo que nadie tiene tiempo de usar no cambia nada: necesita de verdad el apoyo de los centros.",
+   "requiere": [
+    "A004"
+   ],
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A006",
+   "nombre": "Talleres de convivencia en institutos y UdL",
+   "ambito": "educativo",
+   "tipo": "educativa",
+   "descripcion": "Talleres cortos sobre ruido, ocio nocturno y respeto, diseñados junto con el alumnado y el estudiantado.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "6 turnos",
+   "efectos": {
+    "P13": 2,
+    "P2": 1,
+    "ruido": -1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "ruido": 2
+   },
+   "efectos_secundarios": "Si se perciben como un sermón sin voz joven, provocan rechazo. Fuera de la época de curso, la asistencia cae.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A007",
+   "nombre": "Mapa permanente de problemas",
+   "ambito": "espacio_publico",
+   "tipo": "comunicacion",
+   "descripcion": "Un mapa abierto donde cualquier persona señala problemas de convivencia, accesibilidad o limpieza y puede seguir su respuesta.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "confianza": 1,
+    "convivencia": 1,
+    "limpieza": 1,
+    "P15": 1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Si el mapa se llena de avisos sin respuesta, la confianza baja. Además puede estigmatizar barrios con muchos avisos, que a veces son los que más participan.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A008",
+   "nombre": "Campañas en los barrios",
+   "ambito": "espacio_publico",
+   "tipo": "comunicacion",
+   "descripcion": "Campañas de calle sobre limpieza, ruido o recogida de excrementos, adaptadas a cada barrio.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "4 turnos",
+   "efectos": {
+    "limpieza": 1,
+    "convivencia": 1,
+    "P6": 1,
+    "ruido": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "El efecto se diluye cuando acaba la campaña y repetirla seguida rinde la mitad. Algunos vecinos lo viven como un reproche.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A009",
+   "nombre": "Gestión de residuos de los mercados",
+   "ambito": "espacio_publico",
+   "tipo": "servicio",
+   "descripcion": "Recogida y limpieza reforzada al terminar los mercados y mercadillos, con normas claras para los puestos.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "limpieza": 2,
+    "P1": 1,
+    "P14": 1,
+    "P3": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Los puestos asumen nuevas obligaciones y costes. Los camiones de recogida pueden hacer ruido temprano.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A010",
+   "nombre": "Conducción responsable de patinetes",
+   "ambito": "espacio_publico",
+   "tipo": "sancion",
+   "descripcion": "Normas y avisos para circular y aparcar patinetes sin molestar, con sanciones por aparcar mal o ir por la acera.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P5": 2,
+    "inclusion": 1,
+    "P7": -1,
+    "P2": -1
+   },
+   "retardo": {
+    "inclusion": 1
+   },
+   "efectos_secundarios": "Quienes usan patinete se sienten señalados, sobre todo si no hay sitio donde aparcar. Sin zonas marcadas funciona como multa sin alternativa.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A011",
+   "nombre": "Espacio festivo y nocturno",
+   "ambito": "espacio_publico",
+   "tipo": "infraestructura",
+   "descripcion": "Un espacio con licencia, vasos reutilizables y servicios (baños, agua, seguridad) donde la fiesta puede ocurrir.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "medio-alto",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "actividad": 1,
+    "ruido": -1,
+    "seguridad_noche": 1,
+    "P2": 1,
+    "P3": -1
+   },
+   "retardo": {
+    "ruido": 1
+   },
+   "efectos_secundarios": "Concentra la fiesta, de modo que el vecindario de al lado la nota más. La hostelería de otras calles puede perder clientela.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A012",
+   "nombre": "Unidad de inspección y civismo",
+   "ambito": "espacio_publico",
+   "tipo": "sancion",
+   "descripcion": "Patrullas de la Guàrdia Urbana en horarios aleatorios centradas en residuos fuera del contenedor, voluminosos y excrementos.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "limpieza": 2,
+    "P6": 1,
+    "P11": -1,
+    "P3": -1,
+    "confianza": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Cuatro agentes no llegan a todo. Las multas por sorpresa generan resentimiento en la gente con perro y en el comercio si no hay aviso previo.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A013",
+   "nombre": "Pipicanes y recogida de excrementos",
+   "ambito": "espacio_publico",
+   "tipo": "infraestructura",
+   "descripcion": "Zonas de suelta para perros, dispensadores de bolsas y señalización en parques y plazas.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P11": 2,
+    "limpieza": 1,
+    "P6": 1,
+    "uso_espacio": -1
+   },
+   "retardo": {
+    "limpieza": 2
+   },
+   "efectos_secundarios": "Ocupa un espacio que antes usaban otras personas, como la infancia o quien jugaba a la pelota.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A014",
+   "nombre": "Bancos accesibles, sombra y puntos de agua",
+   "ambito": "espacio_publico",
+   "tipo": "infraestructura",
+   "descripcion": "Mobiliario con respaldo, sombra y agua para que cualquiera pueda sentarse y descansar sin sentirse vigilado.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P5": 2,
+    "P8": 2,
+    "inclusion": 2,
+    "P1": -1
+   },
+   "retardo": {
+    "inclusion": 1
+   },
+   "efectos_secundarios": "Parte del vecindario del entorno teme más tránsito y más conversación por la noche. Requiere mantenimiento para que dure.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A015",
+   "nombre": "Comunidades vecinales",
+   "ambito": "buen_trato",
+   "tipo": "participacion",
+   "descripcion": "Grupos de vecinas y vecinos que organizan la convivencia de su bloque o calle con apoyo municipal.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 2,
+    "confianza": 1,
+    "P15": 2,
+    "P1": 1
+   },
+   "retardo": {
+    "convivencia": 3
+   },
+   "efectos_secundarios": "Se apuntan quienes ya participan y quien llegó hace poco puede quedar fuera si nadie le invita. Es lento.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A016",
+   "nombre": "Formación del personal de atención ciudadana",
+   "ambito": "buen_trato",
+   "tipo": "educativa",
+   "descripcion": "Formación en trato, diversidad y gestión de conflictos para quien atiende en ventanilla, teléfono y calle.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "confianza": 2,
+    "P9": 1,
+    "P15": 1,
+    "inclusion": 1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "No se nota a corto plazo y consume horas de plantilla, que dejan de dedicarse a la atención directa.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A017",
+   "nombre": "Procedimiento ante discursos de odio",
+   "ambito": "buen_trato",
+   "tipo": "servicio",
+   "descripcion": "Un procedimiento claro para registrar, derivar y responder a discursos discriminatorios en el espacio público y en las redes.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "inclusion": 2,
+    "P9": 2,
+    "convivencia": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Abre debate sobre dónde está el límite de la libertad de expresión. Si los casos se resuelven despacio, las entidades lo ven insuficiente.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A018",
+   "nombre": "Programa de acogida a personas recién llegadas",
+   "ambito": "buen_trato",
+   "tipo": "servicio",
+   "descripcion": "Información clara, acompañamiento y espacios para conocer gente al llegar a un barrio.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "P9": 3,
+    "inclusion": 2,
+    "confianza": 1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "inclusion": 2
+   },
+   "efectos_secundarios": "Si se percibe como trato preferente, alimenta rumores. Necesita explicarse bien al vecindario.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A019",
+   "nombre": "Protocolo contra el acoso callejero",
+   "ambito": "buen_trato",
+   "tipo": "educativa",
+   "descripcion": "Protocolo de actuación y formación para detectar y responder al acoso sexual en la calle, previsto en la ordenanza.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P4": 2,
+    "seguridad_noche": 1,
+    "inclusion": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "seguridad_noche": 2
+   },
+   "efectos_secundarios": "Si se aplica sin criterio, puede acabar en sanciones desproporcionadas a quien no corresponde. Requiere gente formada.",
+   "requiere": [
+    "A016"
+   ],
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A020",
+   "nombre": "Servei de Mediació Comunitària",
+   "ambito": "mediacion",
+   "tipo": "mediacion",
+   "descripcion": "Un servicio de mediación para conflictos entre vecinos, comercios y usos del espacio, antes de llegar a la multa.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 2,
+    "confianza": 1,
+    "ruido": -1,
+    "P15": 1
+   },
+   "retardo": {
+    "convivencia": 2
+   },
+   "efectos_secundarios": "Si hay muchos conflictos a la vez se forman colas. No funciona si una de las partes no quiere sentarse.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A021",
+   "nombre": "Dos educadores de calle",
+   "ambito": "mediacion",
+   "tipo": "mediacion",
+   "descripcion": "Dos educadores y educadoras de calle que acompañan a jóvenes y mantienen el contacto con el barrio.",
+   "real": true,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 2,
+    "convivencia": 1,
+    "seguridad_noche": 1,
+    "P8": 1
+   },
+   "retardo": {
+    "convivencia": 2
+   },
+   "efectos_secundarios": "Son solo dos personas: cubren una o dos zonas a la vez. El vecindario puede esperar resultados inmediatos que no llegan.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A022",
+   "nombre": "Mesa de mediación con locales de ocio",
+   "ambito": "mediacion",
+   "tipo": "mediacion",
+   "descripcion": "Mesa entre vecindario, propietarios de locales y Ajuntament para acordar horarios y medidas de ruido.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "4 turnos",
+   "efectos": {
+    "ruido": -2,
+    "P1": 1,
+    "P3": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "ruido": 2
+   },
+   "efectos_secundarios": "Con poca confianza, los acuerdos se incumplen. Si hay mucha tensión, una de las partes se levanta de la mesa.",
+   "requiere": [
+    "A020"
+   ],
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A023",
+   "nombre": "Mediación vecinal en bloques",
+   "ambito": "mediacion",
+   "tipo": "mediacion",
+   "descripcion": "Mediación entre vecinos de un mismo edificio por ruido, humedades, perros o limpieza de portales.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 2,
+    "ruido": -1,
+    "P1": 2,
+    "P9": 1
+   },
+   "retardo": {
+    "convivencia": 2
+   },
+   "efectos_secundarios": "Quien pide mediación puede sentirse expuesto. No sustituye a las decisiones que corresponden a la comunidad de propietarios.",
+   "requiere": [
+    "A020"
+   ],
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A024",
+   "nombre": "Equipo de mediación nocturna en fiestas",
+   "ambito": "mediacion",
+   "tipo": "mediacion",
+   "descripcion": "Mediadores y mediadoras en zonas de fiesta para rebajar tensiones y orientar a los grupos.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio-alto",
+   "coste_mantenimiento": "medio",
+   "duracion": "3 turnos",
+   "efectos": {
+    "seguridad_noche": 2,
+    "ruido": -1,
+    "P4": 1,
+    "P2": 1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "ruido": 1
+   },
+   "efectos_secundarios": "Agota a los equipos de calle y solo cubre un punto cada noche. Si hay otro refuerzo policial a la vez, se pisan.",
+   "requiere": [
+    "A021"
+   ],
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A025",
+   "nombre": "Patrulla de proximidad a pie",
+   "ambito": "seguridad",
+   "tipo": "vigilancia",
+   "descripcion": "Agentes que caminan por las calles, conocen a comercios y vecinos y están a la vista.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "alto",
+   "duracion": "permanente",
+   "efectos": {
+    "seguridad_dia": 2,
+    "seguridad_noche": 1,
+    "P5": 1,
+    "P2": -1
+   },
+   "retardo": {
+    "seguridad_noche": 1
+   },
+   "efectos_secundarios": "Si se vive como vigilancia constante, la juventud se aparta. Con el tiempo, la presencia se normaliza y rinde menos.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A026",
+   "nombre": "Refuerzo nocturno de la Guàrdia Urbana en zonas de ocio",
+   "ambito": "seguridad",
+   "tipo": "vigilancia",
+   "descripcion": "Más patrullas los fines de semana en las zonas donde sale gente de noche.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "alto",
+   "coste_mantenimiento": "alto",
+   "duracion": "4 turnos",
+   "efectos": {
+    "seguridad_noche": 2,
+    "P4": 2,
+    "ruido": -1,
+    "P2": -2,
+    "actividad": -1
+   },
+   "retardo": {
+    "ruido": 1
+   },
+   "efectos_secundarios": "Desplaza el botellón a la zona de al lado. La hostelería nota menos clientela. Si se repite cada noche, rinde la mitad.",
+   "incompatible": [
+    "A024"
+   ],
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A027",
+   "nombre": "Iluminación cálida en rutas peatonales",
+   "ambito": "seguridad",
+   "tipo": "infraestructura",
+   "descripcion": "Luz baja y continua en los caminos habituales a pie, sobre todo en parques y accesos a paradas.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "seguridad_noche": 2,
+    "P4": 2,
+    "P5": 1,
+    "P1": -1
+   },
+   "retardo": {
+    "seguridad_noche": 1
+   },
+   "efectos_secundarios": "La luz entra en algunas ventanas y molesta a quien duerme enfrente. Aumenta el consumo eléctrico.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A028",
+   "nombre": "Cámaras de videovigilancia",
+   "ambito": "seguridad",
+   "tipo": "vigilancia",
+   "descripcion": "Cámaras en puntos conflictivos de una zona para disuadir y documentar incidentes.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio-alto",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "seguridad_dia": 1,
+    "seguridad_noche": 1,
+    "P4": 1,
+    "P2": -2,
+    "confianza": -1
+   },
+   "retardo": {
+    "seguridad_noche": 1
+   },
+   "efectos_secundarios": "Desplaza el problema a la calle de al lado y despierta dudas sobre privacidad. Genera rechazo entre los jóvenes.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A029",
+   "nombre": "Camino escolar seguro",
+   "ambito": "seguridad",
+   "tipo": "infraestructura",
+   "descripcion": "Itinerarios señalizados, calles con menos coches y personas voluntarias en la entrada de los colegios.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P10": 3,
+    "seguridad_dia": 2,
+    "P6": 1,
+    "P17": -2,
+    "P3": -1
+   },
+   "retardo": {
+    "seguridad_dia": 1
+   },
+   "efectos_secundarios": "Se pierden plazas de aparcar en horas de entrada y salida. El comercio de la zona puede notar menos paso en coche.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A030",
+   "nombre": "Comercios refugio nocturno",
+   "ambito": "seguridad",
+   "tipo": "servicio",
+   "descripcion": "Comercios abiertos adheridos donde cualquiera puede entrar si se siente incómodo o incómoda al volver a casa.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P4": 2,
+    "seguridad_noche": 1,
+    "P3": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "seguridad_noche": 1
+   },
+   "efectos_secundarios": "Carga trabajo y responsabilidad sobre el comercio. Solo cubre las horas en que el local está abierto.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A031",
+   "nombre": "Sanción rápida por ordenanza",
+   "ambito": "seguridad",
+   "tipo": "sancion",
+   "descripcion": "Aplicar la ordenanza con multas ágiles en ruido nocturno, alcohol en la calle y daños al mobiliario.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "convivencia": 1,
+    "ruido": -1,
+    "limpieza": 1,
+    "P2": -2,
+    "confianza": -1
+   },
+   "retardo": {
+    "ruido": 1
+   },
+   "efectos_secundarios": "La propia ordenanza prioriza la mediación y la medida educativa. Multar sin dar alternativa daña la confianza y, repetido, rinde cada vez menos.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A032",
+   "nombre": "Zonas de aparcamiento de patinetes",
+   "ambito": "movilidad",
+   "tipo": "infraestructura",
+   "descripcion": "Zonas marcadas en la calzada para dejar patinetes y bicis sin invadir la acera.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P5": 2,
+    "inclusion": 1,
+    "P7": 1,
+    "P2": 1,
+    "P17": -1
+   },
+   "retardo": {
+    "inclusion": 1
+   },
+   "efectos_secundarios": "Hay que pintar y señalizar, y ocupa plazas de coche. Sin vigilancia, algunos patinetes siguen en la acera.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A033",
+   "nombre": "Carril bici conectado",
+   "ambito": "movilidad",
+   "tipo": "infraestructura",
+   "descripcion": "Prolongar el carril bici hasta que las rutas queden unidas, con separación física del tráfico.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "alto",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P7": 3,
+    "P13": 1,
+    "uso_espacio": 1,
+    "P17": -2,
+    "P3": -1
+   },
+   "retardo": {
+    "P7": 2
+   },
+   "efectos_secundarios": "Las obras molestan al comercio y se pierden plazas. Sin separación física, el tramo sigue siendo incómodo para peatones mayores.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A034",
+   "nombre": "Bus nocturno ampliado",
+   "ambito": "movilidad",
+   "tipo": "servicio",
+   "descripcion": "Más frecuencia y más recorrido del autobús nocturno los fines de semana.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "alto",
+   "coste_mantenimiento": "alto",
+   "duracion": "permanente",
+   "efectos": {
+    "P4": 2,
+    "P2": 2,
+    "P13": 1,
+    "seguridad_noche": 1,
+    "ruido": -1
+   },
+   "retardo": {
+    "seguridad_noche": 1
+   },
+   "efectos_secundarios": "Es lo más caro y se paga cada turno. Si se retira, el efecto desaparece de golpe.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A035",
+   "nombre": "Zona 30 y calles pacificadas",
+   "ambito": "movilidad",
+   "tipo": "infraestructura",
+   "descripcion": "Limitar la velocidad y reordenar calles para que peatones, bicis y coches convivan con menos riesgo.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "seguridad_dia": 2,
+    "P10": 1,
+    "P5": 1,
+    "P17": -2,
+    "P12": -1
+   },
+   "retardo": {
+    "seguridad_dia": 1
+   },
+   "efectos_secundarios": "Gente que conduce y que reparte lo nota como pérdida de tiempo. Las calles comerciales pueden tener menos acceso en coche.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A036",
+   "nombre": "Carga y descarga con ventanas horarias",
+   "ambito": "movilidad",
+   "tipo": "infraestructura",
+   "descripcion": "Zonas de carga y descarga con franjas claras, también para repartidores, para que no bloqueen aceras.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P12": 2,
+    "P3": 2,
+    "uso_espacio": 1,
+    "P17": -1
+   },
+   "retardo": {
+    "uso_espacio": 1
+   },
+   "efectos_secundarios": "Es difícil de hacer cumplir. Las franjas cortas generan colas y aparcar fuera de ventana sigue ocurriendo.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A037",
+   "nombre": "Aparcamiento disuasorio y lanzaderas",
+   "ambito": "movilidad",
+   "tipo": "infraestructura",
+   "descripcion": "Aparcamientos en la periferia con lanzadera al centro, para reducir la entrada de coches.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "alto",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "P17": 1,
+    "uso_espacio": 2,
+    "ruido": -1,
+    "P3": -1
+   },
+   "retardo": {
+    "uso_espacio": 3
+   },
+   "efectos_secundarios": "Es caro y tarda en usarse. Parte del comercio teme perder clientela que antes llegaba en coche.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A038",
+   "nombre": "Taxi compartido nocturno con descuento",
+   "ambito": "movilidad",
+   "tipo": "servicio",
+   "descripcion": "Acuerdo con operadores para que volver de noche en taxi compartido cueste menos.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "P4": 2,
+    "P2": 1,
+    "seguridad_noche": 1
+   },
+   "retardo": {
+    "P4": 1
+   },
+   "efectos_secundarios": "Depende de que los operadores acepten el acuerdo (a confirmar). Cuesta más por persona que el autobús.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A039",
+   "nombre": "Refuerzo de limpieza tras las fiestas",
+   "ambito": "limpieza",
+   "tipo": "servicio",
+   "descripcion": "Brigadas extra de limpieza justo después de fiestas, mercados y noches de ocio.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "4 turnos",
+   "efectos": {
+    "limpieza": 3,
+    "P14": 1,
+    "P1": 1,
+    "P6": 1,
+    "ruido": 1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Recoge pero no previene. El trabajo de madrugada añade ruido de camiones y maquinaria.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A040",
+   "nombre": "Contenedores más grandes y papeleras",
+   "ambito": "limpieza",
+   "tipo": "infraestructura",
+   "descripcion": "Más papeleras y contenedores de mayor capacidad en zonas de paso, parques y plazas.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "limpieza": 2,
+    "P6": 1,
+    "P1": 1,
+    "P5": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Ocupan acera y quitan espacio a quien pasa con silla o bastón. Pueden dar olor en verano.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A041",
+   "nombre": "Recogida de voluminosos con cita",
+   "ambito": "limpieza",
+   "tipo": "servicio",
+   "descripcion": "Un servicio para pedir la recogida de muebles y enseres con cita previa, sin tener que dejarlos en la calle.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "limpieza": 2,
+    "P16": 1,
+    "confianza": 1,
+    "inclusion": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Quien tiene dificultad para pedir cita por internet o por teléfono queda peor atendido. Sin comunicación, siguen apareciendo en la calle.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A042",
+   "nombre": "Vasos reutilizables en fiestas",
+   "ambito": "limpieza",
+   "tipo": "infraestructura",
+   "descripcion": "Vasos reutilizables con fianza en fiestas y eventos con licencia, como contempla la ordenanza.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "limpieza": 2,
+    "P14": 1,
+    "P3": -1,
+    "actividad": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Aumenta la logística y la fila en las barras. La hostelería y las entidades de fiesta se quejan del trabajo extra.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A043",
+   "nombre": "Limpieza de caminos de l'Horta y control de vertidos",
+   "ambito": "limpieza",
+   "tipo": "servicio",
+   "descripcion": "Retirada de vertidos y control en los caminos rurales de l'Horta, con aviso al vecindario.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "P16": 3,
+    "limpieza": 2,
+    "convivencia": 1,
+    "P17": -1
+   },
+   "retardo": {
+    "limpieza": 1
+   },
+   "efectos_secundarios": "Los vertidos pueden desplazarse a caminos de zonas vecinas. Reaparecen si no hay presencia continua.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A044",
+   "nombre": "Presupuestos participativos de barrio",
+   "ambito": "participacion",
+   "tipo": "participacion",
+   "descripcion": "Cada barrio decide en qué gasta una parte del presupuesto con propuestas y votación abiertas.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "6 turnos",
+   "efectos": {
+    "confianza": 2,
+    "P15": 2,
+    "convivencia": 1,
+    "inclusion": 1,
+    "P2": -1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Gana quien mejor se organiza. Las propuestas que no salen generan frustración, y la juventud suele quedar menos representada.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A045",
+   "nombre": "Refuerzo de los consells de barri",
+   "ambito": "participacion",
+   "tipo": "participacion",
+   "descripcion": "Más recursos, formatos más ágiles y respuesta por escrito para los 15 consells de barri.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P15": 3,
+    "confianza": 1,
+    "convivencia": 1,
+    "P2": -1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Pesan más las voces ya organizadas. Quien no puede ir a las reuniones se queda sin influencia.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A046",
+   "nombre": "Campaña de adhesiones al Pacte",
+   "ambito": "participacion",
+   "tipo": "comunicacion",
+   "descripcion": "Invitar a entidades y personas a adherirse al Pacte per la Convivència i el Civisme y comprometerse con alguna acción.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "3 turnos",
+   "efectos": {
+    "P15": 2,
+    "confianza": 1,
+    "convivencia": 1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Una adhesión sin acción detrás se vuelve papel mojado. Pedir demasiado seguido cansa a las entidades.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A047",
+   "nombre": "Fiesta vecinal de calle",
+   "ambito": "participacion",
+   "tipo": "participacion",
+   "descripcion": "Una fiesta organizada por vecinas y vecinos con permiso municipal, comida compartida y actividades.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "2 turnos",
+   "efectos": {
+    "convivencia": 2,
+    "actividad": 1,
+    "P9": 1,
+    "ruido": 1,
+    "P1": -1
+   },
+   "retardo": {
+    "convivencia": 1
+   },
+   "efectos_secundarios": "Hay un pico de ruido y vasos. Algunos vecinos preferirían silencio esa tarde.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A048",
+   "nombre": "Voluntariado juvenil de convivencia",
+   "ambito": "participacion",
+   "tipo": "participacion",
+   "descripcion": "Jóvenes y estudiantes colaboran en limpieza, acompañamiento y acogida, con reconocimiento.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 2,
+    "P13": 1,
+    "convivencia": 1,
+    "limpieza": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "convivencia": 2
+   },
+   "efectos_secundarios": "Sin reconocimiento, el voluntariado se agota. Depende del calendario académico de la UdL.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A049",
+   "nombre": "Consulta previa antes de las obras",
+   "ambito": "participacion",
+   "tipo": "participacion",
+   "descripcion": "Consultar a comercios, vecindario y entidades antes de empezar una obra en el espacio público.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "confianza": 2,
+    "P3": 1,
+    "P5": 1,
+    "P15": 1,
+    "inclusion": -1
+   },
+   "retardo": {
+    "confianza": 1
+   },
+   "efectos_secundarios": "Ralentiza las obras, incluidas las de accesibilidad, que quien las necesita querría ya.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A050",
+   "nombre": "Red EstimaLleida contra los rumores",
+   "ambito": "comunicacion",
+   "tipo": "comunicacion",
+   "descripcion": "Red ciudadana que detecta rumores, los desmiente con datos y acompaña a quien los sufre.",
+   "real": true,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "confianza": 2,
+    "P9": 2,
+    "convivencia": 1,
+    "inclusion": 1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Desmentir tarde un rumor puede amplificarlo. La red depende de voluntariado y de entidades, que también se cansan.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A051",
+   "nombre": "Campaña de relato positivo",
+   "ambito": "comunicacion",
+   "tipo": "comunicacion",
+   "descripcion": "Visibilizar buenas prácticas de convivencia: vecinos, comercios y entidades que cuidan su barrio.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "4 turnos",
+   "efectos": {
+    "confianza": 1,
+    "convivencia": 1,
+    "P14": 1,
+    "P15": 1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Si la realidad del barrio no acompaña, se percibe como maquillaje. Repetida seguida, se satura.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A052",
+   "nombre": "Avisos con respuesta en 48 horas",
+   "ambito": "comunicacion",
+   "tipo": "servicio",
+   "descripcion": "Canal de avisos ciudadanos (web, teléfono, app) con compromiso de respuesta en 48 horas.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "medio",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "confianza": 2,
+    "limpieza": 1,
+    "P1": 1,
+    "P6": 1,
+    "inclusion": -1
+   },
+   "retardo": {
+    "confianza": 2
+   },
+   "efectos_secundarios": "Si la respuesta no llega en 48 h, el efecto se invierte. Quien tiene menos acceso digital queda al margen.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A053",
+   "nombre": "Calendario de obras y cortes con aviso previo",
+   "ambito": "comunicacion",
+   "tipo": "comunicacion",
+   "descripcion": "Calendario público con aviso anticipado de obras, mercados y cortes de calle para comercio, reparto y vecindario.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P3": 2,
+    "P12": 1,
+    "P17": 1,
+    "P5": 1,
+    "confianza": 1
+   },
+   "retardo": {
+    "confianza": 1
+   },
+   "efectos_secundarios": "Avisar no elimina la molestia, solo la hace más llevadera. Obliga a planificar con antelación y quita flexibilidad.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A054",
+   "nombre": "Campaña «vuelve con cuidado» y puntos de encuentro",
+   "ambito": "comunicacion",
+   "tipo": "comunicacion",
+   "descripcion": "Campaña nocturna con puntos de encuentro y mensajes para volver acompañado o acompañada.",
+   "real": false,
+   "alcance": "ciudad",
+   "coste": "bajo",
+   "coste_mantenimiento": "bajo",
+   "duracion": "4 turnos",
+   "efectos": {
+    "P4": 1,
+    "seguridad_noche": 1,
+    "convivencia": 1,
+    "P2": 1
+   },
+   "retardo": {
+    "P4": 1
+   },
+   "efectos_secundarios": "Si no hay transporte ni luz, puede leerse como trasladar la responsabilidad a quien vuelve. Sin cambios reales, la campaña suena hueca.",
+   "pacte": "Comunicación: relato positivo y visibilidad de las buenas prácticas"
+  },
+  {
+   "id": "A055",
+   "nombre": "Rebajes de aceras y obras de accesibilidad",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Rebajar pasos de peatones, ensanchar aceras y quitar escalones en los recorridos más usados.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "alto",
+   "coste_mantenimiento": "bajo",
+   "duracion": "3 turnos",
+   "efectos": {
+    "inclusion": 3,
+    "P5": 3,
+    "P10": 1,
+    "P3": -2,
+    "actividad": -1
+   },
+   "retardo": {
+    "inclusion": 2,
+    "P5": 2
+   },
+   "efectos_secundarios": "Mientras duran las obras se cortan calles: comercio y gente que conduce lo notan. La mejora llega después.",
+   "pacte": "Transversalidad de la acción municipal en el espacio público"
+  },
+  {
+   "id": "A056",
+   "nombre": "Terrazas con paso libre obligatorio",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Obligar a dejar un paso libre mínimo en aceras con terrazas y revisarlo con inspecciones.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P5": 2,
+    "inclusion": 2,
+    "uso_espacio": 1,
+    "P3": -2,
+    "actividad": -1
+   },
+   "retardo": {
+    "inclusion": 1
+   },
+   "efectos_secundarios": "La hostelería pierde mesas y facturación. Hacerlo cumplir exige controles.",
+   "incompatible": [
+    "A060"
+   ],
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A057",
+   "nombre": "Espacios de encuentro y deporte para jóvenes",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Pistas, mesas y zonas techadas donde la juventud puede encontrarse y hacer deporte gratis.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "alto",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 3,
+    "P13": 1,
+    "actividad": 2,
+    "uso_espacio": 1,
+    "ruido": 1,
+    "P1": -2
+   },
+   "retardo": {
+    "P2": 2
+   },
+   "efectos_secundarios": "El vecindario cercano notará el ruido. Requiere suelo y mantenimiento, y puede ocupar un espacio que ya tenía otros usos.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A058",
+   "nombre": "Mural legal y espacio de skate",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Muros y espacio de patinaje autorizados para expresarse sin dañar fachadas privadas.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "medio",
+   "coste_mantenimiento": "bajo",
+   "duracion": "permanente",
+   "efectos": {
+    "P2": 2,
+    "limpieza": 1,
+    "P3": 1,
+    "ruido": 1
+   },
+   "retardo": {
+    "P2": 1
+   },
+   "efectos_secundarios": "Necesita permisos. Si el mural queda en fachada privada, el comercio no lo ve igual. El skate genera ruido.",
+   "pacte": "Presencia positiva en el espacio público"
+  },
+  {
+   "id": "A059",
+   "nombre": "Subvención de insonorización a locales",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Ayudas para que locales de ocio instalen aislamiento acústico.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "alto",
+   "coste_mantenimiento": "cero",
+   "duracion": "3 turnos",
+   "efectos": {
+    "ruido": -2,
+    "P1": 1,
+    "P3": 1,
+    "actividad": 1
+   },
+   "retardo": {
+    "ruido": 3
+   },
+   "efectos_secundarios": "Es cara y lenta: la mejora llega pasados varios turnos. Solo la piden los locales que ya tienen margen para tramitarla.",
+   "pacte": "Prevención y mediación de conflictos"
+  },
+  {
+   "id": "A060",
+   "nombre": "Terrazas en calzada con horario",
+   "ambito": "urbanismo",
+   "tipo": "infraestructura",
+   "descripcion": "Trasladar terrazas de la acera a la calzada o la plaza, con horario cerrado.",
+   "real": false,
+   "alcance": "zona",
+   "coste": "alto",
+   "coste_mantenimiento": "medio",
+   "duracion": "permanente",
+   "efectos": {
+    "actividad": 2,
+    "P3": 2,
+    "P5": 1,
+    "uso_espacio": -1,
+    "P17": -2,
+    "ruido": 1
+   },
+   "retardo": {
+    "actividad": 1
+   },
+   "efectos_secundarios": "Se pierden plazas de aparcar y el ruido de las terrazas llega más al vecindario. Es cara y lenta de montar.",
+   "incompatible": [
+    "A056"
+   ],
+   "pacte": "Presencia positiva en el espacio público"
+  }
+ ]
+}

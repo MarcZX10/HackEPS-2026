@@ -1,36 +1,319 @@
 {
-  "_fuente": "analisis/06-mecanicas-demo.md §3",
-  "perfiles": [
-    {"id": "P1", "nombre": "Vecindario de bloque", "demo": true,
-     "valora": ["descanso", "tranquilidad", "limpieza de portal y calle"],
-     "le_molesta": ["ruido nocturno", "basura", "aglomeraciones"],
-     "indicadores_clave": ["ruido", "limpieza", "convivencia"]},
-    {"id": "P2", "nombre": "Joven (16-25)", "demo": true,
-     "valora": ["espacio de encuentro", "actividad", "ocio asequible", "sentirse tenido en cuenta"],
-     "le_molesta": ["prohibiciones sin alternativa", "vigilancia constante", "falta de lugares"],
-     "indicadores_clave": ["actividad", "inclusion", "uso_espacio"]},
-    {"id": "P3", "nombre": "Comerciante de bajos y terrazas", "demo": true,
-     "valora": ["clientela", "visibilidad", "trabajar sin trabas"],
-     "le_molesta": ["cortes de calle", "cambios sin aviso", "clientela que se va"],
-     "indicadores_clave": ["actividad", "coste", "uso_espacio"]},
-    {"id": "P4", "nombre": "Persona que vuelve de noche", "demo": true,
-     "valora": ["sentirse segura", "luz", "transporte", "rutas despejadas"],
-     "le_molesta": ["grupos intimidantes", "calles a oscuras", "sentirse sola"],
-     "indicadores_clave": ["seguridad_noche", "inclusion"]},
-    {"id": "P5", "nombre": "Persona mayor o con movilidad reducida", "demo": true,
-     "valora": ["aceras libres", "bancos", "rebajes", "cruzar sin prisa"],
-     "le_molesta": ["obstaculos (patinetes, bicis, terrazas)", "obras", "escalones"],
-     "indicadores_clave": ["inclusion", "convivencia"]},
-    {"id": "P6", "nombre": "Familia con criaturas", "demo": false,
-     "valora": ["parques limpios y seguros"],
-     "le_molesta": ["excrementos", "coches en la acera"],
-     "indicadores_clave": ["limpieza", "inclusion"]},
-    {"id": "P7", "nombre": "Persona en bici o patinete", "demo": false,
-     "valora": ["carril y aparcamiento claros"],
-     "le_molesta": ["vias cortadas", "multas sin alternativa"],
-     "indicadores_clave": ["uso_espacio"]},
-    {"id": "P8", "nombre": "Persona en situacion de calle", "demo": false,
-     "nota": "Opcional y con mucho cuidado. Nunca se presenta como problema.",
-     "indicadores_clave": ["inclusion", "convivencia"]}
-  ]
+ "_fuente": "analisis/06-mecanicas-demo.md §3 (P1-P8); P9-P17 anadidos para la version Lleida",
+ "perfiles": [
+  {
+   "id": "P1",
+   "nombre": "Vecindario de bloque",
+   "demo": true,
+   "valora": [
+    "descanso",
+    "tranquilidad",
+    "limpieza de portal y calle"
+   ],
+   "le_molesta": [
+    "ruido nocturno",
+    "basura",
+    "aglomeraciones"
+   ],
+   "indicadores_clave": [
+    "ruido",
+    "limpieza",
+    "convivencia"
+   ]
+  },
+  {
+   "id": "P2",
+   "nombre": "Joven (16-25)",
+   "demo": true,
+   "valora": [
+    "espacio de encuentro",
+    "actividad",
+    "ocio asequible",
+    "sentirse tenido en cuenta"
+   ],
+   "le_molesta": [
+    "prohibiciones sin alternativa",
+    "vigilancia constante",
+    "falta de lugares"
+   ],
+   "indicadores_clave": [
+    "actividad",
+    "inclusion",
+    "uso_espacio"
+   ]
+  },
+  {
+   "id": "P3",
+   "nombre": "Comerciante de bajos y terrazas",
+   "demo": true,
+   "valora": [
+    "clientela",
+    "visibilidad",
+    "trabajar sin trabas"
+   ],
+   "le_molesta": [
+    "cortes de calle",
+    "cambios sin aviso",
+    "clientela que se va"
+   ],
+   "indicadores_clave": [
+    "actividad",
+    "coste",
+    "uso_espacio"
+   ]
+  },
+  {
+   "id": "P4",
+   "nombre": "Persona que vuelve de noche",
+   "demo": true,
+   "valora": [
+    "sentirse segura",
+    "luz",
+    "transporte",
+    "rutas despejadas"
+   ],
+   "le_molesta": [
+    "grupos intimidantes",
+    "calles a oscuras",
+    "sentirse sola"
+   ],
+   "indicadores_clave": [
+    "seguridad_noche",
+    "inclusion"
+   ]
+  },
+  {
+   "id": "P5",
+   "nombre": "Persona mayor o con movilidad reducida",
+   "demo": true,
+   "valora": [
+    "aceras libres",
+    "bancos",
+    "rebajes",
+    "cruzar sin prisa"
+   ],
+   "le_molesta": [
+    "obstaculos (patinetes, bicis, terrazas)",
+    "obras",
+    "escalones"
+   ],
+   "indicadores_clave": [
+    "inclusion",
+    "convivencia"
+   ]
+  },
+  {
+   "id": "P6",
+   "nombre": "Familia con criaturas",
+   "demo": false,
+   "valora": [
+    "parques limpios y seguros"
+   ],
+   "le_molesta": [
+    "excrementos",
+    "coches en la acera"
+   ],
+   "indicadores_clave": [
+    "limpieza",
+    "inclusion"
+   ]
+  },
+  {
+   "id": "P7",
+   "nombre": "Persona en bici o patinete",
+   "demo": false,
+   "valora": [
+    "carril y aparcamiento claros"
+   ],
+   "le_molesta": [
+    "vias cortadas",
+    "multas sin alternativa"
+   ],
+   "indicadores_clave": [
+    "uso_espacio"
+   ]
+  },
+  {
+   "id": "P8",
+   "nombre": "Persona en situacion de calle",
+   "demo": false,
+   "nota": "Opcional y con mucho cuidado. Nunca se presenta como problema.",
+   "indicadores_clave": [
+    "inclusion",
+    "convivencia"
+   ]
+  },
+  {
+   "id": "P9",
+   "nombre": "Persona recien llegada a la ciudad",
+   "demo": false,
+   "valora": [
+    "acogida",
+    "informacion clara",
+    "espacios donde conocer gente"
+   ],
+   "le_molesta": [
+    "rumores",
+    "sentirse senalada",
+    "tramites opacos"
+   ],
+   "indicadores_clave": [
+    "inclusion",
+    "confianza"
+   ],
+   "nota": "Conecta con la red EstimaLleida y el valor 'acollida'. Evitar estereotipos."
+  },
+  {
+   "id": "P10",
+   "nombre": "Infancia (menor de 12)",
+   "demo": false,
+   "valora": [
+    "jugar en la calle",
+    "caminos escolares seguros",
+    "pelota y patines"
+   ],
+   "le_molesta": [
+    "coches rapidos",
+    "parques sucios",
+    "prohibiciones de juego"
+   ],
+   "indicadores_clave": [
+    "seguridad_dia",
+    "uso_espacio",
+    "limpieza"
+   ],
+   "nota": "La ordenanza regula la pelota si molesta y que circulen solos de 22 a 6 h."
+  },
+  {
+   "id": "P11",
+   "nombre": "Persona con perro",
+   "demo": false,
+   "valora": [
+    "zonas de suelta",
+    "pipicanes",
+    "pasear sin conflicto"
+   ],
+   "le_molesta": [
+    "multas generalizadas",
+    "falta de pipicanes"
+   ],
+   "indicadores_clave": [
+    "uso_espacio",
+    "limpieza"
+   ]
+  },
+  {
+   "id": "P12",
+   "nombre": "Repartidor o repartidora",
+   "demo": false,
+   "valora": [
+    "carga y descarga",
+    "rapidez",
+    "aparcar el vehiculo"
+   ],
+   "le_molesta": [
+    "calles cortadas",
+    "multas por parar",
+    "sin sitio donde esperar"
+   ],
+   "indicadores_clave": [
+    "uso_espacio",
+    "actividad"
+   ]
+  },
+  {
+   "id": "P13",
+   "nombre": "Estudiante universitario (UdL)",
+   "demo": false,
+   "valora": [
+    "ocio asequible",
+    "pisos compartidos",
+    "moverse en bici"
+   ],
+   "le_molesta": [
+    "prejuicios por ser joven",
+    "precios",
+    "horarios cortos"
+   ],
+   "indicadores_clave": [
+    "actividad",
+    "uso_espacio",
+    "inclusion"
+   ]
+  },
+  {
+   "id": "P14",
+   "nombre": "Visitante o turista",
+   "demo": false,
+   "valora": [
+    "patrimonio (Seu Vella)",
+    "fiestas",
+    "calle comercial"
+   ],
+   "le_molesta": [
+    "suciedad",
+    "senalizacion pobre"
+   ],
+   "indicadores_clave": [
+    "actividad",
+    "limpieza"
+   ]
+  },
+  {
+   "id": "P15",
+   "nombre": "Entidad o asociacion vecinal",
+   "demo": false,
+   "valora": [
+    "ser escuchada",
+    "consells de barri",
+    "organizar actividades"
+   ],
+   "le_molesta": [
+    "decisiones sin consulta",
+    "burocracia"
+   ],
+   "indicadores_clave": [
+    "confianza",
+    "convivencia"
+   ],
+   "nota": "Conecta con los 15 consells de barri y las adhesiones al Pacte."
+  },
+  {
+   "id": "P16",
+   "nombre": "Persona de l'Horta",
+   "demo": false,
+   "valora": [
+    "caminos rurales limpios",
+    "tranquilidad",
+    "acceso a la ciudad"
+   ],
+   "le_molesta": [
+    "vertidos en caminos",
+    "incendios de rastrojos ajenos",
+    "robos en fincas"
+   ],
+   "indicadores_clave": [
+    "limpieza",
+    "seguridad_noche"
+   ]
+  },
+  {
+   "id": "P17",
+   "nombre": "Conductor o conductora",
+   "demo": false,
+   "valora": [
+    "aparcar",
+    "circular fluido"
+   ],
+   "le_molesta": [
+    "cortes de trafico",
+    "perder plazas"
+   ],
+   "indicadores_clave": [
+    "uso_espacio",
+    "coste"
+   ]
+  }
+ ],
+ "_nota": "Perfiles ficticios. Nunca representan a colectivos como problema; describen necesidades."
 }

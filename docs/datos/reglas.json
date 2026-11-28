@@ -1,0 +1,485 @@
+{
+ "reglas": [
+  {
+   "id": "R001",
+   "nombre": "Protesta vecinal por ruido sostenido",
+   "si": "El ruido de una zona supera 70 durante 3 turnos seguidos.",
+   "si_expr": "zona.ruido > 70 && turnos >= 3",
+   "entonces": "Aparece una protesta vecinal en la zona y el vecindario pierde paciencia.",
+   "efectos": {
+    "P1": -2,
+    "confianza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R002",
+   "nombre": "Confianza baja alarga las mediaciones",
+   "si": "La confianza global baja de 30.",
+   "si_expr": "global.confianza < 30",
+   "entonces": "Las mediaciones tardan un turno más en dar efecto: el vecindario no se sienta a la mesa.",
+   "efectos": {
+    "convivencia": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R003",
+   "nombre": "Sanciones seguidas a la juventud",
+   "si": "Se usan 3 sanciones seguidas.",
+   "si_expr": "historial.tipo(sancion, ultimos=3) >= 3",
+   "entonces": "La juventud siente que no hay alternativa a la multa: P2 baja un punto más y el botellón se desplaza a la zona vecina.",
+   "efectos": {
+    "P2": -1,
+    "confianza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R004",
+   "nombre": "La inclusión desbloquea la participación",
+   "si": "La inclusión global supera 70.",
+   "si_expr": "global.inclusion > 70",
+   "entonces": "La ciudadanía se siente parte: se desbloquean presupuestos participativos y voluntariado juvenil.",
+   "efectos": {
+    "P15": 1
+   },
+   "desbloquea": [
+    "A044",
+    "A048"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R005",
+   "nombre": "Saturación de una medida",
+   "si": "Se repite la misma medida 3 veces seguidas.",
+   "si_expr": "historial.accion_repetida(ultimos=3) >= 3",
+   "entonces": "La medida se agota: rinde la mitad hasta que se alterne con otra distinta.",
+   "una_vez": false
+  },
+  {
+   "id": "R006",
+   "nombre": "Desplazamiento del botellón",
+   "si": "Se refuerza la seguridad nocturna en una zona y supera 70.",
+   "si_expr": "accion.activa(A026) && zona.seguridad_noche > 70",
+   "entonces": "La fiesta se traslada a la zona vecina: allí sube el ruido y baja la seguridad nocturna.",
+   "efectos": {
+    "ruido": 1,
+    "seguridad_noche": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R007",
+   "nombre": "Mediación con confianza alta",
+   "si": "La confianza supera 70 con el Servei de Mediació Comunitària activo.",
+   "si_expr": "global.confianza > 70 && accion.activa(A020)",
+   "entonces": "Los acuerdos de mediación se firman con más facilidad y se cumplen.",
+   "efectos": {
+    "convivencia": 1,
+    "ruido": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R008",
+   "nombre": "Final: ciudad convivial",
+   "si": "Convivencia superior a 80 durante 4 turnos.",
+   "si_expr": "global.convivencia > 80 && turnos >= 4",
+   "entonces": "Se desbloquea el final de ciudad convivial. Aun así, alguien sigue perdiendo en cada decisión: conviene revisar a quién.",
+   "desbloquea": [
+    "FIN_CONVIVIAL"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R009",
+   "nombre": "Final: ciudad fracturada",
+   "si": "Convivencia inferior a 25 durante 3 turnos.",
+   "si_expr": "global.convivencia < 25 && turnos >= 3",
+   "entonces": "Se desbloquea el final de ciudad fracturada: las partes dejan de hablarse.",
+   "desbloquea": [
+    "FIN_FRACTURA"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R010",
+   "nombre": "Final: equilibrio difícil",
+   "si": "Inclusión, ruido y confianza en rangos intermedios sostenidos.",
+   "si_expr": "global.inclusion >= 60 && global.ruido <= 50 && global.confianza >= 60",
+   "entonces": "Se desbloquea el final de equilibrio: nadie está del todo contento, pero todas las voces se oyen.",
+   "desbloquea": [
+    "FIN_EQUILIBRIO"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R011",
+   "nombre": "Final: ciudad vigilada",
+   "si": "Mucha vigilancia seguida con poca confianza.",
+   "si_expr": "historial.tipo(vigilancia, ultimos=6) >= 5 && global.confianza < 40",
+   "entonces": "Se desbloquea el final de ciudad vigilada: más seguridad percibida, menos vida y menos confianza.",
+   "desbloquea": [
+    "FIN_VIGILADA"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R012",
+   "nombre": "Suciedad que espanta a la visita",
+   "si": "La limpieza de una zona baja de 30 durante 2 turnos.",
+   "si_expr": "zona.limpieza < 30 && turnos >= 2",
+   "entonces": "La zona se percibe descuidada: baja la actividad y la visita se va.",
+   "efectos": {
+    "actividad": -1,
+    "P14": -1,
+    "P6": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R013",
+   "nombre": "Noche insegura que apaga la vida",
+   "si": "La seguridad nocturna de una zona baja de 30 durante 2 turnos.",
+   "si_expr": "zona.seguridad_noche < 30 && turnos >= 2",
+   "entonces": "Menos gente vuelve a casa de noche por esa zona: P4 se encierra y baja la actividad nocturna.",
+   "efectos": {
+    "P4": -2,
+    "actividad": -1,
+    "inclusion": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R014",
+   "nombre": "Luz y comercios abiertos",
+   "si": "Iluminación cálida y comercios refugio activos en la misma zona.",
+   "si_expr": "accion.activa(A027) && accion.activa(A030)",
+   "entonces": "Las rutas con luz y paradas abiertas dan una sensación de seguridad más sólida.",
+   "efectos": {
+    "seguridad_noche": 1,
+    "P4": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R015",
+   "nombre": "Educadores y mediación en equipo",
+   "si": "Educadores de calle y mediación comunitaria activos a la vez.",
+   "si_expr": "accion.activa(A020) && accion.activa(A021)",
+   "entonces": "La mediación y el trabajo de calle se refuerzan: los conflictos se detectan antes.",
+   "efectos": {
+    "convivencia": 1,
+    "P2": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R016",
+   "nombre": "EstimaLleida y formación",
+   "si": "La red EstimaLleida y la formación del personal funcionan juntas.",
+   "si_expr": "accion.activa(A050) && accion.activa(A016)",
+   "entonces": "La respuesta a los rumores y la atención directa se alinean: las personas recién llegadas se sienten acogidas.",
+   "efectos": {
+    "P9": 1,
+    "confianza": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R017",
+   "nombre": "Rumor sin respuesta",
+   "si": "Hay un rumor en redes y EstimaLleida no está activa.",
+   "si_expr": "evento.activo(E020) && !accion.activa(A050)",
+   "entonces": "El rumor se alarga y se enquista: personas recién llegadas pagan el coste.",
+   "efectos": {
+    "confianza": -1,
+    "P9": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R018",
+   "nombre": "Rumor frenado",
+   "si": "Hay un rumor en redes y EstimaLleida está activa.",
+   "si_expr": "evento.activo(E020) && accion.activa(A050)",
+   "entonces": "La red desmiente a tiempo y compensa parte del daño.",
+   "efectos": {
+    "confianza": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R019",
+   "nombre": "Presión por un vídeo viral",
+   "si": "Un vídeo viral circula y la confianza no llega a 50.",
+   "si_expr": "evento.activo(E021) && global.confianza < 50",
+   "entonces": "Se pide una respuesta contundente: se desbloquean las cámaras de videovigilancia, con su coste en confianza.",
+   "efectos": {
+    "confianza": -1
+   },
+   "desbloquea": [
+    "A028"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R020",
+   "nombre": "Obras en cadena",
+   "si": "Obras de accesibilidad y carril bici a la vez en una zona.",
+   "si_expr": "accion.activa(A055) && accion.activa(A033)",
+   "entonces": "El comercio acumula cortes y desvíos: baja la actividad y aparece malestar.",
+   "efectos": {
+    "P3": -1,
+    "actividad": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R021",
+   "nombre": "Obras avisadas",
+   "si": "Obras de accesibilidad con calendario de avisos activo.",
+   "si_expr": "accion.activa(A055) && accion.activa(A053)",
+   "entonces": "El aviso previo compensa parte de la molestia al comercio.",
+   "efectos": {
+    "P3": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R022",
+   "nombre": "Terrazas en calzada sin paso",
+   "si": "Terrazas en calzada con inclusión baja en la zona.",
+   "si_expr": "accion.activa(A060) && zona.inclusion < 40",
+   "entonces": "Las terrazas se extienden y el paso se estrecha: P5 queda atrapada.",
+   "efectos": {
+    "P5": -1,
+    "inclusion": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R023",
+   "nombre": "Terrazas en calzada y ruido",
+   "si": "Terrazas en calzada con el ruido de la zona por encima de 55.",
+   "si_expr": "accion.activa(A060) && zona.ruido > 55",
+   "entonces": "El murmullo de las terrazas llega a las viviendas de enfrente.",
+   "efectos": {
+    "P1": -1,
+    "ruido": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R024",
+   "nombre": "Sanciones sin alternativa",
+   "si": "Dos sanciones seguidas sin espacios de encuentro para la juventud.",
+   "si_expr": "historial.tipo(sancion, ultimos=2) >= 2 && !accion.activa(A057)",
+   "entonces": "La juventud no tiene adónde ir y ve solo multas: baja P2 y la confianza.",
+   "efectos": {
+    "P2": -1,
+    "confianza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R025",
+   "nombre": "Educadores y espacio de encuentro",
+   "si": "Educadores de calle y espacios de encuentro activos en la misma zona.",
+   "si_expr": "accion.activa(A021) && accion.activa(A057)",
+   "entonces": "La juventud tiene sitio y quien la acompañe: el ocio se encauza.",
+   "efectos": {
+    "P2": 1,
+    "ruido": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R026",
+   "nombre": "Fiestas con ruido ya alto",
+   "si": "Hay fiestas mayores con el ruido de la zona por encima de 70.",
+   "si_expr": "evento.activo(E001) && zona.ruido > 70",
+   "entonces": "Las fiestas se viven peor en una zona que ya estaba al límite: el vecindario lo nota.",
+   "efectos": {
+    "P1": -1,
+    "confianza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R027",
+   "nombre": "Calor con sombra",
+   "si": "Ola de calor con bancos, sombra y agua activos.",
+   "si_expr": "evento.activo(E013) && accion.activa(A014)",
+   "entonces": "El mobiliario de sombra y agua compensa el calor, sobre todo para quien más lo necesita.",
+   "efectos": {
+    "P5": 1,
+    "P8": 1,
+    "inclusion": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R028",
+   "nombre": "Calor sin sombra",
+   "si": "Ola de calor sin sombra ni agua en la zona.",
+   "si_expr": "evento.activo(E013) && !accion.activa(A014)",
+   "entonces": "Sin sombra, el calor expulsa de la calle a quien lo pasa peor.",
+   "efectos": {
+    "P5": -1,
+    "P8": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R029",
+   "nombre": "Multas sin sitio donde aparcar",
+   "si": "Normas de patinete sin zonas de aparcamiento.",
+   "si_expr": "accion.activa(A010) && !accion.activa(A032)",
+   "entonces": "Las multas llegan antes que las soluciones: la gente en patinete se siente castigada.",
+   "efectos": {
+    "P7": -1,
+    "P2": -1,
+    "confianza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R030",
+   "nombre": "Normas y zonas de patinete",
+   "si": "Normas de patinete con zonas de aparcamiento.",
+   "si_expr": "accion.activa(A010) && accion.activa(A032)",
+   "entonces": "Normas y alternativas a la vez: las aceras quedan más libres.",
+   "efectos": {
+    "P5": 1,
+    "inclusion": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R031",
+   "nombre": "Descuido de l'Horta",
+   "si": "La limpieza de L'Horta baja de 40.",
+   "si_expr": "zona.id == Z13 && zona.limpieza < 40",
+   "entonces": "Los caminos se llenan de vertidos y aumenta la sensación de abandono en las fincas.",
+   "efectos": {
+    "P16": -2,
+    "seguridad_noche": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R032",
+   "nombre": "Vertidos desplazados",
+   "si": "Se limpia L'Horta y los vertidos se mueven a una zona vecina.",
+   "si_expr": "accion.activa(A043) && zona.limpieza > 70",
+   "entonces": "Los vertidos reaparecen en una zona vecina que no tiene control.",
+   "efectos": {
+    "limpieza": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R033",
+   "nombre": "Promesas sin respuesta",
+   "si": "Los presupuestos participativos se activan con la confianza baja.",
+   "si_expr": "accion.activa(A044) && global.confianza < 40",
+   "entonces": "Se proponen cosas que no llegan: el vecindario y las entidades se desengañan.",
+   "efectos": {
+    "confianza": -1,
+    "P15": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R034",
+   "nombre": "Confianza que autorregula",
+   "si": "La confianza global supera 70.",
+   "si_expr": "global.confianza > 70",
+   "entonces": "La gente cuida más lo común y se corrige entre sí: menos ruido y más limpieza.",
+   "efectos": {
+    "limpieza": 1,
+    "ruido": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R035",
+   "nombre": "Inclusión que sostiene la convivencia",
+   "si": "Inclusión y convivencia altas en la zona.",
+   "si_expr": "zona.inclusion > 70 && zona.convivencia > 60",
+   "entonces": "La zona se vuelve un lugar donde cualquiera puede estar: la convivencia se refuerza sola.",
+   "efectos": {
+    "convivencia": 1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R036",
+   "nombre": "Educadores desbordados",
+   "si": "Los educadores de calle trabajan en más de dos zonas.",
+   "si_expr": "accion.activa(A021) && historial.zonas(A021) > 2",
+   "entonces": "Con solo dos educadores, no se puede estar en tantas zonas: el contacto se pierde.",
+   "efectos": {
+    "P2": -1,
+    "convivencia": -1
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R037",
+   "nombre": "Fatiga de campañas",
+   "si": "Demasiadas campañas seguidas con la convivencia por debajo de 40.",
+   "si_expr": "historial.tipo(comunicacion, ultimos=3) >= 3 && global.convivencia < 40",
+   "entonces": "La campaña se percibe como maquillaje: baja la confianza.",
+   "efectos": {
+    "confianza": -2
+   },
+   "una_vez": false
+  },
+  {
+   "id": "R038",
+   "nombre": "Sin margen de mantenimiento",
+   "si": "El mantenimiento acumulado supera el margen disponible.",
+   "si_expr": "global.mantenimiento_total >= 12",
+   "entonces": "No hay presupuesto para medidas nuevas muy caras: se bloquean las de mayor coste.",
+   "bloquea": [
+    "A026",
+    "A033",
+    "A034",
+    "A037",
+    "A057",
+    "A059"
+   ],
+   "una_vez": false
+  },
+  {
+   "id": "R039",
+   "nombre": "Jornada de evaluación con confianza",
+   "si": "La jornada de evaluación coincide con una confianza superior a 60.",
+   "si_expr": "evento.activo(E009) && global.confianza > 60",
+   "entonces": "La jornada anima a pedir más participación: se desbloquea la consulta previa de obras.",
+   "efectos": {
+    "P15": 1
+   },
+   "desbloquea": [
+    "A049"
+   ],
+   "una_vez": true
+  },
+  {
+   "id": "R040",
+   "nombre": "Vigilancia que espanta la actividad",
+   "si": "La vigilancia se mantiene tres turnos seguidos.",
+   "si_expr": "historial.tipo(vigilancia, ultimos=3) >= 3",
+   "entonces": "La zona se siente observada: baja la actividad y la juventud se desplaza.",
+   "efectos": {
+    "actividad": -1,
+    "P2": -1
+   },
+   "una_vez": false
+  }
+ ]
+}

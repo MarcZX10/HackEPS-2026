@@ -31,6 +31,8 @@ Una fila por decisión. Cuando se cierre una, cambia el estado a **Decidida**, a
 | I1 | S12 opción A | Pone `ruido −3` para un escenario sin control, lo que choca con S05, donde `ruido −3` significa menos ruido. En el JSON se ha guardado como `+3` (más ruido), pendiente de confirmar |
 | I2 | S06 opción C | El efecto sobre el coste no está cuantificado (pone «Coste −», es decir, ahorro). En el JSON se ha guardado como `coste: "ahorro"` |
 | I3 | S01-B, S05-C, S10-C | Efectos condicionados (que haya educadores, la probabilidad según la confianza). Están en el campo `condicion` |
+| I4 | S100–S329 | Generadas por IA y ambientadas en zonas reales. Hay que revisarlas con alguien que conozca cada barrio. Prioridad: S304–S307 y S327 (discursos de odio) y S317–S318 y S119 (personas en situación de calle) |
+| I5 | acciones.json | Las 14 acciones del Pacte: la fuente solo nombra 12. Las marcadas `real: true` incluyen además los recursos (mediación, educadores, EstimaLleida) y la unidad de civismo |
 
 ## Decididas
 
