@@ -37,7 +37,7 @@ Valores de `src/app/globals.css`. El modo claro está en `:root`. El modo oscuro
 | `--tinta` | `#26211d` | `#f1ebe3` | Texto principal |
 | `--suave` | `#6b6056` | `#b3a798` | Texto secundario |
 | `--borde` | `#e3d9ca` | `#3a342e` | Bordes |
-| `--acento` | `#b3261e` | `#ec6a60` | Color de marca: borde de una opción al pasar el ratón, marco de la visita guiada, logo (con `--sobre-acento`) |
+| `--acento` | `#b3261e` | `#ec6a60` | Color de marca: borde de una opción al pasar el ratón, marco de la visita guiada y fondo del símbolo de la marca ([../marca/README.md](../marca/README.md)) |
 | `--acento-hover` | `#94201a` | `#f06a60` | Acento al pasar el ratón |
 | `--acento-boton` / `--acento-boton-hover` | `#b3261e` / `#94201a` | igual | Fondo del botón principal (`.boton-primario`), con texto blanco (6,5:1 en claro y en oscuro) |
 | `--sobre-acento` | `#ffffff` | `#1a0f0d` | Texto sobre `--acento` (`text-sobre-acento`) |

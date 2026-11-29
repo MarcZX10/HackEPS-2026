@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
 import { usePartida, type Instantanea } from "@/estado/partida";
 import { Clapperboard, Download, Ellipsis, Play, Shuffle } from "lucide-react";
+import { Logo } from "./Logo";
 import { SelectorModo } from "./SelectorModo";
 import { exportacionPartida } from "./ayudas";
 
@@ -104,7 +105,7 @@ export function Cabecera() {
       {/* En 360 px, con el selector de modo, la fila no cabe: el selector pasa a la línea siguiente (flex-wrap). */}
       <div className="mx-auto max-w-juego px-3 sm:px-5 py-2 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="grid place-items-center size-8 sm:size-9 rounded-xl bg-acento text-sobre-acento font-black text-lg shrink-0" aria-hidden>L</span>
+          <Logo className="size-8 sm:size-9 shrink-0" />
           <div className="min-w-[7rem]">
             <h1 className="font-bold leading-tight truncate">Lleida Viva</h1>
             <p className="text-xs text-suave leading-tight truncate">

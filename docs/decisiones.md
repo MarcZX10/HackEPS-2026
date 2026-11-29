@@ -70,7 +70,7 @@ D5 (situaciones de la demo) se ha cerrado y está en [Decididas](#decididas).
 | — | Población de 1.240: 40 vecinos protagonistas y 1.200 residentes generados | Equipo | 29/11/2026 (commit `23fc051`) | `RESIDENTES = 1200` en `src/motor/poblacion.ts`. Los 40 vecinos tienen historia escrita a mano; los residentes, no |
 | — | Sprites o personas animadas por fotogramas: no, se queda el dibujo vectorial (círculos y rectángulos en canvas) | Equipo | 29/11/2026 | Rendimiento del mapa y alcance. No hay recursos de terceros en el proyecto |
 | — | Sonido: no | Equipo | 29/11/2026 | Fuera del alcance de la demo. No hay código de audio |
-| — | Paleta de marca, tipografías web y placeholders de Kenney: no. Tipografía del sistema y tokens propios en `globals.css` | Equipo | 29/11/2026 | Sin fuentes ni recursos de terceros que cargar; la paleta propia cumple AA |
+| — | Tipografías web y placeholders de Kenney: no. Tipografía del sistema y tokens propios en `globals.css`. Marca propia: símbolo de la Seu Vella, el Segre y tres personas con los colores de ánimo ([marca/README.md](marca/README.md)) | Equipo | 29/11/2026 | Sin fuentes ni recursos de terceros que cargar; el símbolo usa la misma paleta que la interfaz |
 | — | Iconos de ánimo propios: no. `CaraAnimo` usa Lucide | Equipo | 29/11/2026 | Consistencia con el resto de iconos (ver la decisión de emojis) |
 | — | Pantalla de título: no. La visita guiada presenta el juego | Equipo | 29/11/2026 | La portada ya es el inicio y la visita enseña el juego paso a paso |
 | — | Tres alertas por turno: no. Una situación por semana | Equipo | 29/11/2026 | Con una sola situación el juego se entiende mejor en la demo. La idea queda en [juego/bucle-de-juego.md](juego/bucle-de-juego.md) como posible |
