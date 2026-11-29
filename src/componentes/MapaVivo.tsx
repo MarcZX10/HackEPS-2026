@@ -463,7 +463,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     };
     id = window.setTimeout(trozo, 0);
     return () => clearTimeout(id);
-  }, [estado.zonas, franja, listo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [estado.zonas, estado.vecinos, franja, listo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Habitante (ficha) de la persona i de la lista: se genera la primera vez que se necesita. */
   const habitanteDe = (i: number): Vecino => {

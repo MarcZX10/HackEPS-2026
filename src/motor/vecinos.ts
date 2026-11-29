@@ -18,6 +18,8 @@ const MODULADORES: Record<string, number> = {
 };
 
 const FRANJAS_NOCHE = ["noche", "madrugada"];
+/** Lo que queda de la memoria de las decisiones cada semana (0,8: la mitad se olvida en unas 3 semanas). */
+export const RETENCION_MEMORIA = 0.8;
 
 /** Valor bruto (0-100) que una necesidad recibe de los indicadores de una zona. */
 function valorDesdeZona(fuentes: Record<string, number>, zona: Record<string, number>): number {
@@ -91,7 +93,7 @@ export function recalcularVecinos(estado: Estado, datos: Datos): void {
     const contagio = peso ? (0.1 * tiron) / peso : 0;
     ve.animo = Math.round(limitar(propio[v.id] + contagio));
     ve.ultimoCambio = ve.animo - previo[v.id];
-    ve.memoria *= 0.8; // la memoria de las decisiones se desvanece
+    ve.memoria *= RETENCION_MEMORIA; // la memoria de las decisiones se desvanece
   }
 }
 

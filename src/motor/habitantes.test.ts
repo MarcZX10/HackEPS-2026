@@ -33,3 +33,23 @@ describe("habitantes (gente anónima con ficha propia)", () => {
     expect(estadoHabitante(h, peor, DATOS).animo).toBeLessThan(antes.animo);
   });
 });
+
+describe("aversión a la pérdida", () => {
+  it("un efecto negativo sobre un perfil pesa el doble que uno positivo", async () => {
+    const { aplicarEfectos, AVERSION_PERDIDA } = await import("./simulacion");
+    const v = DATOS.vecinos.find((x) => x.perfil === "P5")!;
+    const sube = crearPartida(DATOS, 1), baja = crearPartida(DATOS, 1);
+    aplicarEfectos(sube, DATOS, { P5: 1 }, v.zona_casa);
+    aplicarEfectos(baja, DATOS, { P5: -1 }, v.zona_casa);
+    expect(AVERSION_PERDIDA).toBe(2);
+    expect(-baja.vecinos[v.id].memoria).toBeCloseTo(2 * sube.vecinos[v.id].memoria);
+  });
+
+  it("las personas del mapa heredan la memoria de su perfil", () => {
+    const s = crearPartida(DATOS, 1);
+    const h = generarHabitante(DATOS, "H1", 5, "P5", "Z01");
+    const antes = estadoHabitante(h, s, DATOS).animo;
+    for (const v of DATOS.vecinos.filter((x) => x.perfil === "P5")) s.vecinos[v.id].memoria = -20;
+    expect(estadoHabitante(h, s, DATOS).animo).toBeLessThanOrEqual(antes - 15);
+  });
+});

@@ -43,6 +43,8 @@ Reglas de arquitectura:
 | `FACTOR_CIUDAD` | 0,4: un efecto de indicador sin zona se reparte a todas las zonas multiplicado por 0,4 | `simulacion.ts` |
 | `INERCIA` | 0,08 hacia un equilibrio de 55 (40 para `ruido`) | `simulacion.ts` |
 | `MEMORIA_MAX` | 40 puntos de ánimo (tope en valor absoluto) | `simulacion.ts` |
+| `AVERSION_PERDIDA` | 2: un delta de perfil negativo pesa el doble en la memoria (aversión a la pérdida; Tversky y Kahneman, 1992, ≈2,25) | `simulacion.ts` |
+| `RETENCION_MEMORIA` | 0,8: la memoria de las decisiones conserva el 80 % cada turno | `vecinos.ts` |
 | `ESCALA_DELTA` | 5: delta 1 = 5 puntos | `datos.ts` |
 | Calentamiento | 8 iteraciones de `recalcularVecinos` al crear la partida | `simulacion.ts` |
 | Valores iniciales de zona | `55 ± 10` (`ruido`: `40 ± 10`), con el RNG de la semilla. Ficticios | `crearPartida` |
@@ -276,3 +278,15 @@ Estas ideas estaban en el diseño original y el código aún no las hace.
 - **Retardos huérfanos:** emitir aviso cuando una clave de `retardo` no está en `efectos`.
 - **Replays** exportables y test de regresión con snapshot; tests de simulación masiva (1000 partidas) y de propiedades.
 - **Regla ESLint** que prohíba `Math.random`/`Date.now` dentro de `src/motor`.
+
+## Impacto medido de las decisiones
+
+`npx tsx scripts/medir-impacto.ts [semilla]` juega 52 semanas con tres estrategias y mide una decisión suelta. Con `AVERSION_PERDIDA` = 2 (antes no existía, equivalía a 1):
+
+| | Antes | Ahora (semillas 2026 / 7) |
+|---|---|---|
+| Ánimo medio final sin intervenir | 44 | 38 / 32 |
+| Ánimo medio final eligiendo la opción con más efecto positivo | 53 | 49 / 43 |
+| Vecinos perjudicados por una decisión (primera semana) | −4 a −5 | −8 a −10 |
+
+En casi todas las situaciones la opción de suma más negativa es «No intervenir», así que «peor» y «no intervenir» salen iguales en esa medida.

@@ -137,8 +137,25 @@ export function generarHabitante(datos: Datos, id: string, semilla: number, perf
   };
 }
 
+/**
+ * Memoria de decisiones de un habitante: la de los vecinos protagonistas de su perfil (los efectos de una
+ * decisión sobre un perfil le llegan igual que a ellos). Los de su mismo barrio cuentan el doble.
+ */
+function memoriaDePerfil(v: Vecino, estado: Estado, datos: Datos): number {
+  let suma = 0, peso = 0;
+  for (const x of datos.vecinos) {
+    if (x.perfil !== v.perfil) continue;
+    const w = x.zona_casa === v.zona_casa ? 2 : 1;
+    suma += w * (estado.vecinos[x.id]?.memoria ?? 0);
+    peso += w;
+  }
+  return peso ? suma / peso : 0;
+}
+
 /** Estadísticas actuales de un habitante: necesidades y ánimo con las fórmulas de los vecinos modelados. */
 export function estadoHabitante(v: Vecino, estado: Estado, datos: Datos): VecinoEstado {
   const necesidades = necesidadesObjetivo(v, estado, datos);
-  return { necesidades, animo: Math.round(animoBase(v, necesidades)), memoria: 0, ultimoCambio: 0 };
+  const memoria = memoriaDePerfil(v, estado, datos);
+  const animo = Math.round(Math.max(0, Math.min(100, animoBase(v, necesidades) + memoria)));
+  return { necesidades, animo, memoria, ultimoCambio: 0 };
 }

@@ -20,6 +20,11 @@ export const FACTOR_CIUDAD = 0.4;
 const INERCIA = 0.08;
 /** Tope de la memoria de decisiones de un vecino, en puntos de ánimo. */
 export const MEMORIA_MAX = 40;
+/**
+ * Aversión a la pérdida: lo que perjudica a un vecino pesa el doble en su memoria que lo que le beneficia.
+ * Tversky y Kahneman (1992) estimaron un coeficiente de unos 2,25; se usa 2.
+ */
+export const AVERSION_PERDIDA = 2;
 const ENFRIAMIENTO_SITUACION = 10;
 /** Saturación: cuenta los usos previos de la misma medida en esta ventana de turnos (incluido el actual). */
 const VENTANA_SATURACION = 6;
@@ -115,7 +120,8 @@ export function aplicarEfectos(estado: Estado, datos: Datos, efectos: Efectos, z
       for (const v of datos.vecinos.filter((x) => x.perfil === clave)) {
         const cerca = !zona || v.zona_casa === zona || v.rutina.some((r) => r.zona === zona);
         const ve = estado.vecinos[v.id];
-        ve.memoria = Math.max(-MEMORIA_MAX, Math.min(MEMORIA_MAX, ve.memoria + puntos * (cerca ? 1 : lejos)));
+        const efecto = puntos * (cerca ? 1 : lejos) * (puntos < 0 ? AVERSION_PERDIDA : 1);
+        ve.memoria = Math.max(-MEMORIA_MAX, Math.min(MEMORIA_MAX, ve.memoria + efecto));
       }
     } else if ((INDICADORES_ZONA as readonly string[]).includes(clave)) {
       const enZona = Boolean(zona && estado.zonas[zona]);

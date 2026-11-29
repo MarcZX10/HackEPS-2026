@@ -55,11 +55,11 @@ Escala 0 a 100, donde 100 = cubierta.
 2. **Ánimo propio:** `animoBase` (media ponderada de las necesidades con `pesos_necesidades`) `+ memoria`, recortado a 0..100.
 3. **Contagio:** para cada relación, tirón = `intensidad × (ánimo propio del otro − ánimo propio del vecino)`; si el tipo es `tension`, el tirón es `−0,5 × intensidad × diferencia` (la tensión aleja la mitad de lo que el resto acerca). Contagio = `0,1 × suma de tirones / suma de intensidades`: un **10 %** hacia las relaciones y la tensión −5 %. Se usa el ánimo propio del turno actual de todos (snapshot), así el orden no importa.
 4. **Ánimo final:** `round(propio + contagio)`, recortado. `ultimoCambio = ánimo − ánimo anterior`.
-5. **Memoria:** `memoria × 0,8` (decae un 20 % por turno).
+5. **Memoria:** `memoria × RETENCION_MEMORIA` (0,8: decae un 20 % por turno).
 
 ### 4.3 Memoria
 
-Es un único número por vecino (no una lista de entradas). Los deltas de perfil de decisiones, acciones, eventos y reglas la suman: `delta × 5 × factor` (factor 1 si la zona está en su casa o rutina, 0,5 si no, 0 en reglas zonales para los lejanos). Tope ±40 (`MEMORIA_MAX`). No depende de `paciencia` ni de `confianza_institucional`.
+Es un único número por vecino (no una lista de entradas). Los deltas de perfil de decisiones, acciones, eventos y reglas la suman: `delta × 5 × factor × aversión` (factor 1 si la zona está en su casa o rutina, 0,5 si no, 0 en reglas zonales para los lejanos; aversión = `AVERSION_PERDIDA` = 2 si el delta es negativo, 1 si es positivo: lo que perjudica pesa el doble, como la aversión a la pérdida que estimaron Tversky y Kahneman en 1992, con un coeficiente de unos 2,25). Tope ±40 (`MEMORIA_MAX`). No depende de `paciencia` ni de `confianza_institucional`.
 
 ### 4.4 Satisfacción de perfil
 
