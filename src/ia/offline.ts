@@ -5,7 +5,19 @@
 import {
   DATOS, buscarSituacion, etiquetaAnimo, indicadoresGlobales, satisfaccionPerfiles, type Estado, type Opcion,
 } from "@/motor";
+import { NOMBRE_INDICADOR } from "@/lib/consells";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "./esquemas";
+
+/** Títulos legibles de los finales (`FIN_*`, reglas R008 a R011). */
+const TITULO_FINAL: Record<string, string> = {
+  FIN_CONVIVIAL: "Ciudad convivial",
+  FIN_FRACTURA: "Ciudad fracturada",
+  FIN_EQUILIBRIO: "Equilibrio difícil",
+  FIN_VIGILADA: "Ciudad vigilada",
+};
+
+/** Artículo del nombre de un indicador cuando no es femenino (los demás son femeninos: «la convivencia»). */
+const ARTICULO_INDICADOR: Record<string, string> = { uso_espacio: "el" };
 
 const NOMBRES_NEC: Record<string, string> = {
   descanso: "dormir bien", seguridad: "sentirme a salvo", social: "ver a gente",
@@ -112,7 +124,7 @@ export function cronicaOffline(estado: Estado): Cronica {
   const g = indicadoresGlobales(estado);
   const peor = Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0];
   return {
-    titular: `Semana ${estado.turno + 1}: la ciudad mira de reojo su ${peor[0].replace("_", " ")}`,
+    titular: `Semana ${estado.turno + 1}: preocupa ${ARTICULO_INDICADOR[peor[0]] ?? "la"} ${(NOMBRE_INDICADOR[peor[0]] ?? peor[0]).toLowerCase()}`,
     entradilla: estado.registro.slice(0, 3).join(". ") || "Una semana tranquila en Lleida.",
     voces: [],
     pista: `La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
@@ -124,12 +136,12 @@ export function informeOffline(estado: Estado): Informe {
   const sat = Object.entries(satisfaccionPerfiles(estado, DATOS)).sort((a, b) => b[1] - a[1]);
   const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
   return {
-    titulo: estado.finales[0]?.replace("FIN_", "Ciudad ").toLowerCase() ?? "Un año en Lleida",
+    titulo: TITULO_FINAL[estado.finales[0] ?? ""] ?? "Un año en Lleida",
     retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, la convivencia media está en ${indicadoresGlobales(estado).convivencia}.`,
     ganadores: sat.slice(0, 3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
     perdedores: sat.slice(-3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
-    desplazados: "Revisa en el historial qué reglas de desplazamiento se activaron.",
-    pregunta_final: "¿A quién estarías dispuesto a dejar de lado la próxima vez, y por qué?",
+    desplazados: "Las flechas rojas del mapa marcan los problemas que se han movido de un consell a otro.",
+    pregunta_final: "¿A quién dejarías de lado la próxima vez, y por qué?",
   };
 }
 
@@ -263,7 +275,7 @@ function cronicaInfantil(estado: Estado): Cronica {
     titular: `Semana ${estado.turno + 1}: el barrio se fija en ${NOMBRE_INDICADOR_INFANTIL[peor[0]] ?? peor[0]}`,
     entradilla: estado.registro.slice(0, 3).join(". ") || "Esta semana el barrio ha estado tranquilo.",
     voces: [],
-    pista: `Si seguimos así, la convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+    pista: `La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
   };
 }
 
@@ -274,9 +286,9 @@ function informeInfantil(estado: Estado): Informe {
   return {
     titulo: "Lo que ha pasado en tu barrio",
     retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, el barrio se ha quedado así. La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
-    ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado más contento que los demás." })),
-    perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: "Ha estado menos contento que los demás." })),
-    desplazados: "Mira en el historial qué problemas se han movido de un sitio a otro en vez de arreglarse.",
+    ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: "Su ánimo ha sido de los más altos." })),
+    perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: "Su ánimo ha sido de los más bajos." })),
+    desplazados: "Las flechas rojas del mapa enseñan qué problemas se han ido a otro barrio en vez de arreglarse.",
     pregunta_final: "Para pensar en clase: ¿qué te gustaría cambiar en tu barrio y a quién le preguntarías primero?",
   };
 }

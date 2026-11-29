@@ -53,7 +53,40 @@ describe("textos sin conexión en modo infantil", () => {
     expect(informe.pregunta_final).toContain("clase");
   });
 
+  it("pista, ganadores y desplazados infantiles sin «si seguimos así» ni «historial»", () => {
+    const estado = crearPartida(DATOS, 1, "infantil");
+    expect(cronicaOffline(estado).pista).toMatch(/^La convivencia está en \d+ y la confianza en \d+\.$/);
+    const informe = informeOffline(estado);
+    expect(informe.ganadores[0].por_que).toBe("Su ánimo ha sido de los más altos.");
+    expect(informe.perdedores[0].por_que).toBe("Su ánimo ha sido de los más bajos.");
+    expect(informe.desplazados).toContain("Las flechas rojas del mapa");
+    expect(informe.desplazados).not.toContain("historial");
+  });
+
   it("el resumen de la ciudad indica el modo", () => {
     expect(resumenCiudad(crearPartida(DATOS, 1, "infantil")).modo).toBe("infantil");
+  });
+});
+
+describe("textos sin conexión en modo adulto", () => {
+  it("titular con el nombre legible del indicador más bajo, con su artículo", () => {
+    const estado = crearPartida(DATOS, 1);
+    for (const z of Object.keys(estado.zonas)) estado.zonas[z].confianza = 1;
+    expect(cronicaOffline(estado).titular).toBe("Semana 1: preocupa la confianza");
+    for (const z of Object.keys(estado.zonas)) { estado.zonas[z].confianza = 55; estado.zonas[z].uso_espacio = 1; }
+    expect(cronicaOffline(estado).titular).toBe("Semana 1: preocupa el uso del espacio");
+  });
+
+  it("el título del informe sale de un nombre legible, con mayúscula inicial", () => {
+    const estado = crearPartida(DATOS, 1);
+    expect(informeOffline({ ...estado, finales: ["FIN_CONVIVIAL"] }).titulo).toBe("Ciudad convivial");
+    expect(informeOffline({ ...estado, finales: ["FIN_EQUILIBRIO"] }).titulo).toBe("Equilibrio difícil");
+    expect(informeOffline(estado).titulo).toBe("Un año en Lleida");
+  });
+
+  it("el informe no remite a un historial inexistente y pregunta sin «estarías dispuesto»", () => {
+    const informe = informeOffline(crearPartida(DATOS, 1));
+    expect(informe.desplazados).toBe("Las flechas rojas del mapa marcan los problemas que se han movido de un consell a otro.");
+    expect(informe.pregunta_final).toBe("¿A quién dejarías de lado la próxima vez, y por qué?");
   });
 });

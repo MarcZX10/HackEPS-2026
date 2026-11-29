@@ -1,6 +1,9 @@
 // Identidad visual de cada consell de barri: color propio y nombre corto.
-// Paleta cualitativa con tonos bien separados; el texto siempre va en color de tinta para el contraste.
+// El color puro de algunos consells no llega a 4,5:1 ni con blanco ni con tinta: el texto sobre ellos va
+// sobre un fondo oscurecido (`.fondo-consell`) y el texto en su color se oscurece (claro) o aclara (oscuro)
+// (`.texto-consell`). Ver `oscurecer`, `aclarar` y `textoSobre`.
 
+import type { CSSProperties } from "react";
 import { DATOS } from "@/motor";
 
 export const COLOR_CONSELL: Record<string, string> = {
@@ -27,6 +30,11 @@ export function colorConsell(zona: string | null): string {
   return zona ? COLOR_CONSELL[zona] ?? COLOR_OVERVIEW : COLOR_OVERVIEW;
 }
 
+/** Variable CSS `--consell` con el color de la zona: úsala con `.texto-consell` o `.fondo-consell`. */
+export function estiloConsell(zona: string | null): CSSProperties {
+  return { "--consell": colorConsell(zona) } as CSSProperties;
+}
+
 /** Nombre corto para pestañas: primer tramo antes de la coma, sin "i entorns". */
 export function nombreCorto(zona: string): string {
   const z = DATOS.zonas.find((x) => x.id === zona);
@@ -51,18 +59,98 @@ export const NOMBRE_INDICADOR: Record<string, string> = {
   confianza: "Confianza",
 };
 
+/** Indicadores que el mapa puede pintar, en el orden del desplegable. Los usan MapaVivo e Indicadores. */
+export const CAPAS = [
+  "convivencia",
+  "ruido",
+  "seguridad_noche",
+  "seguridad_dia",
+  "inclusion",
+  "limpieza",
+  "confianza",
+  "actividad",
+  "uso_espacio",
+] as const;
+export type Capa = (typeof CAPAS)[number];
+
+/** Escala de coste de una acción, en euros. */
+export const COSTE: Record<string, string> = {
+  cero: "Gratis",
+  bajo: "€",
+  medio: "€€",
+  "medio-alto": "€€€",
+  alto: "€€€€",
+  ahorro: "Ahorra",
+};
+
 /** ¿Subir este indicador es bueno? (el ruido, al revés). */
 export const subirEsBueno = (ind: string) => ind !== "ruido";
 
 /** Valor "bueno" de 0 a 100 (invierte el ruido) para colorear. */
 export const calidad = (ind: string, v: number) => (subirEsBueno(ind) ? v : 100 - v);
 
+/** Nivel de calidad: mal (< 35), regular (< 55) o bien. */
+export type NivelCalidad = "mal" | "regular" | "bien";
+export function nivelCalidad(q: number): NivelCalidad {
+  return q < 35 ? "mal" : q < 55 ? "regular" : "bien";
+}
+
+const TOKEN_NIVEL: Record<NivelCalidad, string> = { mal: "mal", regular: "regular", bien: "bien" };
+
+/** Color para barras y puntos (no para texto: ver `colorCalidadTexto`). */
 export function colorCalidad(q: number): string {
-  return q < 35 ? "var(--mal)" : q < 55 ? "var(--regular)" : "var(--bien)";
+  return `var(--${TOKEN_NIVEL[nivelCalidad(q)]})`;
+}
+
+/** Color para texto sobre papel: tokens con contraste AA en claro y oscuro. */
+export function colorCalidadTexto(q: number): string {
+  return `var(--${TOKEN_NIVEL[nivelCalidad(q)]}-texto)`;
 }
 
 /** Indicador en estado crítico: la calidad (ver `calidad`) está por debajo de 35. Lleva rayado en el mapa. */
 export const CALIDAD_CRITICA = 35;
+
+/** Tinta de la aplicación en claro: el texto sobre fondos claros. */
+export const TINTA_HEX = "#26211d";
+
+/** Luminancia relativa WCAG de un color #rrggbb. */
+function luminancia(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contraste WCAG entre dos colores #rrggbb (de 1 a 21). */
+export function contraste(a: string, b: string): number {
+  const [claro, oscuro] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+/** Mezcla `hex` (con peso `peso`) con `hacia` (#rrggbb): igual que color-mix(in srgb, hex p%, hacia). */
+function mezclar(hex: string, peso: number, hacia: number): string {
+  const canales = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16);
+    return Math.round(c * peso + hacia * (1 - peso));
+  });
+  return "#" + canales.map((c) => c.toString(16).padStart(2, "0")).join("");
+}
+
+/** Oscurece un color (60 % por defecto): color-mix(in srgb, C 60%, black). */
+export function oscurecer(hex: string, peso = 0.6): string {
+  return mezclar(hex, peso, 0);
+}
+
+/** Aclara un color (70 % por defecto): color-mix(in srgb, C 70%, white). */
+export function aclarar(hex: string, peso = 0.7): string {
+  return mezclar(hex, peso, 255);
+}
+
+/** Tinta o blanco, el que dé más contraste sobre `fondo`. */
+export function textoSobre(fondo: string): string {
+  return contraste(fondo, "#ffffff") >= contraste(fondo, TINTA_HEX) ? "#ffffff" : TINTA_HEX;
+}
 
 /**
  * Consell al que se va el problema de una sanción en `zona`, en el turno `turno`: el que anotó el motor

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Paleta propia de Lleida Viva: tierra del Segrià, verde de l'Horta, rojo de la Paeria. */
+/* Paleta propia de Lleida Viva: tierra del Segrià, verde de l'Horta, rojo de la Paeria.
+   Cada par texto/fondo cumple WCAG AA (4,5:1 texto, 3:1 controles y foco). */
 :root {
   --fondo: #f4efe6;
   --papel: #fffdf9;
@@ -8,8 +9,13 @@
   --tinta: #26211d;
   --suave: #6b6056;
   --borde: #e3d9ca;
+  --borde-control: #9a8b78;
   --acento: #b3261e;
   --acento-hover: #94201a;
+  --acento-boton: #b3261e;        /* fondo de .boton-primario: el mismo en claro y oscuro */
+  --acento-boton-hover: #94201a;
+  --sobre-acento: #ffffff;        /* texto sobre --acento */
+  --foco: #8a5d00;
   --verde: #4f7d3a;
   --ambar: #c98a1b;
   --bien: #4f9a3a;
@@ -17,6 +23,7 @@
   --mal: #c8463d;
   --bien-suave: #e3f1dc;
   --bien-texto: #2f6b20;
+  --regular-texto: #8a5d00;
   --mal-suave: #f8e0dd;
   --mal-texto: #9b2c24;
   --info-suave: #e1ecf7;
@@ -33,10 +40,19 @@
     --tinta: #f1ebe3;
     --suave: #b3a798;
     --borde: #3a342e;
-    --acento: #e0564c;
+    --borde-control: #7a7064;
+    --acento: #ec6a60;
     --acento-hover: #f06a60;
+    --sobre-acento: #1a0f0d;
+    --foco: #e8b04a;
+    --verde: #8cc474;
+    --ambar: #e8b04a;
+    --bien: #6cbf55;
+    --regular: #e6b23c;
+    --mal: #e66a60;
     --bien-suave: #20331a;
     --bien-texto: #9fd88a;
+    --regular-texto: #e6b23c;
     --mal-suave: #3a1f1c;
     --mal-texto: #f3a39b;
     --info-suave: #1c2a38;
@@ -49,62 +65,132 @@
 @theme inline {
   --color-fondo: var(--fondo);
   --color-papel: var(--papel);
+  --color-hundido: var(--hundido);
   --color-tinta: var(--tinta);
   --color-suave: var(--suave);
   --color-borde: var(--borde);
+  --color-borde-control: var(--borde-control);
   --color-acento: var(--acento);
+  --color-acento-hover: var(--acento-hover);
+  --color-acento-boton: var(--acento-boton);
+  --color-acento-boton-hover: var(--acento-boton-hover);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-foco: var(--foco);
   --color-verde: var(--verde);
   --color-ambar: var(--ambar);
+  --color-bien: var(--bien);
+  --color-regular: var(--regular);
+  --color-mal: var(--mal);
+  --color-bien-suave: var(--bien-suave);
+  --color-bien-texto: var(--bien-texto);
+  --color-regular-texto: var(--regular-texto);
+  --color-mal-suave: var(--mal-suave);
+  --color-mal-texto: var(--mal-texto);
+  --color-info-suave: var(--info-suave);
+  --color-info-texto: var(--info-texto);
+  --shadow-tarjeta: var(--sombra);
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-html { scroll-behavior: smooth; }
-
-body {
-  overflow-x: clip; /* clip, no hidden: hidden convierte el body en contenedor de scroll */
-  background: var(--fondo);
-  color: var(--tinta);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
+@theme {
+  /* Escala tipográfica: nada por debajo de 11 px; el cuerpo de las tarjetas a 15 px. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-cuerpo: 0.9375rem;
+  --text-cuerpo--line-height: 1.6;
+  /* Ancho de la cabecera y de la página: el mismo. */
+  --container-juego: 1320px;
 }
 
-.tarjeta {
-  background: var(--papel);
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-  box-shadow: var(--sombra);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* La cabecera fija y los avisos no tapan lo que recibe el foco o un enlace de ancla. */
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 6rem;
+  }
+
+  body {
+    overflow-x: clip; /* clip, no hidden: hidden convierte el body en contenedor de scroll */
+    background: var(--fondo);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Anillo de foco: visible en claro y oscuro, sin cambiar la forma del elemento. */
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--papel);
+  }
+
+  /* Los elementos que reciben el foco por programa (tabindex=-1) no muestran el anillo. */
+  [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 }
 
-.boton {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-  border-radius: 10px; padding: .5rem .9rem; font-weight: 600; font-size: .875rem;
-  transition: background .15s, transform .05s, opacity .15s;
-}
-.boton:active { transform: translateY(1px); }
-.boton:disabled { opacity: .45; cursor: not-allowed; }
-.boton-primario { background: var(--acento); color: #fff; }
-.boton-primario:hover:not(:disabled) { background: var(--acento-hover); }
-.boton-secundario { border: 1px solid var(--borde); background: var(--papel); }
-.boton-secundario:hover:not(:disabled) { background: var(--hundido); }
+@layer components {
+  .tarjeta {
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    box-shadow: var(--sombra);
+  }
 
-.sin-barra { scrollbar-width: none; }
-.sin-barra::-webkit-scrollbar { display: none; }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    border-radius: 10px; padding: .5rem .9rem; font-weight: 600; font-size: .875rem;
+    transition: background .15s, transform .05s, opacity .15s;
+  }
+  .boton:active { transform: translateY(1px); }
+  .boton:disabled { opacity: .45; cursor: not-allowed; }
+  /* Texto blanco sobre --acento-boton (6,5:1 en claro y en oscuro). */
+  .boton-primario { background: var(--acento-boton); color: #fff; }
+  .boton-primario:hover:not(:disabled) { background: var(--acento-boton-hover); }
+  .boton-secundario { border: 1px solid var(--borde-control); background: var(--papel); }
+  .boton-secundario:hover:not(:disabled) { background: var(--hundido); }
 
-/* Los elementos que reciben el foco por programa (tabindex=-1) no muestran el anillo. */
-[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+  .sin-barra { scrollbar-width: none; }
+  .sin-barra::-webkit-scrollbar { display: none; }
 
-:focus-visible {
-  outline: 3px solid var(--ambar);
-  outline-offset: 2px;
-  border-radius: 6px;
+  .entrar { animation: entrar .25s ease-out both; }
+
+  /* Texto en el color de un consell (define --consell con estiloConsell). Oscurecido en claro, aclarado en oscuro: 4,5:1 sobre papel. */
+  .texto-consell { color: color-mix(in srgb, var(--consell) 60%, black); }
+  @media (prefers-color-scheme: dark) {
+    .texto-consell { color: color-mix(in srgb, var(--consell) 70%, white); }
+  }
+
+  /* Fondo en el color de un consell con texto blanco (4,5:1 para los 15 consells). */
+  .fondo-consell { background: color-mix(in srgb, var(--consell) 60%, black); color: #fff; }
+
+  /* Iconos SVG (Lucide): que nunca se encojan dentro de botones o filas flexibles. */
+  .lucide { flex-shrink: 0; }
 }
 
 @keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.entrar { animation: entrar .25s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Iconos SVG (Lucide): que nunca se encojan dentro de botones o filas flexibles. */
-.lucide { flex-shrink: 0; }
+/* Transiciones entre pestañas y modos (ViewTransition de React: enter/exit con estas clases).
+   El fondo de página no se anima ni se congela: solo se mueven las piezas con nombre, así el mapa sigue vivo. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; display: none; }
+
+@keyframes pestana-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pestana-sale { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes modo-entra { from { opacity: 0; } }
+@keyframes modo-sale { to { opacity: 0; } }
+
+::view-transition-old(.pestana-sale) { animation: 140ms ease-in both pestana-sale; }
+::view-transition-new(.pestana-entra) { animation: 220ms ease-out both pestana-entra; }
+::view-transition-old(.modo-sale) { animation: 160ms ease-in both modo-sale; }
+::view-transition-new(.modo-entra) { animation: 220ms ease-out both modo-entra; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

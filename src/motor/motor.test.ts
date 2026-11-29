@@ -4,9 +4,9 @@ import {
   elegirSituacion, evaluar, evaluarReglas, forzarDesplazamiento, forzarSituacion, indicadoresGlobales, opcionDisponible,
   opcionesDisponibles, puedeActivar, satisfaccionPerfiles, saturacion, vecinaDestino, vecinosDe,
 } from "./index";
-import { aplicarEfectos } from "./simulacion";
+import { AVISO_SALDO_NEGATIVO, aplicarEfectos } from "./simulacion";
 import type { Contexto } from "./reglas";
-import type { Estado, FranjaSituacion, Opcion, Situacion } from "./tipos";
+import type { Accion, Estado, FranjaSituacion, Opcion, Situacion } from "./tipos";
 import { factorMemoriaNegativa, factorMemoriaPositiva, factorTension, recalcularVecinos } from "./vecinos";
 
 describe("datos", () => {
@@ -524,6 +524,71 @@ describe("retirada en cascada", () => {
     s = desactivarAccion(s, DATOS, "A005");
     expect(s.activas.map((a) => a.id)).toEqual(["A004"]);
     expect(s.registro.some((m) => m.includes("en cascada"))).toBe(false);
+  });
+});
+
+describe("caducidad en cascada", () => {
+  // Medida temporal de 2 semanas y otra permanente que la requiere (clones de A004, de coste cero).
+  const base = DATOS.acciones.find((a) => a.id === "A004")!;
+  const temporal: Accion = { ...base, id: "AT1", nombre: "Prueba temporal", duracion: "2 semanas", coste: "cero", coste_mantenimiento: "cero", requiere: undefined };
+  const dependiente: Accion = { ...base, id: "AT2", nombre: "Prueba dependiente", duracion: "permanente", coste: "cero", coste_mantenimiento: "cero", requiere: ["AT1"] };
+  const datos = { ...DATOS, acciones: [...DATOS.acciones, temporal, dependiente] };
+
+  it("al caducar una medida se retiran en cascada las que la requieren y queda en el registro", () => {
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, datos, "AT1", "Z01");
+    s = activarAccion(s, datos, "AT2", "Z01");
+    s = avanzarTurno(s, datos);
+    expect(s.activas.map((a) => a.id)).toEqual(["AT1", "AT2"]); // la temporal aún dura una semana
+    s = avanzarTurno(s, datos);
+    expect(s.activas.map((a) => a.id)).toEqual([]);
+    expect(s.registro).toContain("Termina: Prueba temporal");
+    expect(s.registro).toContain("Desactivada en cascada: Prueba dependiente (requería Prueba temporal)");
+  });
+
+  it("una medida que caduca sin dependientes no provoca retiradas en cascada", () => {
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, datos, "AT1", "Z01");
+    s = avanzarTurno(s, datos);
+    s = avanzarTurno(s, datos);
+    expect(s.registro).toContain("Termina: Prueba temporal");
+    expect(s.registro.some((m) => m.includes("en cascada"))).toBe(false);
+  });
+});
+
+describe("saldo negativo tras el mantenimiento", () => {
+  // Medida de mantenimiento alto (3 puntos) sin coste de activación.
+  const base = DATOS.acciones.find((a) => a.id === "A004")!;
+  const cara: Accion = { ...base, id: "AM1", nombre: "Prueba cara", duracion: "permanente", coste: "cero", coste_mantenimiento: "alto", requiere: undefined };
+  const datos = { ...DATOS, acciones: [...DATOS.acciones, cara] };
+
+  it("si el mantenimiento deja el saldo en negativo, no retira nada y avisa al frente del registro", () => {
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, datos, "AM1", "Z01");
+    s.presupuesto = 0;
+    s = avanzarTurno(s, datos); // 0 + 2 de ingreso − 3 de mantenimiento = −1
+    expect(s.presupuesto).toBe(-1);
+    expect(s.activas.map((a) => a.id)).toEqual(["AM1"]);
+    expect(s.registro[0]).toBe(AVISO_SALDO_NEGATIVO);
+    expect(AVISO_SALDO_NEGATIVO).toContain("Presupuesto en negativo");
+  });
+
+  it("con el saldo en negativo no se puede activar una medida con coste", () => {
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, datos, "AM1", "Z01");
+    s.presupuesto = 0;
+    s = avanzarTurno(s, datos);
+    expect(puedeActivar(s, datos, "A004")).toEqual({ ok: false, motivo: "No hay presupuesto suficiente" });
+  });
+
+  it("con saldo no negativo no hay aviso", () => {
+    const s = avanzarTurno(crearPartida(DATOS, 3), DATOS);
+    expect(s.presupuesto).toBeGreaterThanOrEqual(0);
+    expect(s.registro).not.toContain(AVISO_SALDO_NEGATIVO);
   });
 });
 

@@ -41,6 +41,8 @@ const TEMA_DESPLAZA = /\b(botellon|ruido|ocio|fiesta|grafiti|patinet)/;
 const PROBLEMA_DE_FONDO: Efectos = { ruido: 1 };
 /** Presupuesto del modo adulto: motivo cuando una medida cuesta más de lo que queda. */
 const MOTIVO_SALDO = "No hay presupuesto suficiente";
+/** Aviso del turno cuando el mantenimiento deja el presupuesto del modo adulto por debajo de 0. */
+export const AVISO_SALDO_NEGATIVO = "Presupuesto en negativo: no puedes activar políticas ni elegir opciones con coste hasta recuperarlo";
 /** Cuántos desplazamientos guarda el estado para la interfaz. */
 const MAX_DESPLAZAMIENTOS = 20;
 
@@ -313,8 +315,13 @@ function retirarAccion(s: Estado, datos: Datos, accionId: string, causa?: string
   s.activas = s.activas.filter((x) => x.id !== accionId);
   aplicarEfectos(s, datos, a.efectos, act.zona, -0.5);
   s.registro.push(causa ? `Desactivada en cascada: ${a.nombre} (requería ${causa})` : `Desactivada: ${a.nombre}`);
+  retirarDependientes(s, datos, accionId, a.nombre);
+}
+
+/** Cascada: retira las medidas activas que requieren `accionId` (y, recursivamente, las que requieran esas). */
+function retirarDependientes(s: Estado, datos: Datos, accionId: string, nombre: string): void {
   const dependientes = s.activas.filter((x) => datos.acciones.find((y) => y.id === x.id)?.requiere?.includes(accionId));
-  for (const d of dependientes) retirarAccion(s, datos, d.id, a.nombre);
+  for (const d of dependientes) retirarAccion(s, datos, d.id, nombre);
 }
 
 // ---------- Saturación ----------
@@ -617,10 +624,14 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   const vencen = s.pendientes.filter((p) => p.turno <= s.turno);
   s.pendientes = s.pendientes.filter((p) => p.turno > s.turno);
   for (const p of vencen) aplicarEfectos(s, datos, { [p.clave]: p.delta }, p.zona);
-  for (const a of s.activas.filter((x) => x.hasta !== undefined && x.hasta <= s.turno)) {
-    s.registro.push(`Termina: ${datos.acciones.find((x) => x.id === a.id)?.nombre ?? a.id}`);
-  }
+  const caducan = s.activas.filter((x) => x.hasta !== undefined && x.hasta <= s.turno);
   s.activas = s.activas.filter((x) => x.hasta === undefined || x.hasta > s.turno);
+  for (const a of caducan) {
+    const nombre = datos.acciones.find((x) => x.id === a.id)?.nombre ?? a.id;
+    s.registro.push(`Termina: ${nombre}`);
+    // Las medidas que requerían la que caduca se retiran en cascada, igual que al desactivarla a mano.
+    retirarDependientes(s, datos, a.id, nombre);
+  }
 
   // 2. Inercia: sin intervención, cada indicador vuelve un 8 % hacia su punto de equilibrio.
   for (const z of Object.values(s.zonas)) {
@@ -636,7 +647,12 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   recalcularVecinos(s, datos);
 
   // 6. Presupuesto del modo adulto: ingreso semanal menos mantenimiento (el infantil no tiene presupuesto).
-  if (s.modo === "adulto") s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
+  // El saldo puede quedar en negativo por el mantenimiento. No se retira nada: se avisa al frente del registro
+  // (partida.ts muestra solo los 4 primeros mensajes como avisos).
+  if (s.modo === "adulto") {
+    s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
+    if (s.presupuesto < 0) s.registro.unshift(AVISO_SALDO_NEGATIVO);
+  }
 
   // 7. Acabada la partida (semana 52 o un final), no se abre otra situación.
   if (partidaTerminada(s)) { s.situacion = undefined; return s; }
