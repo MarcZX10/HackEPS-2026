@@ -76,8 +76,8 @@ const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
 const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
 const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
-/** Velocidades del reloj de simulación (1 = tiempo real). */
-const VELOCIDADES = [1, 5, 20] as const;
+/** Velocidad fija del reloj de simulación: 5 veces el tiempo real (no se puede cambiar). */
+const VELOCIDAD = 5;
 /** Hora a la que empieza cada franja (para el reloj). */
 const HORA_FRANJA: Record<Franja, number> = { manana: 9, tarde: 17, noche: 22, madrugada: 3 };
 /** Metros que mide una unidad del dibujo base (para dibujar coches a escala). */
@@ -337,7 +337,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
   const [encima, setEncima] = useState<Encima>(null);
-  const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
   const [resumen, setResumen] = useState<ReturnType<typeof resumenCalle>>([]);
   const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
 
@@ -392,9 +391,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}` : "";
   // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
-  const vivo = useRef({ estado, zona, capa, franja, velocidad, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
+  const vivo = useRef({ estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
   useEffect(() => {
-    vivo.current = { estado, zona, capa, franja, velocidad, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto };
+    vivo.current = { estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto };
   });
 
   // Crea el mundo (personas y coches) al cambiar la franja o la semana. Se guarda fuera del componente:
@@ -564,12 +563,12 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const activo = () => !document.hidden && enPantalla;
 
     const dibujar = (ahora: number) => {
-      const { estado, zona, capa, franja, velocidad, reaccion, foco: focoCtx, flechas, focoPos, focoTexto } = vivo.current;
+      const { estado, zona, capa, franja, reaccion, foco: focoCtx, flechas, focoPos, focoTexto } = vivo.current;
       const noche = franja === "noche" || franja === "madrugada";
       const dt = Math.max(0, Math.min(0.1, (ahora - ultimo) / 1000));
       ultimo = ahora;
       if (mundo.current) {
-        mundo.current = pasoMundo(mundo.current, grafo(), dt * velocidad);
+        mundo.current = pasoMundo(mundo.current, grafo(), dt * VELOCIDAD);
         const minuto = Math.floor(mundo.current.reloj / 60);
         if (minuto !== minutoMostrado.current && relojRef.current) {
           // La hora se escribe directamente: sin re-render del mapa cada minuto simulado.
@@ -874,13 +873,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ))}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="font-mono tabular-nums" title="Hora simulada">🕒 <span ref={relojRef} /></span>
-          <div className="flex rounded-full border border-borde overflow-hidden" role="group" aria-label="Velocidad del tiempo">
-            {VELOCIDADES.map((v) => (
-              <button key={v} onClick={() => setVelocidad(v)} aria-pressed={velocidad === v}
-                className={`px-2 py-0.5 ${velocidad === v ? "bg-tinta text-[var(--papel)]" : "hover:bg-[var(--hundido)]"}`} title={v === 1 ? "Tiempo real" : `${v} veces más rápido`}>{v}×</button>
-            ))}
-          </div>
+          <span className="font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad">🕒 <span ref={relojRef} /></span>
         </div>
       </div>
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
