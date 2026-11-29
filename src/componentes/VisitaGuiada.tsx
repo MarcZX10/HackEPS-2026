@@ -1,7 +1,7 @@
 "use client";
 // Visita guiada de ~3 minutos: maneja el juego real paso a paso (situaciones del guion
-// docs/datos/demo.json) y resalta cada pieza con <Recorrido>. Se abre desde la cabecera, la
-// introducción o con ?demo=1 en la dirección. Siempre hay «Hazlo por mí» para no atascarse.
+// docs/datos/demo.json) y resalta cada pieza con <Recorrido>. Se abre desde la cabecera o con
+// ?demo=1 en la dirección. Siempre hay «Hazlo por mí» para no atascarse.
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -36,10 +36,9 @@ export function VisitaGuiada() {
   const opMediacion = sitSegunda?.opciones.find((o) => o.id === G.segunda.opcionMediacion);
   const opInfantil = sitInfantil?.opciones.find((o) => o.id === G.infantil.opcion);
 
-  // Prepara la partida de la demo (modo adulto, semilla fija, sin intro).
+  // Prepara la partida de la demo (modo adulto, semilla fija).
   const preparar = useCallback(() => {
     const st = usePartida.getState();
-    try { localStorage.setItem("lleida-viva-intro", "1"); } catch {}
     if (st.modo !== "adulto") st.cambiarModo("adulto");
     st.nueva(G.semilla);
     st.elegirZona(null);

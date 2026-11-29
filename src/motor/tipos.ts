@@ -3,6 +3,8 @@
 export type Efectos = Record<string, number>;
 export type Coste = "cero" | "bajo" | "medio" | "medio-alto" | "alto" | "ahorro";
 export type Franja = "manana" | "tarde" | "noche" | "madrugada";
+/** Franja de una situación: además de las de la rutina, «dia» y «todo el dia» (docs/datos/situaciones.json). */
+export type FranjaSituacion = Franja | "dia" | "todo el dia";
 
 export interface Perfil {
   id: string;
@@ -50,7 +52,7 @@ export interface Situacion {
   tema?: string;
   zona?: string;
   lugar?: string;
-  franja: string;
+  franja: FranjaSituacion;
   temporada?: string;
   perfiles: string[];
   descripcion: string;

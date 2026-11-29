@@ -20,6 +20,8 @@ jobs:
         run: python docs/datos/validar.py
       - name: Tipos
         run: npm run typecheck
+      - name: Lint
+        run: npm run lint
       - name: Tests del motor
         run: npm test
       - name: Build

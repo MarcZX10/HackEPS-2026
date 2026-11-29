@@ -2,14 +2,28 @@
 
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { TURNOS_POR_PARTIDA, mes } from "@/motor";
-import { usePartida } from "@/estado/partida";
-import { Clapperboard, Ellipsis, Play, Shuffle } from "lucide-react";
+import { TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
+import { usePartida, type Instantanea } from "@/estado/partida";
+import { Clapperboard, Download, Ellipsis, Play, Shuffle } from "lucide-react";
 import { SelectorModo } from "./SelectorModo";
+import { exportacionPartida } from "./ayudas";
+
+/** Descarga la partida como JSON: estado, historia y decisiones. Enlace temporal (object URL) que se libera enseguida. */
+function descargarPartida(estado: Estado, historia: Instantanea[]) {
+  const datos = exportacionPartida(estado, historia, new Date().toISOString());
+  const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `lleida-viva-semana-${estado.turno + 1}.json`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export function Cabecera() {
-  const { estado, nueva, modo, irDemo, demo } = usePartida(useShallow((p) => ({
-    estado: p.estado, nueva: p.nueva, modo: p.modo, irDemo: p.irDemo, demo: p.demo,
+  const { estado, historia, nueva, modo, irDemo, demo } = usePartida(useShallow((p) => ({
+    estado: p.estado, historia: p.historia, nueva: p.nueva, modo: p.modo, irDemo: p.irDemo, demo: p.demo,
   })));
   const nino = modo === "infantil";
   const [menu, setMenu] = useState(false);
@@ -31,7 +45,7 @@ export function Cabecera() {
 
         <div className="ml-auto flex items-center gap-2">
           {demo === null && (
-            <button onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3" title="Visita guiada de 3 minutos">
+            <button onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3" title="Visita guiada (13 pasos, unos 3 minutos)">
               <Play aria-hidden className="size-4 shrink-0" /><span className="hidden md:inline">Visita guiada</span>
             </button>
           )}
@@ -44,6 +58,7 @@ export function Cabecera() {
               <div role="menu" className="absolute right-0 mt-2 w-56 tarjeta p-1 entrar" onMouseLeave={() => setMenu(false)}>
                 <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); }}><Clapperboard aria-hidden className="size-4 shrink-0" />Partida de demo (semilla 2026)</button>
                 <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); }}><Shuffle aria-hidden className="size-4 shrink-0" />Nueva partida aleatoria</button>
+                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { descargarPartida(estado, historia); setMenu(false); }}><Download aria-hidden className="size-4 shrink-0" />Descargar la partida (JSON)</button>
               </div>
             )}
           </div>

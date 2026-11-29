@@ -5,7 +5,7 @@
 import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Pestana } from "@/estado/partida";
 import { colorConsell, nombreCorto } from "@/lib/consells";
-import { Indicadores } from "./Indicadores";
+import { ConflictosBarrio, Indicadores } from "./Indicadores";
 import { SatisfaccionPerfiles, Evolucion } from "./Graficos";
 import { ListaVecinos } from "./Vecinos";
 import { Acciones } from "./Acciones";
@@ -39,9 +39,12 @@ export function Explora() {
       </div>
       <div role="tabpanel" className="entrar" key={pestana}>
         {pestana === "barrio" && (
-          <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] items-start">
-            <Indicadores />
-            <SatisfaccionPerfiles />
+          <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] items-start">
+              <Indicadores />
+              <SatisfaccionPerfiles />
+            </div>
+            <ConflictosBarrio />
           </div>
         )}
         {pestana === "vecinos" && <ListaVecinos />}

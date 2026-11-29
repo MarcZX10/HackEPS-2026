@@ -2,13 +2,49 @@
 
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
+import { DATOS, INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { ICONO_INDICADOR } from "./iconos";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
 import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
-import { NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, subirEsBueno } from "@/lib/consells";
+import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
-import { ArrowDown, ArrowUp, Building2, MapPin, Minus, Smile, CircleHelp } from "lucide-react";
+import { choquesDe, listaNombres, NOMBRE_FRANJA } from "./ayudas";
+import { ArrowDown, ArrowUp, Bed, Building2, MapPin, Minus, Smile, CircleHelp, Swords, Users } from "lucide-react";
+
+const MAX_CHOQUES = 6;
+const nombresDe = (ids: string[]) => listaNombres(ids.map((id) => DATOS.vecinos.find((v) => v.id === id)?.nombre ?? id));
+
+/**
+ * Choques del barrio: en una zona y una franja, quien quiere vida social y quien quiere calma.
+ * Sale de `conflictos` del motor para la selección (un consell o toda Lleida). Sin choques, no pinta nada.
+ */
+export function ConflictosBarrio() {
+  const { estado, zona } = usePartida(useShallow((p) => ({ estado: p.estado, zona: p.zona })));
+  const choques = useMemo(() => choquesDe(estado, DATOS, zona), [estado, zona]);
+  if (choques.length === 0) return null;
+  return (
+    <Tarjeta titulo="Choques en el barrio" icono={Swords} color={colorConsell(zona)}
+      acciones={<span className="text-xs text-suave">{choques.length} {choques.length === 1 ? "choque" : "choques"} ahora</span>}>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {choques.slice(0, MAX_CHOQUES).map((c) => (
+          <li key={`${c.zona}-${c.franja}`} className="rounded-xl border border-borde p-3 text-sm space-y-1">
+            <p className="font-semibold">
+              <span style={{ color: COLOR_CONSELL[c.zona] }}>{nombreCorto(c.zona)}</span>
+              <span className="text-suave"> · {NOMBRE_FRANJA[c.franja] ?? c.franja}</span>
+            </p>
+            {c.quiere_vida.length > 0 && (
+              <p className="text-xs flex gap-1.5"><Users aria-hidden className="mt-0.5 size-3.5 shrink-0 text-suave" /><span><span className="text-suave">Quiere vida social:</span> {nombresDe(c.quiere_vida)}</span></p>
+            )}
+            {c.quiere_calma.length > 0 && (
+              <p className="text-xs flex gap-1.5"><Bed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-suave" /><span><span className="text-suave">Quiere calma:</span> {nombresDe(c.quiere_calma)}</span></p>
+            )}
+          </li>
+        ))}
+      </ul>
+      {choques.length > MAX_CHOQUES && <p className="text-xs text-suave mt-2">Y {choques.length - MAX_CHOQUES} más.</p>}
+    </Tarjeta>
+  );
+}
 
 /** Indicadores que se ven por defecto (fuera del componente: no se recrea en cada render). */
 const PRINCIPALES = ["convivencia", "seguridad_noche", "ruido", "limpieza", "inclusion"];

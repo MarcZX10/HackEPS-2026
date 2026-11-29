@@ -12,7 +12,7 @@
 // - Rutina: su barrio en las cuatro franjas; de día, a veces un barrio vecino.
 
 import type { Datos, Estado, Franja, Vecino, VecinoEstado } from "./tipos";
-import { animoBase, necesidadesObjetivo } from "./vecinos";
+import { animoBase, factorMemoriaNegativa, factorMemoriaPositiva, necesidadesObjetivo } from "./vecinos";
 import nombresJson from "../../docs/datos/nombres.json";
 
 type GrupoNombres = { id: string; peso: number; mujer: string[]; hombre: string[]; apellidos: string[] };
@@ -152,10 +152,15 @@ function memoriaDePerfil(v: Vecino, estado: Estado, datos: Datos): number {
   return peso ? suma / peso : 0;
 }
 
-/** Estadísticas actuales de un habitante: necesidades y ánimo con las fórmulas de los vecinos modelados. */
+/**
+ * Estadísticas actuales de un habitante: necesidades y ánimo con las fórmulas de los vecinos modelados.
+ * La memoria heredada de su perfil pasa por su propia paciencia (si es negativa) o su confianza institucional
+ * (si es positiva), igual que en los vecinos modelados (vecinos.ts).
+ */
 export function estadoHabitante(v: Vecino, estado: Estado, datos: Datos): VecinoEstado {
   const necesidades = necesidadesObjetivo(v, estado, datos);
-  const memoria = memoriaDePerfil(v, estado, datos);
+  const heredada = memoriaDePerfil(v, estado, datos);
+  const memoria = heredada < 0 ? heredada * factorMemoriaNegativa(v.rasgos) : heredada * factorMemoriaPositiva(v.rasgos);
   const animo = Math.round(Math.max(0, Math.min(100, animoBase(v, necesidades) + memoria)));
   return { necesidades, animo, memoria, ultimoCambio: 0 };
 }

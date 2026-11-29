@@ -30,7 +30,7 @@ export interface Resultado {
   antes: Valores;
   despues: Valores;
   retardados: { clave: string; delta: number; semanas: number }[];
-  cambios: Record<string, number>; // vecino -> puntos de ánimo por la decisión
+  cambios: Record<string, number>; // vecino -> cambio de memoria por la decisión (redondeado)
 }
 
 export interface Aviso {
@@ -178,12 +178,18 @@ export const usePartida = create<Partida>((set, get) => ({
       retardados: Object.entries(op.retardo ?? {}).map(([clave, semanas]) => ({ clave, delta: op.efectos[clave], semanas })),
       cambios,
     };
-    set({ estado: despues, resultado, reacciones: [], cargando: "reacciones" });
     const ids = Object.entries(cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([id]) => id);
-    if (!ids.length) return set({ cargando: null });
+    // En modo infantil la pantalla usa las frases de la opción (datos): no se pide reacción a la IA.
+    if (antes.modo === "infantil" || !ids.length) return set({ estado: despues, resultado, reacciones: [], cargando: null });
+    set({ estado: despues, resultado, reacciones: [], cargando: "reacciones" });
     try {
       const r = await ia<Reacciones>({ tarea: "reacciones", estado: despues, ids, decision: `${sit.titulo}: ${op.texto}`, cambios });
-      set((p) => ({ reacciones: r.datos.reacciones, trazas: [r.traza, ...p.trazas].slice(0, 40), cargando: null }));
+      const pedidos = new Set(ids);
+      set((p) => ({
+        reacciones: r.datos.reacciones.filter((x) => pedidos.has(x.id)),
+        trazas: [r.traza, ...p.trazas].slice(0, 40),
+        cargando: null,
+      }));
     } catch (e) {
       set({ cargando: null });
       get().avisar(String(e instanceof Error ? e.message : e), "error");
@@ -208,7 +214,8 @@ export const usePartida = create<Partida>((set, get) => ({
         ia<Pensamientos>({ tarea: "pensamientos", estado: s, ids: visibles }),
       ]);
       const pensamientos = { ...get().pensamientos };
-      for (const x of pz.datos.pensamientos) pensamientos[x.id] = { texto: x.pensamiento };
+      const pedidos = new Set(visibles);
+      for (const x of pz.datos.pensamientos) if (pedidos.has(x.id)) pensamientos[x.id] = { texto: x.pensamiento };
       set((p) => ({ cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40), cargando: null }));
       if (partidaTerminada(s)) await get().pedirInforme();
     } catch (e) {
@@ -231,6 +238,8 @@ export const usePartida = create<Partida>((set, get) => ({
   },
 
   preguntar: async (pregunta) => {
+    // En modo infantil no hay conversación libre con la IA (la interfaz no muestra el campo).
+    if (get().estado.modo === "infantil") return;
     const id = get().vecino;
     if (!id) return;
     set({ cargando: "conversacion" });

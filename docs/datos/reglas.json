@@ -61,7 +61,7 @@
    "nombre": "Saturación de una medida",
    "si": "Se repite la misma medida 3 veces seguidas.",
    "si_expr": "historial.accion_repetida(ultimos=3) >= 3",
-   "entonces": "La medida se agota: rinde la mitad hasta que se alterne con otra distinta.",
+   "entonces": "Cada vez que se repite la misma medida en el mismo consell dentro de 6 semanas, rinde menos: 2/3 la segunda vez, la mitad la tercera y 2/5 la cuarta (1 / (1 + 0,5 × n), con n los usos previos).",
    "una_vez": false
   },
   {

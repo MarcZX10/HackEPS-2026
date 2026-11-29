@@ -8,8 +8,11 @@ import {
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
+import type { Reacciones } from "@/ia/esquemas";
 import { NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Chip, Delta, Esqueleto, Tarjeta } from "./ui";
+
+type Postura = Reacciones["reacciones"][number]["postura"];
 
 const TIPO: Record<string, { nombre: string; icono: LucideIcon }> = {
   sancion: { nombre: "Sanción", icono: Siren },
@@ -26,12 +29,22 @@ const COSTE: Record<string, string> = { cero: "Gratis", bajo: "€", medio: "€
 const esPerfil = (k: string) => /^P\d+$/.test(k);
 const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
 
+/** Postura de un vecino ante la decisión (viene de la IA o del modo sin conexión): color del chip. */
+const POSTURA: Record<Postura, { nombre: string; tono: "bien" | "mal" | "neutro" }> = {
+  "a favor": { nombre: "A favor", tono: "bien" },
+  "en contra": { nombre: "En contra", tono: "mal" },
+  dividida: { nombre: "Dividida", tono: "neutro" },
+};
+
 export function PanelSituacion() {
-  const { estado, decidir, resultado } = usePartida(useShallow((p) => ({ estado: p.estado, decidir: p.decidir, resultado: p.resultado })));
+  // Con la partida terminada no se ofrece ninguna opción: solo el resultado de lo último o el cierre.
+  const { estado, decidir, resultado, fin } = usePartida(useShallow((p) => ({
+    estado: p.estado, decidir: p.decidir, resultado: p.resultado, fin: partidaTerminada(p.estado),
+  })));
   const situacionId = estado.situacion?.id;
   const sit = useMemo(() => buscarSituacion(DATOS, situacionId), [situacionId]);
 
-  if (!sit) return resultado ? <ResultadoDecision /> : <SinSituacion />;
+  if (!sit || fin) return resultado ? <ResultadoDecision /> : <SinSituacion />;
 
   const zona = estado.situacion!.zona;
   const color = colorConsell(zona);
@@ -107,6 +120,7 @@ function ResultadoDecision() {
     resultado: p.resultado, reacciones: p.reacciones, cargando: p.cargando, avanzar: p.avanzar,
     turno: p.estado.turno, fin: partidaTerminada(p.estado), elegirVecino: p.elegirVecino,
   })));
+  // Con la partida terminada no hay «Pasar a la semana»: la decisión es la última.
   if (!resultado) return null;
   const color = colorConsell(resultado.zona);
   const cambiosInd = Object.keys(resultado.despues)
@@ -161,7 +175,10 @@ function ResultadoDecision() {
                     {v.nombre[0]}
                   </button>
                   <div className="min-w-0 text-sm">
-                    <div className="flex items-center gap-2"><strong className="truncate">{v.nombre}</strong><Delta valor={d} /></div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="truncate">{v.nombre}</strong><Delta valor={d} />
+                      {r && <Chip tono={POSTURA[r.postura].tono}>{POSTURA[r.postura].nombre}</Chip>}
+                    </div>
                     {r ? <p className="text-[13px]">«{r.frase}»</p> : cargando === "reacciones" ? <Esqueleto lineas={1} /> : null}
                   </div>
                 </li>
@@ -170,9 +187,11 @@ function ResultadoDecision() {
           </ul>
         </div>
 
-        <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
-        </button>
+        {!fin && (
+          <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-3">
+            <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
+          </button>
+        )}
       </div>
     </Tarjeta>
     </div>
@@ -183,11 +202,18 @@ function SinSituacion() {
   const { turno, fin, avanzar, cargando } = usePartida(useShallow((p) => ({
     turno: p.estado.turno, fin: partidaTerminada(p.estado), avanzar: p.avanzar, cargando: p.cargando,
   })));
+  if (fin) {
+    return (
+      <Tarjeta titulo="Partida terminada" icono={CalendarDays}>
+        <p className="text-sm text-suave">No quedan semanas por decidir. Mira el informe de la partida y la crónica.</p>
+      </Tarjeta>
+    );
+  }
   return (
     <Tarjeta titulo={`Semana ${turno + 1}`} icono={CalendarDays}>
       <div className="space-y-3">
         <p className="text-sm text-suave">Sin situación abierta esta semana.</p>
-        <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
+        <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-3">
           <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
         </button>
       </div>

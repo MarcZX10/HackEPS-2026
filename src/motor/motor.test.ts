@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  DATOS, ESCALA_DELTA, activarAccion, analizar, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
+  DATOS, ESCALA_DELTA, TURNOS_POR_PARTIDA, activarAccion, analizar, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
   elegirSituacion, evaluar, evaluarReglas, forzarDesplazamiento, forzarSituacion, indicadoresGlobales, opcionDisponible,
-  opcionesDisponibles, puedeActivar, satisfaccionPerfiles, saturacion, vecinosDe,
+  opcionesDisponibles, puedeActivar, satisfaccionPerfiles, saturacion, vecinaDestino, vecinosDe,
 } from "./index";
+import { aplicarEfectos } from "./simulacion";
 import type { Contexto } from "./reglas";
+import type { Estado, FranjaSituacion, Opcion, Situacion } from "./tipos";
+import { factorMemoriaNegativa, factorMemoriaPositiva, factorTension, recalcularVecinos } from "./vecinos";
 
 describe("datos", () => {
   it("todas las reglas se pueden analizar", () => {
@@ -13,6 +16,10 @@ describe("datos", () => {
   it("hay 40 vecinos y todos los perfiles tienen alguno", () => {
     expect(DATOS.vecinos.length).toBe(40);
     for (const p of DATOS.perfiles) expect(DATOS.vecinos.some((v) => v.perfil === p.id), p.id).toBe(true);
+  });
+  it("todas las franjas de situación están en FranjaSituacion", () => {
+    const validas: FranjaSituacion[] = ["manana", "tarde", "noche", "madrugada", "dia", "todo el dia"];
+    for (const s of [...DATOS.situaciones, ...DATOS.situacionesInfantiles]) expect(validas, s.id).toContain(s.franja);
   });
 });
 
@@ -402,5 +409,253 @@ describe("desplazamiento, saturación y condiciones", () => {
         }
       }
     }
+  });
+});
+
+/** Situación de prueba con opciones de coste conocido y sin condiciones: alta (alto), gratis (cero) y barata (bajo). */
+function situacionDePrueba(opciones: Opcion[]): Situacion {
+  return { id: "T1", titulo: "Prueba de saldo", franja: "tarde", zona: "Z01", perfiles: [], descripcion: "", trade_off: "", opciones };
+}
+const conSituacion = (sit: Situacion) => ({ ...DATOS, situaciones: [...DATOS.situaciones.filter((x) => x.id !== sit.id), sit] });
+
+describe("saldo del presupuesto (modo adulto)", () => {
+  const cara: Opcion = { id: "C", texto: "Cara", tipo: "mediacion", coste: "alto", efectos: {} };
+  const gratis: Opcion = { id: "N", texto: "No intervenir", tipo: "no_intervenir", coste: "cero", efectos: {} };
+  const barata: Opcion = { id: "B", texto: "Barata", tipo: "mediacion", coste: "bajo", efectos: {} };
+
+  it("una opción que cuesta más que el saldo no se puede elegir; la de coste cero sí", () => {
+    const sit = situacionDePrueba([cara, gratis, barata]);
+    const datos = conSituacion(sit);
+    const s = crearPartida(DATOS, 1);
+    s.presupuesto = 1;
+    s.situacion = { id: sit.id, zona: "Z01" };
+    expect(opcionDisponible(s, sit, cara, datos)).toEqual({ ok: false, motivo: "No hay presupuesto suficiente" });
+    expect(opcionesDisponibles(s, sit, datos).map((o) => o.id)).toEqual(["N", "B"]); // bajo (1) sí cabe en 1
+    expect(() => decidir(s, datos, "C")).toThrow(/presupuesto/);
+    expect(s.presupuesto).toBe(1);
+  });
+
+  it("decidir cobra el coste y nunca deja el saldo por debajo de 0", () => {
+    const sit = situacionDePrueba([cara, gratis, barata]);
+    const datos = conSituacion(sit);
+    let s = crearPartida(DATOS, 1);
+    s.presupuesto = 1;
+    s.situacion = { id: sit.id, zona: "Z01" };
+    s = decidir(s, datos, "B");
+    expect(s.presupuesto).toBe(0);
+    expect(s.presupuesto).toBeGreaterThanOrEqual(0);
+  });
+
+  it("con saldo 0 solo quedan la de no intervenir y las de coste cero", () => {
+    const sit = situacionDePrueba([cara, gratis, barata]);
+    const datos = conSituacion(sit);
+    const s = crearPartida(DATOS, 1);
+    s.presupuesto = 0;
+    s.situacion = { id: sit.id, zona: "Z01" };
+    expect(opcionesDisponibles(s, sit, datos).map((o) => o.id)).toEqual(["N"]);
+  });
+
+  it("si ninguna opción es asumible, la de respaldo sigue disponible y cobra lo que queda", () => {
+    // Sin no intervenir (como 17 situaciones adultas): la primera opción es el respaldo.
+    const sit = situacionDePrueba([cara, barata]);
+    const datos = conSituacion(sit);
+    let s = crearPartida(DATOS, 1);
+    s.presupuesto = 1;
+    s.situacion = { id: sit.id, zona: "Z01" };
+    expect(opcionesDisponibles(s, sit, datos).map((o) => o.id)).toEqual(["B"]); // B cabe: hay salida, C (4) no cabe ni es respaldo
+    s = decidir(s, datos, "B");
+    expect(s.presupuesto).toBe(0);
+    const sinSalida = situacionDePrueba([cara, { ...barata, coste: "medio-alto" }]);
+    const d2 = conSituacion(sinSalida);
+    let t = crearPartida(DATOS, 1);
+    t.presupuesto = 1;
+    t.situacion = { id: sinSalida.id, zona: "Z01" };
+    expect(opcionesDisponibles(t, sinSalida, d2).map((o) => o.id)).toEqual(["C"]);
+    t = decidir(t, d2, "C");
+    expect(t.presupuesto).toBe(0);
+  });
+
+  it("una acción cara no se puede activar sin saldo; una de coste cero sí", () => {
+    const s = crearPartida(DATOS, 3);
+    const alta = DATOS.acciones.find((a) => a.coste === "alto" && !a.requiere?.length && !s.bloqueadas.includes(a.id))!;
+    const datos = { ...DATOS, acciones: [...DATOS.acciones, { ...alta, id: "AGRATIS", nombre: "Prueba gratuita", coste: "cero" as const, requiere: undefined }] };
+    s.presupuesto = 1;
+    expect(puedeActivar(s, DATOS, alta.id)).toEqual({ ok: false, motivo: "No hay presupuesto suficiente" });
+    expect(() => activarAccion(s, DATOS, alta.id, "Z01")).toThrow(/presupuesto/);
+    expect(puedeActivar(s, datos, "AGRATIS").ok).toBe(true);
+    s.presupuesto = 0;
+    const t = activarAccion(s, datos, "AGRATIS", "Z01");
+    expect(t.presupuesto).toBe(0);
+  });
+
+  it("en modo infantil no hay presupuesto: no se comprueba ni se cobra", () => {
+    const sit = situacionDePrueba([cara, gratis, barata]);
+    const datos = conSituacion(sit);
+    let s = crearPartida(DATOS, 1, "infantil");
+    s.presupuesto = 0;
+    s.situacion = { id: sit.id, zona: "Z01" };
+    expect(opcionDisponible(s, sit, cara, datos).ok).toBe(true);
+    s = decidir(s, datos, "C");
+    expect(s.presupuesto).toBe(0);
+  });
+});
+
+describe("retirada en cascada", () => {
+  it("al retirar una medida se retiran las que la requieren (recursivo) y queda en el registro", () => {
+    // A005 requiere A004; añado AX5, que requiere A005: una cadena de dos niveles.
+    const cadena = { ...DATOS.acciones.find((a) => a.id === "A005")!, id: "AX5", nombre: "Prueba encadenada", requiere: ["A005"] };
+    const datos = { ...DATOS, acciones: [...DATOS.acciones, cadena] };
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, datos, "A004", "Z01");
+    s = activarAccion(s, datos, "A005");
+    s = activarAccion(s, datos, "AX5");
+    s = desactivarAccion(s, datos, "A004");
+    expect(s.activas.map((a) => a.id)).toEqual([]);
+    expect(s.registro.some((m) => m.startsWith("Desactivada en cascada") && m.includes("Prueba encadenada"))).toBe(true);
+    expect(s.registro.some((m) => m.startsWith("Desactivada: "))).toBe(true);
+  });
+
+  it("retirar una medida sin dependientes solo la retira a ella", () => {
+    let s = crearPartida(DATOS, 3);
+    s.presupuesto = 99;
+    s = activarAccion(s, DATOS, "A004", "Z01");
+    s = activarAccion(s, DATOS, "A005");
+    s = desactivarAccion(s, DATOS, "A005");
+    expect(s.activas.map((a) => a.id)).toEqual(["A004"]);
+    expect(s.registro.some((m) => m.includes("en cascada"))).toBe(false);
+  });
+});
+
+describe("rasgos con efecto (constantes de diseño)", () => {
+  it("paciencia amplifica la memoria negativa y confianza institucional la positiva", () => {
+    const v = DATOS.vecinos.find((x) => x.perfil === "P5")!;
+    const memoria = (rasgos: Record<string, number>, delta: number) => {
+      const datos = { ...DATOS, vecinos: DATOS.vecinos.map((x) => (x.id === v.id ? { ...x, rasgos: { ...x.rasgos, ...rasgos } } : x)) };
+      const s = crearPartida(DATOS, 1);
+      aplicarEfectos(s, datos, { P5: delta }, v.zona_casa);
+      return s.vecinos[v.id].memoria;
+    };
+    // Base: −1 de perfil = −5 puntos, con aversión ×2 = −10.
+    expect(memoria({ paciencia: 0 }, -1)).toBeCloseTo(-15); // ×1,5
+    expect(memoria({ paciencia: 50 }, -1)).toBeCloseTo(-10); // ×1
+    expect(memoria({ paciencia: 100 }, -1)).toBeCloseTo(-5); // ×0,5
+    expect(memoria({ confianza_institucional: 0 }, 1)).toBeCloseTo(7.5); // +5 ×1,5
+    expect(memoria({ confianza_institucional: 100 }, 1)).toBeCloseTo(2.5); // +5 ×0,5
+    expect(factorMemoriaNegativa({ paciencia: 0 })).toBeCloseTo(1.5);
+    expect(factorMemoriaPositiva({ confianza_institucional: 100 })).toBeCloseTo(0.5);
+  });
+
+  it("apertura suaviza el tirón negativo de las relaciones de tensión (×1 con 0, ×0,5 con 100)", () => {
+    const [a, b] = DATOS.vecinos;
+    const animoDe = (apertura: number) => {
+      const datos = {
+        ...DATOS,
+        vecinos: [
+          { ...a, rasgos: { ...a.rasgos, apertura }, relaciones: [{ con: b.id, tipo: "tension", intensidad: 1 }] },
+          { ...b, relaciones: [] },
+        ],
+      };
+      const s = crearPartida(DATOS, 1);
+      s.vecinos[a.id].memoria = -40; // a está peor que b: la tensión tira de a hacia abajo
+      s.vecinos[b.id].memoria = 40;
+      recalcularVecinos(s, datos);
+      return s.vecinos[a.id].animo;
+    };
+    expect(animoDe(0)).toBeLessThan(animoDe(100));
+    expect(factorTension({ apertura: 0 })).toBe(1);
+    expect(factorTension({ apertura: 100 })).toBe(0.5);
+  });
+});
+
+describe("sanciones que desplazan", () => {
+  const primeraSemilla = (haz: (semilla: number) => Estado | undefined): { s: Estado; semilla: number } | undefined => {
+    for (let semilla = 1; semilla <= 50; semilla++) {
+      const s = haz(semilla);
+      if (s) return { s, semilla };
+    }
+    return undefined;
+  };
+
+  it("una sanción en tema de fiesta sin efecto negativo sobre ruido o convivencia también puede desplazar el problema", () => {
+    // S117-A: sanción «Verbena de la Festa Major» con ruido −2 (bueno): no hay negativo que partir.
+    const hallada = primeraSemilla((semilla) => {
+      let s = crearPartida(DATOS, semilla);
+      for (const z of Object.keys(s.zonas)) s.zonas[z].ruido = 50;
+      s.situacion = { id: "S117", zona: "Z03" };
+      s = decidir(s, DATOS, "A");
+      return s.desplazamientos.length ? s : undefined;
+    });
+    expect(hallada).toBeDefined();
+    const { s } = hallada!;
+    const d = s.desplazamientos.at(-1)!;
+    expect(d.desde).toBe("Z03");
+    expect(vecinosDe("Z03")).toContain(d.a);
+    expect(d.motivo).toContain("Sanción");
+    expect(s.zonas.Z03.ruido - 50).toBeCloseTo(-10); // la zona se queda con todo el efecto
+    expect(s.zonas[d.a].ruido - 50).toBeCloseTo(5); // la vecina recibe el problema de fondo (ruido +1)
+  });
+
+  it("una sanción fuera de los temas de ruido u ocio no desplaza nada (S103, residuos de mercados)", () => {
+    const hallada = primeraSemilla((semilla) => {
+      let s = crearPartida(DATOS, semilla);
+      s.situacion = { id: "S103", zona: "Z04" };
+      s = decidir(s, DATOS, "A");
+      return s.desplazamientos.length ? s : undefined;
+    });
+    expect(hallada).toBeUndefined();
+  });
+
+  it("una medida que no es sanción no desplaza aunque el tema sea de fiesta (S117-B, mediación)", () => {
+    const hallada = primeraSemilla((semilla) => {
+      let s = crearPartida(DATOS, semilla);
+      s.situacion = { id: "S117", zona: "Z03" };
+      s = decidir(s, DATOS, "B");
+      return s.desplazamientos.length ? s : undefined;
+    });
+    expect(hallada).toBeUndefined();
+  });
+
+  it("vecinaDestino es pura y elige la vecina de menor malestar", () => {
+    const s = crearPartida(DATOS, 2026);
+    const copia = structuredClone(s);
+    const destino = vecinaDestino(s, DATOS, "Z02");
+    expect(destino).toBeDefined();
+    expect(vecinosDe("Z02")).toContain(destino);
+    expect(s).toEqual(copia);
+    expect(vecinaDestino(s, DATOS, "Z99")).toBeUndefined();
+  });
+});
+
+describe("fin de partida", () => {
+  it("con la partida terminada no se decide, no se fuerza y no se abre situación", () => {
+    const s = crearPartida(DATOS, 5);
+    s.turno = TURNOS_POR_PARTIDA;
+    s.situacion = { id: "S117", zona: "Z03" };
+    expect(() => decidir(s, DATOS, "A")).toThrow(/terminado/);
+    expect(() => forzarSituacion(s, DATOS, "S117")).toThrow(/terminado/);
+    const despues = avanzarTurno(s, DATOS);
+    expect(despues.turno).toBe(TURNOS_POR_PARTIDA);
+    expect(despues.situacion).toBeUndefined();
+    expect(elegirSituacion(s, DATOS).situacion).toBeUndefined();
+  });
+
+  it("un final desbloqueado también termina la partida antes de la semana 52", () => {
+    const s = crearPartida(DATOS, 5);
+    s.finales.push("FIN_PRUEBA");
+    s.situacion = { id: "S117", zona: "Z03" };
+    expect(() => decidir(s, DATOS, "A")).toThrow(/terminado/);
+    expect(avanzarTurno(s, DATOS).situacion).toBeUndefined();
+  });
+});
+
+describe("reglas sin efecto", () => {
+  it("R005 (saturación) es solo texto: con tres repeticiones no dispara ni anota nada", () => {
+    const soloR005 = { ...DATOS, reglas: DATOS.reglas.filter((r) => r.id === "R005") };
+    const s = crearPartida(DATOS, 4);
+    for (let i = 0; i < 3; i++) s.historial.push({ turno: s.turno, clase: "accion", id: "A030", zona: "Z01" });
+    const t = evaluarReglas(s, soloR005);
+    expect(t.historial.some((h) => h.clase === "regla")).toBe(false);
+    expect(t.registro).toEqual([]);
   });
 });

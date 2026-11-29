@@ -1,7 +1,9 @@
 // Transeúntes: la gente anónima que llena las calles del mapa vivo, además de los 40 vecinos modelados.
-// Son muy ligeros: sin rutina ni rutas (A*); quién es cada uno y su ánimo los pone su residente
-// (src/motor/poblacion.ts, asignado en MapaVivo). Caminan de esquina en esquina por la red de
-// calles eligiendo al azar la siguiente calle, por la acera y con alguna parada.
+// Son muy ligeros: sin rutina, sin rutas A* y sin ficha propia. crearGente sortea el perfil de cada uno según
+// la franja (MEZCLA_PERFILES); después MapaVivo asigna a cada uno un residente de la población
+// (asignarResidentes, con src/motor/poblacion.ts), y de ese residente salen su identidad, su perfil definitivo
+// y su ánimo. Caminan de esquina en esquina por la red de calles, eligiendo al azar la siguiente, por la acera
+// y con alguna parada.
 //
 // Reparto (sin inventar datos): no hay cifras públicas de población por consell de barri, así que la
 // gente aparece donde hay más calle de vivienda según OpenStreetMap (metros de calle residencial y
@@ -12,7 +14,7 @@ import { type Grafo, type XY } from "./red-calles";
 import { ANCHO_CALLE, type Franja } from "./peatones";
 
 export interface Transeunte {
-  /** Perfil de vecino (P1…P17) que representa: se ve al pasar el ratón. */
+  /** Perfil (P1…P17): el sorteado por la franja al crear la gente y, luego, el del residente asignado (MapaVivo). */
   perfil: string;
   /** Nodo de salida y de llegada del tramo que recorre. */
   a: number;

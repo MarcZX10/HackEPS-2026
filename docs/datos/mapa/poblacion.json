@@ -1,5 +1,5 @@
 {
-  "_fuente": "Metros de calle de vivienda por consell en calles.json (OpenStreetMap), ponderados por tipo de calle. No es el padrón: no hay cifras públicas por consell. Generado con scripts/mapa/poblacion.mjs.",
+  "_fuente": "Metros de calle de vivienda por consell en calles.json (OpenStreetMap), ponderados por tipo de calle. No es el padrón: no hay cifras públicas por consell. Z13 (L'Horta) no tiene calles en los datos: su peso es una estimación de diseño, el 4 % del total (PARTE_HORTA en scripts/mapa/poblacion.mjs). Generado con scripts/mapa/poblacion.mjs.",
   "pesos": {
     "Z01": 18233,
     "Z02": 14337,
@@ -13,6 +13,7 @@
     "Z10": 25413,
     "Z11": 28544,
     "Z12": 29154,
+    "Z13": 10973,
     "Z14": 6170,
     "Z15": 15649
   }

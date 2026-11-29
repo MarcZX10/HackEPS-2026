@@ -168,8 +168,12 @@ export interface ContextoCalle {
   nombres?: Record<string, string>;
   /** Situación abierta: acude a la plaza del consell la gente de estos perfiles. `punto` en [lon, lat]. */
   foco?: { zona: string; titulo: string; perfiles: string[]; punto?: [number, number] };
-  /** Decisión tomada en el foco. Su efecto se nota ~15 min simulados desde `desde` (reloj del mundo) y luego se diluye. */
-  reaccion?: { zona: string; tipo: string; efectos: Record<string, number>; desde: number };
+  /**
+   * Decisión tomada en el foco. Su efecto se nota ~15 min simulados desde `desde` (reloj del mundo) y luego se diluye.
+   * `destino` es el consell al que se va el problema, el que anotó el motor en esa sanción (ver destinoSancion en
+   * lib/consells.ts). Sin `destino`, una sanción no dispersa a nadie.
+   */
+  reaccion?: { zona: string; tipo: string; efectos: Record<string, number>; desde: number; destino?: string };
   /** Desplazamientos recientes: 2-3 jóvenes del consell `desde` pasan la franja en una plaza de `a`. */
   desplazamientos?: { desde: string; a: string }[];
 }
@@ -963,7 +967,7 @@ export function crearMundo(p: {
   lugaresPorMundo.set(m, lug);
   if (p.contexto !== undefined) {
     m.contexto = p.contexto;
-    if (p.contexto.foco !== undefined) focoPorMundo.set(m, resolverFoco(g, p.plazas, p.contexto.foco));
+    if (p.contexto.foco !== undefined) focoPorMundo.set(m, resolverFoco(g, p.plazas, p.contexto.foco, p.contexto.nombres));
   }
   const ctx: Ctx = { m, g, base, lug, porId: new Map() };
 
@@ -1186,12 +1190,15 @@ function resolverFoco(
   g: Grafo,
   plazas: { n: string; c: [number, number] }[],
   foco: NonNullable<ContextoCalle["foco"]>,
+  nombres?: Record<string, string>,
 ): FocoResuelto {
   const pf = puntoFoco(g, plazas, foco.zona);
   const xy = aMetros(g.origen, foco.punto ?? pf.punto);
   const base = baseDe(g);
   const nodo = nodoMasCercano(g, aLonLat(g.origen, xy), (n) => base.principal.has(n.id));
-  return { zona: foco.zona, titulo: foco.titulo, perfiles: new Set(foco.perfiles), xy, nodo, nombre: pf.nombre };
+  // Sin plaza ni calles, puntoFoco dice el id de la zona: se usa el nombre del contexto (p. ej. L'Horta).
+  const nombre = pf.nombre === foco.zona ? (nombres?.[foco.zona] ?? pf.nombre) : pf.nombre;
+  return { zona: foco.zona, titulo: foco.titulo, perfiles: new Set(foco.perfiles), xy, nodo, nombre };
 }
 
 /** Quién acude al foco: quien tiene un perfil del foco en su consell, y hasta FOCO_VECINOS_EXTRA de consells vecinos. */
@@ -1237,21 +1244,6 @@ function nombreZona(c: Ctx, zona: string): string {
   return c.m.contexto?.nombres?.[zona] ?? c.lug.plazas.get(zona)?.[0]?.nombre ?? zona;
 }
 
-/** Consell vecino con más convivencia (el más tranquilo) y con red de calles. */
-function vecinaMasTranquila(c: Ctx, zona: string): string | undefined {
-  let mejor: string | undefined;
-  let mejorValor = -Infinity;
-  for (const z of c.m.contexto?.vecindad[zona] ?? []) {
-    if (!c.base.nodosPorZona.has(z)) continue;
-    const valor = indicador(c.m, z, "convivencia");
-    if (valor > mejorValor) {
-      mejorValor = valor;
-      mejor = z;
-    }
-  }
-  return mejor;
-}
-
 function efectoDe(r: NonNullable<ContextoCalle["reaccion"]>, a: Agente): number {
   return r.efectos[a.perfil ?? ""] ?? 0;
 }
@@ -1264,9 +1256,10 @@ function aplicarReaccion(c: Ctx, r: NonNullable<ContextoCalle["reaccion"]>, foco
   const enZona = personasLibres(m, (a) => a.zona === r.zona && !esGrupoFoco(a));
   switch (r.tipo) {
     case "sancion": {
-      // Quien tiene efecto negativo se dispersa, algo más rápido, hacia la vecina más tranquila.
-      const destino = vecinaMasTranquila(c, r.zona);
-      if (destino === undefined) return;
+      // Quien tiene efecto negativo se dispersa, algo más rápido, al destino que decidió el motor (r.destino).
+      // Sin destino, o sin calles en ese consell, nadie se dispersa: no se inventa un destino.
+      const destino = r.destino;
+      if (destino === undefined || !c.base.nodosPorZona.has(destino)) return;
       for (const a of corrillo) {
         if (efectoDe(r, a) >= 0) continue;
         a.grupo = undefined;
@@ -1376,7 +1369,7 @@ export function actualizarContexto(
   const base = baseDe(g);
   lugaresPorMundo.set(m, construirLugares(g, base, plazas, parques));
   m.contexto = ctx;
-  const foco = ctx.foco !== undefined ? resolverFoco(g, plazas, ctx.foco) : undefined;
+  const foco = ctx.foco !== undefined ? resolverFoco(g, plazas, ctx.foco, ctx.nombres) : undefined;
   if (foco !== undefined) focoPorMundo.set(m, foco);
   else focoPorMundo.delete(m);
   const c: Ctx = {

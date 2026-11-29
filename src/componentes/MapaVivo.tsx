@@ -16,9 +16,10 @@ import { DATOS, buscarSituacion, poblacion, type Estado, type Franja, type Vecin
 import { animosResidentes } from "@/estado/poblacion";
 import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
-import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
+import { CALIDAD_CRITICA, COLOR_CONSELL, NOMBRE_INDICADOR, calidad, destinoSancion, nombreZona, nombresZonas } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
+import { ZOOM_ROTULO_CALLE, ZOOM_ROTULO_PLAZA, elegirRotulos, ordenarRotulosCalle, puedeRotularCalle } from "@/lib/rotulos";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import { MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
@@ -78,6 +79,8 @@ const actividadTranseunte = (p: Transeunte) =>
   p.espera > 0 ? "Se ha parado un momento" : p.tipo === "pedestrian" ? "Paseando por una calle peatonal" : "Caminando";
 /** Zoom a partir del cual la gente anónima se puede señalar y pulsar (por debajo, el clic elige consell). */
 const ZOOM_GENTE = 2;
+/** Consell sin calles (L'Horta): su foco y su encuadre van a su centroide (docs/datos/mapa/vecindad.json), no a una caja de calles. */
+const ZONA_SIN_CALLES = "Z13";
 /** Gente anónima de la última franja: sobrevive a que el mapa se desmonte al cambiar de modo. */
 let GENTE_GUARDADA: { franja: Franja; gente: Gente; asignacion: Int32Array } | null = null;
 
@@ -122,9 +125,28 @@ const CONSELLS_XY = CONSELLS.features.map((f) => ({
   consell: f.properties.consell,
   feature: f as Feature<Geometry, PropsConsell>,
   path: new Path2D(RUTA_CANVAS(f as GeoPermissibleObjects) ?? ""),
-  centro: (f.properties.zona === "Z13" ? [W * 0.06, H * 0.07] : RUTA_CANVAS.centroid(f as GeoPermissibleObjects)) as [number, number],
+  centro: (f.properties.zona === ZONA_SIN_CALLES ? proyectar(CENTROIDES[ZONA_SIN_CALLES]) : RUTA_CANVAS.centroid(f as GeoPermissibleObjects)) as [number, number],
   caja: RUTA_CANVAS.bounds(f as GeoPermissibleObjects),
 }));
+
+/** Foco de cada consell sin calles, en [lon, lat]: su centroide. */
+const PUNTO_SIN_CALLES: Partial<Record<string, [number, number]>> = { [ZONA_SIN_CALLES]: CENTROIDES[ZONA_SIN_CALLES] };
+/** Zoom con el que se encuadra un consell sin calles. Estimación de diseño: no hay calles que medir. */
+const ZOOM_SIN_CALLES = 2.5;
+/** Como mucho cuántos nombres de calle y de plaza se escriben a la vez (tope de diseño). */
+const MAX_ROTULOS_CALLE = 12;
+const MAX_ROTULOS_PLAZA = 8;
+/** Nombre que se muestra de cada consell (para las frases de la calle). */
+const NOMBRES_ZONAS = nombresZonas();
+/** Longitud de una polilínea en el dibujo base. */
+const longitudXY = (xy: [number, number][]) => xy.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - xy[i - 1][0], p[1] - xy[i - 1][1]) : 0), 0);
+/** Calles con nombre, en el orden en que se rotulan (tipo más importante y, dentro del tipo, la más larga). Se ordenan una vez. */
+const CALLES_NOMBRADAS = ordenarRotulosCalle(CALLES_XY.flatMap((cl) => (cl.n && cl.xy.length >= 2 ? [{ n: cl.n, tipo: cl.t, largo: longitudXY(cl.xy), xy: cl.xy }] : [])));
+/** Foco de la calle para una situación en `zona`: en un consell sin calles, con su centroide. */
+const focoDe = (zona: string, titulo: string, perfiles: string[]): NonNullable<ContextoCalle["foco"]> => {
+  const punto = PUNTO_SIN_CALLES[zona];
+  return punto ? { zona, titulo, perfiles, punto } : { zona, titulo, perfiles };
+};
 
 // Grosor de calle por tipo (en píxeles de pantalla a zoom 1).
 const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.2, tertiary: 1.8, unclassified: 1.2, residential: 1.1, living_street: 1.1, pedestrian: 1.4 };
@@ -134,7 +156,9 @@ const NOMBRE_FRANJA: Record<Franja, string> = { manana: "Mañana", tarde: "Tarde
 const ICONO_FRANJA: Record<Franja, LucideIcon> = { manana: Sunrise, tarde: Sun, noche: Moon, madrugada: MoonStar };
 /** Icono de cada tipo de frase de «Qué pasa en la calle». */
 const ICONO_FRASE: Record<string, LucideIcon> = { reune: Users, dispersa: ArrowUpRight, evita: Ban, usa: Sparkles, tranquilo: Smile };
-const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
+/** Indicadores que pinta el mapa. `seguridad_dia` y `uso_espacio` están en los datos, pero no en el tipo `Capa` del estado. */
+type CapaMapa = Capa | "seguridad_dia" | "uso_espacio";
+const CAPAS: CapaMapa[] = ["convivencia", "ruido", "seguridad_noche", "seguridad_dia", "inclusion", "limpieza", "confianza", "actividad", "uso_espacio"];
 /** Velocidad fija del reloj de simulación: 5 veces el tiempo real (no se puede cambiar). */
 const VELOCIDAD = 5;
 /** Hora a la que empieza cada franja (para el reloj). */
@@ -245,7 +269,7 @@ const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4
 interface Clave {
   k: number; x: number; y: number;
   cw: number; ch: number; dpr: number;
-  zona: string | null; capa: Capa; zonas: Estado["zonas"];
+  zona: string | null; capa: CapaMapa; zonas: Estado["zonas"];
   noche: boolean; oscuro: boolean; tinta: string;
   hover: string | null;
 }
@@ -264,6 +288,25 @@ function distinta(a: Clave, b: Clave) {
 const QUIETO_MS = 140;
 /** Durante un zoom largo, se repinta nítida si la imagen reutilizada ya está escalada más de esto. */
 const ESCALA_MAX = 1.6;
+
+/**
+ * Rayado diagonal suave dentro de un consell (su indicador está en estado crítico). Separación de diseño de 7 px
+ * de pantalla, con como mucho 120 rayas por consell para que no cueste en los zooms cerrados.
+ */
+function rayar(f: CanvasRenderingContext2D, p: (typeof CONSELLS_XY)[number], color: string, px: number) {
+  const [[x0, y0], [x1, y1]] = p.caja;
+  const alto = y1 - y0;
+  const sep = Math.max(7 * px, (x1 - x0 + alto) / 120);
+  f.save();
+  f.clip(p.path);
+  f.beginPath();
+  for (let u = x0 - alto; u < x1; u += sep) { f.moveTo(u, y0); f.lineTo(u + alto, y1); }
+  f.globalAlpha = 0.3;
+  f.strokeStyle = color;
+  f.lineWidth = 1.2 * px;
+  f.stroke();
+  f.restore();
+}
 
 /** Pinta lo que no se mueve, en el mismo orden de siempre: fondo, consells, parques, calles, río, bordes, nombres y números. */
 function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
@@ -286,6 +329,8 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
     const atenuado = zona !== null && zona !== p.zona;
     f.fillStyle = colorIndicador(calidad(capa, val), atenuado ? pal.alfa[0] : p.zona === zona ? pal.alfa[2] : pal.alfa[1], pal.luz);
     f.fill(p.path);
+    // Indicador en estado crítico: rayado encima del relleno (en las tres paletas, con el color de texto).
+    if (calidad(capa, val) < CALIDAD_CRITICA) rayar(f, p, pal.texto, px);
   }
   // Parques.
   f.fillStyle = pal.parque;
@@ -341,43 +386,42 @@ function pintarRotulos(f: CanvasRenderingContext2D, v: Clave) {
   f.setTransform(dpr, 0, 0, dpr, 0, 0);
   f.translate(x, y);
   f.scale(k * s, k * s);
-  // Nombres de plazas al acercarse.
+  // Nombres de plazas y de calles. Como mucho MAX_ROTULOS_PLAZA y MAX_ROTULOS_CALLE, sin pisarse, medido en
+  // píxeles de pantalla. Plazas y calles comparten la lista de ocupados: no se pisan entre sí (lib/rotulos.ts).
   f.textBaseline = "alphabetic";
-  if (k > 4.5) {
-    // Solo las plazas que no se pisan con otra ya escrita (en píxeles de pantalla).
+  const ocupados: { x: number; y: number }[] = [];
+  const dentro = (sx: number, sy: number) => sx >= 0 && sy >= 0 && sx <= cw && sy <= ch;
+  if (k > ZOOM_ROTULO_PLAZA) {
     f.font = `600 ${10 * px}px system-ui`;
     f.fillStyle = pal.plaza;
     f.textAlign = "center";
-    const escritas: [number, number][] = [];
-    for (const pl of PLAZAS_XY) {
-      const sx = pl.xy[0] / px, sy = pl.xy[1] / px;
-      if (escritas.some(([ex, ey]) => Math.abs(ex - sx) < 90 && Math.abs(ey - sy) < 16)) continue;
-      escritas.push([sx, sy]);
+    const candidatas = PLAZAS_XY.flatMap((pl) => {
+      const sx = pl.xy[0] * k * s + x, sy = pl.xy[1] * k * s + y;
+      return dentro(sx, sy) ? [{ x: sx, y: sy, clave: pl.n, n: pl.n, bx: pl.xy[0], by: pl.xy[1] }] : [];
+    });
+    for (const pl of elegirRotulos(candidatas, MAX_ROTULOS_PLAZA, ocupados)) {
       f.lineWidth = 3 * px;
       f.strokeStyle = pal.halo;
-      f.strokeText(pl.n, pl.xy[0], pl.xy[1]);
-      f.fillText(pl.n, pl.xy[0], pl.xy[1]);
+      f.strokeText(pl.n, pl.bx, pl.by);
+      f.fillText(pl.n, pl.bx, pl.by);
     }
   }
-  // Nombres de calle al acercarse mucho: cada nombre una sola vez y sin pisarse (en píxeles de pantalla).
-  if (k > 6) {
+  if (k > ZOOM_ROTULO_CALLE) {
     f.font = `${10 * px}px system-ui`;
     f.fillStyle = pal.nombreCalle;
     f.textAlign = "center";
-    const vistos = new Set<string>();
-    const ocupados: [number, number][] = [];
-    for (const cl of CALLES_XY) {
-      if (!cl.n || vistos.has(cl.n) || cl.xy.length < 2) continue;
+    const candidatas: { x: number; y: number; clave: string; n: string; bx: number; by: number }[] = [];
+    for (const cl of CALLES_NOMBRADAS) {
+      if (!puedeRotularCalle(cl.tipo, k)) continue; // peatonales solo desde ZOOM_ROTULO_PEATONAL
       const m = cl.xy[Math.floor(cl.xy.length / 2)];
       const sx = m[0] * k * s + x, sy = m[1] * k * s + y;
-      if (sx < 0 || sy < 0 || sx > cw || sy > ch) continue;
-      if (ocupados.some(([ox, oy]) => Math.abs(ox - sx) < 110 && Math.abs(oy - sy) < 14)) continue;
-      vistos.add(cl.n);
-      ocupados.push([sx, sy]);
+      if (dentro(sx, sy)) candidatas.push({ x: sx, y: sy, clave: cl.n, n: cl.n, bx: m[0], by: m[1] });
+    }
+    for (const c of elegirRotulos(candidatas, MAX_ROTULOS_CALLE, ocupados)) {
       f.lineWidth = 3 * px;
       f.strokeStyle = pal.halo;
-      f.strokeText(cl.n, m[0], m[1] - 3 * px);
-      f.fillText(cl.n, m[0], m[1] - 3 * px);
+      f.strokeText(c.n, c.bx, c.by - 3 * px);
+      f.fillText(c.n, c.bx, c.by - 3 * px);
     }
   }
   // Número de cada consell.
@@ -403,10 +447,12 @@ type Encima =
 
 export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   // Lo que el mapa dibuja (estado, zona, capa y reacción). Avisos, IA, pestañas o modo no lo repintan ni lo re-renderizan.
-  const { estado, zona, capa, elegirZona, elegirCapa, elegirVecino, elegirHabitante, habitante, resultado } = usePartida(useShallow((p) => ({
+  const { estado, zona, capa: capaElegida, elegirZona, elegirCapa, elegirVecino, elegirHabitante, habitante, resultado } = usePartida(useShallow((p) => ({
     estado: p.estado, zona: p.zona, capa: p.capa, elegirZona: p.elegirZona, elegirCapa: p.elegirCapa, elegirVecino: p.elegirVecino,
     elegirHabitante: p.elegirHabitante, habitante: p.habitante, resultado: p.resultado,
   })));
+  // En modo infantil (compacto) el color de los barrios es siempre la convivencia: no el último indicador elegido en adulto.
+  const capa: CapaMapa = compacto ? "convivencia" : capaElegida;
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const relojRef = useRef<HTMLSpanElement>(null);
@@ -432,6 +478,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const [encima, setEncima] = useState<Encima>(null);
   const [resumen, setResumen] = useState<ReturnType<typeof resumenCalle>>([]);
   const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
+  /** Movimiento reducido del sistema: sin latidos, sin rayas animadas y sin transición de zoom (la gente sigue andando). */
+  const movReducido = useRef(false);
 
   // Contexto de la calle: indicadores, situación abierta (foco), reacción a la última decisión y desplazamientos.
   const contexto = useMemo<ContextoCalle>(() => {
@@ -439,18 +487,21 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const ctx: ContextoCalle = {
       zonas: estado.zonas,
       vecindad: VECINDAD,
-      desplazamientos: ((estado as Estado & { desplazamientos?: { turno: number; desde: string; a: string }[] }).desplazamientos ?? [])
+      nombres: NOMBRES_ZONAS,
+      desplazamientos: estado.desplazamientos
         .filter((d) => estado.turno - d.turno <= 6) // las flechas se ven 6 semanas
         .map((d) => ({ desde: d.desde, a: d.a })),
     };
-    if (sit && estado.situacion) ctx.foco = { zona: estado.situacion.zona, titulo: sit.titulo, perfiles: sit.perfiles };
+    if (sit && estado.situacion) ctx.foco = focoDe(estado.situacion.zona, sit.titulo, sit.perfiles);
     if (resultado) {
       const sr = buscarSituacion(DATOS, resultado.situacionId);
       const op = sr?.opciones.find((o) => o.id === resultado.opcionId);
       if (op) {
+        // Si fue sanción, el destino es el que anotó el motor en este turno (si no lo anotó, nadie se dispersa).
+        const destino = op.tipo === "sancion" ? destinoSancion(estado.desplazamientos, estado.turno, resultado.zona) : undefined;
         // «desde» se fija en el efecto (no se pueden leer refs durante el render).
-        ctx.reaccion = { zona: resultado.zona, tipo: op.tipo ?? "mixta", efectos: op.efectos, desde: 0 };
-        ctx.foco = { zona: resultado.zona, titulo: sr!.titulo, perfiles: sr!.perfiles };
+        ctx.reaccion = { zona: resultado.zona, tipo: op.tipo ?? "mixta", efectos: op.efectos, desde: 0, ...(destino !== undefined ? { destino } : {}) };
+        ctx.foco = focoDe(resultado.zona, sr!.titulo, sr!.perfiles);
       }
     }
     return ctx;
@@ -470,7 +521,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const raf = requestAnimationFrame(() => { id = window.setTimeout(() => { grafo(); setListo(true); }, 0); });
     return () => { cancelAnimationFrame(raf); clearTimeout(id); };
   }, [listo]);
-  const foco = useMemo(() => (listo && contexto.foco ? puntoFoco(grafo(), CALLES.plazas, contexto.foco.zona) : null), [contexto.foco, listo]);
+  const foco = useMemo(() => {
+    if (!listo || !contexto.foco) return null;
+    const z = contexto.foco.zona;
+    // Sin calles (L'Horta), el foco es su centroide y se llama por su nombre, no por su id.
+    const punto = PUNTO_SIN_CALLES[z];
+    return punto ? { punto, nombre: nombreZona(z) } : puntoFoco(grafo(), CALLES.plazas, z);
+  }, [contexto.foco, listo]);
 
   // Geometría de flechas y foco: se calcula al cambiar el contexto, no en cada fotograma.
   const flechas = useMemo(() => (contexto.desplazamientos ?? []).flatMap((d) => {
@@ -555,6 +612,15 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     return () => clearInterval(id);
   }, [contexto]);
 
+  // Movimiento reducido: se lee al empezar y se escucha su cambio (sin releer en cada fotograma).
+  useEffect(() => {
+    const medio = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const leer = () => { movReducido.current = medio.matches; };
+    leer();
+    medio.addEventListener("change", leer);
+    return () => medio.removeEventListener("change", leer);
+  }, []);
+
   // Zoom y arrastre.
   useEffect(() => {
     const c = lienzo.current!;
@@ -585,13 +651,19 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const s = r.width / W;
     let destino = zoomIdentity;
     const pieza = CONSELLS_XY.find((p) => p.zona === zona);
-    if (pieza && zona !== "Z13") {
+    const sinCalles: [number, number] | undefined = zona !== null ? PUNTO_SIN_CALLES[zona] : undefined;
+    if (sinCalles) {
+      // Sin calles (L'Horta): se encuadra su centroide, no una caja de calles.
+      const [cx, cy] = proyectar(sinCalles);
+      destino = zoomIdentity.translate(r.width / 2 - ZOOM_SIN_CALLES * cx * s, r.height / 2 - ZOOM_SIN_CALLES * cy * s).scale(ZOOM_SIN_CALLES);
+    } else if (pieza) {
       const [[x0, y0], [x1, y1]] = pieza.caja;
       const k = Math.min(8, 0.8 / Math.max((x1 - x0) / W, (y1 - y0) / H));
       const cx = ((x0 + x1) / 2) * s, cy = ((y0 + y1) / 2) * s;
       destino = zoomIdentity.translate(r.width / 2 - k * cx, r.height / 2 - k * cy).scale(k);
     }
-    if (!animar) { select(c).call(z.transform, destino); return; }
+    // Con movimiento reducido, el zoom salta directo (sin transición).
+    if (!animar || movReducido.current) { select(c).call(z.transform, destino); return; }
     // Transición suave hecha a mano (sin d3-transition).
     const desde = transformacion.current;
     const t0 = performance.now();
@@ -898,7 +970,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const zs = estado.situacion?.zona;
       const ps = zs ? PIEZA_POR_ZONA.get(zs) : undefined;
       if (ps) {
-        const latido = 1 + 0.25 * Math.sin(ahora / 250);
+        const latido = movReducido.current ? 1 : 1 + 0.25 * Math.sin(ahora / 250);
         ctx.fillStyle = "rgba(200,40,40,.25)";
         ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 13 * latido * px, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#c62828";
@@ -913,7 +985,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         guion[0] = 8 * px;
         guion[1] = 6 * px;
         ctx.setLineDash(guion);
-        ctx.lineDashOffset = -ahora / 40 * px;
+        ctx.lineDashOffset = movReducido.current ? 0 : -ahora / 40 * px;
         ctx.beginPath(); ctx.moveTo(fl.ax, fl.ay); ctx.quadraticCurveTo(fl.mx, fl.my, fl.bx, fl.by); ctx.stroke();
         ctx.setLineDash(SIN_GUION);
         ctx.fillStyle = "rgba(200,40,40,.9)";
@@ -926,7 +998,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       // Foco de la situación: donde se junta la gente.
       if (focoPos) {
         const fx = focoPos[0], fy = focoPos[1];
-        const r0 = 14 * px * (1 + 0.3 * Math.sin(ahora / 300));
+        const r0 = 14 * px * (movReducido.current ? 1 : 1 + 0.3 * Math.sin(ahora / 300));
         ctx.fillStyle = reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
         ctx.strokeStyle = reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
         ctx.lineWidth = 2 * px;
@@ -1097,7 +1169,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
           onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida con calles, ${DATOS.vecinos.length} vecinos y mucha más gente caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Pulsa un consell para verlo; con el teclado, usa las flechas sobre la tarjeta de encima del mapa.`} />
+          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles y ${DATOS.vecinos.length} vecinos y mucha más gente caminando. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista que hay debajo del mapa.`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
@@ -1126,6 +1198,16 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
         </div>
       </div>
+      {/* Para lectores de pantalla: los 15 consells con su valor en el indicador actual, cada uno como botón que lo elige. */}
+      <ul className="sr-only" aria-label="Consells de Lleida">
+        {DATOS.zonas.map((z) => (
+          <li key={z.id}>
+            <button type="button" aria-pressed={zona === z.id} onClick={() => elegirZona(z.id)}>
+              {`${z.consell}. ${z.nombre}: ${NOMBRE_INDICADOR[capa]} ${Math.round(estado.zonas[z.id][capa])}`}
+            </button>
+          </li>
+        ))}
+      </ul>
       {resumen.length > 0 && (
         <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite" data-demo="calle">
           {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>}

@@ -469,7 +469,7 @@ describe("contexto de calle", () => {
     }
   });
 
-  it("sanción: quien tiene efecto negativo se dispersa hacia la vecina más tranquila, sin teletransportarse", () => {
+  it("sanción: quien tiene efecto negativo se dispersa al destino del motor, sin teletransportarse", () => {
     const m = crear({ contexto: { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO } });
     correr(m, 1200);
     const ids = m.agentes.filter((a) => a.grupo === "corrillo").map((a) => a.id);
@@ -478,7 +478,7 @@ describe("contexto de calle", () => {
     actualizarContexto(
       m,
       GRAFO,
-      { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj } },
+      { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj, destino: "Z02" } },
       PLAZAS,
       PARQUES,
     );
@@ -694,7 +694,7 @@ describe("contexto de calle con tres zonas", () => {
     actualizarContexto(
       m,
       G3,
-      { zonas, vecindad: VECINDAD3, foco: FOCO3, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj } },
+      { zonas, vecindad: VECINDAD3, foco: FOCO3, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj, destino: "Z03" } },
       PLAZAS3,
       [],
     );
@@ -704,6 +704,74 @@ describe("contexto de calle con tres zonas", () => {
       expect(G3.nodos[pendiente!.nodoFinal].zona).toBe("Z03");
       expect(pendiente!.motivo).toBe("Se van a Plaça Nova tras la sanción");
     }
+  });
+
+  it("sanción sin destino registrado: nadie se dispersa, no se inventa uno", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { convivencia: 30, seguridad_noche: 60 },
+      Z02: { convivencia: 40, seguridad_noche: 60 },
+      Z03: { convivencia: 75, seguridad_noche: 60 },
+    };
+    const m = crear3(VECINOS3, { zonas, vecindad: VECINDAD3, foco: FOCO3 });
+    correr3(m, 1200);
+    const ids = m.agentes.filter((a) => a.grupo === "corrillo").map((a) => a.id);
+    expect(ids).toHaveLength(3);
+    actualizarContexto(
+      m,
+      G3,
+      { zonas, vecindad: VECINDAD3, foco: FOCO3, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj } },
+      PLAZAS3,
+      [],
+    );
+    // Siguen en el corrillo del foco y ninguna ruta nueva dice «Se van a…».
+    for (const id of ids) {
+      const a = m.agentes.find((x) => x.id === id);
+      expect(a?.grupo).toBe("corrillo");
+      expect(a?.libre?.pendiente?.motivo ?? "").not.toMatch(/^Se van a /);
+    }
+  });
+
+  it("sanción: manda el destino del motor, aunque otra vecina esté más tranquila (Z03 frente a Z02)", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { convivencia: 30, seguridad_noche: 60 },
+      Z02: { convivencia: 40, seguridad_noche: 60 },
+      Z03: { convivencia: 75, seguridad_noche: 60 },
+    };
+    const m = crear3(VECINOS3, { zonas, vecindad: VECINDAD3, foco: FOCO3 });
+    correr3(m, 1200);
+    const ids = m.agentes.filter((a) => a.grupo === "corrillo").map((a) => a.id);
+    actualizarContexto(
+      m,
+      G3,
+      { zonas, vecindad: VECINDAD3, foco: FOCO3, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj, destino: "Z02" } },
+      PLAZAS3,
+      [],
+    );
+    for (const id of ids) {
+      const pendiente = m.agentes.find((a) => a.id === id)?.libre?.pendiente;
+      expect(pendiente).toBeDefined();
+      expect(G3.nodos[pendiente!.nodoFinal].zona).toBe("Z02");
+    }
+  });
+
+  it("sanción: la frase usa el nombre del consell del contexto (no su id)", () => {
+    const zonas: ContextoCalle["zonas"] = {
+      Z01: { convivencia: 30, seguridad_noche: 60 },
+      Z02: { convivencia: 40, seguridad_noche: 60 },
+      Z03: { convivencia: 75, seguridad_noche: 60 },
+    };
+    const m = crear3(VECINOS3, { zonas, vecindad: VECINDAD3, foco: FOCO3, nombres: { Z02: "Noguerola" } });
+    correr3(m, 1200);
+    actualizarContexto(
+      m,
+      G3,
+      { zonas, vecindad: VECINDAD3, foco: FOCO3, nombres: { Z02: "Noguerola" }, reaccion: { zona: "Z01", tipo: "sancion", efectos: { P1: -2 }, desde: m.reloj, destino: "Z02" } },
+      PLAZAS3,
+      [],
+    );
+    const motivos = m.agentes.map((a) => a.libre?.pendiente?.motivo).filter((x): x is string => x !== undefined);
+    expect(motivos.length).toBeGreaterThan(0);
+    for (const motivo of motivos) expect(motivo).toBe("Se van a Noguerola tras la sanción");
   });
 
   it("de noche, un P5 nunca elige destino en Z01 ni en Z03, que tienen seguridad_noche 20", () => {

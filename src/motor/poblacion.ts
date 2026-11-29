@@ -3,8 +3,9 @@
 // La gente que camina por el mapa en cada franja es una parte de ella (src/componentes/MapaVivo.tsx).
 //
 // Reparto por consell: docs/datos/mapa/poblacion.json (metros de calle de vivienda en OpenStreetMap; no hay
-// cifras públicas de población por consell). Mezcla de perfiles: MEZCLA_RESIDENTES, estimación de diseño
-// (sin visitantes, que no viven aquí, ni gente de l'Horta, que no tiene calles en los datos).
+// cifras públicas de población por consell). L'Horta (Z13) no tiene calles en los datos: su peso (4 %) es una
+// estimación de diseño, y su gente no camina por el mapa. Mezcla de perfiles: MEZCLA_RESIDENTES, estimación de
+// diseño (sin visitantes, que no viven aquí).
 
 import type { Datos, Vecino } from "./tipos";
 import { generarHabitante } from "./habitantes";

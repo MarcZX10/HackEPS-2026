@@ -603,8 +603,7 @@
       "ruido": 3,
       "P1": -3,
       "convivencia": -1
-     },
-     "nota": "Incidencia I1: el original pone 'ruido -3'; aqui +3 = mas ruido. Pendiente de confirmar"
+     }
     },
     {
      "id": "B",
@@ -925,9 +924,6 @@
       "P2": -2,
       "confianza": -1
      },
-     "retardo": {
-      "limpieza": -1
-     },
      "consecuencia_larga": "Vuelven a aparecer pintadas en cuestión de semanas y el coste de limpieza se repite."
     },
     {
@@ -1008,9 +1004,6 @@
       "P3": -2,
       "confianza": -1
      },
-     "retardo": {
-      "limpieza": -1
-     },
      "consecuencia_larga": "Los puestos cumplen mientras hay control; sin contenedores, el problema vuelve."
     },
     {
@@ -1090,9 +1083,6 @@
       "P6": 2,
       "P11": -2,
       "confianza": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "El efecto dura mientras hay patrullas; la habituación lo reduce."
     },
@@ -1176,9 +1166,6 @@
       "P1": 1,
       "P5": 1,
       "confianza": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "Los vertidos bajan donde hay control y aparecen en puntos sin control."
     },
@@ -1578,9 +1565,6 @@
       "P3": -2,
       "actividad": -1
      },
-     "retardo": {
-      "actividad": -1
-     },
      "consecuencia_larga": "El comercio ajusta pero pierde algo de ingresos; sube el malestar si no hay diálogo."
     },
     {
@@ -1737,9 +1721,6 @@
       "P16": 2,
       "seguridad_noche": 1,
       "P3": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "Los vertidos se reducen mientras hay control; sin él vuelven."
     },
@@ -1898,9 +1879,6 @@
       "P2": -2,
       "P3": -1
      },
-     "retardo": {
-      "P2": -1
-     },
      "consecuencia_larga": "Algunas personas se quejan pero el barrio descansa mejor."
     },
     {
@@ -1977,9 +1955,6 @@
       "P1": 1,
       "P3": -2,
       "P12": 1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "La mejora dura mientras hay control; se acumulan resentimientos."
     },
@@ -2221,9 +2196,6 @@
       "P2": -1,
       "P14": 1
      },
-     "retardo": {
-      "limpieza": -1
-     },
      "consecuencia_larga": "Funciona un tiempo y vuelve a ensuciarse; coste recurrente."
     },
     {
@@ -2378,9 +2350,6 @@
       "P3": -2,
       "actividad": -1
      },
-     "retardo": {
-      "actividad": -1
-     },
      "consecuencia_larga": "El bar ajusta y algunos clientes se van a otros barrios."
     },
     {
@@ -2460,9 +2429,6 @@
       "P6": 1,
       "P3": -2,
       "actividad": -1
-     },
-     "retardo": {
-      "P3": -1
      },
      "consecuencia_larga": "El bar pierde clientela y el diálogo se enfría."
     },
@@ -2626,9 +2592,6 @@
       "P1": 1,
       "P3": -2,
       "confianza": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "El control mejora el comportamiento mientras dura."
     },
@@ -2866,9 +2829,6 @@
       "P6": 1,
       "P11": -3,
       "confianza": -1
-     },
-     "retardo": {
-      "limpieza": -1
      },
      "consecuencia_larga": "Algunas personas dejan de acudir y otras dejan restos fuera."
     },
@@ -3908,9 +3868,6 @@
       "seguridad_noche": 2,
       "P2": -2,
       "P11": -1
-     },
-     "retardo": {
-      "P2": -1
      },
      "consecuencia_larga": "Más sensación de control; se reduce el uso por parte de la juventud."
     },
@@ -5048,9 +5005,6 @@
       "seguridad_noche": 2,
       "P2": -1,
       "convivencia": 1
-     },
-     "retardo": {
-      "seguridad_noche": -1
      },
      "consecuencia_larga": "La presencia mejora la percepción mientras dure, y se pierde cuando se retira."
     },
@@ -6963,9 +6917,6 @@
       "P13": 1,
       "P1": 1,
       "convivencia": 1,
-      "ruido": -1
-     },
-     "retardo": {
       "ruido": -1
      },
      "consecuencia_larga": "Cada otoño llega una nueva promoción y la campaña debe repetirse."

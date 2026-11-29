@@ -2,7 +2,7 @@
 // Piezas de interfaz reutilizables.
 
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Bot, WifiOff, type LucideIcon } from "lucide-react";
 
 export function Tarjeta({
   titulo, icono: IconoTitulo, acciones, children, className = "", id, color,
@@ -69,8 +69,15 @@ export function Delta({ valor, invertido = false, sufijo = "" }: { valor: number
   );
 }
 
-export function Tecla({ children }: { children: ReactNode }) {
-  return <kbd className="hidden sm:inline-block min-w-5 text-center rounded border border-borde bg-[var(--hundido)] px-1 text-[10px] font-mono text-suave">{children}</kbd>;
+/** Etiqueta pequeña de origen de un texto: si lo escribió la IA real o es el texto automático sin conexión. Sin dato, no pinta nada. */
+export function OrigenTexto({ sinConexion }: { sinConexion?: boolean }) {
+  if (sinConexion === undefined) return null;
+  const Icono = sinConexion ? WifiOff : Bot;
+  return (
+    <Chip tono="neutro" title={sinConexion ? "Este texto no lo ha escrito la IA: es el modo sin conexión" : "Texto escrito por Claude, a partir del estado de la partida"}>
+      <Icono aria-hidden className="size-3 shrink-0" />{sinConexion ? "Texto automático sin conexión" : "Escrito por IA (Claude)"}
+    </Chip>
+  );
 }
 
 export function Esqueleto({ lineas = 3 }: { lineas?: number }) {

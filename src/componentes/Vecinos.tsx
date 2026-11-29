@@ -112,9 +112,9 @@ export function ListaVecinos() {
 
 /** Ficha del vecino: columna en escritorio, hoja deslizante en móvil. */
 export function FichaVecino() {
-  const { estado, vecino, habitante, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona } = usePartida(useShallow((p) => ({
+  const { estado, vecino, habitante, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona, modo } = usePartida(useShallow((p) => ({
     estado: p.estado, vecino: p.vecino, habitante: p.habitante, pensamientos: p.pensamientos, conversaciones: p.conversaciones, preguntar: p.preguntar,
-    cargando: p.cargando, elegirVecino: p.elegirVecino, historia: p.historia, elegirZona: p.elegirZona,
+    cargando: p.cargando, elegirVecino: p.elegirVecino, historia: p.historia, elegirZona: p.elegirZona, modo: p.modo,
   })));
   const [texto, setTexto] = useState("");
   // Uno de los 40 vecinos protagonistas, o una persona anónima del mapa (habitante generado).
@@ -216,7 +216,8 @@ export function FichaVecino() {
               {v.voz && <p className="mt-2 text-xs text-suave">Habla así: {v.voz}</p>}
             </details>
 
-            {!esHabitante && <div className="border-t border-borde pt-3">
+            {/* En modo infantil no hay conversación con la IA: la ficha solo cuenta cómo vive la persona. */}
+            {!esHabitante && modo === "adulto" && <div className="border-t border-borde pt-3">
               <h3 className="text-xs font-semibold text-suave mb-2">Hablar con {v.nombre.split(" ")[0]}</h3>
               <ul className="space-y-2 mb-2">
                 {conv.map((c, i) => (

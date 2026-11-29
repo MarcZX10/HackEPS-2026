@@ -1,4 +1,5 @@
-// Genera docs/datos/mapa/consells.geojson y segre.geojson a partir de datos abiertos de OpenStreetMap.
+// Genera docs/datos/mapa/consells.geojson y segre.geojson a partir de datos abiertos de OpenStreetMap,
+// y sus copias consells.json y segre.json (mismo contenido).
 //
 // Uso:   node scripts/mapa/generar.mjs          -> usa los crudos de scripts/mapa/crudo/ si existen
 //        node scripts/mapa/generar.mjs --red    -> vuelve a descargar los crudos (Overpass y Nominatim)
@@ -139,6 +140,14 @@ function redondear(coords) {
 
 function redondearFeature(f) {
   return { ...f, geometry: { ...f.geometry, coordinates: redondear(f.geometry.coordinates) } };
+}
+
+// Escribe el .geojson y su copia .json (la que leen los componentes y src/lib/) con el mismo texto,
+// para que nunca se desfasen.
+async function escribirCopias(nombre, texto) {
+  for (const ext of ["geojson", "json"]) {
+    await writeFile(path.join(SALIDA, `${nombre}.${ext}`), texto, "utf8");
+  }
 }
 
 async function main() {
@@ -284,9 +293,8 @@ async function main() {
       }),
     );
   }
-  const consells = turf.featureCollection(features);
-  await writeFile(path.join(SALIDA, "consells.geojson"), JSON.stringify(consells), "utf8");
-  console.log(`consells.geojson: ${features.length} features`);
+  await escribirCopias("consells", JSON.stringify(turf.featureCollection(features)));
+  console.log(`consells.geojson y consells.json: ${features.length} features`);
 
   // 5. Segre
   const segreDatos = await crudo(
@@ -318,8 +326,8 @@ async function main() {
       geometry: { type: "MultiLineString", coordinates: recortadas },
     }),
   ]);
-  await writeFile(path.join(SALIDA, "segre.geojson"), JSON.stringify(segre), "utf8");
-  console.log(`segre.geojson: ${recortadas.length} tramos`);
+  await escribirCopias("segre", JSON.stringify(segre));
+  console.log(`segre.geojson y segre.json: ${recortadas.length} tramos`);
 }
 
 await mkdir(SALIDA, { recursive: true });

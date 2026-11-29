@@ -14,6 +14,8 @@ indicadores = {i["id"] for i in cargar("indicadores.json")["indicadores"]} - {"c
 claves = perfiles | indicadores
 zonas = {z["id"] for z in cargar("zonas.json")["zonas"]}
 COSTES = {"cero", "bajo", "medio", "medio-alto", "alto", "ahorro"}
+# Franjas de las situaciones. El motor no filtra por franja (dia y todo el dia son sólo texto).
+FRANJAS = {"manana", "tarde", "noche", "madrugada", "dia", "todo el dia"}
 PERFIL_INFANTIL = "P10"  # todas las situaciones del modo infantil lo incluyen
 errores = []
 
@@ -33,11 +35,22 @@ def unicos(nombre, items):
     return set(ids)
 
 
+def retardos(donde, obj):
+    """Un retardo son semanas (entero de 1 o más) y tiene que tener su efecto (clave en efectos)."""
+    for k, v in (obj.get("retardo") or {}).items():
+        if not isinstance(v, int) or isinstance(v, bool) or v < 1:
+            errores.append(f"{donde}: retardo de '{k}' = {v}; son semanas (entero de 1 o más)")
+        if k not in (obj.get("efectos") or {}):
+            errores.append(f"{donde}: retardo de '{k}' sin efecto")
+
+
 def revisar_situaciones(nombre, sits, ids_propios):
     """Reglas comunes a situaciones.json y situaciones-infantiles.json."""
     for s in sits:
         if s.get("zona") and s["zona"] not in zonas:
             errores.append(f"{s['id']}: zona desconocida {s['zona']}")
+        if s.get("franja") not in FRANJAS:
+            errores.append(f"{s['id']}: franja '{s.get('franja')}' no válida (usa {', '.join(sorted(FRANJAS))})")
         for p in s.get("perfiles", []):
             if p not in perfiles:
                 errores.append(f"{s['id']}: perfil desconocido {p}")
@@ -49,9 +62,7 @@ def revisar_situaciones(nombre, sits, ids_propios):
             efectos(donde, o.get("efectos"))
             if o.get("coste") not in COSTES:
                 errores.append(f"{donde}: coste '{o.get('coste')}'")
-            for k in (o.get("retardo") or {}):
-                if k not in (o.get("efectos") or {}):
-                    errores.append(f"{donde}: retardo de '{k}' sin efecto")
+            retardos(donde, o)
 
 
 # Situaciones de adultos
@@ -88,6 +99,7 @@ acciones = cargar("acciones.json")["acciones"]
 ids_acc = unicos("acciones", acciones)
 for a in acciones:
     efectos(a["id"], a.get("efectos"))
+    retardos(a["id"], a)
     for r in a.get("requiere", []) + a.get("incompatible", []):
         if r not in ids_acc:
             errores.append(f"{a['id']}: referencia a {r}, que no existe")
@@ -131,6 +143,29 @@ for p in cargar("condiciones.json")["patrones"]:
     for a in req:
         if a not in ids_acc:
             errores.append(f"{donde}: accion {a}, que no existe")
+
+# Guion de la visita guiada (demo.json): cada situación, opción y zona del guion tiene que existir
+demo = cargar("demo.json")
+por_origen = {"situaciones": {s["id"]: s for s in sits}, "infantil": {s["id"]: s for s in sits_inf}}
+for nombre, escena, origen in (
+    ("botellon", demo["botellon"], "situaciones"),
+    ("segunda", demo["segunda"], "situaciones"),
+    ("infantil", demo["infantil"], "infantil"),
+):
+    donde = f"demo.json {nombre}"
+    s = por_origen[origen].get(escena.get("situacion"))
+    if s is None:
+        errores.append(f"{donde}: la situación {escena.get('situacion')} no existe en {origen}")
+        continue
+    if "zona" in escena:
+        if escena["zona"] not in zonas:
+            errores.append(f"{donde}: la zona {escena['zona']} no existe")
+        elif s.get("zona") != escena["zona"]:
+            errores.append(f"{donde}: {s['id']} está en {s.get('zona')}, no en {escena['zona']}")
+    ids_opcion = {o["id"] for o in s["opciones"]}
+    for clave, op in escena.items():
+        if clave.startswith("opcion") and op not in ids_opcion:
+            errores.append(f"{donde}: {clave} {op} no es una opción de {s['id']}")
 
 # Vecindad real entre consells (docs/datos/mapa/vecindad.json)
 vecindad = cargar("mapa/vecindad.json")["vecindad"]

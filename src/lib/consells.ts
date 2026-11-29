@@ -60,3 +60,23 @@ export const calidad = (ind: string, v: number) => (subirEsBueno(ind) ? v : 100 
 export function colorCalidad(q: number): string {
   return q < 35 ? "var(--mal)" : q < 55 ? "var(--regular)" : "var(--bien)";
 }
+
+/** Indicador en estado crítico: la calidad (ver `calidad`) está por debajo de 35. Lleva rayado en el mapa. */
+export const CALIDAD_CRITICA = 35;
+
+/**
+ * Consell al que se va el problema de una sanción en `zona`, en el turno `turno`: el que anotó el motor
+ * (desplazamientos del estado, con motivo «Sanción: …»). Sin registro en ese turno, no hay destino: no se inventa.
+ */
+export function destinoSancion(
+  desplazamientos: readonly { turno: number; desde: string; a: string; motivo: string }[],
+  turno: number,
+  zona: string,
+): string | undefined {
+  return desplazamientos.filter((d) => d.turno === turno && d.desde === zona && d.motivo.startsWith("Sanción")).at(-1)?.a;
+}
+
+/** Nombre de cada consell (id → nombre que se muestra), para las frases de la calle. */
+export function nombresZonas(): Record<string, string> {
+  return Object.fromEntries(DATOS.zonas.map((z) => [z.id, nombreZona(z.id)]));
+}

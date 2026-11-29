@@ -1,5 +1,5 @@
 {
-  "_nota": "Situaciones del modo infantil, vistas desde la infancia (8-12 años). Mismo formato que situaciones.json más campos para niños. Se rellena en docs/juego/modo-infantil.md.",
+  "_nota": "Situaciones del modo infantil, vistas desde la infancia (8-12 años). Mismo formato que situaciones.json más campos para niños. Su estructura y lo que valida docs/datos/validar.py están en docs/datos/README.md; cómo funciona el modo, en docs/juego/modo-infantil.md.",
   "personajes": [
     {
       "id": "C1",

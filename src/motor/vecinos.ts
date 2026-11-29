@@ -21,6 +21,29 @@ const FRANJAS_NOCHE = ["noche", "madrugada"];
 /** Lo que queda de la memoria de las decisiones cada semana (0,8: la mitad se olvida en unas 3 semanas). */
 export const RETENCION_MEMORIA = 0.8;
 
+/*
+ * Efecto de los rasgos sobre la memoria y el contagio. Constantes de diseño: son estimaciones, no medidas.
+ * Cada punto del rasgo por encima o por debajo de 50 cambia el efecto un 1 %.
+ */
+const RASGO_BASE = 50;
+const SENSIBILIDAD_RASGO = 0.01;
+const rasgo = (rasgos: Record<string, number>, id: string) => rasgos[id] ?? RASGO_BASE;
+
+/** Paciencia: amplifica la memoria negativa. Paciencia 0 → ×1,5; 50 → ×1; 100 → ×0,5. */
+export function factorMemoriaNegativa(rasgos: Record<string, number>): number {
+  return 1 + (RASGO_BASE - rasgo(rasgos, "paciencia")) * SENSIBILIDAD_RASGO;
+}
+
+/** Confianza institucional: amplifica la memoria positiva, con la misma escala que la paciencia. */
+export function factorMemoriaPositiva(rasgos: Record<string, number>): number {
+  return 1 + (RASGO_BASE - rasgo(rasgos, "confianza_institucional")) * SENSIBILIDAD_RASGO;
+}
+
+/** Apertura: suaviza el tirón negativo de las relaciones de tensión, ×(1 − apertura/200). */
+export function factorTension(rasgos: Record<string, number>): number {
+  return 1 - rasgo(rasgos, "apertura") / 200;
+}
+
 /** Valor bruto (0-100) que una necesidad recibe de los indicadores de una zona. */
 function valorDesdeZona(fuentes: Record<string, number>, zona: Record<string, number>): number {
   let suma = 0;
@@ -83,7 +106,8 @@ export function recalcularVecinos(estado: Estado, datos: Datos): void {
       const otro = propio[r.con];
       if (otro === undefined) continue;
       if (r.tipo === "tension") {
-        tiron += -0.5 * r.intensidad * (otro - propio[v.id]);
+        const t = -0.5 * r.intensidad * (otro - propio[v.id]);
+        tiron += t < 0 ? t * factorTension(v.rasgos) : t; // la apertura suaviza solo el tirón negativo
       } else {
         tiron += r.intensidad * (otro - propio[v.id]);
       }

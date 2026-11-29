@@ -12,10 +12,12 @@ import {
 } from "lucide-react";
 import { DATOS, buscarSituacion, indicadoresGlobales, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
+import type { Informe } from "@/ia/esquemas";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
 import { MapaPrincipal } from "./MapaPrincipal";
-import { Barra, Esqueleto, Tarjeta } from "./ui";
+import { Barra, Esqueleto, OrigenTexto, Tarjeta } from "./ui";
 import { ICONOS_DATOS, CaraAnimo, Icono } from "./iconos";
+import { ultimaTraza } from "./ayudas";
 
 /** Termómetro del barrio: nombres sencillos para indicadores reales. */
 const TERMOMETRO: { id: string; nombre: string; icono: LucideIcon }[] = [
@@ -55,8 +57,9 @@ function iconoDePersonaje(p: Personaje): LucideIcon {
 }
 
 export function VistaInfantil() {
-  const { estado, decidir, avanzar, nueva, resultado, cronica, cargando, zona } = usePartida(useShallow((p) => ({
+  const { estado, decidir, avanzar, nueva, resultado, cronica, cargando, zona, informe, trazas } = usePartida(useShallow((p) => ({
     estado: p.estado, decidir: p.decidir, avanzar: p.avanzar, nueva: p.nueva, resultado: p.resultado, cronica: p.cronica, cargando: p.cargando, zona: p.zona,
+    informe: p.informe, trazas: p.trazas,
   })));
   const personajes = DATOS.personajes.length ? DATOS.personajes : POR_DEFECTO;
   const yo = personajes.find((p) => p.perfil === "P10") ?? personajes[0];
@@ -77,7 +80,7 @@ export function VistaInfantil() {
       </div>
 
       {/* Qué pasa / qué hago */}
-      {sit ? (
+      {sit && !fin ? (
         <Tarjeta color={colorConsell(estado.situacion!.zona)} className="entrar">
           <div className="pt-4 space-y-4">
             <p className="text-sm font-semibold inline-flex items-center gap-1" style={{ color: colorConsell(estado.situacion!.zona) }}>
@@ -106,6 +109,7 @@ export function VistaInfantil() {
           <div className="pt-4 space-y-3">
             <p className="text-xl font-bold">¡Se ha acabado el año en el barrio!</p>
             <p>Has tomado un montón de decisiones. Mira abajo cómo ha quedado Lleida y qué cuenta El Diari dels Petits.</p>
+            <BalanceInfantil informe={informe} cargando={cargando} />
             <button onClick={() => nueva(2026)} className="boton boton-primario inline-flex items-center gap-2">
               <RotateCcw className="size-4" aria-hidden />Volver a empezar
             </button>
@@ -148,10 +152,36 @@ export function VistaInfantil() {
           <article className="space-y-1">
             <h3 className="font-bold text-lg">{cronica.titular}</h3>
             <p>{cronica.entradilla}</p>
+            <div><OrigenTexto sinConexion={ultimaTraza(trazas, "cronica")?.sin_conexion} /></div>
           </article>
         ) : <p className="text-suave">El periódico sale al final de cada semana.</p>}
       </Tarjeta>
     </div>
+  );
+}
+
+/** Balance del año en palabras sencillas: quién ha ganado y quién ha perdido. Sin informe y sin pedirlo, no pinta nada. */
+function BalanceInfantil({ informe, cargando }: { informe: Informe | null; cargando: string | null }) {
+  if (!informe) return cargando === "informe" ? <Esqueleto lineas={4} /> : null;
+  const nombre = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
+  return (
+    <section aria-label="Balance del año" className="space-y-3 rounded-2xl bg-[var(--hundido)] p-4">
+      <h3 className="font-serif text-xl font-bold">{informe.titulo}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl bg-[var(--bien-suave)] p-3">
+          <h4 className="font-bold text-[var(--bien-texto)] mb-1">Han ganado</h4>
+          <ul className="space-y-1 text-sm">
+            {informe.ganadores.length ? informe.ganadores.map((g) => <li key={g.perfil}><strong>{nombre(g.perfil)}</strong>: {g.por_que}</li>) : <li>Nadie destacado.</li>}
+          </ul>
+        </div>
+        <div className="rounded-xl bg-[var(--mal-suave)] p-3">
+          <h4 className="font-bold text-[var(--mal-texto)] mb-1">Han perdido</h4>
+          <ul className="space-y-1 text-sm">
+            {informe.perdedores.length ? informe.perdedores.map((g) => <li key={g.perfil}><strong>{nombre(g.perfil)}</strong>: {g.por_que}</li>) : <li>Nadie destacado.</li>}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 

@@ -37,12 +37,15 @@ describe("habitantes (gente anónima con ficha propia)", () => {
 describe("aversión a la pérdida", () => {
   it("un efecto negativo sobre un perfil pesa el doble que uno positivo", async () => {
     const { aplicarEfectos, AVERSION_PERDIDA } = await import("./simulacion");
+    const { factorMemoriaNegativa, factorMemoriaPositiva } = await import("./vecinos");
     const v = DATOS.vecinos.find((x) => x.perfil === "P5")!;
     const sube = crearPartida(DATOS, 1), baja = crearPartida(DATOS, 1);
     aplicarEfectos(sube, DATOS, { P5: 1 }, v.zona_casa);
     aplicarEfectos(baja, DATOS, { P5: -1 }, v.zona_casa);
     expect(AVERSION_PERDIDA).toBe(2);
-    expect(-baja.vecinos[v.id].memoria).toBeCloseTo(2 * sube.vecinos[v.id].memoria);
+    // Fórmula exacta: +1 de perfil = +5 puntos × confianza institucional; −1 = −5 × 2 (aversión) × paciencia.
+    expect(sube.vecinos[v.id].memoria).toBeCloseTo(5 * factorMemoriaPositiva(v.rasgos));
+    expect(-baja.vecinos[v.id].memoria).toBeCloseTo(10 * factorMemoriaNegativa(v.rasgos));
   });
 
   it("las personas del mapa heredan la memoria de su perfil", () => {
@@ -55,7 +58,7 @@ describe("aversión a la pérdida", () => {
 });
 
 describe("población residente", () => {
-  it("tiene 1.200 residentes con id único, siempre los mismos, repartidos por los consells con calles", async () => {
+  it("tiene 1.200 residentes con id único, siempre los mismos, repartidos por los consells", async () => {
     const { poblacion, RESIDENTES, MEZCLA_RESIDENTES } = await import("./poblacion");
     const a = poblacion(DATOS);
     expect(a).toHaveLength(RESIDENTES);
@@ -63,7 +66,10 @@ describe("población residente", () => {
     expect(poblacion(DATOS)).toBe(a); // se genera una sola vez
     const zonas = new Set(a.map((v) => v.zona_casa));
     expect(zonas.size).toBeGreaterThanOrEqual(12);
-    expect(zonas.has("Z13")).toBe(false); // l'Horta no tiene calles en los datos
+    // L'Horta (Z13) no tiene calles en los datos: su peso (4 %) es una estimación de diseño.
+    const horta = a.filter((v) => v.zona_casa === "Z13").length / RESIDENTES;
+    expect(horta).toBeGreaterThanOrEqual(0.02);
+    expect(horta).toBeLessThanOrEqual(0.06);
     for (const v of a) expect(MEZCLA_RESIDENTES[v.perfil]).toBeGreaterThan(0);
     const porZona = (z: string) => a.filter((v) => v.zona_casa === z).length;
     expect(porZona("Z06")).toBeGreaterThan(porZona("Z14")); // más calle de vivienda, más gente

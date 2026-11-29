@@ -4,8 +4,8 @@
 import { COSTE_PUNTOS, DATOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
 import { analizar, evaluar, separarTurnos, usaZona, type Contexto, type Nodo, type Valor } from "./reglas";
 import { elegirPonderado, siguiente } from "./rng";
-import type { Accion, Datos, Desplaza, Desplazamiento, Efectos, Estado, Modo, Opcion, Situacion, Valores } from "./tipos";
-import { conflictos, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
+import type { Accion, Datos, Desplaza, Desplazamiento, Efectos, Estado, Modo, Opcion, Regla, Situacion, Valores } from "./tipos";
+import { conflictos, factorMemoriaNegativa, factorMemoriaPositiva, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
 
 const limitar = (x: number) => Math.max(0, Math.min(100, x));
 const clonar = <T>(x: T): T => structuredClone(x);
@@ -30,10 +30,17 @@ const ENFRIAMIENTO_SITUACION = 10;
 const VENTANA_SATURACION = 6;
 /** Saturación: factor = 1 / (1 + PESO_SATURACION · n), con n = usos previos en la ventana y la zona. */
 const PESO_SATURACION = 0.5;
-/** Sanción en un tema de ruido u ocio: probabilidad de que la mitad de su efecto negativo se vaya a la vecina. */
+/** Sanción en un tema de ruido u ocio: probabilidad de que el problema se vaya a la vecina. */
 const PROB_DESPLAZAMIENTO_SANCION = 0.5;
-/** Temas que cuentan como botellón, ruido, ocio, fiesta, grafiti o patinete (texto sin tildes). */
-const TEMA_DESPLAZA = /botellon|ruido|ocio|fiesta|grafiti|patinet/;
+/** Temas que cuentan como botellón, ruido, ocio, fiesta, grafiti o patinete (texto sin tildes, inicio de palabra). */
+const TEMA_DESPLAZA = /\b(botellon|ruido|ocio|fiesta|grafiti|patinet)/;
+/**
+ * Lo que se va a la vecina si la sanción no tiene efecto negativo sobre ruido ni convivencia: el problema de fondo.
+ * Estimación de diseño (un punto de ruido, 5 puntos de indicador).
+ */
+const PROBLEMA_DE_FONDO: Efectos = { ruido: 1 };
+/** Presupuesto del modo adulto: motivo cuando una medida cuesta más de lo que queda. */
+const MOTIVO_SALDO = "No hay presupuesto suficiente";
 /** Cuántos desplazamientos guarda el estado para la interfaz. */
 const MAX_DESPLAZAMIENTOS = 20;
 
@@ -111,7 +118,8 @@ export function mantenimientoTotal(estado: Estado, datos: Datos): number {
 
 /**
  * Aplica efectos. Indicadores: a la zona indicada o, sin zona, a todas.
- * Perfiles: a la memoria de sus vecinos (×1 si viven o pasan por la zona, ×`lejos` si no).
+ * Perfiles: a la memoria de sus vecinos (×1 si viven o pasan por la zona, ×`lejos` si no). Lo negativo se
+ * amplifica según la paciencia del vecino y lo positivo según su confianza institucional (vecinos.ts).
  */
 export function aplicarEfectos(estado: Estado, datos: Datos, efectos: Efectos, zona: string | undefined, factor = 1, lejos = 0.5): void {
   for (const [clave, delta] of Object.entries(efectos)) {
@@ -120,7 +128,8 @@ export function aplicarEfectos(estado: Estado, datos: Datos, efectos: Efectos, z
       for (const v of datos.vecinos.filter((x) => x.perfil === clave)) {
         const cerca = !zona || v.zona_casa === zona || v.rutina.some((r) => r.zona === zona);
         const ve = estado.vecinos[v.id];
-        const efecto = puntos * (cerca ? 1 : lejos) * (puntos < 0 ? AVERSION_PERDIDA : 1);
+        const rasgo = puntos < 0 ? factorMemoriaNegativa(v.rasgos) : factorMemoriaPositiva(v.rasgos);
+        const efecto = puntos * (cerca ? 1 : lejos) * (puntos < 0 ? AVERSION_PERDIDA : 1) * rasgo;
         ve.memoria = Math.max(-MEMORIA_MAX, Math.min(MEMORIA_MAX, ve.memoria + efecto));
       }
     } else if ((INDICADORES_ZONA as readonly string[]).includes(clave)) {
@@ -158,6 +167,7 @@ export function buscarSituacion(datos: Datos, id: string | undefined): Situacion
 /** Puntúa las situaciones candidatas y elige una con el RNG. */
 export function elegirSituacion(estado: Estado, datos: Datos): Estado {
   const s = clonar(estado);
+  if (partidaTerminada(s)) { s.situacion = undefined; return s; } // no se abre nada tras el final
   const m = mes(s);
   const conf = conflictos(s, datos);
   const pool = situacionesDelModo(s, datos);
@@ -201,10 +211,11 @@ export function zonaMasTensa(s: Estado): string {
 }
 
 /**
- * El jugador elige una opción de la situación actual. Lanza si la opción no está disponible
- * (ver `opcionDisponible`) o si no existe. Aplica la saturación de su tipo en la zona.
+ * El jugador elige una opción de la situación actual. Lanza si la partida ha terminado, si no hay situación,
+ * si la opción no existe o no está disponible (ver `opcionDisponible`). Aplica la saturación de su tipo en la zona.
  */
 export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado {
+  if (partidaTerminada(estado)) throw new Error("La partida ha terminado");
   if (!estado.situacion) throw new Error("No hay situación abierta");
   const sit = buscarSituacion(datos, estado.situacion!.id);
   const op = sit?.opciones.find((o) => o.id === opcionId);
@@ -215,9 +226,9 @@ export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado 
   const zona = s.situacion!.zona;
   const factor = saturacion(s, { tipo: op.tipo, zona }); // antes de anotar esta decisión
   const origen = `${sit.id}-${op.id}`;
-  const { quedan, se_van, destino, motivo } = partirSancion(s, datos, sit, op, escalar(op.efectos, factor), zona);
+  const { quedan, se_van, destino, motivo } = partirSancion(s, datos, sit, op, escalar(op.efectos, factor), zona, factor);
   programarEfectos(s, datos, quedan, op.retardo, zona, origen);
-  s.presupuesto -= COSTE_PUNTOS[op.coste] ?? 0;
+  cobrar(s, op.coste);
   s.historial.push({ turno: s.turno, clase: "situacion", id: sit.id, opcion: op.id, tipo: op.tipo, zona });
   for (const e of sit.encadena ?? []) if (!s.encadenadas.includes(e)) s.encadenadas.push(e);
   s.registro.push(`Decisión en ${sit.titulo}: ${op.texto}`);
@@ -231,6 +242,25 @@ export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado 
 
 // ---------- Acciones ----------
 
+/**
+ * ¿Alcanza el presupuesto para este coste? El coste cero y el de ahorro siempre; las medidas gratuitas
+ * (no intervenir) también. El modo infantil no tiene presupuesto.
+ */
+function saldoBasta(estado: Pick<Estado, "modo" | "presupuesto">, coste: string, gratuita = false): boolean {
+  if (estado.modo === "infantil" || gratuita) return true;
+  const puntos = COSTE_PUNTOS[coste] ?? 0;
+  return puntos <= 0 || puntos <= estado.presupuesto;
+}
+
+/**
+ * Resta el coste del presupuesto del modo adulto. Nunca lo deja por debajo de 0: si la medida cuesta más
+ * de lo que queda (solo ocurre con el respaldo de una situación sin opciones asumibles), cobra lo que haya.
+ */
+function cobrar(s: Estado, coste: string): void {
+  if (s.modo !== "adulto") return;
+  s.presupuesto -= Math.min(COSTE_PUNTOS[coste] ?? 0, Math.max(0, s.presupuesto));
+}
+
 export function puedeActivar(estado: Estado, datos: Datos, accionId: string): { ok: boolean; motivo?: string } {
   const a = datos.acciones.find((x) => x.id === accionId);
   if (!a) return { ok: false, motivo: "No existe" };
@@ -240,8 +270,7 @@ export function puedeActivar(estado: Estado, datos: Datos, accionId: string): { 
   if (falta.length) return { ok: false, motivo: `Requiere ${falta.join(", ")}` };
   const choca = (a.incompatible ?? []).filter((r) => estado.activas.some((x) => x.id === r));
   if (choca.length) return { ok: false, motivo: `Incompatible con ${choca.join(", ")}` };
-  const coste = COSTE_PUNTOS[a.coste] ?? 0;
-  if (estado.presupuesto < coste) return { ok: false, motivo: "Sin presupuesto" };
+  if (!saldoBasta(estado, a.coste)) return { ok: false, motivo: MOTIVO_SALDO };
   return { ok: true };
 }
 
@@ -260,23 +289,32 @@ export function activarAccion(estado: Estado, datos: Datos, accionId: string, zo
   const dur = duracionTurnos(a);
   const factor = saturacion(s, { accionId: a.id, zona: z }); // antes de anotar esta activación
   s.activas.push({ id: a.id, zona: z, desde: s.turno, hasta: dur ? s.turno + dur : undefined });
-  s.presupuesto -= COSTE_PUNTOS[a.coste] ?? 0;
+  cobrar(s, a.coste);
   programarEfectos(s, datos, escalar(a.efectos, factor), a.retardo, z, a.id);
   s.historial.push({ turno: s.turno, clase: "accion", id: a.id, tipo: a.tipo, zona: z });
   s.registro.push(`Activada: ${a.nombre}${z ? ` en ${z}` : ""}`);
   return s;
 }
 
-/** Desactivar devuelve la mitad del efecto: lo construido no se pierde del todo. */
+/**
+ * Desactivar devuelve la mitad del efecto: lo construido no se pierde del todo. Si otra medida activa
+ * la requiere (`requiere` en acciones.json), se retira también, en cascada; queda anotado en el registro.
+ */
 export function desactivarAccion(estado: Estado, datos: Datos, accionId: string): Estado {
   const s = clonar(estado);
+  retirarAccion(s, datos, accionId);
+  return s;
+}
+
+function retirarAccion(s: Estado, datos: Datos, accionId: string, causa?: string): void {
   const act = s.activas.find((x) => x.id === accionId);
   const a = datos.acciones.find((x) => x.id === accionId);
-  if (!act || !a) return s;
+  if (!act || !a) return;
   s.activas = s.activas.filter((x) => x.id !== accionId);
   aplicarEfectos(s, datos, a.efectos, act.zona, -0.5);
-  s.registro.push(`Desactivada: ${a.nombre}`);
-  return s;
+  s.registro.push(causa ? `Desactivada en cascada: ${a.nombre} (requería ${causa})` : `Desactivada: ${a.nombre}`);
+  const dependientes = s.activas.filter((x) => datos.acciones.find((y) => y.id === x.id)?.requiere?.includes(accionId));
+  for (const d of dependientes) retirarAccion(s, datos, d.id, a.nombre);
 }
 
 // ---------- Saturación ----------
@@ -327,16 +365,19 @@ function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion,
 }
 
 /**
- * ¿Se puede elegir esta opción ahora? Mira las condiciones de `docs/datos/condiciones.json`.
- * Si ninguna opción de la situación queda disponible, la de no intervenir (o la primera) sigue disponible.
- * Ejemplo de motivo: «No disponible: hace falta educadores de calle activos».
+ * ¿Se puede elegir esta opción ahora? Mira las condiciones de `docs/datos/condiciones.json` y, en modo adulto,
+ * que el presupuesto alcance para su coste (la de no intervenir y las de coste cero siempre).
+ * Si ninguna opción de la situación queda disponible, la de no intervenir (o la primera) sigue disponible,
+ * para que la partida no se quede atascada. Ejemplo de motivo: «No disponible: hace falta educadores de calle activos».
  */
 export function opcionDisponible(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos = DATOS): { ok: boolean; motivo?: string } {
-  const chequeo = condicionCumplida(estado, situacion, opcion, datos);
-  if (chequeo.ok) return chequeo;
+  const libre = (o: Opcion) => condicionCumplida(estado, situacion, o, datos).ok && saldoBasta(estado, o.coste, o.tipo === "no_intervenir");
   const respaldo = situacion.opciones.find((o) => o.tipo === "no_intervenir") ?? situacion.opciones[0];
-  const ninguna = situacion.opciones.every((o) => !condicionCumplida(estado, situacion, o, datos).ok);
-  return respaldo?.id === opcion.id && ninguna ? { ok: true } : chequeo;
+  if (respaldo?.id === opcion.id && !situacion.opciones.some(libre)) return { ok: true };
+  const chequeo = condicionCumplida(estado, situacion, opcion, datos);
+  if (!chequeo.ok) return chequeo;
+  if (!saldoBasta(estado, opcion.coste, opcion.tipo === "no_intervenir")) return { ok: false, motivo: MOTIVO_SALDO };
+  return { ok: true };
 }
 
 /** Opciones de la situación que se pueden elegir ahora. */
@@ -362,6 +403,14 @@ function destinosDesplazamiento(s: Estado, datos: Datos, origen: string, a: Desp
   if (a === "todas_vecinas") return vecinas;
   const menor = [...vecinas].sort((x, y) => malestarZona(s.zonas[x]) - malestarZona(s.zonas[y]) || x.localeCompare(y))[0];
   return menor ? [menor] : [];
+}
+
+/**
+ * Vecina a la que se va un problema que sale de `zona`: la de menor malestar. Es el criterio canónico de
+ * desplazamiento (sanciones, reglas y visita guiada). Pura. Undefined si la zona no tiene vecinas con datos.
+ */
+export function vecinaDestino(estado: Estado, datos: Datos, zona: string): string | undefined {
+  return destinosDesplazamiento(estado, datos, zona, "vecina_mas_tranquila")[0];
 }
 
 function nombreZona(datos: Datos, id: string): string {
@@ -402,30 +451,32 @@ interface Reparto {
 }
 
 /**
- * Sanción en botellón, ruido, ocio, fiesta, grafiti o patinete: con probabilidad 0,5 (RNG del estado)
- * la mitad del efecto negativo sobre ruido o convivencia «se va» a la vecina más tranquila.
- * «Negativo» es ruido positivo y convivencia negativa. Devuelve lo que se queda y lo que se va.
+ * Sanción en botellón, ruido, ocio, fiesta, grafiti o patinete (tema de la situación): con probabilidad 0,5
+ * (RNG del estado) el problema «se va» a la vecina más tranquila. Lo que se va es la mitad del efecto negativo
+ * sobre ruido o convivencia («negativo» es ruido positivo y convivencia negativa). Si la sanción no tiene
+ * efecto negativo sobre ellos, se va el problema de fondo (PROBLEMA_DE_FONDO). Lo demás se queda en la zona.
+ * Devuelve lo que se queda y lo que se va.
  */
-function partirSancion(s: Estado, datos: Datos, sit: Situacion, op: Opcion, efectos: Efectos, zona: string): Reparto {
+function partirSancion(s: Estado, datos: Datos, sit: Situacion, op: Opcion, efectos: Efectos, zona: string, factor: number): Reparto {
   const sinMover: Reparto = { quedan: efectos, se_van: {} };
   if (op.tipo !== "sancion" || !TEMA_DESPLAZA.test(normalizar(`${sit.tema ?? ""} ${sit.titulo}`))) return sinMover;
   const quedan: Efectos = { ...efectos };
-  const se_van: Efectos = {};
+  let seVan: Efectos = {};
   for (const k of ["ruido", "convivencia"]) {
     const d = efectos[k] ?? 0;
     const malo = k === "ruido" ? Math.max(0, d) : Math.min(0, d);
     if (malo !== 0) {
       quedan[k] = d - malo / 2;
-      se_van[k] = malo / 2;
+      seVan[k] = malo / 2;
     }
   }
-  if (!Object.keys(se_van).length) return sinMover;
+  if (!Object.keys(seVan).length) seVan = escalar(PROBLEMA_DE_FONDO, factor);
   const [r, rng] = siguiente(s.rng);
   s.rng = rng;
   if (r >= PROB_DESPLAZAMIENTO_SANCION) return sinMover;
-  const destino = destinosDesplazamiento(s, datos, zona, "vecina_mas_tranquila")[0];
+  const destino = vecinaDestino(s, datos, zona);
   if (!destino) return sinMover;
-  return { quedan, se_van, destino, motivo: `Sanción: ${sit.titulo}` };
+  return { quedan, se_van: seVan, destino, motivo: `Sanción: ${sit.titulo}` };
 }
 
 // ---------- Reglas ----------
@@ -476,10 +527,16 @@ function contexto(s: Estado, datos: Datos, zona: string | undefined): Contexto {
   };
 }
 
-/** Evalúa todas las reglas y aplica las que disparan. */
+/** ¿La regla cambia algo? Sin efectos, desplazamiento, desbloqueos ni bloqueos es solo texto (p. ej. R005). */
+function tieneEfecto(r: Regla): boolean {
+  return Object.keys(r.efectos ?? {}).length > 0 || Boolean(r.desplaza || r.desbloquea?.length || r.bloquea?.length);
+}
+
+/** Evalúa todas las reglas y aplica las que disparan. Las reglas sin efecto solo explican y no disparan. */
 export function evaluarReglas(estado: Estado, datos: Datos): Estado {
   const s = clonar(estado);
   for (const r of datos.reglas) {
+    if (!tieneEfecto(r)) continue;
     if (r.una_vez && s.reglasUnaVez.includes(r.id)) continue;
     let c;
     try { c = compilar(r.si_expr); } catch { continue; }
@@ -551,6 +608,7 @@ function lanzarEventos(s: Estado, datos: Datos): void {
  * 5. vecinos, 6. presupuesto, 7. nueva situación.
  */
 export function avanzarTurno(estado: Estado, datos: Datos): Estado {
+  if (partidaTerminada(estado)) { const fin = clonar(estado); fin.situacion = undefined; return fin; }
   let s = clonar(estado);
   s.turno += 1;
   s.registro = [];
@@ -577,12 +635,12 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   s = evaluarReglas(s, datos);
   recalcularVecinos(s, datos);
 
-  // 6. Presupuesto: ingreso semanal menos mantenimiento.
-  s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
+  // 6. Presupuesto del modo adulto: ingreso semanal menos mantenimiento (el infantil no tiene presupuesto).
+  if (s.modo === "adulto") s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
 
-  // 7.
-  // Acabada la partida (semana 52 o un final), no se abre otra situación.
-  return partidaTerminada(s) ? s : elegirSituacion(s, datos);
+  // 7. Acabada la partida (semana 52 o un final), no se abre otra situación.
+  if (partidaTerminada(s)) { s.situacion = undefined; return s; }
+  return elegirSituacion(s, datos);
 }
 
 export function partidaTerminada(s: Estado): boolean {
@@ -599,6 +657,7 @@ const EFECTOS_DESPLAZAMIENTO_FORZADO: Efectos = { ruido: 1, convivencia: -1 };
  * situación o, si no tiene, la más tensa. Marca la situación como usada. Lanza si el id o la zona no existen.
  */
 export function forzarSituacion(estado: Estado, datos: Datos, id: string, zona?: string): Estado {
+  if (partidaTerminada(estado)) throw new Error("La partida ha terminado");
   const sit = buscarSituacion(datos, id);
   if (!sit) throw new Error(`Situación ${id} no encontrada`);
   const s = clonar(estado);
@@ -622,7 +681,7 @@ export function forzarDesplazamiento(
   efectos: Efectos = EFECTOS_DESPLAZAMIENTO_FORZADO,
 ): Estado {
   const s = clonar(estado);
-  const destino = destinosDesplazamiento(s, datos, desde, "vecina_mas_tranquila")[0];
+  const destino = vecinaDestino(s, datos, desde);
   if (!destino) throw new Error(`Sin vecina con datos para ${desde}`);
   aplicarEfectos(s, datos, efectos, destino);
   registrarDesplazamiento(s, datos, desde, destino, motivo);

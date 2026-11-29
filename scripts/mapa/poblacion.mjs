@@ -24,6 +24,14 @@ function metros([lon1, lat1], [lon2, lat2]) {
   return Math.hypot(x, y) * 6371000;
 }
 
+/**
+ * ESTIMACIÓN DE DISEÑO, no un dato medido. L'Horta (Z13) es término rural y calles.json no tiene calles de
+ * vivienda en ella, así que su peso medido es 0. Para que tenga residentes se le da esta parte del total de la
+ * ciudad. Los residentes de L'Horta no caminan por el mapa (no hay calles), pero sí cuentan en la lista y en las medias.
+ */
+const PARTE_HORTA = 0.04;
+const HORTA = "Z13";
+
 const pesos = {};
 for (const c of calles) {
   if (!c.z || !(c.t in PESO)) continue;
@@ -32,10 +40,14 @@ for (const c of calles) {
   pesos[c.z] = (pesos[c.z] ?? 0) + largo * PESO[c.t];
 }
 for (const k of Object.keys(pesos)) pesos[k] = Math.round(pesos[k]);
+if (pesos[HORTA]) throw new Error(`${HORTA} tiene calles en calles.json: quita la estimación de diseño (PARTE_HORTA)`);
+const suma = Object.values(pesos).reduce((a, b) => a + b, 0);
+// Peso tal que HORTA sea PARTE_HORTA del total: x / (suma + x) = PARTE_HORTA.
+pesos[HORTA] = Math.round((suma * PARTE_HORTA) / (1 - PARTE_HORTA));
 const ordenados = Object.fromEntries(Object.entries(pesos).sort(([a], [b]) => a.localeCompare(b)));
 
 writeFileSync(join(RAIZ, "docs/datos/mapa/poblacion.json"), JSON.stringify({
-  _fuente: "Metros de calle de vivienda por consell en calles.json (OpenStreetMap), ponderados por tipo de calle. No es el padrón: no hay cifras públicas por consell. Generado con scripts/mapa/poblacion.mjs.",
+  _fuente: `Metros de calle de vivienda por consell en calles.json (OpenStreetMap), ponderados por tipo de calle. No es el padrón: no hay cifras públicas por consell. Z13 (L'Horta) no tiene calles en los datos: su peso es una estimación de diseño, el ${PARTE_HORTA * 100} % del total (PARTE_HORTA en scripts/mapa/poblacion.mjs). Generado con scripts/mapa/poblacion.mjs.`,
   pesos: ordenados,
 }, null, 2) + "\n");
 console.log(ordenados);
