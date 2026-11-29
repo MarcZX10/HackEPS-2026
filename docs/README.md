@@ -55,6 +55,7 @@ Contadas en los datos y el código actuales. Si cambian, se actualizan en el doc
 docs/
 ├── README.md          este índice
 ├── reto.md            el reto y la lista de comprobación de la demo
+├── sobre-el-projecte.md  presentación del proyecto en catalán (inspiración, construcción, retos, aprendizajes)
 ├── decisiones.md      decisiones tomadas y abiertas
 ├── juego/             diseño y funcionamiento de Lleida Viva (índice en juego/README.md)
 ├── marca/            símbolo, colores y cómo se exportan los iconos
