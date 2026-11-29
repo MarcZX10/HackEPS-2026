@@ -193,7 +193,7 @@ const SIN_AGENTES: Mundo["agentes"] = [];
 /** Último mundo creado (franja y semana): sobrevive a que el mapa se desmonte al cambiar de modo. */
 let MUNDO_GUARDADO: { clave: string; mundo: Mundo } | null = null;
 /** Lienzos cacheados del mapa (capa fija y ciudad entera): sobreviven a que el mapa se desmonte. */
-const LIENZOS: { fija: Fija | null; general: Fija | null } = { fija: null, general: null };
+const LIENZOS: { fija: Fija | null; general: Fija | null; rotulos: HTMLCanvasElement | null } = { fija: null, general: null, rotulos: null };
 const SIN_GUION: number[] = [];
 
 function colorIndicador(q: number, alfa: number, luz = 48) {
@@ -325,6 +325,22 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
     f.stroke(p.path);
     f.globalAlpha = 1;
   }
+}
+
+/**
+ * Rótulos (nombres de plazas y calles, número de cada consell) en una capa propia y transparente: se dibuja
+ * ENCIMA de la gente, para que lo importante no quede tapado. Se cachea con la misma clave que la capa fija.
+ */
+function pintarRotulos(f: CanvasRenderingContext2D, v: Clave) {
+  const { k, x, y, cw, ch, dpr, zona, noche, oscuro } = v;
+  const pal = paletaDe(noche, oscuro);
+  const s = cw / W;
+  const px = 1 / (k * s);
+  f.setTransform(1, 0, 0, 1, 0, 0);
+  f.clearRect(0, 0, f.canvas.width, f.canvas.height);
+  f.setTransform(dpr, 0, 0, dpr, 0, 0);
+  f.translate(x, y);
+  f.scale(k * s, k * s);
   // Nombres de plazas al acercarse.
   f.textBaseline = "alphabetic";
   if (k > 4.5) {
@@ -337,6 +353,9 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
       const sx = pl.xy[0] / px, sy = pl.xy[1] / px;
       if (escritas.some(([ex, ey]) => Math.abs(ex - sx) < 90 && Math.abs(ey - sy) < 16)) continue;
       escritas.push([sx, sy]);
+      f.lineWidth = 3 * px;
+      f.strokeStyle = pal.halo;
+      f.strokeText(pl.n, pl.xy[0], pl.xy[1]);
       f.fillText(pl.n, pl.xy[0], pl.xy[1]);
     }
   }
@@ -355,6 +374,9 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
       if (ocupados.some(([ox, oy]) => Math.abs(ox - sx) < 110 && Math.abs(oy - sy) < 14)) continue;
       vistos.add(cl.n);
       ocupados.push([sx, sy]);
+      f.lineWidth = 3 * px;
+      f.strokeStyle = pal.halo;
+      f.strokeText(cl.n, m[0], m[1] - 3 * px);
       f.fillText(cl.n, m[0], m[1] - 3 * px);
     }
   }
@@ -603,6 +625,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     // Ciudad entera (zoom 1): rellena lo que la capa fija reutilizada no cubre al alejarse.
     if (!LIENZOS.general) LIENZOS.general = { lienzo: document.createElement("canvas"), clave: null };
     const general = LIENZOS.general;
+    if (!LIENZOS.rotulos) LIENZOS.rotulos = document.createElement("canvas");
+    const rotulos = LIENZOS.rotulos;
+    const rctx = rotulos.getContext("2d")!;
     const gctx = general.lienzo.getContext("2d")!;
 
     // Tema: se lee del CSS al empezar y cada vez que cambia el esquema del sistema (nunca en cada fotograma).
@@ -700,6 +725,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         if (fija.lienzo.width !== c.width) fija.lienzo.width = c.width;
         if (fija.lienzo.height !== c.height) fija.lienzo.height = c.height;
         pintarFija(fctx, vista);
+        if (rotulos.width !== c.width) rotulos.width = c.width;
+        if (rotulos.height !== c.height) rotulos.height = c.height;
+        pintarRotulos(rctx, vista);
         fija.clave = { ...vista };
         ultimoPintado = ahora;
         prepararLuego();
@@ -709,6 +737,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.width, c.height);
       const cf = fija.clave!;
+      // Transformación con la que se copian la capa fija y la de rótulos (escalada si se reutiliza).
+      let bEsc = 1, bX = 0, bY = 0;
       if (!reutilizar) {
         ctx.drawImage(fija.lienzo, 0, 0);
       } else {
@@ -723,6 +753,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         }
         ctx.setTransform(esc, 0, 0, esc, ox * dpr, oy * dpr);
         ctx.drawImage(fija.lienzo, 0, 0);
+        bEsc = esc; bX = ox * dpr; bY = oy * dpr;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.translate(t.x, t.y);
@@ -733,53 +764,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Situación abierta: círculo rojo que late.
-      const zs = estado.situacion?.zona;
-      const ps = zs ? PIEZA_POR_ZONA.get(zs) : undefined;
-      if (ps) {
-        const latido = 1 + 0.25 * Math.sin(ahora / 250);
-        ctx.fillStyle = "rgba(200,40,40,.25)";
-        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 13 * latido * px, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#c62828";
-        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 8 * px, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
-        ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
-      }
-      // Flechas de desplazamiento: el problema se ha ido de un consell a otro.
-      for (const fl of flechas) {
-        ctx.strokeStyle = "rgba(200,40,40,.85)";
-        ctx.lineWidth = 3 * px;
-        guion[0] = 8 * px;
-        guion[1] = 6 * px;
-        ctx.setLineDash(guion);
-        ctx.lineDashOffset = -ahora / 40 * px;
-        ctx.beginPath(); ctx.moveTo(fl.ax, fl.ay); ctx.quadraticCurveTo(fl.mx, fl.my, fl.bx, fl.by); ctx.stroke();
-        ctx.setLineDash(SIN_GUION);
-        ctx.fillStyle = "rgba(200,40,40,.9)";
-        ctx.beginPath();
-        ctx.moveTo(fl.bx, fl.by);
-        ctx.lineTo(fl.bx - 12 * px * Math.cos(fl.ang - 0.45), fl.by - 12 * px * Math.sin(fl.ang - 0.45));
-        ctx.lineTo(fl.bx - 12 * px * Math.cos(fl.ang + 0.45), fl.by - 12 * px * Math.sin(fl.ang + 0.45));
-        ctx.fill();
-      }
-      // Foco de la situación: donde se junta la gente.
-      if (focoPos) {
-        const fx = focoPos[0], fy = focoPos[1];
-        const r0 = 14 * px * (1 + 0.3 * Math.sin(ahora / 300));
-        ctx.fillStyle = reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
-        ctx.strokeStyle = reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
-        ctx.lineWidth = 2 * px;
-        ctx.beginPath(); ctx.arc(fx, fy, Math.max(r0, 18 / METROS_POR_UNIDAD), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (k > 1.5 && focoCtx) {
-          ctx.font = `700 ${11 * px}px system-ui`;
-          ctx.textAlign = "center";
-          ctx.lineWidth = 3 * px;
-          ctx.strokeStyle = pal.halo;
-          ctx.strokeText(focoTexto, fx, fy - 22 * px);
-          ctx.fillStyle = reaccion ? pal.focoBien : pal.focoMal;
-          ctx.fillText(focoTexto, fx, fy - 22 * px);
-        }
-      }
+      let marcarGente: ((i: number, etiqueta: boolean) => void) | null = null;
       // Gente anónima: un solo trazado con todos los puntos (mucho más barato que uno por persona).
       const nb = NODOS_BASE;
       if (gente.current && nb) {
@@ -833,8 +818,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
             ctx.fillText(texto, x, y - rg * 1.7 - 10 * px);
           }
         };
-        if (enc?.tipo === "transeunte") marcar(enc.i, false);
-        if (seguido.current !== null) marcar(seguido.current, true);
+        marcarGente = marcar;
       }
       // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? SIN_AGENTES;
@@ -882,6 +866,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         }
         ctx.restore();
       }
+      const nombres: (string | number)[] = []; // nombre, x, y de los vecinos rotulados (se escriben al final)
       for (const a of agentes) {
         if (a.tipo !== "persona") continue;
         const pos = posicionAgente(a, grafo());
@@ -899,15 +884,76 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.stroke();
         if (k > 5 || hov) {
           const pila = PILA_POR_ID.get(a.id);
-          if (pila) {
-            ctx.font = `600 ${10 * px}px system-ui`;
-            ctx.lineWidth = 3 * px;
-            ctx.strokeStyle = pal.halo;
-            ctx.strokeText(pila, x, y - 12 * px);
-            ctx.fillStyle = pal.texto;
-            ctx.fillText(pila, x, y - 12 * px);
-          }
+          if (pila) nombres.push(pila, x, y);
         }
+      }
+
+      // 3) Encima de la gente, lo importante: rótulos del mapa, avisos de situación, flechas, foco,
+      //    nombres de los vecinos y la persona señalada o seguida.
+      ctx.save();
+      ctx.setTransform(bEsc, 0, 0, bEsc, bX, bY);
+      ctx.drawImage(rotulos, 0, 0);
+      ctx.restore();
+      // Situación abierta: círculo rojo que late.
+      const zs = estado.situacion?.zona;
+      const ps = zs ? PIEZA_POR_ZONA.get(zs) : undefined;
+      if (ps) {
+        const latido = 1 + 0.25 * Math.sin(ahora / 250);
+        ctx.fillStyle = "rgba(200,40,40,.25)";
+        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 13 * latido * px, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#c62828";
+        ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 8 * px, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = `800 ${11 * px}px system-ui`;
+        ctx.fillText("!", ps.centro[0], ps.centro[1] - 22 * px);
+      }
+      // Flechas de desplazamiento: el problema se ha ido de un consell a otro.
+      for (const fl of flechas) {
+        ctx.strokeStyle = "rgba(200,40,40,.85)";
+        ctx.lineWidth = 3 * px;
+        guion[0] = 8 * px;
+        guion[1] = 6 * px;
+        ctx.setLineDash(guion);
+        ctx.lineDashOffset = -ahora / 40 * px;
+        ctx.beginPath(); ctx.moveTo(fl.ax, fl.ay); ctx.quadraticCurveTo(fl.mx, fl.my, fl.bx, fl.by); ctx.stroke();
+        ctx.setLineDash(SIN_GUION);
+        ctx.fillStyle = "rgba(200,40,40,.9)";
+        ctx.beginPath();
+        ctx.moveTo(fl.bx, fl.by);
+        ctx.lineTo(fl.bx - 12 * px * Math.cos(fl.ang - 0.45), fl.by - 12 * px * Math.sin(fl.ang - 0.45));
+        ctx.lineTo(fl.bx - 12 * px * Math.cos(fl.ang + 0.45), fl.by - 12 * px * Math.sin(fl.ang + 0.45));
+        ctx.fill();
+      }
+      // Foco de la situación: donde se junta la gente.
+      if (focoPos) {
+        const fx = focoPos[0], fy = focoPos[1];
+        const r0 = 14 * px * (1 + 0.3 * Math.sin(ahora / 300));
+        ctx.fillStyle = reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
+        ctx.strokeStyle = reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
+        ctx.lineWidth = 2 * px;
+        ctx.beginPath(); ctx.arc(fx, fy, Math.max(r0, 18 / METROS_POR_UNIDAD), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (k > 1.5 && focoCtx) {
+          ctx.font = `700 ${11 * px}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3 * px;
+          ctx.strokeStyle = pal.halo;
+          ctx.strokeText(focoTexto, fx, fy - 22 * px);
+          ctx.fillStyle = reaccion ? pal.focoBien : pal.focoMal;
+          ctx.fillText(focoTexto, fx, fy - 22 * px);
+        }
+      }
+      ctx.font = `600 ${10 * px}px system-ui`;
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3 * px;
+      for (let n = 0; n < nombres.length; n += 3) {
+        const pila = nombres[n] as string, nx = nombres[n + 1] as number, ny = nombres[n + 2] as number;
+        ctx.strokeStyle = pal.halo;
+        ctx.strokeText(pila, nx, ny - 12 * px);
+        ctx.fillStyle = pal.texto;
+        ctx.fillText(pila, nx, ny - 12 * px);
+      }
+      if (marcarGente) {
+        if (enc?.tipo === "transeunte") marcarGente(enc.i, false);
+        if (seguido.current !== null) marcarGente(seguido.current, true);
       }
 
       if (medir) {

@@ -193,8 +193,11 @@ Los textos infantiles no están revisados por docentes (ver [plan.md](plan.md)).
 ### 3.2 Qué se dibuja
 
 - **Proyección.** d3-geo (`geoMercator`) ajustada a los 14 consells urbanos. L'Horta (Z13) no entra en el ajuste. El dibujo usa unas coordenadas base de 1000 × 720 (`W`, `H`). El grafo de calles usa otra proyección, local y en metros, con origen en el centro de la caja de datos (`aMetros`).
-- **Capa fija**, en un canvas cacheado fuera de React: fondo, consells coloreados por el indicador, parques, calles (dos pasadas: borde y relleno), el río Segre, el borde de cada consell, los nombres de las plazas (desde zoom 4,5), los nombres de las calles (desde zoom 6) y el número de cada consell.
-- **Encima**, en cada fotograma: flechas de desplazamiento, foco, residentes, coches y protagonistas.
+- **Orden de las capas** (de abajo arriba), para que lo importante nunca quede tapado por la gente:
+  1. **Capa fija** (`pintarFija`, canvas cacheado fuera de React): fondo, consells coloreados por el indicador, parques, calles (dos pasadas: borde y relleno), el río Segre y el borde de cada consell. Sin textos.
+  2. **Gente y coches**, en cada fotograma: residentes que caminan, coches y protagonistas.
+  3. **Rótulos** (`pintarRotulos`, otro canvas cacheado y transparente, con la misma clave que la capa fija): nombres de las plazas (desde zoom 4,5), nombres de las calles (desde zoom 6) y número de cada consell, con halo para leerse sobre la gente.
+  4. **Avisos y señales**, en cada fotograma: círculo «!» de la situación abierta, flechas de desplazamiento, foco con su etiqueta, nombres de los protagonistas (al acercarse o bajo el puntero) y la persona señalada o seguida.
 - **Calles con anchura real.** Cada tipo de vía tiene una anchura en metros (`ANCHO_CALLE` en `peatones.ts`): trunk 24, primary 20, secondary 16, tertiary 12, unclassified 9, residential 9, living_street 7 y pedestrian 10. Sin dato, 9. Al acercarse se dibujan con esa anchura. Al alejarse, cada tipo tiene un grosor mínimo en píxeles (`GROSOR`: de 1,1 px en residential a 3,2 px en trunk) para que se vea la red.
 - **Teselas.** Las calles se reparten en una rejilla de 8 × 6 (`TESELAS_X`, `TESELAS_Y`), con un `Path2D` por tipo de vía en cada tesela. Solo se trazan las que se ven.
 - **Consells.** El relleno es el color del indicador (ver [arte-y-sonido.md](arte-y-sonido.md), sección 3). El borde es el color propio del consell (`COLOR_CONSELL`): 4 px si está elegido, 3,2 px bajo el puntero y 1,8 px en el resto.
@@ -501,7 +504,7 @@ Medido con `scripts/medir-grafo.ts` (4 pasadas): `crearGrafo` tarda entre 19 y 4
 
 ### 8.2 Dibujo
 
-- **Capa fija cacheada.** El fondo, los consells, los parques, las calles, el río y los nombres se pintan en un canvas que vive fuera del componente (`LIENZOS`). Se repinta si cambian el tamaño, el tema, el indicador, la zona elegida, el estado de los consells, la noche o el consell bajo el puntero (`distinta`).
+- **Capa fija y capa de rótulos cacheadas.** El fondo, los consells, los parques, las calles y el río, por un lado, y los nombres y números, por otro, se pintan en dos canvas que viven fuera del componente (`LIENZOS.fija` y `LIENZOS.rotulos`); en cada fotograma solo se copian. Se repinta si cambian el tamaño, el tema, el indicador, la zona elegida, el estado de los consells, la noche o el consell bajo el puntero (`distinta`).
 - **Mientras el mapa se mueve**, la capa fija no se repinta: se reutiliza escalada. Se repinta nítida al parar (140 ms quieto), o antes si la imagen ya está estirada más de 1,6 veces.
 - **Ciudad entera.** Al alejarse, lo que la capa reutilizada no cubre se rellena con una capa de la ciudad entera (`LIENZOS.general`), preparada en `requestIdleCallback` (con un plazo de 2 s y, si no existe, un `setTimeout` de 400 ms).
 - **Solo lo visible.** Se trazan las teselas que se ven y solo las personas dentro de la pantalla.
