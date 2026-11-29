@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS, estadoHabitante, etiquetaAnimo } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
-import { COLOR_CONSELL, colorCalidad, nombreCorto, nombreZona } from "@/lib/consells";
+import { COLOR_CONSELL, colorCalidad, nombreZona } from "@/lib/consells";
 import { Barra, Chip, Delta, Esqueleto, Sparkline, Tarjeta, Vacio } from "./ui";
 import { CaraAnimo } from "./iconos";
 import {
@@ -47,7 +47,7 @@ export function ListaVecinos() {
   const perfilesZona = useMemo(() => [...new Set(vecinosDeZona(zona).map((v) => v.perfil))], [zona]);
 
   return (
-    <Tarjeta titulo={`Vecinos · ${zona ? nombreCorto(zona) : "toda Lleida"}`} icono={Users} acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
+    <Tarjeta titulo="Vecinos" icono={Users} acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
       <div className="flex flex-wrap gap-2 mb-2">
         <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o perfil…" aria-label="Buscar vecino"
           className="flex-1 min-w-40 border border-borde rounded-lg px-3 py-1.5 text-sm bg-papel" />

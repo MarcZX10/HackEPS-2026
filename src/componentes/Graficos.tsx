@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
-import { NOMBRE_INDICADOR, colorCalidad, colorConsell, nombreCorto } from "@/lib/consells";
+import { NOMBRE_INDICADOR, colorCalidad, colorConsell } from "@/lib/consells";
 import { Barra, Delta, Tarjeta, Vacio } from "./ui";
 import { GraficaLineas } from "./GraficaLineas";
 import { ICONO_INDICADOR } from "./iconos";
@@ -41,7 +41,7 @@ export function SatisfaccionPerfiles() {
   }, [estado, historia, zona]);
 
   return (
-    <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono={ChartColumn} color={colorConsell(zona)}>
+    <Tarjeta titulo="Ánimo por perfil" icono={ChartColumn} color={colorConsell(zona)}>
       {filas.length === 0 ? <Vacio icono={UserX}>No hay vecinos en esta zona.</Vacio> : (
         <ul className="space-y-2">
           {(todos ? filas : filas.slice(0, 6)).map((f) => (
@@ -73,7 +73,7 @@ export function Evolucion() {
   const alternar = (id: string) => setActivas((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
 
   return (
-    <Tarjeta titulo={`Evolución · ${zona ? nombreCorto(zona) : "media de Lleida"}`} icono={TrendingUp} color={colorConsell(zona)}>
+    <Tarjeta titulo="Evolución" icono={TrendingUp} color={colorConsell(zona)}>
       <div className="flex flex-wrap gap-1 mb-2">
         {LINEAS.map((l) => (
           <button key={l.id} onClick={() => alternar(l.id)} aria-pressed={activas.includes(l.id)}

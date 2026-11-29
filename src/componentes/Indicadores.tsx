@@ -5,7 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { ICONO_INDICADOR } from "./iconos";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
-import { NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
+import { NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
 import { ArrowDown, ArrowUp, Building2, MapPin, Minus, Smile, CircleHelp } from "lucide-react";
 
@@ -31,7 +31,7 @@ export function Indicadores() {
   const visibles = todos ? [...INDICADORES_ZONA] : PRINCIPALES;
 
   return (
-    <Tarjeta titulo={zona ? nombreZona(zona) : "Overview · media de Lleida"} icono={zona ? MapPin : Building2} color={color}
+    <Tarjeta titulo="Indicadores" icono={zona ? MapPin : Building2} color={color}
       acciones={<button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? "Ver solo los principales" : `Ver los ${INDICADORES_ZONA.length} indicadores`}</button>}>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <div className="rounded-xl p-3 text-white col-span-2 sm:col-span-1" style={{ background: color }}>

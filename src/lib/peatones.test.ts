@@ -577,7 +577,7 @@ describe("contexto de calle", () => {
     for (const f of frases) expect(f.texto.length).toBeGreaterThan(0);
     const reune = frases.find((f) => f.tipo === "reune");
     expect(reune?.texto).toMatch(/Aleix|Rosa|Pau/);
-    expect(reune?.texto).toContain("Botellón en la plaza");
+    expect(reune?.texto).not.toContain("Botellón en la plaza"); // el título ya está en el panel de la situación
   });
 
   it("es determinista con contexto", () => {

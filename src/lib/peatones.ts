@@ -1454,7 +1454,7 @@ export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
       salida.push({ texto: `Grupo mixto en ${lugar}: ${unirNombres(perfiles)} hablan con la mediadora`, zona: foco.zona, tipo: "reune" });
     } else {
       const verbo = corrillo.length === 1 ? "se junta" : "se juntan";
-      salida.push({ texto: `${sujeto(corrillo)} ${verbo} en ${lugar} (${foco.titulo})`, zona: foco.zona, tipo: "reune" });
+      salida.push({ texto: `${sujeto(corrillo)} ${verbo} en ${lugar}`, zona: foco.zona, tipo: "reune" });
     }
   }
 

@@ -39,7 +39,6 @@ export function Trazas() {
   const conIA = trazas.filter((t) => !t.sin_conexion).length;
   return (
     <Tarjeta titulo="Uso de la IA" icono={Bot} acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} con Claude` : "sin conexión"}</Chip>}>
-      <p className="text-xs text-suave mb-2">Cada llamada a la IA</p>
       {trazas.length === 0 ? <p className="text-xs text-suave">Aún no hay llamadas.</p> : (
         <ul className="text-xs space-y-1 max-h-48 overflow-auto font-mono">
           {trazas.map((t, i) => (
@@ -47,7 +46,7 @@ export function Trazas() {
               <strong>{t.tarea}</strong>
               <span className="text-suave">{t.modelo}</span>
               <span>{t.ms} ms</span>
-              {t.sin_conexion && <span className="text-[var(--mal-texto)]">sin conexión</span>}
+              {t.sin_conexion && conIA > 0 && <span className="text-[var(--mal-texto)]">sin conexión</span>}
             </li>
           ))}
         </ul>

@@ -8,8 +8,8 @@ import {
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "./esquemas";
 
 const NOMBRES_NEC: Record<string, string> = {
-  descanso: "dormir bien", seguridad: "sentirme segura", social: "ver a gente",
-  movilidad: "moverme sin obstáculos", entorno: "un barrio cuidado", pertenencia: "sentirme parte",
+  descanso: "dormir bien", seguridad: "sentirme a salvo", social: "ver a gente",
+  movilidad: "moverme sin obstáculos", entorno: "vivir en un barrio cuidado", pertenencia: "sentirme parte del barrio",
 };
 
 function peorNecesidad(estado: Estado, id: string): string {
@@ -18,21 +18,48 @@ function peorNecesidad(estado: Estado, id: string): string {
 }
 
 
+/** Cierres de los pensamientos (sobre la necesidad más baja): variados para que no suenen a plantilla. */
+const CIERRES_NECESIDAD = [
+  (x: string) => `Lo que más echo en falta es ${x}.`,
+  (x: string) => `Necesito ${x}.`,
+  (x: string) => `Me gustaría ${x}, nada más.`,
+  (x: string) => `Ojalá pudiera ${x}.`,
+  (x: string) => `Solo pido ${x}.`,
+  (x: string) => `Lo que de verdad me falta es ${x}.`,
+];
+
+/**
+ * Reparte frases de una lista entre varios vecinos sin repetir ninguna hasta agotarla: así dos vecinos de la
+ * misma tanda nunca dicen lo mismo. El punto de partida cambia cada semana.
+ */
+function repartidor<T>(salto: number) {
+  const usadas = new Map<readonly T[], number>();
+  return (lista: readonly T[]): T => {
+    const n = usadas.get(lista) ?? 0;
+    usadas.set(lista, n + 1);
+    return lista[(salto + n) % lista.length];
+  };
+}
+
 export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos {
   if (estado.modo === "infantil") return pensamientosInfantiles(estado, ids);
+  const tomar = repartidor<string>(estado.turno);
+  const tomarCierre = repartidor<(x: string) => string>(estado.turno * 2);
   return {
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
       const peor = NOMBRES_NEC[peorNecesidad(estado, id)];
-      const tendencia = ve.ultimoCambio > 2
-        ? elegir(["Esta semana algo ha mejorado.", "Hoy se respira mejor por aquí.", "Parece que las cosas van a mejor."], id, estado.turno)
-        : ve.ultimoCambio < -2
-          ? elegir(["Esta semana ha ido a peor.", "Cada día cuesta un poco más.", "No sé cuánto más voy a aguantar así."], id, estado.turno)
-          : elegir(["Todo sigue igual.", "Otra semana más, sin grandes cambios.", "Ni mejor ni peor, la verdad."], id, estado.turno);
-      return { id, pensamiento: `${tendencia} Lo que más echo en falta: ${peor}.` };
+      const tendencia = tomar(ve.ultimoCambio > 2 ? TENDENCIA.mejor : ve.ultimoCambio < -2 ? TENDENCIA.peor : TENDENCIA.igual);
+      return { id, pensamiento: `${tendencia} ${tomarCierre(CIERRES_NECESIDAD)(peor)}` };
     }),
   };
 }
+
+const TENDENCIA = {
+  mejor: ["Esta semana algo ha mejorado.", "Hoy se respira mejor por aquí.", "Parece que las cosas van a mejor.", "Por fin una semana tranquila.", "Algo ha cambiado, y para bien."],
+  peor: ["Esta semana ha ido a peor.", "Cada día cuesta un poco más.", "No sé cuánto más voy a aguantar así.", "Vaya semana llevo.", "Esto no mejora, la verdad."],
+  igual: ["Todo sigue igual.", "Otra semana más, sin grandes cambios.", "Ni mejor ni peor, la verdad.", "Nada nuevo por aquí.", "La rutina de siempre."],
+} as const;
 
 const FRASES = {
   "a favor": [
@@ -41,6 +68,9 @@ const FRASES = {
     "Mira, no me lo esperaba, pero bien hecho.",
     "Ya era hora. Ojalá dure.",
     "Así da gusto bajar a la calle.",
+    "Hacía falta, y mucha.",
+    "Bien pensado. Se nota que alguien ha escuchado.",
+    "No lo arregla todo, pero ayuda.",
   ],
   "en contra": [
     "Otra vez decidiendo sin contar con nosotros.",
@@ -48,11 +78,16 @@ const FRASES = {
     "Esto lo pagaremos los de siempre.",
     "No sé quién lo ha pensado, pero no vive aquí.",
     "Pues nada, a aguantarse toca.",
+    "Siempre nos toca ceder a los mismos.",
+    "Así no se arreglan las cosas.",
+    "Me siento fuera de esta decisión.",
   ],
   dividida: [
     "Ya veremos. Hay cosas buenas y cosas que no me convencen.",
     "Ni fu ni fa. Habrá que ver cómo acaba.",
     "Entiendo la idea, pero tengo mis dudas.",
+    "Puede salir bien o mal; depende de cómo se haga.",
+    "A mí ni me va ni me viene, pero ya veremos.",
   ],
 } as const;
 
@@ -62,12 +97,13 @@ const elegir = <T,>(lista: readonly T[], id: string, salto: number) =>
 
 export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
   if (estado.modo === "infantil") return reaccionesInfantiles(estado, ids, cambios);
+  const tomar = repartidor<string>(estado.turno);
   return {
     reacciones: ids.map((id) => {
       const d = cambios[id] ?? 0;
       const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
       const v = DATOS.vecinos.find((x) => x.id === id);
-      let frase: string = elegir(FRASES[postura], id, estado.turno);
+      let frase: string = tomar(FRASES[postura]);
       if (postura === "en contra" && v) frase += ` Con lo que me preocupa ${v.preocupacion.charAt(0).toLowerCase()}${v.preocupacion.slice(1).replace(/\.$/, "")}…`;
       return { id, frase, postura };
     }),
@@ -210,13 +246,14 @@ function pensamientosInfantiles(estado: Estado, ids: string[]): Pensamientos {
 
 function reaccionesInfantiles(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
   const opcion = ultimaOpcion(estado);
+  const tomar = repartidor<string>(estado.turno);
   return {
     reacciones: ids.map((id) => {
       const d = cambios[id] ?? 0;
       const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
       const perfil = DATOS.vecinos.find((x) => x.id === id)?.perfil;
       const propia = perfil ? opcion?.reacciones?.[perfil] : undefined;
-      return { id, frase: propia ?? elegir(FRASES_INFANTILES[postura], id, estado.turno), postura };
+      return { id, frase: propia ?? tomar(FRASES_INFANTILES[postura]), postura };
     }),
   };
 }

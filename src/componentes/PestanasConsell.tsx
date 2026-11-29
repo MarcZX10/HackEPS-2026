@@ -2,12 +2,12 @@
 // Selector de consell de barri: "Overview" (media de la ciudad) y, debajo, una pestaña de color por consell.
 // Lo que se elige aquí manda en toda la pantalla: indicadores, mapa, plaza, vecinos, gráficos y políticas.
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS, indicadoresGlobales } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, colorCalidad, nombreCorto } from "@/lib/consells";
-import { Building2 } from "lucide-react";
+import { Building2, ChevronLeft, ChevronRight } from "lucide-react";
 
 export function PestanasConsell() {
   const { estado, zona, capa, elegirZona } = usePartida(useShallow((p) => ({
@@ -15,6 +15,28 @@ export function PestanasConsell() {
   })));
   const glob = useMemo(() => indicadoresGlobales(estado), [estado]);
   const fila = useRef<HTMLDivElement>(null);
+  // ¿Quedan pestañas ocultas a la izquierda o a la derecha? (para mostrar las flechas)
+  const [hay, setHay] = useState({ izq: false, der: false });
+
+  // En ordenador, la rueda del ratón desplaza la fila en horizontal (y con las flechas o arrastrando el trackpad).
+  useEffect(() => {
+    const el = fila.current;
+    if (!el) return;
+    const medir = () => setHay({ izq: el.scrollLeft > 4, der: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    const rueda = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const antes = el.scrollLeft;
+      el.scrollLeft += e.deltaY;
+      if (el.scrollLeft !== antes) e.preventDefault(); // en los extremos, la página sigue bajando
+    };
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    el.addEventListener("wheel", rueda, { passive: false });
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => { el.removeEventListener("scroll", medir); el.removeEventListener("wheel", rueda); ro.disconnect(); };
+  }, []);
+  const desplazar = (dir: number) => fila.current?.scrollBy({ left: dir * fila.current.clientWidth * 0.8, behavior: "smooth" });
 
   // Mantiene visible la pestaña seleccionada al cambiar desde el mapa.
   useEffect(() => {
@@ -50,6 +72,19 @@ export function PestanasConsell() {
         </span>
       </button>
 
+      <div className="relative">
+      {hay.izq && (
+        <button type="button" onClick={() => desplazar(-1)} aria-label="Ver consells anteriores"
+          className="absolute left-0 top-0 bottom-1 z-10 grid w-9 place-items-center rounded-l-xl bg-gradient-to-r from-[var(--fondo)] via-[var(--fondo)] to-transparent text-suave hover:text-tinta">
+          <ChevronLeft aria-hidden className="size-5" />
+        </button>
+      )}
+      {hay.der && (
+        <button type="button" onClick={() => desplazar(1)} aria-label="Ver más consells"
+          className="absolute right-0 top-0 bottom-1 z-10 grid w-9 place-items-center rounded-r-xl bg-gradient-to-l from-[var(--fondo)] via-[var(--fondo)] to-transparent text-suave hover:text-tinta">
+          <ChevronRight aria-hidden className="size-5" />
+        </button>
+      )}
       <div ref={fila} role="tablist" aria-label="Elige un consell" className="flex gap-1.5 overflow-x-auto sin-barra pb-1 -mx-1 px-1 snap-x">
         {DATOS.zonas.map((z) => {
           const sel = zona === z.id;
@@ -74,6 +109,7 @@ export function PestanasConsell() {
             </button>
           );
         })}
+      </div>
       </div>
     </nav>
   );

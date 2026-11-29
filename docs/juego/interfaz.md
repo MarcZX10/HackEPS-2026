@@ -11,7 +11,7 @@ Hay **dos modos**, con el mismo motor: **adulto** (gestión de la ciudad, con pr
 Una sola ruta (`/`, `src/app/page.tsx`). La portada enseña lo que hay que decidir esta semana y el mapa. Todo lo demás está en «Explora».
 
 ```
-┌ Cabecera fija: logo · semana y mes · [Adulto | Infantil] · progreso · € presupuesto · [Siguiente semana] · ⋯ ┐
+┌ Cabecera fija: logo · semana y mes · [Adulto | Infantil] · visita guiada · € presupuesto · ⋯ ┐
 ├ Informe final (solo cuando la partida ha terminado) ┤
 ├──────────── Esta semana ─────────────────────┬──────────── Tu ciudad ─────────────────────┤
 │ Situación abierta; tras decidir, el resultado │ Overview · Lleida (media de los 15)        │
@@ -200,6 +200,12 @@ Tres paletas (`PALETAS` en `MapaVivo.tsx`): **día con tema claro**, **día con 
 Se quitaron la plaza 2D de PixiJS (`Plaza.tsx`) y los mapas sin uso `MapaReal.tsx` (SVG de consells) y `MapaZonas.tsx` (cuadrícula esquemática). El mapa vivo («Lleida, en vivo») los sustituye: ahí se ven las personas caminar por las calles.
 
 `src/lib/caminantes.ts` queda solo como re-export de los tipos `Calle` y `Punto`, que ahora están en `src/lib/red-calles.ts`. `MapaVivo.tsx` los importa de ahí. Su lógica y su test se quitaron porque solo los usaba la plaza.
+
+## Sin redundancias
+
+Cada dato se dice una vez: pasar de semana solo desde el panel de la situación (o la tecla N), el presupuesto solo en la cabecera, el barrio de Explora solo en su título (las tarjetas de dentro no lo repiten), el tipo de una opción no se muestra si se llama igual que la opción, la frase de la calle no repite el título de la situación, y las reacciones y pensamientos de una misma tanda nunca repiten frase (`repartidor` en `src/ia/offline.ts`).
+
+Las pestañas de consell se recorren en ordenador con la rueda del ratón (desplaza la fila en horizontal) o con las flechas que aparecen a los lados cuando quedan pestañas ocultas.
 
 ## 5. Accesibilidad y uso
 

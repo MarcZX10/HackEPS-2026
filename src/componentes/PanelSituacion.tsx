@@ -63,7 +63,7 @@ export function PanelSituacion() {
                     {(tipo || COSTE[o.coste]) && (
                       <span className="inline-flex items-center gap-1 text-xs text-suave whitespace-nowrap" title={`Coste ${o.coste}`}>
                         {tipo && <tipo.icono className="size-3.5 shrink-0" aria-hidden />}
-                        {[tipo?.nombre, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
+                        {[tipo?.nombre === o.texto ? null : tipo?.nombre, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
                       </span>
                     )}
                   </div>

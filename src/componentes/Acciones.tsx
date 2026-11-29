@@ -64,7 +64,7 @@ export function Acciones() {
 
   return (
     <Tarjeta titulo="Políticas municipales" icono={Landmark} color={colorConsell(zona)}
-      acciones={<span className="text-xs text-suave">€ {Math.round(estado.presupuesto)} · mantenimiento −{mantenimientoTotal(estado, DATOS)}/sem.</span>}>
+      acciones={mantenimientoTotal(estado, DATOS) > 0 ? <span className="text-xs text-suave">Mantenimiento −{mantenimientoTotal(estado, DATOS)}/sem.</span> : undefined}>
       <div className="flex gap-1 overflow-x-auto sin-barra pb-2 -mx-1 px-1">
         {pestañas.map((p) => {
           const I = p.icono;

@@ -10,7 +10,7 @@ import {
   MessageCircle, Moon, Newspaper, Package, PartyPopper, PersonStanding, Shield, Shirt, Smile, Thermometer, Users, Wheat,
   type LucideIcon,
 } from "lucide-react";
-import { DATOS, buscarSituacion, indicadoresGlobales, mes, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
+import { DATOS, buscarSituacion, indicadoresGlobales, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
 import { MapaPrincipal } from "./MapaPrincipal";
@@ -31,6 +31,11 @@ const ICONO_PERFIL: Record<string, LucideIcon> = {
   P4: Moon, P6: Users, P7: Bike, P8: Shirt, P9: Luggage, P12: Package, P13: GraduationCap, P14: Camera,
   P15: House, P16: Wheat, P17: Car,
 };
+
+/** Lo que dice un personaje sin frase propia: cuatro variantes para que no repitan todos lo mismo. */
+const SIN_CAMBIO = ["A mí no me cambia mucho.", "Para mí, todo sigue igual.", "Yo casi no lo noto.", "Ni fu ni fa."];
+const LE_GUSTA = ["¡Me gusta!", "¡Qué bien!", "Esto me viene genial.", "¡Bien pensado!"];
+const NO_LE_GUSTA = ["Pues a mí no me viene bien…", "Esto no me gusta.", "Uf, a mí me fastidia.", "Yo lo habría hecho de otra forma."];
 
 const colorNino = (v: number) => (v < 30 ? "var(--mal)" : v < 50 ? "var(--regular)" : "var(--bien)");
 
@@ -67,7 +72,7 @@ export function VistaInfantil() {
         <Icono nombre={yo.icono} className="size-12 text-[var(--acento)]" strokeWidth={1.5} />
         <div>
           <p className="font-bold text-xl">¡Hola! Soy {yo.nombre === "Tú" ? "tú" : yo.nombre}.</p>
-          <p className="text-suave">Vivo en Lleida. Es {mes(estado)}, semana {estado.turno + 1}. ¿Me ayudas a decidir qué hacemos en el barrio?</p>
+          <p className="text-suave">Vivo en Lleida. ¿Me ayudas a decidir qué hacemos en el barrio?</p>
         </div>
       </div>
 
@@ -165,7 +170,7 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
     <Tarjeta titulo="¿Cómo se sienten?" icono={MessageCircle} color={colorConsell(resultado.zona)} className="entrar">
       <p className="mb-3">Has elegido: <strong>{resultado.opcion}</strong></p>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {orden.map((p) => {
+        {orden.map((p, i) => {
           const d = efectoDe(p.perfil);
           const frase = fraseDe(p);
           const I = iconoDePersonaje(p);
@@ -181,7 +186,7 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
                     <Estado className="size-4" style={{ color: colorEstado }} aria-hidden />
                   </span>
                 </p>
-                <p className="text-sm">{frase ? `«${frase}»` : d === 0 ? "A mí no me cambia mucho." : d > 0 ? "¡Me gusta!" : "Pues a mí no me viene bien…"}</p>
+                <p className="text-sm">{frase ? `«${frase}»` : (d === 0 ? SIN_CAMBIO : d > 0 ? LE_GUSTA : NO_LE_GUSTA)[i % 4]}</p>
               </div>
             </li>
           );
