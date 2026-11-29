@@ -18,7 +18,7 @@ import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo } from "@/lib/red-calles";
-import { ANCHO_CALLE, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
+import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
 
@@ -126,6 +126,10 @@ const PILA_POR_ID = new Map(DATOS.vecinos.map((v) => [v.id, v.nombre.split(" ")[
 const PIEZA_POR_ZONA = new Map<string, (typeof CONSELLS_XY)[number]>();
 for (const p of CONSELLS_XY) if (!PIEZA_POR_ZONA.has(p.zona)) PIEZA_POR_ZONA.set(p.zona, p);
 const SIN_AGENTES: Mundo["agentes"] = [];
+/** Último mundo creado (franja y semana): sobrevive a que el mapa se desmonte al cambiar de modo. */
+let MUNDO_GUARDADO: { clave: string; mundo: Mundo } | null = null;
+/** Lienzos cacheados del mapa (capa fija y ciudad entera): sobreviven a que el mapa se desmonte. */
+const LIENZOS: { fija: Fija | null; general: Fija | null } = { fija: null, general: null };
 const SIN_GUION: number[] = [];
 
 function colorIndicador(q: number, alfa: number) {
@@ -282,11 +286,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   })));
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const capaFija = useRef<Fija | null>(null);
-  const capaGeneral = useRef<Fija | null>(null);
   const relojRef = useRef<HTMLSpanElement>(null);
   const globoRef = useRef<HTMLDivElement>(null);
   const transformacion = useRef<ZoomTransform>(zoomIdentity);
+  /** Tamaño del lienzo en px CSS. Lo mide un ResizeObserver: leerlo con getBoundingClientRect forzaría el layout. */
+  const tam = useRef({ w: 0, h: 0 });
+  /** Lleva el mapa al consell elegido (lo prepara el efecto de la zona; lo llama también el primer ResizeObserver). */
+  const encuadrarZona = useRef<(animar: boolean) => (() => void) | void>(() => {});
   const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
   const mundo = useRef<Mundo | null>(null);
   const minutoMostrado = useRef(-1);
@@ -294,7 +300,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const [franja, setFranja] = useState<Franja>("tarde");
   const [encima, setEncima] = useState<Encima>(null);
   const [velocidad, setVelocidad] = useState<(typeof VELOCIDADES)[number]>(1);
-  const [cuantos, setCuantos] = useState(0);
   const [resumen, setResumen] = useState<ReturnType<typeof resumenCalle>>([]);
   const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
 
@@ -329,21 +334,59 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   };
   const foco = useMemo(() => (contexto.foco ? puntoFoco(GRAFO, CALLES.plazas, contexto.foco.zona) : null), [contexto.foco]);
 
+  // Geometría de flechas y foco: se calcula al cambiar el contexto, no en cada fotograma.
+  const flechas = useMemo(() => (contexto.desplazamientos ?? []).flatMap((d) => {
+    const a0 = CENTROIDES[d.desde], b0 = CENTROIDES[d.a];
+    if (!a0 || !b0) return [];
+    const [ax, ay] = proyectar(a0), [bx, by] = proyectar(b0);
+    const mx = (ax + bx) / 2 - (by - ay) * 0.2, my = (ay + by) / 2 + (bx - ax) * 0.2;
+    return [{ ax, ay, bx, by, mx, my, ang: Math.atan2(by - my, bx - mx) }];
+  }), [contexto]);
+  const focoPos = useMemo(() => (foco ? proyectar(foco.punto) : null), [foco]);
+  const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}` : "";
+  // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
-
-  // Crea el mundo (personas y coches) al cambiar la franja, el ánimo o la semana.
+  const vivo = useRef({ estado, zona, capa, franja, velocidad, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
   useEffect(() => {
-    minutoMostrado.current = -1;
-    mundo.current = crearMundo({
-      grafo: GRAFO, vecinos: DATOS.vecinos, animos, franja, semilla: estado.turno * 7 + 3,
-      plazas: CALLES.plazas, parques: CALLES.parques, coches: 14, contexto: conDesde(contexto),
-    });
-    setCuantos(mundo.current.agentes.filter((a) => a.tipo === "persona").length);
-  }, [franja, animos, estado.turno]); // eslint-disable-line react-hooks/exhaustive-deps
+    vivo.current = { estado, zona, capa, franja, velocidad, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto };
+  });
+
+  // Crea el mundo (personas y coches) al cambiar la franja o la semana. Se guarda fuera del componente:
+  // al cambiar de modo (el mapa se desmonta y se vuelve a montar) la gente sigue donde estaba.
+  useEffect(() => {
+    const clave = `${franja}-${estado.turno}`;
+    if (MUNDO_GUARDADO?.clave === clave) {
+      mundo.current = MUNDO_GUARDADO.mundo;
+      mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+      MUNDO_GUARDADO = { clave, mundo: mundo.current };
+      return;
+    }
+    // Crear el mundo cuesta unos 10 ms: va en una tarea aparte, después de pintar el cambio.
+    const crear = () => {
+      minutoMostrado.current = -1;
+      mundo.current = crearMundo({
+        grafo: GRAFO, vecinos: DATOS.vecinos, animos: vivo.current.animos, franja, semilla: estado.turno * 7 + 3,
+        plazas: CALLES.plazas, parques: CALLES.parques, coches: 14, contexto: conDesde(vivo.current.contexto),
+      });
+      MUNDO_GUARDADO = { clave, mundo: mundo.current };
+    };
+    if (!mundo.current) { crear(); return; }
+    let id = 0;
+    const raf = requestAnimationFrame(() => { id = window.setTimeout(crear, 0); });
+    return () => { cancelAnimationFrame(raf); clearTimeout(id); };
+  }, [franja, estado.turno]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Al cambiar el ánimo, cada persona ajusta su paso (sin rehacer el mundo ni recalcular rutas).
+  useEffect(() => {
+    if (mundo.current) actualizarAnimos(mundo.current, animos);
+  }, [animos]);
 
   // Al decidir o cambiar la situación, la gente cambia de plan desde donde está (sin teletransportarse).
   useEffect(() => {
-    if (mundo.current) mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+    if (mundo.current) {
+      mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+      if (MUNDO_GUARDADO) MUNDO_GUARDADO.mundo = mundo.current;
+    }
   }, [contexto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Resumen de lo que pasa en la calle, cada 2 s.
@@ -366,21 +409,24 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     comportamiento.current = z;
     const sel = select(c);
     sel.call(z).on("dblclick.zoom", null);
-    const ajustarLimites = () => {
-      const r = c.getBoundingClientRect();
-      z.extent([[0, 0], [r.width, r.height]]).translateExtent([[0, 0], [r.width, r.height]]);
-    };
-    ajustarLimites();
-    const ro = new ResizeObserver(ajustarLimites);
+    // El ResizeObserver avisa también al empezar a observar (antes de pintar).
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      const primera = tam.current.w === 0;
+      tam.current = { w: width, h: height };
+      z.extent([[0, 0], [width, height]]).translateExtent([[0, 0], [width, height]]);
+      if (primera) encuadrarZona.current(false);
+    });
     ro.observe(c);
     return () => { ro.disconnect(); sel.on(".zoom", null); };
   }, []);
 
   // Al elegir un consell, el mapa se acerca a él (y se aleja al volver a la media).
   useEffect(() => {
+    encuadrarZona.current = (animar) => {
     const c = lienzo.current, z = comportamiento.current;
-    if (!c || !z) return;
-    const r = c.getBoundingClientRect();
+    if (!c || !z || tam.current.w === 0) return;
+    const r = { width: tam.current.w, height: tam.current.h };
     const s = r.width / W;
     let destino = zoomIdentity;
     const pieza = CONSELLS_XY.find((p) => p.zona === zona);
@@ -390,6 +436,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const cx = ((x0 + x1) / 2) * s, cy = ((y0 + y1) / 2) * s;
       destino = zoomIdentity.translate(r.width / 2 - k * cx, r.height / 2 - k * cy).scale(k);
     }
+    if (!animar) { select(c).call(z.transform, destino); return; }
     // Transición suave hecha a mano (sin d3-transition).
     const desde = transformacion.current;
     const t0 = performance.now();
@@ -405,6 +452,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
+    };
+    return encuadrarZona.current(true) ?? undefined;
   }, [zona]);
 
   // Bucle de dibujo y animación. Lo fijo va a una capa cacheada que solo se repinta si cambia algo
@@ -413,14 +462,14 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const c = lienzo.current!;
     const ctx = c.getContext("2d")!;
     const medir = process.env.NODE_ENV !== "production";
-    const noche = franja === "noche" || franja === "madrugada";
 
-    if (!capaFija.current) capaFija.current = { lienzo: document.createElement("canvas"), clave: null };
-    const fija = capaFija.current;
+    // Las capas viven fuera del componente: al volver a montar el mapa (cambio de modo) no se repintan.
+    if (!LIENZOS.fija) LIENZOS.fija = { lienzo: document.createElement("canvas"), clave: null };
+    const fija = LIENZOS.fija;
     const fctx = fija.lienzo.getContext("2d")!;
     // Ciudad entera (zoom 1): rellena lo que la capa fija reutilizada no cubre al alejarse.
-    if (!capaGeneral.current) capaGeneral.current = { lienzo: document.createElement("canvas"), clave: null };
-    const general = capaGeneral.current;
+    if (!LIENZOS.general) LIENZOS.general = { lienzo: document.createElement("canvas"), clave: null };
+    const general = LIENZOS.general;
     const gctx = general.lienzo.getContext("2d")!;
 
     // Tema: se lee del CSS al empezar y cada vez que cambia el esquema del sistema (nunca en cada fotograma).
@@ -435,18 +484,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     medioOscuro.addEventListener("change", leerTema);
 
     // Clave de la capa fija (un solo objeto, reutilizado en cada fotograma).
-    const vista: Clave = { k: 1, x: 0, y: 0, cw: 0, ch: 0, dpr: 1, zona, capa, zonas: estado.zonas, noche, oscuro: false, tinta: "", hover: null };
-
-    // Geometría que no cambia entre fotogramas: se calcula aquí, no dentro del bucle.
-    const flechas = (contexto.desplazamientos ?? []).flatMap((d) => {
-      const a0 = CENTROIDES[d.desde], b0 = CENTROIDES[d.a];
-      if (!a0 || !b0) return [];
-      const [ax, ay] = proyectar(a0), [bx, by] = proyectar(b0);
-      const mx = (ax + bx) / 2 - (by - ay) * 0.2, my = (ay + by) / 2 + (bx - ax) * 0.2;
-      return [{ ax, ay, bx, by, mx, my, ang: Math.atan2(by - my, bx - mx) }];
-    });
-    const focoPos = foco ? proyectar(foco.punto) : null;
-    const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}` : "";
+    const v0 = vivo.current;
+    const vista: Clave = { k: 1, x: 0, y: 0, cw: 0, ch: 0, dpr: 1, zona: v0.zona, capa: v0.capa, zonas: v0.estado.zonas, noche: false, oscuro: false, tinta: "", hover: null };
     const guion: number[] = [0, 0];
     let ultK = transformacion.current.k, ultX = transformacion.current.x, ultY = transformacion.current.y;
     let ultimoMovimiento = -Infinity;
@@ -478,6 +517,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const activo = () => !document.hidden && enPantalla;
 
     const dibujar = (ahora: number) => {
+      const { estado, zona, capa, franja, velocidad, reaccion, foco: focoCtx, flechas, focoPos, focoTexto } = vivo.current;
+      const noche = franja === "noche" || franja === "madrugada";
       const dt = Math.max(0, Math.min(0.1, (ahora - ultimo) / 1000));
       ultimo = ahora;
       if (mundo.current) {
@@ -492,7 +533,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
       const tIni = medir ? performance.now() : 0;
       const dpr = window.devicePixelRatio || 1;
-      const r = c.getBoundingClientRect();
+      const r = { width: tam.current.w, height: tam.current.h };
+      if (r.width === 0) { frame = requestAnimationFrame(dibujar); return; }
       if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
         c.width = Math.round(r.width * dpr);
         c.height = Math.round(r.height * dpr);
@@ -507,6 +549,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       vista.k = k; vista.x = t.x; vista.y = t.y;
       vista.cw = r.width; vista.ch = r.height; vista.dpr = dpr;
       vista.oscuro = tema.oscuro; vista.tinta = tinta;
+      vista.zona = zona; vista.capa = capa; vista.zonas = estado.zonas; vista.noche = noche;
       vista.hover = enc?.tipo === "consell" ? enc.zona : null;
       if (k !== ultK || t.x !== ultX || t.y !== ultY) { ultimoMovimiento = ahora; ultK = k; ultX = t.x; ultY = t.y; }
       const c0 = fija.clave;
@@ -588,17 +631,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       if (focoPos) {
         const fx = focoPos[0], fy = focoPos[1];
         const r0 = 14 * px * (1 + 0.3 * Math.sin(ahora / 300));
-        ctx.fillStyle = contexto.reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
-        ctx.strokeStyle = contexto.reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
+        ctx.fillStyle = reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
+        ctx.strokeStyle = reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
         ctx.lineWidth = 2 * px;
         ctx.beginPath(); ctx.arc(fx, fy, Math.max(r0, 18 / METROS_POR_UNIDAD), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (k > 1.5 && contexto.foco) {
+        if (k > 1.5 && focoCtx) {
           ctx.font = `700 ${11 * px}px system-ui`;
           ctx.textAlign = "center";
           ctx.lineWidth = 3 * px;
           ctx.strokeStyle = noche ? "#1d2333" : "#fffdf8";
           ctx.strokeText(focoTexto, fx, fy - 22 * px);
-          ctx.fillStyle = contexto.reaccion ? "#2f6b20" : "#a52a22";
+          ctx.fillStyle = reaccion ? "#2f6b20" : "#a52a22";
           ctx.fillText(focoTexto, fx, fy - 22 * px);
         }
       }
@@ -710,7 +753,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       document.removeEventListener("visibilitychange", alVisibilidad);
       medioOscuro.removeEventListener("change", leerTema);
     };
-  }, [estado, zona, capa, franja, velocidad, contexto, foco]);
+  }, []);
 
   // Qué hay bajo el puntero (en coordenadas base).
   const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
@@ -792,7 +835,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
           onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida con calles y ${cuantos} vecinos caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
+          role="img" aria-label={`Mapa de Lleida con calles y ${DATOS.vecinos.length} vecinos caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>

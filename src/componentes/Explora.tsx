@@ -23,7 +23,8 @@ export function Explora() {
   // Explora solo cambia con la pestaña o el consell: el resto del store (avisos, IA, estado…) no la re-renderiza.
   const { pestana, elegirPestana, zona } = usePartida(useShallow((p) => ({ pestana: p.pestana, elegirPestana: p.elegirPestana, zona: p.zona })));
   return (
-    <section aria-label="Explora" className="space-y-3 min-w-0">
+    // Fuera de pantalla no se calcula ni se pinta (content-visibility): cambios de estado más baratos.
+    <section aria-label="Explora" className="space-y-3 min-w-0" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 900px" }}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="text-lg font-bold">Explora {zona ? <span style={{ color: colorConsell(zona) }}>· {nombreCorto(zona)}</span> : "· toda Lleida"}</h2>
       </div>

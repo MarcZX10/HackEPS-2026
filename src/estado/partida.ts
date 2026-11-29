@@ -97,6 +97,15 @@ function inicial(semilla = 2026, modo: Modo = "adulto"): Estado {
 
 const ESTADO_INICIAL = inicial();
 
+/** Estado de una partida recién empezada (sin tocar modo, capa ni pestaña). */
+function partidaNueva(semilla: number, modo: Modo) {
+  const s = inicial(semilla, modo);
+  return {
+    estado: s, historia: [instantanea(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [],
+    resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], avisos: [],
+  };
+}
+
 export const usePartida = create<Partida>((set, get) => ({
   demo: null,
   irDemo: (demo) => set({ demo }),
@@ -117,13 +126,7 @@ export const usePartida = create<Partida>((set, get) => ({
   cargando: null,
   avisos: [],
 
-  nueva: (semilla) => {
-    const s = inicial(semilla ?? Math.floor(Math.random() * 1e6), get().modo);
-    set({
-      estado: s, historia: [instantanea(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [],
-      resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], avisos: [],
-    });
-  },
+  nueva: (semilla) => set(partidaNueva(semilla ?? Math.floor(Math.random() * 1e6), get().modo)),
   elegirZona: (zona) => set({ zona }),
   elegirVecino: (vecino) => set({ vecino }),
   elegirCapa: (capa) => set({ capa }),
@@ -131,8 +134,7 @@ export const usePartida = create<Partida>((set, get) => ({
   cambiarModo: (modo) => {
     if (modo === get().modo) return;
     try { localStorage.setItem("lleida-viva-modo", modo); } catch {}
-    set({ modo });
-    get().nueva(2026);
+    set({ modo, ...partidaNueva(2026, modo) }); // un solo cambio: un solo render
   },
 
   avisar: (texto, tipo = "info") => {

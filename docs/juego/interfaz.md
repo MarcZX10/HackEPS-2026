@@ -149,6 +149,11 @@ Una línea con la atribución: «© OpenStreetMap contributors · límites aprox
 - **Calles en teselas** (rejilla 8×6): al acercarse solo se trazan las teselas que se ven.
 - La hora simulada y el globo del ratón se escriben directamente en el DOM: el componente no se re-renderiza cada minuto simulado ni con cada movimiento del puntero. «Qué pasa en la calle» solo se actualiza si cambia el texto.
 - Los lugares (plazas y parques por consell) se calculan una vez y se reutilizan; `actualizarContexto` pasa de ~10 ms a <1 ms (`npx tsx scripts/medir-contexto.ts`).
+- **Bucle de dibujo persistente:** no se reinicia con cada cambio del juego; lee lo último de React desde una ref. El tamaño del lienzo lo da un `ResizeObserver` (nada de `getBoundingClientRect` por fotograma, que fuerza el layout) y el tema se lee una vez.
+- **Mundo de peatones:** se guarda fuera del componente por franja y semana; al cambiar de modo la gente sigue donde estaba. Los cambios de ánimo solo reajustan velocidades (`actualizarAnimos`), sin recalcular rutas. Una semana nueva crea el mundo en una tarea aparte, después de pintar.
+- Las capas cacheadas también viven fuera del componente: al volver a montar el mapa no se repintan.
+- `cambiarModo` hace un solo cambio en el store (antes eran dos renders seguidos). «Explora» usa `content-visibility: auto`: fuera de pantalla no se calcula ni se pinta.
+- **Visita guiada:** la preparación de cada paso (forzar situación, cambiar de barrio o de modo) se ejecuta después de pintar la tarjeta nueva y en un solo cambio del store. El viaje del recuadro avanza como mucho 20 ms por fotograma, así que si uno tarda no da saltos. El foco al título va al fotograma siguiente. La sombra que oscurece la pantalla mide `100vmax` (con 9999 px la capa del compositor era enorme).
 - **Visita guiada:** el recuadro y la tarjeta se colocan escribiendo `transform` en cada fotograma (sin transiciones CSS ni re-render). Siguen a la pieza al instante mientras la página se desplaza y solo viajan, 320 ms, al cambiar de paso. El bucle se duerme cuando nada se mueve y lo despiertan el scroll, los cambios de tamaño o los cambios en la página.
 
 ### Limitaciones actuales

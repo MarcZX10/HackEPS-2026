@@ -86,6 +86,8 @@ export interface Agente {
   /** Id del último nodo de la ruta. */
   nodoFinal: number;
   velocidadBase: number;
+  /** Ánimo con el que se calculó velocidadBase (para reajustarla sin rehacer el mundo). */
+  animo?: number;
   velocidad: number;
   /** Segundos de parada o espera que quedan. */
   espera: number;
@@ -848,6 +850,7 @@ function crearPersona(v: VecinoMin, zona: string, animo: number, ctx: Ctx, corri
   const [lo, hi] = rangoVelocidad(v.perfil, v.edad);
   const a = agenteBase(v.id, "persona", zona, uniforme(m, lo, hi) * factorAnimo(animo));
   a.perfil = v.perfil;
+  a.animo = animo;
   if (corrillo) a.grupo = "corrillo";
   const nodos = base.nodosPorZona.get(zona) ?? [];
   const origen = nodos[indiceAzar(m, nodos.length)];
@@ -1340,6 +1343,28 @@ function aplicarDesplazamiento(c: Ctx, d: { desde: string; a: string }): void {
  * posición no salta. Luego aplica la reacción y los desplazamientos. Usa el Mundo que devolvió crearMundo
  * y las mismas plazas y parques con que se creó.
  */
+/**
+ * Cambia el ánimo de la gente sin rehacer el mundo: cada persona reajusta su paso (y sus seguidores con ella).
+ * Mucho más barato que crearMundo, que recalcula todas las rutas.
+ */
+export function actualizarAnimos(m: Mundo, animos: Record<string, number>): Mundo {
+  const porId = new Map(m.agentes.map((a) => [a.id, a] as const));
+  for (const a of m.agentes) {
+    if (a.tipo !== "persona" || a.animo === undefined) continue;
+    const nuevo = animos[a.id];
+    if (nuevo === undefined || nuevo === a.animo) continue;
+    const f = factorAnimo(nuevo) / factorAnimo(a.animo);
+    a.velocidadBase *= f;
+    a.animo = nuevo;
+  }
+  for (const a of m.agentes) {
+    if (a.lider === undefined) continue;
+    const lider = porId.get(a.lider);
+    if (lider) a.velocidadBase = lider.velocidadBase;
+  }
+  return m;
+}
+
 export function actualizarContexto(
   m: Mundo,
   g: Grafo,

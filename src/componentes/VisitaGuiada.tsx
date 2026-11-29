@@ -12,9 +12,10 @@ import { Recorrido, type PasoRecorrido } from "./Recorrido";
 
 const G = DATOS.demo;
 
-/** Ejecuta una función sobre el estado del juego sin pasar por la interfaz. */
-function conEstado(f: (s: ReturnType<typeof usePartida.getState>["estado"]) => ReturnType<typeof usePartida.getState>["estado"]) {
-  usePartida.setState((p) => ({ estado: f(p.estado) }));
+type Partida = ReturnType<typeof usePartida.getState>;
+/** Ejecuta una función sobre el estado del juego sin pasar por la interfaz; `extra` va en el mismo cambio (un solo render). */
+function conEstado(f: (s: Partida["estado"]) => Partida["estado"], extra: Partial<Partida> = {}) {
+  usePartida.setState((p) => ({ ...extra, estado: f(p.estado) }));
 }
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -69,10 +70,7 @@ export function VisitaGuiada() {
     {
       id: "situacion", objetivo: "situacion", icono: "❗", titulo: "Algo pasa en un barrio",
       texto: `${sitBotellon?.titulo ?? "Una situación"} en ${nombreZona(G.botellon.zona)}. Fíjate en el mapa: los vecinos implicados se juntan en una plaza.`,
-      alEntrar: () => {
-        conEstado((s) => forzarSituacion(s, DATOS, G.botellon.situacion, G.botellon.zona));
-        usePartida.getState().elegirZona(G.botellon.zona);
-      },
+      alEntrar: () => conEstado((s) => forzarSituacion(s, DATOS, G.botellon.situacion, G.botellon.zona), { zona: G.botellon.zona }),
     },
     {
       id: "opciones", objetivo: "opciones", icono: "⚖️", titulo: "No hay respuesta correcta",
@@ -91,8 +89,8 @@ export function VisitaGuiada() {
       alEntrar: () => {
         const st = usePartida.getState();
         const ya = st.estado.desplazamientos?.some((d) => d.turno === st.estado.turno && d.desde === G.botellon.zona);
-        if (!ya) conEstado((s) => forzarDesplazamiento(s, DATOS, G.botellon.zona, `Sanción: ${sitBotellon?.titulo ?? ""}`));
-        st.elegirZona(null);
+        if (!ya) conEstado((s) => forzarDesplazamiento(s, DATOS, G.botellon.zona, `Sanción: ${sitBotellon?.titulo ?? ""}`), { zona: null });
+        else st.elegirZona(null);
       },
     },
     {
@@ -110,8 +108,7 @@ export function VisitaGuiada() {
         if (st.estado.situacion) return; // ya preparado
         await st.avanzar();
         await esperar(150);
-        conEstado((s) => forzarSituacion(s, DATOS, G.segunda.situacion, G.segunda.zona));
-        usePartida.getState().elegirZona(G.segunda.zona);
+        conEstado((s) => forzarSituacion(s, DATOS, G.segunda.situacion, G.segunda.zona), { zona: G.segunda.zona });
       },
     },
     {
@@ -159,8 +156,13 @@ export function VisitaGuiada() {
   useEffect(() => {
     if (demo === null) { entrado.current = null; return; }
     if (entrado.current === demo) return;
-    entrado.current = demo;
-    void pasos[demo]?.alEntrar?.();
+    // Primero se pinta la tarjeta del paso nuevo; la preparación (que cambia media página) va después.
+    // Se marca como hecha solo al ejecutarse: si el efecto se cancela antes, el siguiente la vuelve a programar.
+    let id = 0;
+    const raf = requestAnimationFrame(() => {
+      id = window.setTimeout(() => { entrado.current = demo; void pasos[demo]?.alEntrar?.(); }, 0);
+    });
+    return () => { cancelAnimationFrame(raf); clearTimeout(id); };
   }, [demo, pasos]);
 
   // Pasos que esperan a que el usuario decida: avanzan solos al ver el resultado.

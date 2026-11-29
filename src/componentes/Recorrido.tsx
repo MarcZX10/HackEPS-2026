@@ -121,7 +121,10 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
     let dormido = true;
     let quieto = 0;
     let firma = "";
-    const t0 = performance.now();
+    // Avance del viaje: suma el tiempo de cada fotograma, con un tope de 20 ms. Si un fotograma tarda
+    // (la página cambia por debajo), el recuadro no da un salto: sigue desde donde iba.
+    let recorrido = 0;
+    let anterior = -1;
     const rectDesde = visto.current.rect;
     const tarjetaDesde = visto.current.tarjeta;
 
@@ -142,7 +145,9 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
           vivo = { top: r.top - MARGEN_PIEZA, left: r.left - MARGEN_PIEZA, width: r.width + 2 * MARGEN_PIEZA, height: r.height + 2 * MARGEN_PIEZA };
         }
       }
-      const u = mqReducir.matches ? 1 : Math.min(1, (ahora - t0) / VIAJE_MS);
+      if (anterior >= 0) recorrido += Math.min(20, ahora - anterior);
+      anterior = ahora;
+      const u = mqReducir.matches ? 1 : Math.min(1, recorrido / VIAJE_MS);
       const e = suave(u);
       const rect = vivo && rectDesde && u < 1 ? mezclarRect(rectDesde, vivo, e) : vivo;
 
@@ -188,6 +193,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
       quieto = 0;
       if (!dormido) return;
       dormido = false;
+      anterior = -1;
       raf = requestAnimationFrame(frame);
     };
     despertar();
@@ -210,7 +216,10 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
 
   // Foco al título en cada paso, para lectores de pantalla.
   useEffect(() => {
-    if (idPaso) tituloRef.current?.focus({ preventScroll: true });
+    // En el fotograma siguiente: enfocar ahora forzaría un cálculo de layout en mitad del cambio de paso.
+    if (!idPaso) return;
+    const id = requestAnimationFrame(() => tituloRef.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id);
   }, [idPaso]);
 
   // Teclado. Con el foco en un campo, las teclas son suyas; Enter sobre un botón lo activa el propio botón.
@@ -248,7 +257,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
         ref={marcoRef}
         aria-hidden
         className="pointer-events-none fixed z-[60] rounded-2xl border-[3px] border-acento"
-        style={{ display: "none", top: 0, left: 0, boxShadow: "0 0 0 9999px rgba(0,0,0,.45)", willChange: "transform" }}
+        style={{ display: "none", top: 0, left: 0, boxShadow: "0 0 0 100vmax rgba(0,0,0,.45)", willChange: "transform" }}
       />
       <div ref={veloRef} aria-hidden className="pointer-events-none fixed inset-0 z-[60] bg-black/45" />
 
