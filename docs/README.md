@@ -47,7 +47,7 @@ Contadas en los datos y el código actuales. Si cambian, se actualizan en el doc
 | Situaciones | 104 en modo adulto (`situaciones.json`) y 24 en modo infantil, con 6 personajes (`situaciones-infantiles.json`) |
 | Políticas, eventos y reglas | 60, 35 y 40 (`acciones.json`, `eventos.json`, `reglas.json`) |
 | Semanas por partida | 52 |
-| Tests | 255 en 18 archivos (`npm test`, medido el 29/11/2026) |
+| Tests | 258 en 19 archivos (`npm test`, medido el 29/11/2026) |
 
 ## Estructura de `docs/`
 

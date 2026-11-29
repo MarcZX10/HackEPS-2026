@@ -20,14 +20,14 @@ Fuentes del código: `src/app/globals.css` (tokens y estilos base), `src/app/lay
 | Personas y coches del mapa | Círculos coloreados por ánimo; coches como rectángulos a escala | `MapaVivo.tsx` (sección 3) |
 | Foco y desplazamientos | Círculo que late y flecha discontinua roja | `MapaVivo.tsx` (sección 3) |
 | Noche | Paleta «noche» en las franjas de noche y madrugada; faros en los coches | `MapaVivo.tsx` |
-| Movimiento | Animaciones y transiciones de la página, y las transiciones entre vistas, se apagan con `prefers-reduced-motion`. La visita guiada no viaja con esa preferencia, y el mapa empieza en pausa | `globals.css`; `Recorrido.tsx`; `MapaVivo.tsx` |
+| Movimiento | Animaciones y transiciones de la página, y las transiciones entre vistas, se apagan con el movimiento reducido (`data-reducido`: el ajuste «Reducido», o «Sistema» con `prefers-reduced-motion`). La visita guiada no viaja, y el mapa empieza en pausa | `globals.css`; `src/lib/ajustes.ts`; `Recorrido.tsx`; `MapaVivo.tsx` |
 | Atribución | «© OpenStreetMap contributors · límites aproximados» bajo el mapa | `MapaVivo.tsx` |
 
 **No existe:** sprites o siluetas de personas (solo círculos), accesorios, animación de pasos, tilemap o baldosas, overlay de color por franja, sonido, rótulo «Esquema, no plano», archivo `ATTRIBUTIONS.md` y `tailwind.config` (con Tailwind 4 los tokens van en `@theme` dentro de `globals.css`). Tampoco hay ningún recurso de terceros: todo el dibujo lo hace el código.
 
 ## 2. Paleta de la interfaz
 
-Valores de `src/app/globals.css`. El modo claro está en `:root`. El modo oscuro cambia solo los tokens de la tabla bajo `@media (prefers-color-scheme: dark)`; los que no aparecen en la columna oscura mantienen el valor claro. No hay interruptor de tema: sigue al sistema.
+Valores de `src/app/globals.css`. El modo claro está en `:root`. El modo oscuro cambia solo los tokens de la tabla bajo `:root[data-oscuro]`; los que no aparecen en la columna oscura mantienen el valor claro. El tema se elige en Ajustes (Sistema, Claro u Oscuro; ver [interfaz.md](interfaz.md), sección 1.9).
 
 | Token | Claro | Oscuro | Uso |
 | --- | --- | --- | --- |
@@ -179,7 +179,7 @@ Objetivo: una maqueta de barrio hecha a mano, cálida y legible. Sin copiar icon
 - **Luz por franja:** overlay de color (mañana frío, tarde cálido, noche azul con farolas, madrugada gris) y un mapa de baldosas de 32 px con capas de suelo, mobiliario, fachadas, personas, bocadillos y luz.
 - **Iconos propios de ánimo** (nube, brote, brote con sol) en lugar de las caras de Lucide: descartados, se queda `CaraAnimo` con Lucide. Los iconos de alerta, roce, saldo, tipos de acción y eventos (lluvia, calor, niebla, fiesta, rumor, protesta, obra) siguen pendientes.
 - **Tipografía con licencia abierta:** descartada. Tipografía del sistema (ver [../decisiones.md](../decisiones.md)).
-- **Movimiento del mapa:** que el paseo de la gente respete `prefers-reduced-motion`. Hoy, con esa preferencia, el mapa empieza en pausa y no tiene latidos ni rayas en movimiento.
+- **Movimiento del mapa:** que el paseo de la gente respete el movimiento reducido. Hoy, con él, el mapa empieza en pausa y no tiene latidos ni rayas en movimiento.
 - **Placeholders** de Kenney.nl y OpenGameArt con licencia CC0, y `ATTRIBUTIONS.md` con el origen de cada recurso: descartados. Hoy no se usa ningún recurso de terceros.
 
 ### Sonido (descartado)

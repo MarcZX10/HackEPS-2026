@@ -12,7 +12,7 @@ Hay dos formas de presentar. La visita guiada (sección 2) lo hace sola: son 13 
 
 | Zona | Qué hay | Componente |
 | --- | --- | --- |
-| Cabecera | Título, «Semana N de 52 · mes», selector Adulto / Infantil, botón «Visita guiada» (si no hay visita abierta), presupuesto en euros (solo en adulto) y el menú ⋯ con «Partida de ejemplo (siempre la misma)», «Nueva partida aleatoria», la descarga en JSON y el interruptor de atajos | `Cabecera.tsx`, `SelectorModo.tsx` |
+| Cabecera | Título, «Semana N de 52 · mes», selector Adulto / Infantil, botón «Visita guiada» (si no hay visita abierta), presupuesto en euros (solo en adulto), Ajustes (tema, texto, movimiento y atajos) y el menú ⋯ con «Partida de ejemplo (siempre la misma)», «Nueva partida aleatoria» y la descarga en JSON | `Cabecera.tsx`, `SelectorModo.tsx`, `Ajustes.tsx` |
 | Columna izquierda | La situación de la semana con sus opciones (con chips «Ganan», «Pierden» y «Barrio»). Después, «Resultado de tu decisión» con «Cómo lo viven los vecinos» | `PanelSituacion.tsx` |
 | Columna derecha | `ConsellActual` (la tarjeta de Lleida o del consell elegido, con «Consell anterior» y «Consell siguiente»; ← → y Esc) y el mapa «Lleida, en vivo» (franjas, pausa, leyenda, zoom, «Qué pasa en la calle ahora» y el selector de indicador) | `ConsellActual.tsx`, `MapaPrincipal.tsx`, `MapaVivo.tsx` |
 | Debajo, «Explora» | Pestañas: **El barrio** (indicadores, ánimo por perfil y choques del barrio), **Vecinos** (lista con buscador y filtro por perfil), **Políticas**, **Evolución** y **Crónica** (crónica, informe y panel «Uso de la IA») | `Explora.tsx` |

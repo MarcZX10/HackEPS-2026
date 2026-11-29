@@ -17,7 +17,7 @@ Qué cambia frente al adulto: el mismo motor, otras situaciones, otros personaje
 - `SelectorModo` (en la cabecera, `src/componentes/SelectorModo.tsx`) tiene dos botones: «Adulto» e «Infantil». La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera al cargar.
 - `cambiarModo` (`src/estado/partida.ts`) empieza una partida nueva con semilla 2026 en el modo elegido. La partida en curso se pierde.
 - `src/app/page.tsx` muestra `VistaInfantil` en lugar de la pantalla adulta. En infantil no se montan `Explora`, `PanelSituacion`, `InformeFinal` ni `Trazas`.
-- Los atajos de teclado siguen activos: 1 a 3 eligen opción y N pasa de semana (`useAtajos`). El interruptor del menú ⋯ los apaga en los dos modos.
+- Los atajos de teclado siguen activos: 1 a 3 eligen opción y N pasa de semana (`useAtajos`). El interruptor de Ajustes los apaga en los dos modos.
 - El motor elige las situaciones del modo con `situacionesDelModo` (`src/motor/simulacion.ts`): si el modo es infantil, usa `datos.situacionesInfantiles`.
 
 ## 3. La pantalla, de arriba abajo

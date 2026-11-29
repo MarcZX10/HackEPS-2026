@@ -32,34 +32,33 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #171513;
-    --papel: #211e1b;
-    --hundido: #2c2824;
-    --tinta: #f1ebe3;
-    --suave: #b3a798;
-    --borde: #3a342e;
-    --borde-control: #7a7064;
-    --acento: #ec6a60;
-    --acento-hover: #f06a60;
-    --sobre-acento: #1a0f0d;
-    --foco: #e8b04a;
-    --verde: #8cc474;
-    --ambar: #e8b04a;
-    --bien: #6cbf55;
-    --regular: #e6b23c;
-    --mal: #e66a60;
-    --bien-suave: #20331a;
-    --bien-texto: #9fd88a;
-    --regular-texto: #e6b23c;
-    --mal-suave: #3a1f1c;
-    --mal-texto: #f3a39b;
-    --info-suave: #1c2a38;
-    --info-texto: #9cc3ea;
-    --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
-    color-scheme: dark;
-  }
+/* Tema oscuro: data-oscuro en <html> (src/lib/ajustes.ts: elegido en Ajustes, o el del sistema). */
+:root[data-oscuro] {
+  --fondo: #171513;
+  --papel: #211e1b;
+  --hundido: #2c2824;
+  --tinta: #f1ebe3;
+  --suave: #b3a798;
+  --borde: #3a342e;
+  --borde-control: #7a7064;
+  --acento: #ec6a60;
+  --acento-hover: #f06a60;
+  --sobre-acento: #1a0f0d;
+  --foco: #e8b04a;
+  --verde: #8cc474;
+  --ambar: #e8b04a;
+  --bien: #6cbf55;
+  --regular: #e6b23c;
+  --mal: #e66a60;
+  --bien-suave: #20331a;
+  --bien-texto: #9fd88a;
+  --regular-texto: #e6b23c;
+  --mal-suave: #3a1f1c;
+  --mal-texto: #f3a39b;
+  --info-suave: #1c2a38;
+  --info-texto: #9cc3ea;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -157,9 +156,7 @@
 
   /* Texto en el color de un consell (define --consell con estiloConsell). Oscurecido en claro, aclarado en oscuro: 4,5:1 sobre papel. */
   .texto-consell { color: color-mix(in srgb, var(--consell) 60%, black); }
-  @media (prefers-color-scheme: dark) {
-    .texto-consell { color: color-mix(in srgb, var(--consell) 70%, white); }
-  }
+  :root[data-oscuro] .texto-consell { color: color-mix(in srgb, var(--consell) 70%, white); }
 
   /* Fondo en el color de un consell con texto blanco (4,5:1 para los 15 consells). */
   .fondo-consell { background: color-mix(in srgb, var(--consell) 60%, black); color: #fff; }
@@ -170,9 +167,8 @@
 
 @keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
+/* Movimiento reducido: data-reducido en <html> (elegido en Ajustes, o el del sistema). */
+:root[data-reducido] *, :root[data-reducido] *::before, :root[data-reducido] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 /* Transiciones entre pestañas y modos (ViewTransition de React: enter/exit con estas clases).
    El fondo de página no se anima ni se congela: solo se mueven las piezas con nombre, así el mapa sigue vivo. */
@@ -189,8 +185,12 @@
 ::view-transition-old(.modo-sale) { animation: 160ms ease-in both modo-sale; }
 ::view-transition-new(.modo-entra) { animation: 220ms ease-out both modo-entra; }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none !important; }
-}
+:root[data-reducido]::view-transition-group(*),
+:root[data-reducido]::view-transition-old(*),
+:root[data-reducido]::view-transition-new(*) { animation: none !important; }
+
+/* Texto grande (Ajustes): todo está en rem, así que sube con la raíz. */
+:root[data-texto="grande"] { font-size: 112.5%; }
+
+/* Recarga con el modo infantil guardado: el contenido no se ve hasta restaurarlo (src/lib/ajustes.ts). */
+:root[data-restaurando] #principal { visibility: hidden; }

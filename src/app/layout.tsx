@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SCRIPT_AJUSTES } from "@/lib/ajustes";
 
 export const metadata: Metadata = {
   title: "Lleida Viva",
@@ -17,7 +18,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className="h-full antialiased">
+    // Los atributos de tema, movimiento y texto los pone SCRIPT_AJUSTES antes de pintar: no coinciden con el HTML del servidor.
+    <html lang="es" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_AJUSTES }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

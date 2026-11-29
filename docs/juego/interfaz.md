@@ -42,7 +42,8 @@ En escritorio (desde 1024 px, `lg`) la decisión va a la izquierda y el mapa a l
 - Selector de modo (`SelectorModo.tsx`). En móvil solo muestra iconos y el texto se oculta.
 - Botón **Visita guiada**: aparece si no hay visita en marcha. Tiene `aria-label` «Visita guiada» y su `title` dice «Visita guiada paso a paso». El texto se ve desde `md`.
 - **Presupuesto** en euros (formato es-ES, sin decimales), con «Presupuesto:» para lectores de pantalla. Solo en adulto. Si el saldo queda en negativo, ver el aviso en la sección 1.8.
-- Menú **⋯** (`MenuPartida`): «Partida de ejemplo (siempre la misma)», «Nueva partida aleatoria», «Descargar la partida (JSON)» y el interruptor **Atajos de teclado** (activado por defecto; se guarda en `localStorage` con la clave `lleida-viva-atajos`). Es un menú de botones, no un `role="menu"`: lleva `aria-expanded` y `aria-controls`, el foco va al primer botón al abrir, Esc o un clic fuera lo cierran y Esc devuelve el foco al botón ⋯.
+- Botón **Ajustes** (engranaje, `BotonAjustes` en `Ajustes.tsx`): abre el panel de ajustes (sección 1.9).
+- Menú **⋯** (`MenuPartida`): «Partida de ejemplo (siempre la misma)», «Nueva partida aleatoria» y «Descargar la partida (JSON)». Es un menú de botones, no un `role="menu"`: lleva `aria-expanded` y `aria-controls`, el foco va al primer botón al abrir, Esc o un clic fuera lo cierran y Esc devuelve el foco al botón ⋯.
 
 No hay botón para pasar de semana en la cabecera. Se pasa desde el panel «Esta semana» o con la tecla N.
 
@@ -139,6 +140,23 @@ Son mensajes flotantes (abajo en móvil; en pantallas grandes, arriba a la derec
 | `error` | Fallos de la IA o del motor, y el saldo en negativo | `TriangleAlert` | `--mal` |
 
 `avisar()` (`partida.ts`) muestra como máximo tres a la vez: al llegar un cuarto, se quita el más antiguo. Los avisos de error no se cierran solos: se quitan con su botón ×. Los demás se cierran a los 5 segundos, y se pausan mientras el ratón o el foco están encima. `avanzar()` avisa de hasta cuatro entradas del registro del motor de la semana, y el aviso de saldo en negativo va siempre el primero.
+
+### 1.9 Ajustes (`Ajustes.tsx`, `src/lib/ajustes.ts`)
+
+Un `<dialog>` modal (`showModal()`; Esc, «Listo», la X o un clic en el velo lo cierran y el foco vuelve al engranaje). Cada grupo es un `fieldset` con radios nativos: Tab entra en el grupo y las flechas cambian de opción.
+
+| Ajuste | Opciones (por defecto, la primera) | Qué hace |
+| --- | --- | --- |
+| Tema | Sistema, Claro, Oscuro | «Sistema» sigue al dispositivo y cambia con él mientras la página está abierta. Cambia la interfaz y el mapa al momento |
+| Tamaño del texto | Normal, Grande | Grande sube la raíz al 112,5 %: como todo está en `rem`, crece la interfaz entera (el texto del mapa no) |
+| Movimiento | Sistema, Reducido, Completo | Reducido quita animaciones y transiciones, la visita guiada salta de paso a paso sin viajar y el mapa empieza en pausa al cargar. «Completo» anima aunque el sistema pida menos movimiento |
+| Atajos de teclado | Activados | Del 1 al 4 y N (sección 6). Es estado de la partida (`atajos`, clave `lleida-viva-atajos`) |
+
+**Restablecer** vuelve a los valores por defecto.
+
+Tema, texto y movimiento se guardan juntos en `localStorage` (clave `lleida-viva-ajustes`) y se aplican como atributos de `<html>`, que es lo que lee el CSS: `data-oscuro` (tema efectivo oscuro), `data-reducido` (movimiento efectivo reducido) y `data-texto="grande"`. Un script en el `<head>` (`SCRIPT_AJUSTES`) los pone antes del primer pintado, así no hay destello de tema claro al recargar en oscuro. El mapa y la visita guiada no preguntan al sistema: leen los atributos y escuchan el evento `lleida-viva-ajustes` de `window`.
+
+El mismo script pone `data-restaurando` si el modo guardado es el infantil: el contenido se oculta hasta que `page.tsx` restaura el modo, para que no se vea un instante el adulto. Sin modo infantil guardado no se oculta nada.
 
 ## 2. Modo infantil (`VistaInfantil.tsx`)
 
@@ -474,7 +492,7 @@ Los colores de consell con texto o fondo (`.texto-consell`, `.fondo-consell`) y 
 
 ## 7. Accesibilidad y teclado
 
-**Atajos** (en `page.tsx`). No actúan mientras se escribe en un campo, con Ctrl, Alt o Meta, con un diálogo abierto (la ficha, la visita), con la partida terminada ni con el interruptor «Atajos de teclado» apagado (menú ⋯). Ese interruptor está activado por defecto y se guarda en `localStorage`.
+**Atajos** (en `page.tsx`). No actúan mientras se escribe en un campo, con Ctrl, Alt o Meta, con un diálogo abierto (la ficha, la visita), con la partida terminada ni con el interruptor «Atajos de teclado» apagado (Ajustes). Ese interruptor está activado por defecto y se guarda en `localStorage`.
 
 | Tecla | Dónde | Qué hace |
 | --- | --- | --- |
@@ -494,8 +512,8 @@ Los colores de consell con texto o fondo (`.texto-consell`, `.fondo-consell`) y 
 - **Gráficas**: `role="img"` con su resumen, y una tabla oculta (`sr-only`) con los mismos valores semana a semana.
 - **Mapa**: el canvas es `role="img"` con un `aria-label`. Dice cuántos vecinos hay, qué indicador colorea el mapa y cómo elegir un consell. Las frases de «Qué pasa en la calle» son botones, y hay una lista oculta de consells con botones (sección 3.12).
 - **Consell elegido**: «Tu ciudad» es un grupo con «Consell anterior», «Consell siguiente» y, con un consell elegido, «Volver a toda Lleida».
-- **Movimiento**: `prefers-reduced-motion` apaga las animaciones y transiciones de la página (`globals.css`), las transiciones entre vistas y el viaje de la visita guiada. En el mapa, con esa preferencia, empieza en pausa: sin latidos ni rayas en movimiento.
-- **Color**: el modo oscuro sigue a `prefers-color-scheme`. No hay interruptor.
+- **Movimiento**: el movimiento reducido (ajuste «Reducido», o «Sistema» con `prefers-reduced-motion`) apaga las animaciones y transiciones de la página (`globals.css`), las transiciones entre vistas y el viaje de la visita guiada. En el mapa empieza en pausa: sin latidos ni rayas en movimiento.
+- **Color y texto**: tema Sistema, Claro u Oscuro y texto grande en Ajustes (sección 1.9).
 
 **Lo que falta** (ver también [arte-y-sonido.md](arte-y-sonido.md) y la sección 11):
 
@@ -577,7 +595,8 @@ Medido con `scripts/medir-contexto.ts`, en el mismo equipo y el mismo día:
 | `src/app/layout.tsx` | Raíz HTML: idioma `es`, título, descripción y colores de la barra del navegador (`viewport`) |
 | `src/app/error.tsx` | Error de la aplicación: «Algo ha fallado» y el botón «Reintentar» |
 | `src/app/globals.css` | Tokens de color (claro y oscuro), `@theme`, capas de base y componentes, foco, transiciones entre vistas y movimiento reducido |
-| `src/componentes/Cabecera.tsx` | Semana, mes, selector de modo, visita guiada, presupuesto y menú ⋯ (con el interruptor de atajos) |
+| `src/componentes/Cabecera.tsx` | Semana, mes, selector de modo, visita guiada, presupuesto, botón de Ajustes y menú ⋯ |
+| `src/componentes/Ajustes.tsx`, `src/lib/ajustes.ts` | Panel de ajustes; guardado y aplicación de tema, texto y movimiento (sección 1.9) |
 | `src/componentes/SelectorModo.tsx` | Adulto o infantil. El modo lo lee y lo guarda la partida |
 | `src/componentes/PanelSituacion.tsx` | «Esta semana»: situación, opciones, resultado o semana sin situación |
 | `src/componentes/ConsellActual.tsx` | «Tu ciudad»: Lleida o el consell elegido, con su valor y los botones de consell anterior y siguiente |
@@ -617,7 +636,7 @@ Las llamadas a la IA pasan por `src/app/api/ia/route.ts`. Ver [ia.md](ia.md).
 - **Nombres de consell en el mapa.** Los motivos de «Evita [consell] de noche» y «Se van a [consell] tras la sanción» salen con el id del consell (Z05) o con el nombre de una plaza de ese consell, no con el nombre del consell. `MapaVivo` no pasa `nombres` en el contexto de la calle (ver `resumenCalle` y `nombreZona` en `peatones.ts`).
 - **Infantil**: la pantalla no muestra la semana ni el mes (la cabecera sí). Las opciones no llevan número visible: se eligen con 1, 2 o 3.
 - **Tooltips** dependen del puntero. Con el teclado, no hay tooltips.
-- **Movimiento**: con `prefers-reduced-motion`, el mapa empieza en pausa y no tiene latidos ni rayas, pero la gente sigue andando al reanudar (sección 7).
+- **Movimiento**: con el movimiento reducido, el mapa empieza en pausa y no tiene latidos ni rayas, pero la gente sigue andando al reanudar (sección 7).
 - **Móvil**: el mapa se ha mirado a 360 px en el navegador (captura, sin teléfono real). La cabecera a 360 px no se ha comprobado en el navegador.
 - **Textos infantiles** no revisados por docentes.
 - **IA**: la conexión real no se ha probado con una clave de la API. Ver [ia.md](ia.md).

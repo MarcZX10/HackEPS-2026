@@ -19,7 +19,7 @@ const hayDialogoAbierto = () => document.querySelector('dialog[open], [role="dia
 
 /**
  * Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe, con un diálogo abierto,
- * con la partida terminada o con el interruptor «Atajos de teclado» apagado (menú ⋯).
+ * con la partida terminada o con el interruptor «Atajos de teclado» apagado (panel de Ajustes).
  * Lee el estado en el momento de pulsar (getState) en vez de suscribirse: así la página no se
  * re-renderiza con cada cambio del store, y el listener no se vuelve a registrar en cada semana.
  */
@@ -51,8 +51,12 @@ export default function Inicio() {
   const modo = usePartida((p) => p.modo);
   const fin = usePartida((p) => partidaTerminada(p.estado));
   const anuncio = usePartida((p) => p.anuncio);
-  // Hasta leer el modo guardado el contenido está oculto (conserva su sitio): así no se ve el modo adulto antes que el infantil.
+  // Con el modo infantil guardado, el contenido está oculto (data-restaurando, puesto antes de pintar) hasta
+  // restaurarlo: así no se ve el modo adulto antes que el infantil. Se descubre tras pintar el modo restaurado.
   const modoListo = usePartida((p) => p.modoListo);
+  useEffect(() => {
+    if (modoListo) document.documentElement.removeAttribute("data-restaurando");
+  }, [modoListo]);
   const animarModo = usePartida((p) => p.animarModo);
   // Con useDeferredValue la transición entre modos sale del cambio diferido, no bloquea el clic en el selector.
   const vista = useDeferredValue(modo);
@@ -72,7 +76,7 @@ export default function Inicio() {
       {/* Una sola región para lectores de pantalla: frases cortas (situación abierta, decisión, crónica). */}
       <p className="sr-only" aria-live="polite">{anuncio}</p>
       <Cabecera />
-      <main id="principal" tabIndex={-1} className={`mx-auto w-full max-w-juego px-3 sm:px-5 pt-4 pb-16 space-y-6${modoListo ? "" : " invisible"}`}>
+      <main id="principal" tabIndex={-1} className="mx-auto w-full max-w-juego px-3 sm:px-5 pt-4 pb-16 space-y-6">
         {/* La restauración del modo al cargar no anima: solo el cambio que hace la persona (animarModo). */}
         <ViewTransition key={vista} enter={animarModo ? "modo-entra" : "none"} exit={animarModo ? "modo-sale" : "none"} default="none">
           <div className="space-y-6">

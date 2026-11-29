@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
 import { usePartida, type Instantanea } from "@/estado/partida";
 import { Clapperboard, Download, Ellipsis, Play, Shuffle } from "lucide-react";
+import { BotonAjustes } from "./Ajustes";
 import { Logo } from "./Logo";
 import { SelectorModo } from "./SelectorModo";
 import { exportacionPartida } from "./ayudas";
@@ -31,8 +32,8 @@ const OPCION = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left te
  * al botón que lo abre. Al abrir, el foco va al primer botón.
  */
 function MenuPartida() {
-  const { nueva, atajos, elegirAtajos } = usePartida(useShallow((p) => ({
-    nueva: p.nueva, atajos: p.atajos, elegirAtajos: p.elegirAtajos,
+  const { nueva } = usePartida(useShallow((p) => ({
+    nueva: p.nueva,
   })));
   const [abierto, setAbierto] = useState(false);
   const id = useId();
@@ -83,10 +84,6 @@ function MenuPartida() {
           <button type="button" className={OPCION} onClick={() => { const { estado, historia } = usePartida.getState(); descargarPartida(estado, historia); cerrar(true); }}>
             <Download aria-hidden className="size-4 shrink-0" />Descargar la partida (JSON)
           </button>
-          <label className={`${OPCION} cursor-pointer`}>
-            <input type="checkbox" checked={atajos} onChange={(e) => elegirAtajos(e.target.checked)} className="size-4 accent-[var(--acento)]" />
-            Atajos de teclado
-          </label>
         </div>
       )}
     </div>
@@ -128,6 +125,7 @@ export function Cabecera() {
               <span className="sr-only">Presupuesto: </span>{EUROS.format(Math.round(presupuesto))}
             </span>
           )}
+          <BotonAjustes />
           <MenuPartida />
         </div>
       </div>

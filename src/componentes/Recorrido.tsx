@@ -4,6 +4,7 @@
 // el índice y ejecuta las acciones.
 // Ojo: recuadro y tarjeta son position: fixed; móntalo fuera de ancestros con transform, filter o perspective.
 
+import { movimientoReducido } from "@/lib/ajustes";
 import { useEffect, useId, useRef, useSyncExternalStore, type JSX, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, X, type LucideIcon } from "lucide-react";
 
@@ -113,7 +114,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   useEffect(() => {
     if (!idPaso) return;
     const mqMovil = window.matchMedia(CONSULTA_MOVIL);
-    const mqReducir = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducir = movimientoReducido(); // ajuste efectivo (Ajustes o sistema), leído al empezar el paso
     let el: HTMLElement | null = null;
     let buscando = !!objetivo;
     let inicio = performance.now();
@@ -140,7 +141,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
       }
       let vivo: Rect | null = null;
       if (el) {
-        if (!encuadrado) { encuadrado = true; encuadrar(el, mqMovil.matches, mqReducir.matches); }
+        if (!encuadrado) { encuadrado = true; encuadrar(el, mqMovil.matches, reducir); }
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
           vivo = { top: r.top - MARGEN_PIEZA, left: r.left - MARGEN_PIEZA, width: r.width + 2 * MARGEN_PIEZA, height: r.height + 2 * MARGEN_PIEZA };
@@ -148,7 +149,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
       }
       if (anterior >= 0) recorrido += Math.min(20, ahora - anterior);
       anterior = ahora;
-      const u = mqReducir.matches ? 1 : Math.min(1, recorrido / VIAJE_MS);
+      const u = reducir ? 1 : Math.min(1, recorrido / VIAJE_MS);
       const e = suave(u);
       const rect = vivo && rectDesde && u < 1 ? mezclarRect(rectDesde, vivo, e) : vivo;
 

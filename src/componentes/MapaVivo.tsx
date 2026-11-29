@@ -4,6 +4,7 @@
 // su rutina y la franja del día. Todo en un <canvas> con zoom y arrastre (d3-zoom).
 // Pasar el ratón: nombre del consell o del vecino. Clic: elige el consell o abre la ficha del vecino.
 
+import { EVENTO_AJUSTES, movimientoReducido } from "@/lib/ajustes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geoMercator, geoPath, geoArea, type GeoPermissibleObjects } from "d3-geo";
 import { select } from "d3-selection";
@@ -486,7 +487,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   /** Movimiento reducido del sistema: sin latidos, sin rayas animadas y sin transición de zoom (la gente sigue andando). */
   const movReducido = useRef(false);
   /** Animación en pausa (botón junto al reloj). Con movimiento reducido, empieza en pausa. Sin pausa no avanzan personas, coches ni reloj. */
-  const [pausa, setPausa] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [pausa, setPausa] = useState(() => movimientoReducido());
   const pausaRef = useRef(pausa);
   useEffect(() => { pausaRef.current = pausa; }, [pausa]);
   /** Último movimiento del puntero (px del canvas) y el fotograma que lo procesa: como mucho uno por fotograma. */
@@ -626,11 +627,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   // Movimiento reducido: se lee al empezar y se escucha su cambio (sin releer en cada fotograma).
   useEffect(() => {
-    const medio = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const leer = () => { movReducido.current = medio.matches; };
+    // Ajuste efectivo (panel de Ajustes o sistema): data-reducido en <html>, avisado con EVENTO_AJUSTES.
+    const leer = () => { movReducido.current = movimientoReducido(); };
     leer();
-    medio.addEventListener("change", leer);
-    return () => medio.removeEventListener("change", leer);
+    window.addEventListener(EVENTO_AJUSTES, leer);
+    return () => window.removeEventListener(EVENTO_AJUSTES, leer);
   }, []);
 
   // Zoom y arrastre.
@@ -714,7 +715,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const rctx = rotulos.getContext("2d")!;
     const gctx = general.lienzo.getContext("2d")!;
 
-    // Tema: se lee del CSS al empezar y cada vez que cambia el esquema del sistema (nunca en cada fotograma).
+    // Tema: se lee del CSS al empezar y cada vez que cambian los ajustes o el sistema (nunca en cada fotograma).
     const tema = { oscuro: false, tinta: "#26211d", estados: ESTADOS_BASE };
     const leerTema = () => {
       const css = getComputedStyle(document.documentElement);
@@ -724,8 +725,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       tema.estados = { bien: leer("--bien", ESTADOS_BASE.bien), regular: leer("--regular", ESTADOS_BASE.regular), mal: leer("--mal", ESTADOS_BASE.mal) };
     };
     leerTema();
-    const medioOscuro = window.matchMedia("(prefers-color-scheme: dark)");
-    medioOscuro.addEventListener("change", leerTema);
+    // Cambia con el panel de Ajustes y con el sistema (si la persona eligió «sistema»): src/lib/ajustes.ts.
+    window.addEventListener(EVENTO_AJUSTES, leerTema);
 
     // Clave de la capa fija (un solo objeto, reutilizado en cada fotograma).
     const v0 = vivo.current;
@@ -1082,7 +1083,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       if (idOcioso) (window.cancelIdleCallback ?? window.clearTimeout)(idOcioso);
       observador?.disconnect();
       document.removeEventListener("visibilitychange", alVisibilidad);
-      medioOscuro.removeEventListener("change", leerTema);
+      window.removeEventListener(EVENTO_AJUSTES, leerTema);
     };
   }, []);
 

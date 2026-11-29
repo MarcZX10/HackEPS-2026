@@ -83,7 +83,7 @@ interface Partida {
   avisos: Aviso[];
   /** Frase para la región aria-live de la página: la situación abierta, la decisión aplicada, la crónica publicada. */
   anuncio: string;
-  /** Atajos de teclado 1-9 y N (on por defecto; el interruptor está en el menú de la cabecera). */
+  /** Atajos de teclado 1-9 y N (on por defecto; el interruptor está en el panel de Ajustes). */
   atajos: boolean;
   /** false hasta que `restaurarModo` ha leído el modo guardado: la página no muestra el contenido hasta entonces (sin parpadeo). */
   modoListo: boolean;

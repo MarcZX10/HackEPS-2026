@@ -35,7 +35,7 @@ Supuesto original: **24 horas** de trabajo (de [../propuesta.md](../propuesta.md
 | Acciones: activar, retirar, requisitos, presupuesto, aviso de saturación y filtro «Solo disponibles» | `src/componentes/Acciones.tsx` | |
 | Crónica semanal e informe final | `src/componentes/Cronica.tsx` | |
 | Avisos flotantes de eventos, reglas y errores | `src/componentes/Avisos.tsx` | Los errores no se cierran solos; los demás se pausan con el ratón o el foco encima |
-| Atajos 1–9 y N, con su interruptor en el menú ⋯; región de anuncios para lectores de pantalla; restauración del modo una sola vez; respuestas tardías de la IA descartadas | `src/app/page.tsx`, `src/estado/partida.ts`, `src/componentes/Cabecera.tsx` | |
+| Atajos 1–9 y N, con su interruptor en Ajustes; región de anuncios para lectores de pantalla; restauración del modo una sola vez; respuestas tardías de la IA descartadas | `src/app/page.tsx`, `src/estado/partida.ts`, `src/componentes/Cabecera.tsx` | |
 | Store y flujo de partida | `src/estado/partida.ts` (Zustand) | |
 | Portada: situación de la semana, ciudad (consell actual y mapa) y «Explora» con pestañas | `src/app/page.tsx`, `src/componentes/Explora.tsx`, `src/componentes/PanelSituacion.tsx`, `src/componentes/ConsellActual.tsx` | |
 | Selector Adulto / Infantil en la cabecera, recordado en `localStorage` (`lleida-viva-modo`) | `src/componentes/SelectorModo.tsx` | |
