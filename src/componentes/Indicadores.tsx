@@ -6,7 +6,7 @@ import { DATOS, INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { ICONO_INDICADOR } from "./iconos";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
 import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
-import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
+import { CAPAS, NOMBRE_INDICADOR, calidad, colorCalidad, colorCalidadTexto, colorConsell, estiloConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
 import { choquesDe, listaNombres, NOMBRE_FRANJA } from "./ayudas";
 import { ArrowDown, ArrowUp, Bed, Building2, MapPin, Minus, Smile, CircleHelp, Swords, Users } from "lucide-react";
@@ -29,7 +29,7 @@ export function ConflictosBarrio() {
         {choques.slice(0, MAX_CHOQUES).map((c) => (
           <li key={`${c.zona}-${c.franja}`} className="rounded-xl border border-borde p-3 text-sm space-y-1">
             <p className="font-semibold">
-              <span style={{ color: COLOR_CONSELL[c.zona] }}>{nombreCorto(c.zona)}</span>
+              <span className="texto-consell" style={estiloConsell(c.zona)}>{nombreCorto(c.zona)}</span>
               <span className="text-suave"> · {NOMBRE_FRANJA[c.franja] ?? c.franja}</span>
             </p>
             {c.quiere_vida.length > 0 && (
@@ -70,21 +70,25 @@ export function Indicadores() {
   const animoPrevio = previo ? Math.round(sumaPrevia / Math.max(1, total)) : animo;
   const cambioAnimo = animo - animoPrevio;
   const FlechaAnimo = cambioAnimo > 0 ? ArrowUp : cambioAnimo < 0 ? ArrowDown : Minus;
-  const color = colorConsell(zona);
+  const textoCambio = cambioAnimo > 0 ? `sube ${cambioAnimo}` : cambioAnimo < 0 ? `baja ${Math.abs(cambioAnimo)}` : "sin cambio";
   const [todos, setTodos] = useState(false);
   const visibles = todos ? [...INDICADORES_ZONA] : PRINCIPALES;
 
   return (
-    <Tarjeta titulo="Indicadores" icono={zona ? MapPin : Building2} color={color}
+    <Tarjeta titulo="Indicadores" icono={zona ? MapPin : Building2} color={colorConsell(zona)}
       acciones={<button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? "Ver solo los principales" : `Ver los ${INDICADORES_ZONA.length} indicadores`}</button>}>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <div className="rounded-xl p-3 text-white col-span-2 sm:col-span-1" style={{ background: color }}>
-          <div className="flex items-center gap-1 text-xs opacity-80"><Smile aria-hidden className="size-3.5 shrink-0" />Ánimo medio</div>
+        <div className="fondo-consell col-span-2 rounded-xl p-3 sm:col-span-1" style={estiloConsell(zona)}>
+          <div className="flex items-center gap-1 text-xs"><Smile aria-hidden className="size-3.5 shrink-0" />Ánimo medio</div>
           <div className="flex items-end justify-between">
             <span className="text-3xl font-bold leading-none">{animo}</span>
-            <span className="inline-flex items-center gap-0.5 text-xs font-semibold"><FlechaAnimo aria-hidden className="size-3.5" />{Math.abs(cambioAnimo) || ""}</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-semibold">
+              <FlechaAnimo aria-hidden className="size-3.5" />
+              <span aria-hidden>{Math.abs(cambioAnimo) || ""}</span>
+              <span className="sr-only">{textoCambio} frente a la semana pasada</span>
+            </span>
           </div>
-          <div className="text-[11px] opacity-80 mt-1">de {total.toLocaleString("es")} vecinos</div>
+          <div className="mt-1 text-xs">de {total.toLocaleString("es")} vecinos</div>
         </div>
         {visibles.map((ind) => {
           const v = Math.round(valores[ind]);
@@ -92,23 +96,31 @@ export function Indicadores() {
           const sel = capa === ind;
           const q = calidad(ind, v);
           const IconoInd = ICONO_INDICADOR[ind] ?? CircleHelp;
-          const pintable = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"].includes(ind);
-          return (
-            <button key={ind} onClick={() => pintable && elegirCapa(ind as Capa)} aria-pressed={sel} disabled={!pintable}
-              title={pintable ? `Pintar ${NOMBRE_INDICADOR[ind]} en el mapa` : NOMBRE_INDICADOR[ind]}
-              className={`text-left rounded-xl p-3 border transition ${sel ? "border-tinta ring-1 ring-tinta" : "border-borde hover:bg-[var(--hundido)]"} disabled:cursor-default`}>
-              <div className="flex items-center justify-between text-xs text-suave">
+          const pintable = (CAPAS as readonly string[]).includes(ind);
+          const clases = `block w-full text-left rounded-xl p-3 border transition ${sel ? "border-tinta ring-1 ring-tinta" : "border-borde"}`;
+          const contenido = (
+            <>
+              <span className="flex items-center justify-between text-xs text-suave">
                 <span className="flex min-w-0 items-center gap-1 truncate"><IconoInd aria-hidden className="size-3.5 shrink-0" />{NOMBRE_INDICADOR[ind]}</span>
-              </div>
-              <div className="flex items-end justify-between gap-1 mt-1">
-                <span className="text-2xl font-bold leading-none tabular-nums" style={{ color: colorCalidad(q) }}>{v}</span>
+              </span>
+              <span className="mt-1 flex items-end justify-between gap-1">
+                <span className="text-2xl font-bold leading-none tabular-nums" style={{ color: colorCalidadTexto(q) }}>{v}</span>
                 <Sparkline datos={serie(ind)} color={colorCalidad(q)} ancho={56} alto={22} />
-              </div>
-              <div className="flex items-center justify-between mt-1">
+              </span>
+              <span className="mt-1 flex items-center justify-between">
                 <Delta valor={v - antes} invertido={!subirEsBueno(ind)} />
-                {zona && <span className="text-[10px] text-suave" title="Media de la ciudad">media {glob[ind]}</span>}
-              </div>
+                {zona && <span className="text-xs text-suave" title="Media de la ciudad">media {glob[ind]}</span>}
+              </span>
+            </>
+          );
+          // Lo que no se puede pintar en el mapa no es un botón: no hay nada que pulsar.
+          return pintable ? (
+            <button key={ind} type="button" onClick={() => elegirCapa(ind as Capa)} aria-pressed={sel}
+              title={`Pintar ${NOMBRE_INDICADOR[ind]} en el mapa`} className={`${clases} hover:bg-hundido`}>
+              {contenido}
             </button>
+          ) : (
+            <div key={ind} className={clases}>{contenido}</div>
           );
         })}
       </div>

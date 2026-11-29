@@ -10,13 +10,17 @@ import { Bot, ClipboardList, Newspaper, RotateCcw, Sparkles } from "lucide-react
 const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
 
 export function Cronica() {
-  const { cronica, cargando, estado, elegirVecino, trazas } = usePartida(useShallow((p) => ({
-    cronica: p.cronica, cargando: p.cargando, estado: p.estado, elegirVecino: p.elegirVecino, trazas: p.trazas,
-  })));
+  // Solo se suscribe a lo que pinta: la semana (no el estado entero), la crónica, si está escribiéndose, las llamadas y la función.
+  const turno = usePartida((p) => p.estado.turno);
+  const cronica = usePartida((p) => p.cronica);
+  const cargando = usePartida((p) => p.cargando);
+  const trazas = usePartida((p) => p.trazas);
+  const elegirVecino = usePartida((p) => p.elegirVecino);
   return (
-    <Tarjeta titulo={<span className="font-serif text-lg">La Veu del Barri</span>} icono={Newspaper}
-      acciones={<span className="text-xs text-suave">Edición semana {estado.turno + 1}</span>}>
-      <div aria-live="polite">
+    <Tarjeta titulo={<span lang="ca" className="font-serif text-lg">La Veu del Barri</span>} icono={Newspaper}
+      acciones={<span className="text-xs text-suave">Edición semana {turno + 1}</span>}>
+      {/* Sin aria-live aquí: la crónica se anuncia una vez, con la región de avisos de la página. */}
+      <div>
         {cargando === "cronica" ? <Esqueleto lineas={4} /> : cronica ? (
           <article className="space-y-2">
             <h3 className="font-serif font-bold text-xl leading-snug">{cronica.titular}</h3>
@@ -43,7 +47,7 @@ export function Trazas() {
   const conIA = trazas.filter((t) => !t.sin_conexion).length;
   const total = totalesTrazas(trazas);
   return (
-    <Tarjeta titulo="Uso de la IA" icono={Bot} acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} con Claude` : "sin conexión"}</Chip>}>
+    <Tarjeta titulo="Uso de la IA" icono={Bot} acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} ${conIA === 1 ? "llamada" : "llamadas"} a Claude` : "sin conexión"}</Chip>}>
       {trazas.length === 0 ? <p className="text-xs text-suave">Aún no hay llamadas.</p> : (
         <>
           <ul className="text-xs space-y-1 max-h-48 overflow-auto font-mono">
@@ -57,7 +61,7 @@ export function Trazas() {
                     entrada {formatoTokens(t.tokens_entrada)} · salida {formatoTokens(t.tokens_salida ?? 0)} · caché {formatoTokens(t.cache_leida ?? 0)}
                   </span>
                 )}
-                {t.sin_conexion && conIA > 0 && <span className="text-[var(--mal-texto)]">sin conexión</span>}
+                {t.sin_conexion && conIA > 0 && <span className="text-mal-texto">sin conexión</span>}
               </li>
             ))}
           </ul>
@@ -86,7 +90,7 @@ export function InformeFinal() {
   if (!informe) {
     return (
       <div data-demo="informe"><Tarjeta titulo="Informe de la partida" icono={ClipboardList}>
-        <p className="text-sm text-suave mb-3">{fin ? "La partida ha terminado." : "Puedes pedir un balance en cualquier momento."} La IA escribe quién ha ganado y quién ha perdido con tus decisiones.</p>
+        <p className="text-sm text-suave mb-3">{fin ? "La partida ha terminado." : "Puedes pedir un balance en cualquier momento."} El informe cuenta quién ha ganado y quién ha perdido con tus decisiones.</p>
         <div className="flex flex-col gap-2">
           <button onClick={() => pedirInforme()} disabled={cargando === "informe"} className="boton boton-secundario w-full">
             {cargando === "informe" ? "Escribiendo informe…" : `Pedir informe (semana ${turno + 1})`}
@@ -116,8 +120,8 @@ export function InformeFinal() {
       <div className="space-y-3">
         <p className="text-sm leading-relaxed">{informe.retrato}</p>
         <div className="grid sm:grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl bg-[var(--bien-suave)] p-3"><h3 className="font-semibold text-[var(--bien-texto)] mb-1">Han ganado</h3><ul className="space-y-1">{informe.ganadores.map((g) => <li key={g.perfil}><strong>{nombrePerfil(g.perfil)}</strong>: {g.por_que}</li>)}</ul></div>
-          <div className="rounded-xl bg-[var(--mal-suave)] p-3"><h3 className="font-semibold text-[var(--mal-texto)] mb-1">Han perdido</h3><ul className="space-y-1">{informe.perdedores.map((g) => <li key={g.perfil}><strong>{nombrePerfil(g.perfil)}</strong>: {g.por_que}</li>)}</ul></div>
+          <div className="rounded-xl bg-bien-suave p-3"><h3 className="font-semibold text-bien-texto mb-1">Han ganado</h3><ul className="space-y-1">{informe.ganadores.map((g) => <li key={g.perfil}><strong>{nombrePerfil(g.perfil)}</strong>: {g.por_que}</li>)}</ul></div>
+          <div className="rounded-xl bg-mal-suave p-3"><h3 className="font-semibold text-mal-texto mb-1">Han perdido</h3><ul className="space-y-1">{informe.perdedores.map((g) => <li key={g.perfil}><strong>{nombrePerfil(g.perfil)}</strong>: {g.por_que}</li>)}</ul></div>
         </div>
         <p className="text-sm"><strong>Desplazado, no resuelto:</strong> {informe.desplazados}</p>
         {evolucion}

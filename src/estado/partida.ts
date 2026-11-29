@@ -4,13 +4,14 @@
 
 import { create } from "zustand";
 import {
-  DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion, elegirSituacion,
-  indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores, type Vecino,
+  AVISO_SALDO_NEGATIVO, DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
+  elegirSituacion, indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores, type Vecino,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import type { Traza } from "@/ia/cliente";
+import { nombreCorto } from "@/lib/consells";
 
-export type Capa = "convivencia" | "ruido" | "seguridad_noche" | "inclusion" | "limpieza" | "confianza" | "actividad";
+export type Capa = "convivencia" | "ruido" | "seguridad_noche" | "seguridad_dia" | "inclusion" | "limpieza" | "confianza" | "actividad" | "uso_espacio";
 /** Pestañas de la sección «Explora» (una visible cada vez para que la página sea sencilla). */
 export type Pestana = "barrio" | "vecinos" | "politicas" | "evolucion" | "cronica";
 
@@ -39,6 +40,24 @@ export interface Aviso {
   tipo: "evento" | "regla" | "info" | "error";
 }
 
+/** Una pregunta a un vecino y su respuesta; `animo_percibido` lo muestra la ficha del vecino. */
+export interface Intercambio {
+  pregunta: string;
+  respuesta: string;
+  animo_percibido: Respuesta["animo_percibido"];
+}
+
+/** Tareas de la IA que pueden estar en curso a la vez. */
+export type Tarea = "cronica" | "informe" | "reacciones" | "conversacion";
+/** Prioridad para `cargando`: la crónica manda sobre el informe, y así sucesivamente. */
+const PRIORIDAD: readonly Tarea[] = ["cronica", "informe", "reacciones", "conversacion"];
+
+/** Tarea que muestra `cargando` entre las que siguen en curso (null si ninguna). */
+export function cargandoDe(enCurso: Iterable<Tarea>): Tarea | null {
+  const conjunto = new Set(enCurso);
+  return PRIORIDAD.find((t) => conjunto.has(t)) ?? null;
+}
+
 interface Partida {
   /** Paso de la visita guiada (null = no hay visita). */
   demo: number | null;
@@ -57,10 +76,15 @@ interface Partida {
   resultado: Resultado | null;
   cronica: Cronica | null;
   informe: Informe | null;
-  conversaciones: Record<string, { pregunta: string; respuesta: string }[]>;
+  conversaciones: Record<string, Intercambio[]>;
   trazas: Traza[];
+  /** Tarea de la IA que la interfaz debe mostrar como «escribiendo» (ver `cargandoDe`). */
   cargando: string | null;
   avisos: Aviso[];
+  /** Frase para la región aria-live de la página: la situación abierta, la decisión aplicada, la crónica publicada. */
+  anuncio: string;
+  /** Atajos de teclado 1-9 y N (on por defecto; el interruptor está en el menú de la cabecera). */
+  atajos: boolean;
 
   nueva: (semilla?: number) => void;
   elegirZona: (z: string | null) => void;
@@ -68,6 +92,7 @@ interface Partida {
   elegirHabitante: (h: Vecino | null) => void;
   elegirCapa: (c: Capa) => void;
   elegirPestana: (p: Pestana) => void;
+  elegirAtajos: (on: boolean) => void;
   cambiarModo: (m: Modo) => void;
   decidir: (opcion: string) => Promise<void>;
   avanzar: () => Promise<void>;
@@ -77,9 +102,74 @@ interface Partida {
   pedirInforme: () => Promise<void>;
   avisar: (texto: string, tipo?: Aviso["tipo"]) => void;
   quitarAviso: (id: number) => void;
+  /** Pausa el cierre automático de todos los avisos mientras haya alguna pausa activa (hover o foco en `id`). */
+  pausarAviso: (id: number) => void;
+  reanudarAviso: (id: number) => void;
 }
 
+const CLAVE_MODO = "lleida-viva-modo";
+const CLAVE_ATAJOS = "lleida-viva-atajos";
+const CIERRE_MS = 5000;
+const MAX_AVISOS = 3;
+
 let siguienteAviso = 1;
+
+/**
+ * Generación de la partida: sube al empezar una partida nueva, al cambiar de modo y al abrir una semana.
+ * Una respuesta de la IA que llega con otra generación pertenece a una semana o partida ya pasada: se descarta.
+ */
+let generacion = 0;
+/** Tareas de la IA en curso de la generación actual. */
+const EN_CURSO = new Set<Tarea>();
+
+function nuevaGeneracion(): number {
+  generacion += 1;
+  EN_CURSO.clear();
+  return generacion;
+}
+
+/** Cierre automático de los avisos: tiempo que le queda a cada uno y su temporizador (null = pausado). */
+const CIERRES = new Map<number, { t: ReturnType<typeof setTimeout> | null; restante: number; inicio: number }>();
+/** Avisos con una pausa activa (el ratón o el foco están encima). */
+const PAUSAS = new Set<number>();
+
+function arrancarCierre(id: number) {
+  const c = CIERRES.get(id);
+  if (!c || c.t !== null) return;
+  c.inicio = Date.now();
+  c.t = setTimeout(() => usePartida.getState().quitarAviso(id), c.restante);
+}
+
+function pararCierres() {
+  for (const c of CIERRES.values()) {
+    if (c.t === null) continue;
+    clearTimeout(c.t);
+    c.t = null;
+    c.restante = Math.max(0, c.restante - (Date.now() - c.inicio));
+  }
+}
+
+function reanudarCierres() {
+  if (PAUSAS.size > 0) return;
+  for (const id of CIERRES.keys()) arrancarCierre(id);
+}
+
+function programarCierre(id: number) {
+  CIERRES.set(id, { t: null, restante: CIERRE_MS, inicio: 0 });
+  if (PAUSAS.size === 0) arrancarCierre(id);
+}
+
+function soltarCierre(id: number) {
+  const c = CIERRES.get(id);
+  if (c?.t) clearTimeout(c.t);
+  CIERRES.delete(id);
+  PAUSAS.delete(id);
+}
+
+function limpiarCierres() {
+  for (const id of [...CIERRES.keys()]) soltarCierre(id);
+  PAUSAS.clear();
+}
 
 const instantanea = (s: Estado): Instantanea => ({
   semana: s.turno + 1,
@@ -87,6 +177,13 @@ const instantanea = (s: Estado): Instantanea => ({
   zonas: Object.fromEntries(Object.entries(s.zonas).map(([z, v]) => [z, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)]))])),
   animo: Object.fromEntries(Object.entries(s.vecinos).map(([id, v]) => [id, v.animo])),
 });
+
+/** «Semana N: título en consell» para la situación abierta; vacío si no hay ninguna. */
+function anuncioSituacion(s: Estado): string {
+  if (!s.situacion) return "";
+  const sit = buscarSituacion(DATOS, s.situacion.id);
+  return sit ? `Semana ${s.turno + 1}: ${sit.titulo} en ${nombreCorto(s.situacion.zona)}` : "";
+}
 
 async function ia<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T; traza: Traza }> {
   const r = await fetch("/api/ia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -106,6 +203,7 @@ function partidaNueva(semilla: number, modo: Modo) {
   return {
     estado: s, historia: [instantanea(s)], zona: null, vecino: null, pensamientos: {}, reacciones: [],
     resultado: null, cronica: null, informe: null, conversaciones: {}, trazas: [], avisos: [],
+    cargando: null, anuncio: anuncioSituacion(s),
   };
 }
 
@@ -129,25 +227,54 @@ export const usePartida = create<Partida>((set, get) => ({
   trazas: [],
   cargando: null,
   avisos: [],
+  anuncio: "",
+  atajos: true,
 
-  nueva: (semilla) => set(partidaNueva(semilla ?? Math.floor(Math.random() * 1e6), get().modo)),
+  nueva: (semilla) => {
+    nuevaGeneracion();
+    limpiarCierres();
+    set(partidaNueva(semilla ?? Math.floor(Math.random() * 1e6), get().modo));
+  },
   elegirZona: (zona) => set({ zona }),
   elegirVecino: (vecino) => set({ vecino, habitante: null }),
   elegirHabitante: (habitante) => set({ habitante, vecino: null }),
   elegirCapa: (capa) => set({ capa }),
   elegirPestana: (pestana) => set({ pestana }),
+  elegirAtajos: (atajos) => {
+    try { localStorage.setItem(CLAVE_ATAJOS, atajos ? "1" : "0"); } catch {}
+    set({ atajos });
+  },
   cambiarModo: (modo) => {
     if (modo === get().modo) return;
-    try { localStorage.setItem("lleida-viva-modo", modo); } catch {}
+    try { localStorage.setItem(CLAVE_MODO, modo); } catch {}
+    nuevaGeneracion();
+    limpiarCierres();
     set({ modo, ...partidaNueva(2026, modo) }); // un solo cambio: un solo render
   },
 
   avisar: (texto, tipo = "info") => {
     const id = siguienteAviso++;
-    set((p) => ({ avisos: [...p.avisos, { id, texto, tipo }].slice(-3) })); // máximo 3 a la vez
-    setTimeout(() => get().quitarAviso(id), tipo === "error" ? 8000 : 5000);
+    const todos = [...get().avisos, { id, texto, tipo }];
+    // Máximo 3 a la vez: los que se van pierden su temporizador.
+    for (const viejo of todos.slice(0, -MAX_AVISOS)) soltarCierre(viejo.id);
+    reanudarCierres();
+    set({ avisos: todos.slice(-MAX_AVISOS) });
+    // Los errores no se cierran solos: se quitan con su botón.
+    if (tipo !== "error") programarCierre(id);
   },
-  quitarAviso: (id) => set((p) => ({ avisos: p.avisos.filter((a) => a.id !== id) })),
+  quitarAviso: (id) => {
+    soltarCierre(id);
+    reanudarCierres();
+    set((p) => ({ avisos: p.avisos.filter((a) => a.id !== id) }));
+  },
+  pausarAviso: (id) => {
+    PAUSAS.add(id);
+    pararCierres();
+  },
+  reanudarAviso: (id) => {
+    PAUSAS.delete(id);
+    reanudarCierres();
+  },
 
   decidir: async (opcionId) => {
     const antes = get().estado;
@@ -180,27 +307,40 @@ export const usePartida = create<Partida>((set, get) => ({
     };
     const ids = Object.entries(cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([id]) => id);
     // En modo infantil la pantalla usa las frases de la opción (datos): no se pide reacción a la IA.
-    if (antes.modo === "infantil" || !ids.length) return set({ estado: despues, resultado, reacciones: [], cargando: null });
-    set({ estado: despues, resultado, reacciones: [], cargando: "reacciones" });
+    if (antes.modo === "infantil" || !ids.length) return set({ estado: despues, resultado, reacciones: [], anuncio: "Decisión aplicada" });
+    const g = generacion;
+    EN_CURSO.add("reacciones");
+    set({ estado: despues, resultado, reacciones: [], anuncio: "Decisión aplicada", cargando: cargandoDe(EN_CURSO) });
     try {
       const r = await ia<Reacciones>({ tarea: "reacciones", estado: despues, ids, decision: `${sit.titulo}: ${op.texto}`, cambios });
+      if (g !== generacion) return; // llegó tarde: otra semana o partida
       const pedidos = new Set(ids);
+      EN_CURSO.delete("reacciones");
       set((p) => ({
         reacciones: r.datos.reacciones.filter((x) => pedidos.has(x.id)),
         trazas: [r.traza, ...p.trazas].slice(0, 40),
-        cargando: null,
+        cargando: cargandoDe(EN_CURSO),
       }));
     } catch (e) {
-      set({ cargando: null });
+      if (g !== generacion) return;
+      EN_CURSO.delete("reacciones");
+      set({ cargando: cargandoDe(EN_CURSO) });
       get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 
   avanzar: async () => {
     if (get().estado.situacion || partidaTerminada(get().estado)) return;
+    const g = nuevaGeneracion();
     const s = avanzarTurno(get().estado, DATOS);
-    set((p) => ({ estado: s, historia: [...p.historia, instantanea(s)], reacciones: [], resultado: null, cargando: "cronica" }));
-    for (const r of s.registro.slice(0, 4)) {
+    EN_CURSO.add("cronica");
+    set((p) => ({
+      estado: s, historia: [...p.historia, instantanea(s)], reacciones: [], resultado: null,
+      anuncio: anuncioSituacion(s), cargando: cargandoDe(EN_CURSO),
+    }));
+    // El saldo en negativo va siempre el primero y no se pierde entre los demás mensajes del registro.
+    if (s.registro.includes(AVISO_SALDO_NEGATIVO)) get().avisar(AVISO_SALDO_NEGATIVO, "error");
+    for (const r of s.registro.filter((x) => x !== AVISO_SALDO_NEGATIVO).slice(0, 4)) {
       get().avisar(r.replace(/^Evento: /, ""), r.startsWith("Evento:") ? "evento" : r.startsWith("Termina:") ? "info" : "regla");
     }
     try {
@@ -213,13 +353,20 @@ export const usePartida = create<Partida>((set, get) => ({
         ia<Cronica>({ tarea: "cronica", estado: s }),
         ia<Pensamientos>({ tarea: "pensamientos", estado: s, ids: visibles }),
       ]);
+      if (g !== generacion) return;
       const pensamientos = { ...get().pensamientos };
       const pedidos = new Set(visibles);
       for (const x of pz.datos.pensamientos) if (pedidos.has(x.id)) pensamientos[x.id] = { texto: x.pensamiento };
-      set((p) => ({ cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40), cargando: null }));
+      EN_CURSO.delete("cronica");
+      set((p) => ({
+        cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40),
+        cargando: cargandoDe(EN_CURSO), anuncio: "Crónica publicada",
+      }));
       if (partidaTerminada(s)) await get().pedirInforme();
     } catch (e) {
-      set({ cargando: null });
+      if (g !== generacion) return;
+      EN_CURSO.delete("cronica");
+      set({ cargando: cargandoDe(EN_CURSO) });
       get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
@@ -242,31 +389,69 @@ export const usePartida = create<Partida>((set, get) => ({
     if (get().estado.modo === "infantil") return;
     const id = get().vecino;
     if (!id) return;
-    set({ cargando: "conversacion" });
+    const g = generacion;
+    EN_CURSO.add("conversacion");
+    set({ cargando: cargandoDe(EN_CURSO) });
     try {
       const r = await ia<Respuesta>({ tarea: "conversacion", estado: get().estado, id, pregunta });
+      if (g !== generacion) return;
+      EN_CURSO.delete("conversacion");
       set((p) => ({
-        conversaciones: { ...p.conversaciones, [id]: [...(p.conversaciones[id] ?? []), { pregunta, respuesta: r.datos.respuesta }] },
+        conversaciones: {
+          ...p.conversaciones,
+          [id]: [...(p.conversaciones[id] ?? []), { pregunta, respuesta: r.datos.respuesta, animo_percibido: r.datos.animo_percibido }],
+        },
         trazas: [r.traza, ...p.trazas].slice(0, 40),
-        cargando: null,
+        cargando: cargandoDe(EN_CURSO),
       }));
     } catch (e) {
-      set({ cargando: null });
+      if (g !== generacion) return;
+      EN_CURSO.delete("conversacion");
+      set({ cargando: cargandoDe(EN_CURSO) });
       get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 
   pedirInforme: async () => {
-    set({ cargando: "informe" });
+    const g = generacion;
+    EN_CURSO.add("informe");
+    set({ cargando: cargandoDe(EN_CURSO) });
     try {
       const r = await ia<Informe>({ tarea: "informe", estado: get().estado });
-      set((p) => ({ informe: r.datos, trazas: [r.traza, ...p.trazas].slice(0, 40), cargando: null }));
+      if (g !== generacion) return;
+      EN_CURSO.delete("informe");
+      set((p) => ({ informe: r.datos, trazas: [r.traza, ...p.trazas].slice(0, 40), cargando: cargandoDe(EN_CURSO) }));
     } catch (e) {
-      set({ cargando: null });
+      if (g !== generacion) return;
+      EN_CURSO.delete("informe");
+      set({ cargando: cargandoDe(EN_CURSO) });
       get().avisar(String(e instanceof Error ? e.message : e), "error");
     }
   },
 }));
+
+/**
+ * Recupera el modo guardado en localStorage y lo aplica. Solo se ejecuta una vez por carga de la página
+ * (aunque el efecto de React se llame dos veces en desarrollo): así no se repite ni pisa una elección posterior.
+ */
+let modoRestaurado = false;
+export function restaurarModo() {
+  if (modoRestaurado) return;
+  modoRestaurado = true;
+  let guardado: string | null = null;
+  try { guardado = localStorage.getItem(CLAVE_MODO); } catch {}
+  if (guardado === "infantil" || guardado === "adulto") usePartida.getState().cambiarModo(guardado);
+}
+
+/** Recupera el interruptor de atajos (una sola vez, como `restaurarModo`). Por defecto, activados. */
+let atajosRestaurados = false;
+export function restaurarAtajos() {
+  if (atajosRestaurados) return;
+  atajosRestaurados = true;
+  let guardado: string | null = null;
+  try { guardado = localStorage.getItem(CLAVE_ATAJOS); } catch {}
+  if (guardado === "0") usePartida.getState().elegirAtajos(false);
+}
 
 /** Indicadores de la selección actual: la media de la ciudad (overview) o los de un consell. */
 export function valoresSeleccion(estado: Estado, zona: string | null): Valores {

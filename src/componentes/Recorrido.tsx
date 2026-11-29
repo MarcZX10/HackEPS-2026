@@ -4,13 +4,13 @@
 // el índice y ejecuta las acciones.
 // Ojo: recuadro y tarjeta son position: fixed; móntalo fuera de ancestros con transform, filter o perspective.
 
-import { useEffect, useId, useRef, useSyncExternalStore, type JSX } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore, type JSX, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, X, type LucideIcon } from "lucide-react";
 
 export interface PasoRecorrido {
   id: string;
   titulo: string;
-  texto: string;            // 1-3 frases
+  texto: ReactNode;         // 1-3 frases (puede llevar <span lang="ca">)
   objetivo?: string;        // valor de data-demo del elemento a resaltar (p. ej. "mapa"); sin objetivo, tarjeta centrada
   icono?: LucideIcon;       // icono de Lucide grande opcional
   accion?: { etiqueta: string; alPulsar: () => void; principal?: boolean }; // p. ej. «Sancionar» o «Hazlo por mí»
@@ -226,6 +226,8 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   // Teclado. Con el foco en un campo, las teclas son suyas; Enter sobre un botón lo activa el propio botón.
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
+      // Otro escucha (p. ej. la ficha de un vecino, que tiene prioridad) ya ha atendido la tecla.
+      if (e.defaultPrevented) return;
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target;
       if (t instanceof HTMLElement && (t.isContentEditable || t.closest("input, textarea, select"))) return;
@@ -269,7 +271,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
         aria-modal="false"
         aria-labelledby={tituloId}
         className={`fixed z-[61] flex flex-col overflow-hidden border border-borde bg-papel text-tinta ${
-          movil ? "inset-x-0 bottom-0 max-h-[52vh] rounded-t-3xl border-b-0" : "rounded-2xl max-h-[calc(100vh_-_2rem)]"
+          movil ? "inset-x-0 bottom-0 max-h-[52dvh] rounded-t-3xl border-b-0" : "rounded-2xl max-h-[calc(100dvh_-_2rem)]"
         }`}
         style={
           movil
@@ -286,7 +288,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
           aria-valuetext={`Paso ${indice + 1} de ${total}`}
           className="h-1.5 shrink-0 bg-[var(--hundido)]"
         >
-          <div className="h-full bg-acento transition-[width] duration-300" style={{ width: `${((indice + 1) / total) * 100}%` }} />
+          <div className="h-full w-full origin-left bg-acento transition-transform duration-300" style={{ transform: `scaleX(${(indice + 1) / total})` }} />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain sin-barra">
@@ -341,7 +343,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
               type="button"
               onClick={() => onSiguiente()}
               disabled={bloqueado}
-              className="boton boton-primario min-h-11"
+              className={`boton min-h-11 ${bloqueado ? "boton-secundario" : "boton-primario"}`}
             >
               {ultimo ? (etiquetaFinal ?? "Terminar") : <>Siguiente <ArrowRight aria-hidden className="size-4 shrink-0" /></>}
             </button>

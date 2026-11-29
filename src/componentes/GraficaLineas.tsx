@@ -109,20 +109,21 @@ export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }:
           {geo.ticksY.map((t) => (
             <g key={t.v}>
               <line x1={MARGEN.izq} x2={MARGEN.izq + geo.w} y1={t.y} y2={t.y} strokeDasharray="3 3" strokeWidth={1} style={{ stroke: "var(--borde)" }} />
-              <text x={MARGEN.izq - 6} y={t.y + 4} textAnchor="end" fontSize={11} style={{ fill: "var(--suave)" }}>{t.v}</text>
+              <text x={MARGEN.izq - 6} y={t.y + 4} textAnchor="end" fontSize={12} style={{ fill: "var(--suave)" }}>{t.v}</text>
             </g>
           ))}
           {geo.etiquetasX.map((e) => (
-            <text key={e.i} x={e.x} y={alto - 6} textAnchor={e.ancla} fontSize={11} style={{ fill: "var(--suave)" }}>{e.texto}</text>
+            <text key={e.i} x={e.x} y={alto - 6} textAnchor={e.ancla} fontSize={12} style={{ fill: "var(--suave)" }}>{e.texto}</text>
           ))}
           {geo.rutas.map((r) => (
-            <path key={r.id} d={r.d} fill="none" stroke={r.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            // El color va en style: los tokens (var(--bien)…) no siempre se resuelven en un atributo SVG.
+            <path key={r.id} d={r.d} fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: r.color }} />
           ))}
           {punto !== undefined && fila && (
             <g pointerEvents="none">
               <line x1={punto} x2={punto} y1={MARGEN.arr} y2={MARGEN.arr + geo.h} strokeWidth={1} style={{ stroke: "var(--suave)" }} />
               {series.map((s) => (
-                <circle key={s.id} cx={punto} cy={geo.y(fila[s.id])} r={3.5} fill={s.color} style={{ stroke: "var(--papel)" }} strokeWidth={1.5} />
+                <circle key={s.id} cx={punto} cy={geo.y(fila[s.id])} r={3.5} strokeWidth={1.5} style={{ fill: s.color, stroke: "var(--papel)" }} />
               ))}
             </g>
           )}

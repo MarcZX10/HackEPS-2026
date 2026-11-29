@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
 import { usePartida, type Instantanea } from "@/estado/partida";
 import { Clapperboard, Download, Ellipsis, Play, Shuffle } from "lucide-react";
 import { SelectorModo } from "./SelectorModo";
 import { exportacionPartida } from "./ayudas";
+
+const EUROS = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 /** Descarga la partida como JSON: estado, historia y decisiones. Enlace temporal (object URL) que se libera enseguida. */
 function descargarPartida(estado: Estado, historia: Instantanea[]) {
@@ -21,47 +23,111 @@ function descargarPartida(estado: Estado, historia: Instantanea[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const OPCION = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-hundido";
+
+/**
+ * Menú ⋯ de la partida. Es un menú de botones (no role=menu): Esc y clic fuera lo cierran, y Esc devuelve el foco
+ * al botón que lo abre. Al abrir, el foco va al primer botón.
+ */
+function MenuPartida() {
+  const { nueva, atajos, elegirAtajos } = usePartida(useShallow((p) => ({
+    nueva: p.nueva, atajos: p.atajos, elegirAtajos: p.elegirAtajos,
+  })));
+  const [abierto, setAbierto] = useState(false);
+  const id = useId();
+  const disparador = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  const cerrar = (devolverFoco: boolean) => {
+    setAbierto(false);
+    if (devolverFoco) disparador.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!abierto) return;
+    panel.current?.querySelector<HTMLElement>("button, input")?.focus();
+    const alPulsar = (e: PointerEvent) => {
+      const t = e.target;
+      if (t instanceof Node && (panel.current?.contains(t) || disparador.current?.contains(t))) return;
+      setAbierto(false);
+    };
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      setAbierto(false);
+      disparador.current?.focus();
+    };
+    document.addEventListener("pointerdown", alPulsar);
+    document.addEventListener("keydown", alTeclear);
+    return () => {
+      document.removeEventListener("pointerdown", alPulsar);
+      document.removeEventListener("keydown", alTeclear);
+    };
+  }, [abierto]);
+
+  return (
+    <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setAbierto(false); }}>
+      <button ref={disparador} type="button" onClick={() => (abierto ? cerrar(true) : setAbierto(true))}
+        className="boton boton-secundario px-2.5" aria-expanded={abierto} aria-controls={abierto ? id : undefined} aria-label="Menú de partida">
+        <Ellipsis aria-hidden className="size-4" />
+      </button>
+      {abierto && (
+        <div id={id} ref={panel} className="absolute right-0 z-40 mt-2 w-64 tarjeta p-1 entrar">
+          <button type="button" className={OPCION} onClick={() => { nueva(2026); cerrar(true); }}>
+            <Clapperboard aria-hidden className="size-4 shrink-0" />Partida de ejemplo (siempre la misma)
+          </button>
+          <button type="button" className={OPCION} onClick={() => { nueva(); cerrar(true); }}>
+            <Shuffle aria-hidden className="size-4 shrink-0" />Nueva partida aleatoria
+          </button>
+          <button type="button" className={OPCION} onClick={() => { const { estado, historia } = usePartida.getState(); descargarPartida(estado, historia); cerrar(true); }}>
+            <Download aria-hidden className="size-4 shrink-0" />Descargar la partida (JSON)
+          </button>
+          <label className={`${OPCION} cursor-pointer`}>
+            <input type="checkbox" checked={atajos} onChange={(e) => elegirAtajos(e.target.checked)} className="size-4 accent-[var(--acento)]" />
+            Atajos de teclado
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Cabecera() {
-  const { estado, historia, nueva, modo, irDemo, demo } = usePartida(useShallow((p) => ({
-    estado: p.estado, historia: p.historia, nueva: p.nueva, modo: p.modo, irDemo: p.irDemo, demo: p.demo,
+  // Solo se suscribe a lo que se ve: semana, presupuesto, mes, modo y la visita. El resto no re-renderiza la cabecera.
+  const { turno, presupuesto, mesActual, modo, irDemo, demo } = usePartida(useShallow((p) => ({
+    turno: p.estado.turno, presupuesto: p.estado.presupuesto, mesActual: mes(p.estado), modo: p.modo, irDemo: p.irDemo, demo: p.demo,
   })));
   const nino = modo === "infantil";
-  const [menu, setMenu] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 border-b border-borde bg-[color-mix(in_srgb,var(--fondo)_88%,transparent)] backdrop-blur">
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-5 py-2 flex items-center gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="grid place-items-center size-9 rounded-xl bg-acento text-white font-black text-lg shrink-0" aria-hidden>L</span>
-          <div className="min-w-0">
+      {/* En 360 px, con el selector de modo, la fila no cabe: el selector pasa a la línea siguiente (flex-wrap). */}
+      <div className="mx-auto max-w-juego px-3 sm:px-5 py-2 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="grid place-items-center size-8 sm:size-9 rounded-xl bg-acento text-sobre-acento font-black text-lg shrink-0" aria-hidden>L</span>
+          <div className="min-w-[7rem]">
             <h1 className="font-bold leading-tight truncate">Lleida Viva</h1>
             <p className="text-xs text-suave leading-tight truncate">
-              Semana {Math.min(estado.turno + 1, TURNOS_POR_PARTIDA)} de {TURNOS_POR_PARTIDA} · <span className="capitalize">{mes(estado)}</span>
+              Semana {Math.min(turno + 1, TURNOS_POR_PARTIDA)} de {TURNOS_POR_PARTIDA} · <span className="capitalize">{mesActual}</span>
             </p>
           </div>
         </div>
 
-        <SelectorModo compacto />
+        <SelectorModo />
 
         <div className="ml-auto flex items-center gap-2">
           {demo === null && (
-            <button onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3" title="Visita guiada (13 pasos, unos 3 minutos)">
+            <button type="button" onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3"
+              title="Visita guiada paso a paso" aria-label="Visita guiada">
               <Play aria-hidden className="size-4 shrink-0" /><span className="hidden md:inline">Visita guiada</span>
             </button>
           )}
-          {!nino && <div className="flex flex-col items-end text-xs leading-tight" title="Presupuesto disponible">
-            <span className="font-semibold text-sm">€ {Math.round(estado.presupuesto)}</span>
-          </div>}
-          <div className="relative">
-            <button onClick={() => setMenu(!menu)} className="boton boton-secundario px-2.5" aria-haspopup="menu" aria-expanded={menu} aria-label="Menú de partida"><Ellipsis aria-hidden className="size-4" /></button>
-            {menu && (
-              <div role="menu" className="absolute right-0 mt-2 w-56 tarjeta p-1 entrar" onMouseLeave={() => setMenu(false)}>
-                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); }}><Clapperboard aria-hidden className="size-4 shrink-0" />Partida de demo (semilla 2026)</button>
-                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); }}><Shuffle aria-hidden className="size-4 shrink-0" />Nueva partida aleatoria</button>
-                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { descargarPartida(estado, historia); setMenu(false); }}><Download aria-hidden className="size-4 shrink-0" />Descargar la partida (JSON)</button>
-              </div>
-            )}
-          </div>
+          {!nino && (
+            <span className="whitespace-nowrap text-sm font-semibold tabular-nums">
+              <span className="sr-only">Presupuesto: </span>{EUROS.format(Math.round(presupuesto))}
+            </span>
+          )}
+          <MenuPartida />
         </div>
       </div>
     </header>

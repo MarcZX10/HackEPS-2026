@@ -1,16 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
-  ArrowRight, Ban, BookOpen, CalendarDays, ChartColumn, ChevronDown, CircleHelp, Construction, Handshake, Hourglass, MapPin, Megaphone, Puzzle, Siren, Vote, type LucideIcon,
+  ArrowRight, Ban, BookOpen, CalendarDays, ChartColumn, ChevronDown, CircleHelp, Construction, Handshake, Hourglass, Loader2, MapPin, Megaphone, Puzzle, Siren, Vote, type LucideIcon,
 } from "lucide-react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
 import type { Reacciones } from "@/ia/esquemas";
-import { NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
-import { Chip, Delta, Esqueleto, Tarjeta } from "./ui";
+import { COSTE, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
+import { Chip, Delta, Esqueleto, Pastilla, Tarjeta, Tecla } from "./ui";
 
 type Postura = Reacciones["reacciones"][number]["postura"];
 
@@ -24,7 +24,6 @@ const TIPO: Record<string, { nombre: string; icono: LucideIcon }> = {
   no_intervenir: { nombre: "No intervenir", icono: CircleHelp },
   mixta: { nombre: "Mixta", icono: Puzzle },
 };
-const COSTE: Record<string, string> = { cero: "Gratis", bajo: "€", medio: "€€", "medio-alto": "€€€", alto: "€€€€", ahorro: "Ahorra" };
 
 const esPerfil = (k: string) => /^P\d+$/.test(k);
 const nombrePerfil = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
@@ -37,6 +36,7 @@ const POSTURA: Record<Postura, { nombre: string; tono: "bien" | "mal" | "neutro"
 };
 
 export function PanelSituacion() {
+  const idBase = useId();
   // Con la partida terminada no se ofrece ninguna opción: solo el resultado de lo último o el cierre.
   const { estado, decidir, resultado, fin } = usePartida(useShallow((p) => ({
     estado: p.estado, decidir: p.decidir, resultado: p.resultado, fin: partidaTerminada(p.estado),
@@ -50,16 +50,16 @@ export function PanelSituacion() {
   const color = colorConsell(zona);
   return (
     <Tarjeta color={color} className="entrar">
-      <div className="pt-3 space-y-3" aria-live="polite">
+      <div className="pt-3 space-y-3">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="rounded-full px-2 py-0.5 text-white font-semibold" style={{ background: color }}>{nombreZona(zona)}</span>
+          <Pastilla relleno color={color} className="font-semibold">{nombreZona(zona)}</Pastilla>
           {sit.lugar && <span className="inline-flex items-center gap-1 text-suave"><MapPin className="size-3.5 shrink-0" aria-hidden />{sit.lugar}</span>}
         </div>
         <h2 className="text-xl font-bold leading-snug">{sit.titulo}</h2>
         <p className="text-[15px] leading-relaxed">{sit.descripcion}</p>
 
         <ol className="space-y-2" data-demo="opciones">
-          {sit.opciones.map((o) => {
+          {sit.opciones.map((o, i) => {
             const ef = Object.entries(o.efectos);
             const ganan = ef.filter(([k, d]) => esPerfil(k) && d > 0);
             const pierden = ef.filter(([k, d]) => esPerfil(k) && d < 0);
@@ -67,26 +67,38 @@ export function PanelSituacion() {
             const tipo = TIPO[o.tipo ?? ""];
             const disp = opcionDisponible(estado, sit, o);
             const rinde = saturacion(estado, { tipo: o.tipo, zona });
+            const idTitulo = `${idBase}-titulo-${i}`;
+            const idEfectos = `${idBase}-efectos-${i}`;
+            const idMotivo = `${idBase}-motivo-${i}`;
             return (
               <li key={o.id} data-demo={`opcion-${o.id}`}>
-                <button onClick={() => disp.ok && decidir(o.id)} disabled={!disp.ok} title={disp.motivo}
-                  className="w-full text-left rounded-xl border border-borde p-3 hover:border-[var(--acento)] hover:shadow-md focus-visible:border-[var(--acento)] transition bg-papel disabled:opacity-55 disabled:hover:border-borde disabled:hover:shadow-none disabled:cursor-not-allowed">
+                {/* aria-disabled, no disabled: la opción sigue enfocable y su motivo se lee. */}
+                <button type="button" onClick={() => disp.ok && decidir(o.id)} aria-disabled={!disp.ok || undefined}
+                  aria-labelledby={idTitulo} aria-describedby={disp.ok ? idEfectos : `${idMotivo} ${idEfectos}`}
+                  className="w-full text-left rounded-xl border border-borde-control p-3 bg-papel transition duration-150 ease-out hover:border-acento hover:shadow-tarjeta focus-visible:border-acento aria-disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:border-borde-control">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold leading-snug">{o.texto}</span>
-                    {(tipo || COSTE[o.coste]) && (
-                      <span className="inline-flex items-center gap-1 text-xs text-suave whitespace-nowrap" title={`Coste ${o.coste}`}>
-                        {tipo && <tipo.icono className="size-3.5 shrink-0" aria-hidden />}
-                        {[tipo?.nombre === o.texto ? null : tipo?.nombre, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
-                      </span>
-                    )}
+                    <span id={idTitulo} className="font-semibold leading-snug">{o.texto}</span>
+                    <span className="flex shrink-0 items-start gap-2">
+                      {(tipo || COSTE[o.coste]) && (
+                        <span className="inline-flex items-center gap-1 text-xs text-suave whitespace-nowrap">
+                          {tipo && <tipo.icono className="size-3.5 shrink-0" aria-hidden />}
+                          {[tipo?.nombre === o.texto ? null : tipo?.nombre, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                      {i < 9 && <span aria-hidden><Tecla>{i + 1}</Tecla></span>}
+                    </span>
                   </div>
-                  {(!disp.ok || rinde < 0.99) && (
-                    <div className="mt-2 flex flex-wrap gap-1 text-xs">
-                      {!disp.ok && <Chip tono="mal"><Ban className="size-3.5 shrink-0" aria-hidden />{disp.motivo}</Chip>}
-                      {disp.ok && rinde < 0.99 && <Chip tono="info" title="Repetir la misma medida en el mismo consell rinde menos"><ChevronDown className="size-3.5 shrink-0" aria-hidden />Ya lo has hecho aquí: rinde un {Math.round(rinde * 100)} %</Chip>}
+                  {!disp.ok && (
+                    <div id={idMotivo} className="mt-2 flex flex-wrap gap-1 text-xs">
+                      <Chip tono="mal"><Ban className="size-3.5 shrink-0" aria-hidden />{disp.motivo}</Chip>
                     </div>
                   )}
-                  <div className="mt-2 grid gap-1 text-xs">
+                  {disp.ok && rinde < 0.99 && (
+                    <div className="mt-2 flex flex-wrap gap-1 text-xs">
+                      <Chip tono="info" title="Repetir la misma medida en el mismo consell rinde menos"><ChevronDown className="size-3.5 shrink-0" aria-hidden />Ya lo has hecho aquí: rinde un {Math.round(rinde * 100)} %</Chip>
+                    </div>
+                  )}
+                  <div id={idEfectos} className="mt-2 grid gap-1 text-xs">
                     {ganan.length > 0 && (
                       <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Ganan</span>
                         {ganan.map(([k, d]) => <Chip key={k} tono="bien">{nombrePerfil(k)} +{d}</Chip>)}</div>
@@ -108,9 +120,24 @@ export function PanelSituacion() {
             );
           })}
         </ol>
-        <p className="text-sm rounded-xl bg-[var(--hundido)] p-3"><strong>Lo que está en juego:</strong> {sit.trade_off}</p>
+        <p className="text-sm rounded-xl bg-hundido p-3"><strong>Lo que está en juego:</strong> {sit.trade_off}</p>
       </div>
     </Tarjeta>
+  );
+}
+
+/** Botón «Pasar a la semana». Mientras se escribe la crónica, muestra el indicador de carga. */
+function BotonSemana({ turno, cargando, avanzar }: { turno: number; cargando: string | null; avanzar: () => void }) {
+  const escribiendo = cargando === "cronica";
+  return (
+    <button type="button" onClick={() => avanzar()} disabled={escribiendo} aria-busy={escribiendo || undefined}
+      className="boton boton-primario w-full py-3">
+      {escribiendo ? (
+        <><Loader2 className="size-4 animate-spin" aria-hidden />Escribiendo la crónica…</>
+      ) : (
+        <>Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /><span aria-hidden><Tecla>N</Tecla></span></>
+      )}
+    </button>
   );
 }
 
@@ -132,7 +159,7 @@ function ResultadoDecision() {
   return (
     <div data-demo="resultado">
     <Tarjeta color={color} titulo="Resultado de tu decisión" icono={ChartColumn} className="entrar">
-      <div className="space-y-4" aria-live="polite">
+      <div className="space-y-4">
         <div>
           <p className="text-xs text-suave">{resultado.titulo} · {nombreZona(resultado.zona)}</p>
           <p className="font-semibold">«{resultado.opcion}»</p>
@@ -141,11 +168,11 @@ function ResultadoDecision() {
         {cambiosInd.length > 0 && (
           <div>
             <h3 className="text-xs font-semibold text-suave mb-1">En el barrio, ahora</h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
               {cambiosInd.map(({ k, d }) => (
-                <div key={k} className="rounded-lg border border-borde px-2 py-1.5 flex items-center justify-between text-sm">
-                  <span className="inline-flex items-center gap-1.5"><IconoIndicador clave={k} />{NOMBRE_INDICADOR[k]}</span>
-                  <span className="inline-flex items-center gap-1 tabular-nums text-xs">{Math.round(resultado.antes[k])}<ArrowRight className="size-3 shrink-0" aria-hidden /><strong>{Math.round(resultado.despues[k])}</strong><Delta valor={d} invertido={!subirEsBueno(k)} /></span>
+                <div key={k} className="rounded-lg border border-borde px-2 py-1.5 flex items-center justify-between gap-2 text-sm">
+                  <span className="inline-flex min-w-0 items-center gap-1.5"><IconoIndicador clave={k} /><span className="truncate">{NOMBRE_INDICADOR[k]}</span></span>
+                  <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-xs">{Math.round(resultado.antes[k])}<ArrowRight className="size-3 shrink-0" aria-hidden /><strong>{Math.round(resultado.despues[k])}</strong><Delta valor={d} invertido={!subirEsBueno(k)} /></span>
                 </div>
               ))}
             </div>
@@ -171,7 +198,9 @@ function ResultadoDecision() {
               return (
                 <li key={id} className="flex gap-2">
                   <button onClick={() => elegirVecino(id)}
-                    className="shrink-0 grid place-items-center size-9 rounded-full text-white font-bold text-sm" style={{ background: d > 0 ? "var(--bien)" : "var(--mal)" }} aria-label={`Ver ficha de ${v.nombre}`}>
+                    className="shrink-0 grid place-items-center size-9 rounded-full font-bold text-sm"
+                    style={{ background: d > 0 ? "var(--bien-texto)" : "var(--mal-texto)", color: "var(--papel)" }}
+                    aria-label={`Ver ficha de ${v.nombre}`}>
                     {v.nombre[0]}
                   </button>
                   <div className="min-w-0 text-sm">
@@ -187,11 +216,7 @@ function ResultadoDecision() {
           </ul>
         </div>
 
-        {!fin && (
-          <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-3">
-            <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
-          </button>
-        )}
+        {!fin && <BotonSemana turno={turno} cargando={cargando} avanzar={avanzar} />}
       </div>
     </Tarjeta>
     </div>
@@ -213,9 +238,7 @@ function SinSituacion() {
     <Tarjeta titulo={`Semana ${turno + 1}`} icono={CalendarDays}>
       <div className="space-y-3">
         <p className="text-sm text-suave">Sin situación abierta esta semana.</p>
-        <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-3">
-          <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
-        </button>
+        <BotonSemana turno={turno} cargando={cargando} avanzar={avanzar} />
       </div>
     </Tarjeta>
   );

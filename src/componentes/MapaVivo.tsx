@@ -5,7 +5,7 @@
 // Pasar el ratón: nombre del consell o del vecino. Clic: elige el consell o abre la ficha del vecino.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { geoContains, geoMercator, geoPath, geoArea, type GeoPermissibleObjects } from "d3-geo";
+import { geoMercator, geoPath, geoArea, type GeoPermissibleObjects } from "d3-geo";
 import { select } from "d3-selection";
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
@@ -16,15 +16,15 @@ import { DATOS, buscarSituacion, poblacion, type Estado, type Franja, type Vecin
 import { animosResidentes } from "@/estado/poblacion";
 import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
-import { CALIDAD_CRITICA, COLOR_CONSELL, NOMBRE_INDICADOR, calidad, destinoSancion, nombreZona, nombresZonas } from "@/lib/consells";
+import { CAPAS, CALIDAD_CRITICA, COLOR_CONSELL, NOMBRE_INDICADOR, calidad, destinoSancion, nombreZona, nombresZonas } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ZOOM_ROTULO_CALLE, ZOOM_ROTULO_PLAZA, elegirRotulos, ordenarRotulosCalle, puedeRotularCalle } from "@/lib/rotulos";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import { MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
-import { Tarjeta } from "./ui";
-import { ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
+import { Pastilla, Tarjeta } from "./ui";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Pause, Play, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
 
 // ---------- Datos y proyección (una sola vez) ----------
 
@@ -156,9 +156,6 @@ const NOMBRE_FRANJA: Record<Franja, string> = { manana: "Mañana", tarde: "Tarde
 const ICONO_FRANJA: Record<Franja, LucideIcon> = { manana: Sunrise, tarde: Sun, noche: Moon, madrugada: MoonStar };
 /** Icono de cada tipo de frase de «Qué pasa en la calle». */
 const ICONO_FRASE: Record<string, LucideIcon> = { reune: Users, dispersa: ArrowUpRight, evita: Ban, usa: Sparkles, tranquilo: Smile };
-/** Indicadores que pinta el mapa. `seguridad_dia` y `uso_espacio` están en los datos, pero no en el tipo `Capa` del estado. */
-type CapaMapa = Capa | "seguridad_dia" | "uso_espacio";
-const CAPAS: CapaMapa[] = ["convivencia", "ruido", "seguridad_noche", "seguridad_dia", "inclusion", "limpieza", "confianza", "actividad", "uso_espacio"];
 /** Velocidad fija del reloj de simulación: 5 veces el tiempo real (no se puede cambiar). */
 const VELOCIDAD = 5;
 /** Hora a la que empieza cada franja (para el reloj). */
@@ -261,7 +258,15 @@ const CALLES_MAYORES = new Set(["trunk", "primary", "secondary"]);
 function textoReloj(franja: Franja, reloj: number) {
   return `${String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:${String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}`;
 }
-const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4f9a3a");
+/** Colores de estado del mapa (--bien, --regular, --mal). El canvas no entiende var(): se leen del CSS con el tema. */
+interface Estados { bien: string; regular: string; mal: string }
+const ESTADOS_BASE: Estados = { bien: "#4f9a3a", regular: "#d29a22", mal: "#c8463d" };
+/** Color de un ánimo de 0 a 100: mal (menos de 35), regular (menos de 55) o bien. */
+const colorAnimo = (a: number, e: Estados) => (a < 35 ? e.mal : a < 55 ? e.regular : e.bien);
+/** Contexto fuera de pantalla para probar si un punto cae dentro de un trazo (isPointInPath); se crea al primer uso. */
+let PRUEBA: CanvasRenderingContext2D | null = null;
+const contextoPrueba = () => (PRUEBA ??= document.createElement("canvas").getContext("2d")!);
+
 
 // ---------- Capa fija (cacheada) ----------
 
@@ -269,7 +274,7 @@ const colorAnimo = (a: number) => (a < 35 ? "#c8463d" : a < 55 ? "#d29a22" : "#4
 interface Clave {
   k: number; x: number; y: number;
   cw: number; ch: number; dpr: number;
-  zona: string | null; capa: CapaMapa; zonas: Estado["zonas"];
+  zona: string | null; capa: Capa; zonas: Estado["zonas"];
   noche: boolean; oscuro: boolean; tinta: string;
   hover: string | null;
 }
@@ -452,7 +457,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     elegirHabitante: p.elegirHabitante, habitante: p.habitante, resultado: p.resultado,
   })));
   // En modo infantil (compacto) el color de los barrios es siempre la convivencia: no el último indicador elegido en adulto.
-  const capa: CapaMapa = compacto ? "convivencia" : capaElegida;
+  const capa: Capa = compacto ? "convivencia" : capaElegida;
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const relojRef = useRef<HTMLSpanElement>(null);
@@ -480,6 +485,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const reaccionDesde = useRef<{ clave: string; reloj: number } | null>(null);
   /** Movimiento reducido del sistema: sin latidos, sin rayas animadas y sin transición de zoom (la gente sigue andando). */
   const movReducido = useRef(false);
+  /** Animación en pausa (botón junto al reloj). Con movimiento reducido, empieza en pausa. Sin pausa no avanzan personas, coches ni reloj. */
+  const [pausa, setPausa] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const pausaRef = useRef(pausa);
+  useEffect(() => { pausaRef.current = pausa; }, [pausa]);
+  /** Último movimiento del puntero (px del canvas) y el fotograma que lo procesa: como mucho uno por fotograma. */
+  const puntero = useRef<{ x: number; y: number } | null>(null);
+  const turnoPuntero = useRef(0);
 
   // Contexto de la calle: indicadores, situación abierta (foco), reacción a la última decisión y desplazamientos.
   const contexto = useMemo<ContextoCalle>(() => {
@@ -703,11 +715,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const gctx = general.lienzo.getContext("2d")!;
 
     // Tema: se lee del CSS al empezar y cada vez que cambia el esquema del sistema (nunca en cada fotograma).
-    const tema = { oscuro: false, tinta: "#26211d" };
+    const tema = { oscuro: false, tinta: "#26211d", estados: ESTADOS_BASE };
     const leerTema = () => {
       const css = getComputedStyle(document.documentElement);
+      const leer = (nombre: string, respaldo: string) => css.getPropertyValue(nombre).trim() || respaldo;
       tema.oscuro = css.getPropertyValue("color-scheme").includes("dark");
-      tema.tinta = css.getPropertyValue("--tinta").trim() || "#26211d";
+      tema.tinta = leer("--tinta", "#26211d");
+      tema.estados = { bien: leer("--bien", ESTADOS_BASE.bien), regular: leer("--regular", ESTADOS_BASE.regular), mal: leer("--mal", ESTADOS_BASE.mal) };
     };
     leerTema();
     const medioOscuro = window.matchMedia("(prefers-color-scheme: dark)");
@@ -751,9 +765,14 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const noche = franja === "noche" || franja === "madrugada";
       const dt = Math.max(0, Math.min(0.1, (ahora - ultimo) / 1000));
       ultimo = ahora;
-      if (mundo.current) {
+      // Quieto: sin latidos ni rayas en movimiento (movimiento reducido o animación en pausa). La gente no avanza en pausa.
+      const quieto = movReducido.current || pausaRef.current;
+      if (mundo.current && !pausaRef.current) {
         mundo.current = pasoMundo(mundo.current, grafo(), dt * VELOCIDAD);
         if (gente.current) pasoGente(grafo(), gente.current, dt * VELOCIDAD);
+      }
+      // La hora se escribe aunque esté en pausa (si no, en pausa desde el inicio el reloj quedaría vacío).
+      if (mundo.current) {
         const minuto = Math.floor(mundo.current.reloj / 60);
         if (minuto !== minutoMostrado.current && relojRef.current) {
           // La hora se escribe directamente: sin re-render del mapa cada minuto simulado.
@@ -852,7 +871,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.lineWidth = 0.6 * px;
         const lista = gente.current.lista;
         for (let tramo = 0; tramo < 3; tramo++) {
-          ctx.fillStyle = tramo === 0 ? "#c8463d" : tramo === 1 ? "#d29a22" : "#4f9a3a";
+          ctx.fillStyle = tramo === 0 ? tema.estados.mal : tramo === 1 ? tema.estados.regular : tema.estados.bien;
           ctx.beginPath();
           for (let i = 0; i < lista.length; i++) {
             const a = animoDe(i, animosT);
@@ -872,7 +891,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           const p = gente.current!.lista[i];
           if (!p) return;
           const pt = baseTranseunte(p, nb); const x = pt[0], y = pt[1];
-          ctx.fillStyle = colorAnimo(animoDe(i, animosT));
+          ctx.fillStyle = colorAnimo(animoDe(i, animosT), tema.estados);
           ctx.strokeStyle = pal.bordePersona;
           ctx.lineWidth = 0.8 * px;
           ctx.beginPath(); ctx.arc(x, y, rg * 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -919,7 +938,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.fillStyle = "rgba(20,30,45,.55)";
         ctx.fillRect(largo * 0.12, -ancho * 0.38, largo * 0.16, ancho * 0.76);
         if (!aparcado && conductor) {
-          ctx.fillStyle = colorAnimo(estado.vecinos[conductor.id]?.animo ?? 50);
+          ctx.fillStyle = colorAnimo(estado.vecinos[conductor.id]?.animo ?? 50, tema.estados);
           ctx.strokeStyle = "#fff";
           ctx.lineWidth = 0.8 * px;
           ctx.beginPath();
@@ -945,7 +964,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         if (pos.enCoche) continue; // va dentro de su coche
         const [x, y] = proyectar(pos.p);
         const hov = enc?.tipo === "vecino" && enc.id === a.id;
-        const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
+        const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50, tema.estados);
         const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * Math.min(1.8, 0.8 + k / 5) * px;
         ctx.fillStyle = color;
         ctx.strokeStyle = pal.bordePersona;
@@ -970,7 +989,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const zs = estado.situacion?.zona;
       const ps = zs ? PIEZA_POR_ZONA.get(zs) : undefined;
       if (ps) {
-        const latido = movReducido.current ? 1 : 1 + 0.25 * Math.sin(ahora / 250);
+        const latido = quieto ? 1 : 1 + 0.25 * Math.sin(ahora / 250);
         ctx.fillStyle = "rgba(200,40,40,.25)";
         ctx.beginPath(); ctx.arc(ps.centro[0], ps.centro[1] - 22 * px, 13 * latido * px, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#c62828";
@@ -985,7 +1004,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         guion[0] = 8 * px;
         guion[1] = 6 * px;
         ctx.setLineDash(guion);
-        ctx.lineDashOffset = movReducido.current ? 0 : -ahora / 40 * px;
+        ctx.lineDashOffset = quieto ? 0 : -ahora / 40 * px;
         ctx.beginPath(); ctx.moveTo(fl.ax, fl.ay); ctx.quadraticCurveTo(fl.mx, fl.my, fl.bx, fl.by); ctx.stroke();
         ctx.setLineDash(SIN_GUION);
         ctx.fillStyle = "rgba(200,40,40,.9)";
@@ -998,7 +1017,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       // Foco de la situación: donde se junta la gente.
       if (focoPos) {
         const fx = focoPos[0], fy = focoPos[1];
-        const r0 = 14 * px * (movReducido.current ? 1 : 1 + 0.3 * Math.sin(ahora / 300));
+        const r0 = 14 * px * (quieto ? 1 : 1 + 0.3 * Math.sin(ahora / 300));
         ctx.fillStyle = reaccion ? "rgba(79,154,58,.18)" : "rgba(200,40,40,.16)";
         ctx.strokeStyle = reaccion ? "rgba(79,154,58,.9)" : "rgba(200,40,40,.9)";
         ctx.lineWidth = 2 * px;
@@ -1067,14 +1086,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     };
   }, []);
 
-  // Qué hay bajo el puntero (en coordenadas base).
-  const buscar = (ev: React.PointerEvent<HTMLCanvasElement>): Encima => {
-    const r = ev.currentTarget.getBoundingClientRect();
-    const mx = ev.clientX - r.left, my = ev.clientY - r.top;
-    const t = transformacion.current, s = r.width / W;
+  // Qué hay bajo el puntero. `mx`, `my`: offsetX/offsetY del canvas (px CSS). Sin getBoundingClientRect: fuerza el layout en cada movimiento.
+  const buscar = (mx: number, my: number): Encima => {
+    const ancho = tam.current.w;
+    const t = transformacion.current, s = ancho / W;
     const bx = (mx - t.x) / t.k / s, by = (my - t.y) / t.k / s;
     // El globo se centra en el puntero, pero sin salirse por los lados del mapa.
-    const gx = Math.min(Math.max(mx, 120), r.width - 120);
+    const gx = Math.min(Math.max(mx, 120), ancho - 120);
     const radio = 9 / (t.k * s);
     for (const a of mundo.current?.agentes ?? []) {
       if (a.tipo !== "persona") continue;
@@ -1108,15 +1126,19 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         };
       }
     }
-    const lonlat = PROY.invert?.([bx, by]);
-    if (!lonlat) return null;
-    const urbano = CONSELLS_XY.find((p) => p.zona !== "Z13" && geoContains(p.feature as GeoPermissibleObjects, lonlat));
-    const pieza = urbano ?? CONSELLS_XY.find((p) => geoContains(p.feature as GeoPermissibleObjects, lonlat));
+    // Consell bajo el puntero: se prueba su trazo (Path2D ya hecho, en coordenadas base). Primero los urbanos.
+    const prueba = contextoPrueba();
+    const pieza = CONSELLS_XY.find((p) => p.zona !== "Z13" && prueba.isPointInPath(p.path, bx, by))
+      ?? CONSELLS_XY.find((p) => prueba.isPointInPath(p.path, bx, by));
     return pieza ? { tipo: "consell", zona: pieza.zona, x: gx, y: my } : null;
   };
 
-  const enMovimiento = (ev: React.PointerEvent<HTMLCanvasElement>) => {
-    const e = buscar(ev);
+  /** Procesa el último movimiento del puntero: qué hay bajo él y el globo. Se llama como mucho una vez por fotograma. */
+  const procesarPuntero = () => {
+    turnoPuntero.current = 0;
+    const p = puntero.current;
+    if (!p) return;
+    const e = buscar(p.x, p.y);
     const antes = encimaRef.current;
     encimaRef.current = e;
     const mismo = !!antes && !!e && antes.tipo === e.tipo
@@ -1129,9 +1151,17 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     }
     if (antes !== null || e !== null) setEncima(e);
   };
+  const enMovimiento = (ev: React.PointerEvent<HTMLCanvasElement>) => {
+    // Los movimientos se guardan y se procesan en el siguiente fotograma: aunque lleguen más, se mira una vez por pintado.
+    puntero.current = { x: ev.nativeEvent.offsetX, y: ev.nativeEvent.offsetY };
+    if (!turnoPuntero.current) turnoPuntero.current = requestAnimationFrame(procesarPuntero);
+  };
   const alPulsar = (ev: React.MouseEvent<HTMLCanvasElement>) => {
+    if (ev.defaultPrevented) return;
+    // Si hay un movimiento pendiente en este fotograma, se mira antes de elegir.
+    if (turnoPuntero.current) { cancelAnimationFrame(turnoPuntero.current); procesarPuntero(); }
     const e = encimaRef.current;
-    if (ev.defaultPrevented || !e) return;
+    if (!e) return;
     if (e.tipo === "vecino") elegirVecino(e.id);
     else if (e.tipo === "coche") elegirVecino(e.conductor);
     else if (e.tipo === "transeunte") {
@@ -1145,6 +1175,13 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const c = lienzo.current, z = comportamiento.current;
     if (c && z) select(c).call(z.scaleBy, factor);
   };
+  /** Desplaza la vista un cuarto del lado menor del mapa (en píxeles de pantalla): los cuatro botones de flecha. */
+  const desplazar = (dx: number, dy: number) => {
+    const c = lienzo.current, z = comportamiento.current;
+    if (!c || !z) return;
+    const paso = Math.round(Math.min(tam.current.w, tam.current.h) / 4);
+    select(c).call(z.translateBy, dx * paso, dy * paso);
+  };
 
   const vecinoEncima = encima?.tipo === "vecino" ? DATOS.vecinos.find((v) => v.id === encima.id) : null;
   const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
@@ -1155,24 +1192,40 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const contenido = (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 text-xs overflow-x-auto sin-barra">
-        <div className="flex shrink-0 gap-1" role="group" aria-label="Franja del día">
-          {FRANJAS.map((f) => (
-            <button key={f} onClick={() => setFranja(f)} aria-pressed={franja === f}
-              className={`inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{(() => { const I = ICONO_FRANJA[f]; return <I aria-hidden className="size-3.5" />; })()}{NOMBRE_FRANJA[f]}</button>
-          ))}
+      <div className="flex items-center gap-2 text-xs">
+        {/* Las franjas se desplazan en horizontal si no caben; el reloj y la pausa siempre a la vista. */}
+        <div className="sin-barra flex min-w-0 flex-1 gap-1 overflow-x-auto" role="group" aria-label="Franja del día">
+          {FRANJAS.map((f) => {
+            const I = ICONO_FRANJA[f];
+            const activa = franja === f;
+            return (
+              // El botón da la altura táctil (36 px en móvil); la pastilla se ve como siempre.
+              <button key={f} type="button" onClick={() => setFranja(f)} aria-pressed={activa}
+                className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full sm:min-h-0">
+                <Pastilla className={activa ? "border-tinta! bg-tinta! text-papel!" : "hover:bg-hundido"}>
+                  <I aria-hidden className="size-3.5" />{NOMBRE_FRANJA[f]}
+                </Pastilla>
+              </button>
+            );
+          })}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="inline-flex items-center gap-1 font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad"><Clock aria-hidden className="size-3.5" /><span ref={relojRef} /></span>
+          <button type="button" onClick={() => setPausa((p) => !p)} aria-pressed={pausa} aria-label="Pausar la animación del mapa" title="Pausar la animación del mapa"
+            className="boton boton-secundario size-9 p-0 sm:size-7">
+            {pausa ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
+          </button>
         </div>
       </div>
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
-          onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles y ${DATOS.vecinos.length} vecinos y mucha más gente caminando. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista que hay debajo del mapa.`} />
+          onPointerMove={enMovimiento}
+          onPointerLeave={() => { cancelAnimationFrame(turnoPuntero.current); turnoPuntero.current = 0; puntero.current = null; encimaRef.current = null; setEncima(null); }}
+          onClick={alPulsar}
+          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles, ${DATOS.vecinos.length} vecinos y gente caminando por las calles. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista que hay debajo del mapa.`} />
         {/* Tooltip */}
         {encima && (
-          <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
+          <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-tarjeta -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
             {vecinoEncima ? (
               <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}
                 {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
@@ -1187,15 +1240,26 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
             ) : null}
           </div>
         )}
-        {/* Controles de zoom */}
+        {/* Zoom arriba a la derecha; desplazamiento abajo a la derecha. Todo con botón: no depende del ratón ni de arrastrar. */}
         <div className="absolute right-2 top-2 flex flex-col gap-1">
-          <button onClick={() => acercar(1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Acercar"><Plus aria-hidden className="size-4" /></button>
-          <button onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Alejar"><Minus aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => acercar(1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label="Acercar"><Plus aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label="Alejar"><Minus aria-hidden className="size-4" /></button>
         </div>
-        <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-[11px] flex flex-wrap gap-x-3 gap-y-0.5 items-center">
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d29a22] inline-block" /> regular</span>
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
+        <div className="absolute right-2 bottom-2 grid grid-cols-3 gap-1">
+          <span aria-hidden />
+          <button type="button" onClick={() => desplazar(0, 1)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa hacia arriba"><ArrowUp aria-hidden className="size-4" /></button>
+          <span aria-hidden />
+          <button type="button" onClick={() => desplazar(1, 0)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa a la izquierda"><ArrowLeft aria-hidden className="size-4" /></button>
+          <span aria-hidden />
+          <button type="button" onClick={() => desplazar(-1, 0)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa a la derecha"><ArrowRight aria-hidden className="size-4" /></button>
+          <span aria-hidden />
+          <button type="button" onClick={() => desplazar(0, -1)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa hacia abajo"><ArrowDown aria-hidden className="size-4" /></button>
+          <span aria-hidden />
+        </div>
+        <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-xs flex flex-wrap gap-x-3 gap-y-0.5 items-center">
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-bien inline-block" /> a gusto</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-regular inline-block" /> regular</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-mal inline-block" /> mal</span>
         </div>
       </div>
       {/* Para lectores de pantalla: los 15 consells con su valor en el indicador actual, cada uno como botón que lo elige. */}
@@ -1209,19 +1273,19 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ))}
       </ul>
       {resumen.length > 0 && (
-        <div className="rounded-xl bg-[var(--hundido)] p-3" aria-live="polite" data-demo="calle">
+        <div className="rounded-xl bg-hundido p-3" data-demo="calle">
           {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>}
           <ul className="space-y-1 text-sm">
             {resumen.slice(0, 3).map((r, i) => (
               <li key={i} className="flex gap-2">
                 {(() => { const I = ICONO_FRASE[r.tipo] ?? Smile; return <I aria-hidden className="mt-0.5 size-4 shrink-0 text-suave" />; })()}
-                <button className="text-left hover:underline" onClick={() => elegirZona(r.zona)}>{r.texto}</button>
+                <button type="button" className="min-h-6 text-left hover:underline" onClick={() => elegirZona(r.zona)}>{r.texto}</button>
               </li>
             ))}
           </ul>
         </div>
       )}
-      <p className="text-[10px] text-suave">© OpenStreetMap contributors · límites aproximados</p>
+      <p className="text-2xs text-suave">© OpenStreetMap contributors · límites aproximados</p>
     </div>
   );
 
@@ -1229,7 +1293,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   return (
     <Tarjeta titulo="Lleida, en vivo"
       acciones={
-        <select className="border border-borde rounded-lg px-2 py-1 text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label="Indicador que colorea los barrios">
+        <select className="border border-borde rounded-lg px-2 py-1 text-base sm:text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label="Indicador que colorea los barrios">
           {CAPAS.map((c) => <option key={c} value={c}>{NOMBRE_INDICADOR[c]}</option>)}
         </select>
       }>

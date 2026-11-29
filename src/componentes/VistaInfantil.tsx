@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
-  ArrowRight, RotateCcw, Bike, Brush, Camera, Car, Frown, GraduationCap, Handshake, Heart, House, Lightbulb, Luggage, MapPin, Meh,
+  ArrowRight, RotateCcw, Bike, Brush, Camera, Car, Frown, GraduationCap, Handshake, Heart, House, Lightbulb, Loader2, Luggage, Meh,
   MessageCircle, Moon, Newspaper, Package, PartyPopper, PersonStanding, Shield, Shirt, Smile, Thermometer, Users, Wheat,
   type LucideIcon,
 } from "lucide-react";
@@ -67,15 +67,25 @@ export function VistaInfantil() {
   const sit = useMemo(() => buscarSituacion(DATOS, situacionId), [situacionId]);
   const valores = useMemo(() => (zona ? estado.zonas[zona] : indicadoresGlobales(estado)), [estado, zona]);
   const fin = partidaTerminada(estado);
+  const escribiendo = cargando === "cronica";
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 text-[17px]">
       {/* Quién soy */}
       <div className="tarjeta p-4 flex items-center gap-3">
-        <Icono nombre={yo.icono} className="size-12 text-[var(--acento)]" strokeWidth={1.5} />
+        <Icono nombre={yo.icono} className="size-12 text-acento" strokeWidth={1.5} />
         <div>
-          <p className="font-bold text-xl">¡Hola! Soy {yo.nombre === "Tú" ? "tú" : yo.nombre}.</p>
-          <p className="text-suave">Vivo en Lleida. ¿Me ayudas a decidir qué hacemos en el barrio?</p>
+          {yo.nombre === "Tú" ? (
+            <>
+              <h2 className="font-bold text-xl">¡Hola!</h2>
+              <p className="text-suave">Vives en Lleida. ¿Decidimos qué hacer en el barrio?</p>
+            </>
+          ) : (
+            <>
+              <h2 className="font-bold text-xl">¡Hola! Soy {yo.nombre}.</h2>
+              <p className="text-suave">Vivo en Lleida. ¿Me ayudas a decidir qué hacemos en el barrio?</p>
+            </>
+          )}
         </div>
       </div>
 
@@ -83,21 +93,25 @@ export function VistaInfantil() {
       {sit && !fin ? (
         <Tarjeta color={colorConsell(estado.situacion!.zona)} className="entrar">
           <div className="pt-4 space-y-4">
-            <p className="text-sm font-semibold inline-flex items-center gap-1" style={{ color: colorConsell(estado.situacion!.zona) }}>
-              <MapPin className="size-4 shrink-0" aria-hidden />{nombreZona(estado.situacion!.zona)}{sit.lugar ? ` · ${sit.lugar}` : ""}
+            <p className="text-sm font-semibold inline-flex items-center gap-1.5 text-tinta">
+              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: colorConsell(estado.situacion!.zona) }} />
+              {nombreZona(estado.situacion!.zona)}{sit.lugar ? ` · ${sit.lugar}` : ""}
             </p>
             <h2 className="text-2xl font-extrabold leading-tight">{sit.pregunta ?? sit.titulo}</h2>
             <p className="leading-relaxed">{sit.descripcion}</p>
             <div data-demo="infantil-opciones" className={`grid gap-3 sm:grid-cols-2 ${sit.opciones.length === 3 ? "md:grid-cols-3" : ""}`}>
-              {sit.opciones.map((o) => (
-                <button key={o.id} onClick={() => opcionDisponible(estado, sit, o).ok && decidir(o.id)} disabled={!opcionDisponible(estado, sit, o).ok}
-                  className="rounded-2xl border-2 border-borde bg-papel p-4 text-left hover:border-[var(--acento)] hover:-translate-y-0.5 hover:shadow-lg transition focus-visible:border-[var(--acento)]">
-                  <Icono nombre={o.icono} className="size-9 mb-2 text-[var(--acento)]" strokeWidth={1.5} />
-                  <span className="block font-bold leading-snug">{o.texto}</span>
-                </button>
-              ))}
+              {sit.opciones.map((o) => {
+                const disp = opcionDisponible(estado, sit, o);
+                return (
+                  <button key={o.id} type="button" onClick={() => disp.ok && decidir(o.id)} disabled={!disp.ok}
+                    className="rounded-2xl border-2 border-borde-control bg-papel p-4 text-left transition-[transform,box-shadow,border-color] duration-150 ease-out hover:border-acento hover:-translate-y-0.5 hover:shadow-tarjeta focus-visible:border-acento disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:border-borde-control">
+                    <Icono nombre={o.icono} className="size-9 mb-2 text-acento" strokeWidth={1.5} />
+                    <span className="block font-bold leading-snug">{o.texto}</span>
+                  </button>
+                );
+              })}
             </div>
-            <p className="text-sm rounded-xl bg-[var(--hundido)] p-3 flex items-start gap-2">
+            <p className="text-sm rounded-xl bg-hundido p-3 flex items-start gap-2">
               <Lightbulb className="size-4 shrink-0 mt-0.5" aria-hidden /><span>{sit.trade_off}</span>
             </p>
           </div>
@@ -107,8 +121,8 @@ export function VistaInfantil() {
       ) : fin ? (
         <Tarjeta>
           <div className="pt-4 space-y-3">
-            <p className="text-xl font-bold">¡Se ha acabado el año en el barrio!</p>
-            <p>Has tomado un montón de decisiones. Mira abajo cómo ha quedado Lleida y qué cuenta El Diari dels Petits.</p>
+            <h2 className="text-xl font-bold">¡Se ha acabado el año en el barrio!</h2>
+            <p>Mira abajo cómo ha quedado Lleida y qué cuenta <span lang="ca">El Diari dels Petits</span>.</p>
             <BalanceInfantil informe={informe} cargando={cargando} />
             <button onClick={() => nueva(2026)} className="boton boton-primario inline-flex items-center gap-2">
               <RotateCcw className="size-4" aria-hidden />Volver a empezar
@@ -120,19 +134,20 @@ export function VistaInfantil() {
       )}
 
       {!sit && !fin && (
-        <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario inline-flex items-center justify-center gap-2 w-full py-4 text-lg rounded-2xl">
-          ¡Siguiente semana! <ArrowRight className="size-5" aria-hidden />
+        <button onClick={() => avanzar()} disabled={escribiendo} aria-busy={escribiendo || undefined}
+          className="boton boton-primario inline-flex items-center justify-center gap-2 w-full py-4 text-lg rounded-2xl">
+          {escribiendo ? <><Loader2 className="size-5 animate-spin" aria-hidden />Escribiendo la crónica…</> : <>¡Siguiente semana! <ArrowRight className="size-5" aria-hidden /></>}
         </button>
       )}
 
       {/* Cómo está mi barrio */}
       <Tarjeta titulo={`¿Cómo está ${zona ? nombreCorto(zona) : "Lleida"}?`} icono={Thermometer} color={colorConsell(zona)}>
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]">
           {TERMOMETRO.map((t) => {
             const v = Math.round(valores[t.id]);
             const I = t.icono;
             return (
-              <div key={t.id} className="rounded-2xl bg-[var(--hundido)] p-3 text-center">
+              <div key={t.id} className="rounded-2xl bg-hundido p-3 text-center">
                 <div className="flex justify-center"><CaraAnimo animo={v} className="size-8" /></div>
                 <div className="font-bold leading-snug">
                   <I className="mr-1 inline size-4 -mt-0.5 align-middle" aria-hidden />{t.nombre}
@@ -147,14 +162,16 @@ export function VistaInfantil() {
       <MapaPrincipal compacto />
 
       {/* El Diari dels Petits */}
-      <Tarjeta titulo={<span className="font-serif">El Diari dels Petits</span>} icono={Newspaper}>
-        {cargando === "cronica" ? <Esqueleto lineas={3} /> : cronica ? (
-          <article className="space-y-1">
-            <h3 className="font-bold text-lg">{cronica.titular}</h3>
-            <p>{cronica.entradilla}</p>
-            <div><OrigenTexto sinConexion={ultimaTraza(trazas, "cronica")?.sin_conexion} /></div>
-          </article>
-        ) : <p className="text-suave">El periódico sale al final de cada semana.</p>}
+      <Tarjeta titulo={<span className="font-serif" lang="ca">El Diari dels Petits</span>} icono={Newspaper}>
+        <div aria-busy={escribiendo || undefined}>
+          {escribiendo ? <Esqueleto lineas={3} /> : cronica ? (
+            <article className="space-y-1">
+              <h3 className="font-bold text-lg">{cronica.titular}</h3>
+              <p>{cronica.entradilla}</p>
+              <div><OrigenTexto sinConexion={ultimaTraza(trazas, "cronica")?.sin_conexion} /></div>
+            </article>
+          ) : <p className="text-suave">El periódico sale al final de cada semana.</p>}
+        </div>
       </Tarjeta>
     </div>
   );
@@ -165,7 +182,7 @@ function BalanceInfantil({ informe, cargando }: { informe: Informe | null; carga
   if (!informe) return cargando === "informe" ? <Esqueleto lineas={4} /> : null;
   const nombre = (k: string) => DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
   return (
-    <section aria-label="Balance del año" className="space-y-3 rounded-2xl bg-[var(--hundido)] p-4">
+    <section aria-label="Balance del año" className="space-y-3 rounded-2xl bg-hundido p-4">
       <h3 className="font-serif text-xl font-bold">{informe.titulo}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl bg-[var(--bien-suave)] p-3">
@@ -216,15 +233,15 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
           const I = iconoDePersonaje(p);
           const Estado = d > 0 ? Smile : d < 0 ? Frown : Meh;
           const colorEstado = d > 0 ? "var(--bien)" : d < 0 ? "var(--mal)" : "var(--regular)";
+          const etiquetaEstado = d > 0 ? "contento" : d < 0 ? "triste" : "igual";
           return (
             <li key={p.id} className="rounded-2xl border border-borde p-3 flex gap-3 items-start" style={{ background: d > 0 ? "var(--bien-suave)" : d < 0 ? "var(--mal-suave)" : undefined }}>
               <I className="size-9 shrink-0" strokeWidth={1.5} aria-hidden />
               <div>
                 <p className="font-bold inline-flex items-center gap-1.5">
                   {p.nombre}
-                  <span aria-label={d > 0 ? "contento" : d < 0 ? "triste" : "igual"} className="inline-flex">
-                    <Estado className="size-4" style={{ color: colorEstado }} aria-hidden />
-                  </span>
+                  <Estado className="size-4" style={{ color: colorEstado }} aria-hidden />
+                  <span className="sr-only">({etiquetaEstado})</span>
                 </p>
                 <p className="text-sm">{frase ? `«${frase}»` : (d === 0 ? SIN_CAMBIO : d > 0 ? LE_GUSTA : NO_LE_GUSTA)[i % 4]}</p>
               </div>
@@ -232,7 +249,7 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
           );
         })}
       </ul>
-      <p className="text-sm text-suave mt-3">Fíjate: casi nunca todo el mundo está contento. Convivir es buscar el equilibrio.</p>
+      <p className="text-sm text-suave mt-3">Fíjate: casi nunca todo el mundo está contento.</p>
     </Tarjeta>
     </div>
   );

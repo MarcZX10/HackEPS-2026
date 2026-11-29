@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useDeferredValue, useEffect, ViewTransition } from "react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada } from "@/motor";
-import { usePartida } from "@/estado/partida";
+import { restaurarAtajos, restaurarModo, usePartida } from "@/estado/partida";
 import { Cabecera } from "@/componentes/Cabecera";
 import { ConsellActual } from "@/componentes/ConsellActual";
 import { MapaPrincipal } from "@/componentes/MapaPrincipal";
@@ -14,18 +14,24 @@ import { VistaInfantil } from "@/componentes/VistaInfantil";
 import { Avisos } from "@/componentes/Avisos";
 import { VisitaGuiada } from "@/componentes/VisitaGuiada";
 
+/** Un diálogo abierto (la ficha de un vecino, la visita guiada…) tiene sus propias teclas: los atajos no actúan. */
+const hayDialogoAbierto = () => document.querySelector('dialog[open], [role="dialog"]') !== null;
+
 /**
- * Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe ni con la partida terminada.
+ * Atajos: 1-9 elegir opción, N siguiente semana. No actúan mientras se escribe, con un diálogo abierto,
+ * con la partida terminada o con el interruptor «Atajos de teclado» apagado (menú ⋯).
  * Lee el estado en el momento de pulsar (getState) en vez de suscribirse: así la página no se
  * re-renderiza con cada cambio del store, y el listener no se vuelve a registrar en cada semana.
  */
 function useAtajos() {
   useEffect(() => {
     const manejar = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
-      if ((t instanceof Element && t.closest("input, textarea, select, [contenteditable]")) || e.ctrlKey || e.metaKey || e.altKey) return;
-      const { estado, decidir, avanzar } = usePartida.getState();
-      if (partidaTerminada(estado)) return;
+      if (t instanceof Element && t.closest("input, textarea, select, [contenteditable]")) return;
+      if (hayDialogoAbierto()) return;
+      const { estado, decidir, avanzar, atajos } = usePartida.getState();
+      if (!atajos || partidaTerminada(estado)) return;
       const sit = buscarSituacion(DATOS, estado.situacion?.id);
       if (sit && /^[1-9]$/.test(e.key)) {
         const op = sit.opciones[Number(e.key) - 1];
@@ -41,33 +47,51 @@ function useAtajos() {
 }
 
 export default function Inicio() {
-  // Solo dos valores: la página no se re-renderiza por cada cambio del estado (sus hijos son la mayoría del árbol).
+  // Solo lo que cambia la pantalla: la página no se re-renderiza por cada cambio del estado (sus hijos son la mayoría del árbol).
   const modo = usePartida((p) => p.modo);
   const fin = usePartida((p) => partidaTerminada(p.estado));
+  const anuncio = usePartida((p) => p.anuncio);
+  // Con useDeferredValue la transición entre modos sale del cambio diferido, no bloquea el clic en el selector.
+  const vista = useDeferredValue(modo);
   useAtajos();
+
+  // Recupera el modo y el interruptor de atajos guardados. Cada uno se lee una sola vez.
+  useEffect(() => {
+    restaurarModo();
+    restaurarAtajos();
+  }, []);
 
   return (
     <>
+      <a href="#principal" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-papel focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg">
+        Saltar al juego
+      </a>
+      {/* Una sola región para lectores de pantalla: frases cortas (situación abierta, decisión, crónica). */}
+      <p className="sr-only" aria-live="polite">{anuncio}</p>
       <Cabecera />
-      <main className="mx-auto w-full max-w-[1320px] px-3 sm:px-5 pt-4 pb-16 space-y-6">
-        {modo === "infantil" ? <VistaInfantil /> : (
-          <>
-            {fin && <div className="entrar"><InformeFinal /></div>}
+      <main id="principal" tabIndex={-1} className="mx-auto w-full max-w-juego px-3 sm:px-5 pt-4 pb-16 space-y-6">
+        <ViewTransition key={vista} enter="modo-entra" exit="modo-sale" default="none">
+          <div className="space-y-6">
+            {vista === "infantil" ? <VistaInfantil /> : (
+              <>
+                {fin && <div className="entrar"><InformeFinal /></div>}
 
-            {/* Lo importante: la decisión de la semana y el mapa. */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-              <div className="space-y-2 min-w-0">
-                <div data-demo="situacion"><PanelSituacion /></div>
-              </div>
-              <div className="space-y-2 min-w-0">
-                <div data-demo="consells"><ConsellActual /></div>
-                <div data-demo="mapa"><MapaPrincipal /></div>
-              </div>
-            </div>
+                {/* Lo importante: la decisión de la semana y el mapa. */}
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+                  <div className="space-y-2 min-w-0">
+                    <div data-demo="situacion"><PanelSituacion /></div>
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <div data-demo="consells"><ConsellActual /></div>
+                    <div data-demo="mapa"><MapaPrincipal /></div>
+                  </div>
+                </div>
 
-            <Explora />
-          </>
-        )}
+                <Explora />
+              </>
+            )}
+          </div>
+        </ViewTransition>
       </main>
       <FichaVecino />
       <VisitaGuiada />
