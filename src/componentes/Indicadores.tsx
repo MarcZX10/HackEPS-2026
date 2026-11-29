@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
+import { ICONO_INDICADOR } from "./iconos";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
-import { ICONO_INDICADOR, NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
+import { NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
+import { ArrowDown, ArrowUp, Building2, MapPin, Minus, Smile, CircleHelp } from "lucide-react";
 
 /** Indicadores que se ven por defecto (fuera del componente: no se recrea en cada render). */
 const PRINCIPALES = ["convivencia", "seguridad_noche", "ruido", "limpieza", "inclusion"];
@@ -22,19 +24,21 @@ export function Indicadores() {
   const vecinos = vecinosDeZona(zona);
   const animo = Math.round(vecinos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) / Math.max(1, vecinos.length));
   const animoPrevio = previo ? Math.round(vecinos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / Math.max(1, vecinos.length)) : animo;
+  const cambioAnimo = animo - animoPrevio;
+  const FlechaAnimo = cambioAnimo > 0 ? ArrowUp : cambioAnimo < 0 ? ArrowDown : Minus;
   const color = colorConsell(zona);
   const [todos, setTodos] = useState(false);
   const visibles = todos ? [...INDICADORES_ZONA] : PRINCIPALES;
 
   return (
-    <Tarjeta titulo={zona ? nombreZona(zona) : "Overview · media de Lleida"} icono={zona ? "📍" : "🏙️"} color={color}
+    <Tarjeta titulo={zona ? nombreZona(zona) : "Overview · media de Lleida"} icono={zona ? MapPin : Building2} color={color}
       acciones={<button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? "Ver solo los principales" : `Ver los ${INDICADORES_ZONA.length} indicadores`}</button>}>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <div className="rounded-xl p-3 text-white col-span-2 sm:col-span-1" style={{ background: color }}>
-          <div className="text-xs opacity-80">😊 Ánimo medio</div>
+          <div className="flex items-center gap-1 text-xs opacity-80"><Smile aria-hidden className="size-3.5 shrink-0" />Ánimo medio</div>
           <div className="flex items-end justify-between">
             <span className="text-3xl font-bold leading-none">{animo}</span>
-            <span className="text-xs font-semibold">{animo - animoPrevio > 0 ? "▲" : animo - animoPrevio < 0 ? "▼" : "="} {Math.abs(animo - animoPrevio) || ""}</span>
+            <span className="inline-flex items-center gap-0.5 text-xs font-semibold"><FlechaAnimo aria-hidden className="size-3.5" />{Math.abs(cambioAnimo) || ""}</span>
           </div>
           <div className="text-[11px] opacity-80 mt-1">de {vecinos.length} vecinos</div>
         </div>
@@ -43,13 +47,14 @@ export function Indicadores() {
           const antes = previo ? (zona ? previo.zonas[zona]?.[ind] : previo.global[ind]) ?? v : v;
           const sel = capa === ind;
           const q = calidad(ind, v);
+          const IconoInd = ICONO_INDICADOR[ind] ?? CircleHelp;
           const pintable = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"].includes(ind);
           return (
             <button key={ind} onClick={() => pintable && elegirCapa(ind as Capa)} aria-pressed={sel} disabled={!pintable}
               title={pintable ? `Pintar ${NOMBRE_INDICADOR[ind]} en el mapa` : NOMBRE_INDICADOR[ind]}
               className={`text-left rounded-xl p-3 border transition ${sel ? "border-tinta ring-1 ring-tinta" : "border-borde hover:bg-[var(--hundido)]"} disabled:cursor-default`}>
               <div className="flex items-center justify-between text-xs text-suave">
-                <span className="truncate">{ICONO_INDICADOR[ind]} {NOMBRE_INDICADOR[ind]}</span>
+                <span className="flex min-w-0 items-center gap-1 truncate"><IconoInd aria-hidden className="size-3.5 shrink-0" />{NOMBRE_INDICADOR[ind]}</span>
               </div>
               <div className="flex items-end justify-between gap-1 mt-1">
                 <span className="text-2xl font-bold leading-none tabular-nums" style={{ color: colorCalidad(q) }}>{v}</span>

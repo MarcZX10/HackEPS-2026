@@ -4,13 +4,14 @@ import { useShallow } from "zustand/react/shallow";
 import { DATOS, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Chip, Esqueleto, Tarjeta, Vacio } from "./ui";
+import { Bot, ClipboardList, Newspaper, Sparkles } from "lucide-react";
 
 export function Cronica() {
   const { cronica, cargando, estado, elegirVecino } = usePartida(useShallow((p) => ({
     cronica: p.cronica, cargando: p.cargando, estado: p.estado, elegirVecino: p.elegirVecino,
   })));
   return (
-    <Tarjeta titulo={<span className="font-serif text-lg">La Veu del Barri</span>} icono="📰"
+    <Tarjeta titulo={<span className="font-serif text-lg">La Veu del Barri</span>} icono={Newspaper}
       acciones={<span className="text-xs text-suave">Edición semana {estado.turno + 1}</span>}>
       <div aria-live="polite">
         {cargando === "cronica" ? <Esqueleto lineas={4} /> : cronica ? (
@@ -25,9 +26,9 @@ export function Cronica() {
                 </blockquote>
               );
             })}
-            <p className="text-xs text-suave">🔮 {cronica.pista}</p>
+            <p className="flex items-start gap-1 text-xs text-suave"><Sparkles aria-hidden className="mt-0.5 size-3.5 shrink-0" />{cronica.pista}</p>
           </article>
-        ) : <Vacio icono="🗞️">La primera edición sale al acabar la semana.</Vacio>}
+        ) : <Vacio icono={Newspaper}>La primera edición sale al acabar la semana.</Vacio>}
       </div>
     </Tarjeta>
   );
@@ -37,7 +38,7 @@ export function Trazas() {
   const trazas = usePartida((p) => p.trazas);
   const conIA = trazas.filter((t) => !t.sin_conexion).length;
   return (
-    <Tarjeta titulo="Uso de la IA" icono="🤖" acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} con Claude` : "sin conexión"}</Chip>}>
+    <Tarjeta titulo="Uso de la IA" icono={Bot} acciones={<Chip tono={conIA ? "bien" : "neutro"}>{conIA ? `${conIA} con Claude` : "sin conexión"}</Chip>}>
       <p className="text-xs text-suave mb-2">Cada llamada a la IA</p>
       {trazas.length === 0 ? <p className="text-xs text-suave">Aún no hay llamadas.</p> : (
         <ul className="text-xs space-y-1 max-h-48 overflow-auto font-mono">
@@ -62,7 +63,7 @@ export function InformeFinal() {
   })));
   if (!informe) {
     return (
-      <div data-demo="informe"><Tarjeta titulo="Informe de la partida" icono="📋">
+      <div data-demo="informe"><Tarjeta titulo="Informe de la partida" icono={ClipboardList}>
         <p className="text-sm text-suave mb-3">{fin ? "La partida ha terminado." : "Puedes pedir un balance en cualquier momento."} La IA escribe quién ha ganado y quién ha perdido con tus decisiones.</p>
         <button onClick={() => pedirInforme()} disabled={cargando === "informe"} className="boton boton-secundario w-full">
           {cargando === "informe" ? "Escribiendo informe…" : `Pedir informe (semana ${turno + 1})`}
@@ -72,7 +73,7 @@ export function InformeFinal() {
   }
   return (
     <div data-demo="informe">
-    <Tarjeta titulo={informe.titulo} icono="📋" color="var(--acento)" className="entrar">
+    <Tarjeta titulo={informe.titulo} icono={ClipboardList} color="var(--acento)" className="entrar">
       <div className="space-y-3">
         <p className="text-sm leading-relaxed">{informe.retrato}</p>
         <div className="grid sm:grid-cols-2 gap-3 text-sm">

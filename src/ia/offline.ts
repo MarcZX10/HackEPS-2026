@@ -17,7 +17,6 @@ function peorNecesidad(estado: Estado, id: string): string {
   return Object.entries(n).sort((a, b) => a[1] - b[1])[0][0];
 }
 
-const emoji = (animo: number) => (animo < 20 ? "😫" : animo < 40 ? "😠" : animo < 60 ? "😐" : animo < 80 ? "🙂" : "😄");
 
 export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos {
   if (estado.modo === "infantil") return pensamientosInfantiles(estado, ids);
@@ -30,7 +29,7 @@ export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos
         : ve.ultimoCambio < -2
           ? elegir(["Esta semana ha ido a peor.", "Cada día cuesta un poco más.", "No sé cuánto más voy a aguantar así."], id, estado.turno)
           : elegir(["Todo sigue igual.", "Otra semana más, sin grandes cambios.", "Ni mejor ni peor, la verdad."], id, estado.turno);
-      return { id, pensamiento: `${tendencia} Lo que más echo en falta: ${peor}.`, emoji: emoji(ve.animo) };
+      return { id, pensamiento: `${tendencia} Lo que más echo en falta: ${peor}.` };
     }),
   };
 }
@@ -204,7 +203,7 @@ function pensamientosInfantiles(estado: Estado, ids: string[]): Pensamientos {
       const falta = NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)];
       const grupo = ve.ultimoCambio > 2 ? "mejor" : ve.ultimoCambio < -2 ? "peor" : "igual";
       const frase = elegir(PENSAMIENTOS_INFANTILES[grupo], id, estado.turno);
-      return { id, pensamiento: `${frase} Me gustaría ${falta}.`, emoji: emoji(ve.animo) };
+      return { id, pensamiento: `${frase} Me gustaría ${falta}.` };
     }),
   };
 }

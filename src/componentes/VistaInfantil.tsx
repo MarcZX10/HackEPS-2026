@@ -1,41 +1,53 @@
 "use client";
 // Modo infantil: el barrio visto por niñas y niños (8-12 años). Una sola columna clara:
-// quién soy → qué pasa → qué hago → cómo se sienten → cómo está mi barrio.
+// quién soy, qué pasa, qué hago, cómo se sienten y cómo está mi barrio.
 // Sin presupuesto ni políticas; los personajes (docs/datos/situaciones-infantiles.json) dan la voz.
 
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
+import {
+  ArrowRight, Bike, Brush, Camera, Car, Frown, GraduationCap, Handshake, Heart, House, Lightbulb, Luggage, MapPin, Meh,
+  MessageCircle, Moon, Newspaper, Package, PartyPopper, PersonStanding, Shield, Shirt, Smile, Thermometer, Users, Wheat,
+  type LucideIcon,
+} from "lucide-react";
 import { DATOS, buscarSituacion, indicadoresGlobales, mes, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
 import { MapaPrincipal } from "./MapaPrincipal";
 import { Barra, Esqueleto, Tarjeta } from "./ui";
+import { ICONOS_DATOS, CaraAnimo, Icono } from "./iconos";
 
 /** Termómetro del barrio: nombres sencillos para indicadores reales. */
-const TERMOMETRO = [
-  { id: "actividad", nombre: "Diversión", icono: "🎈" },
-  { id: "seguridad_dia", nombre: "Seguro", icono: "🛡️" },
-  { id: "limpieza", nombre: "Limpio", icono: "🧹" },
-  { id: "convivencia", nombre: "Amigos", icono: "🤝" },
-  { id: "inclusion", nombre: "Todos caben", icono: "🫶" },
+const TERMOMETRO: { id: string; nombre: string; icono: LucideIcon }[] = [
+  { id: "actividad", nombre: "Diversión", icono: PartyPopper },
+  { id: "seguridad_dia", nombre: "Seguro", icono: Shield },
+  { id: "limpieza", nombre: "Limpio", icono: Brush },
+  { id: "convivencia", nombre: "Amigos", icono: Handshake },
+  { id: "inclusion", nombre: "Todos caben", icono: Heart },
 ];
 
-const EMOJI_PERFIL: Record<string, string> = {
-  P4: "🌙", P6: "👨‍👩‍👧", P7: "🚲", P8: "🧥", P9: "🧳", P12: "📦", P13: "🎓", P14: "📸", P15: "🏘️", P16: "🌾", P17: "🚗",
+/** Icono de quien sale en una situación sin ser personaje (familias, bici…), por perfil. */
+const ICONO_PERFIL: Record<string, LucideIcon> = {
+  P4: Moon, P6: Users, P7: Bike, P8: Shirt, P9: Luggage, P12: Package, P13: GraduationCap, P14: Camera,
+  P15: House, P16: Wheat, P17: Car,
 };
 
-const cara = (v: number) => (v < 30 ? "😟" : v < 50 ? "😐" : v < 70 ? "🙂" : "😄");
 const colorNino = (v: number) => (v < 30 ? "var(--mal)" : v < 50 ? "var(--regular)" : "var(--bien)");
 
 /** Personajes por defecto si aún no hay datos infantiles. */
 const POR_DEFECTO: Personaje[] = [
-  { id: "C1", nombre: "Tú", emoji: "🧒", perfil: "P10", descripcion: "Vives en Lleida y vas al cole." },
-  { id: "C2", nombre: "La abuela", emoji: "👵", perfil: "P5", descripcion: "Le cuesta andar y le gustan los bancos." },
-  { id: "C3", nombre: "El vecino", emoji: "😴", perfil: "P1", descripcion: "Trabaja de noche y quiere dormir." },
-  { id: "C4", nombre: "Los mayores del insti", emoji: "🛹", perfil: "P2", descripcion: "Quieren un sitio para quedar." },
-  { id: "C5", nombre: "El tendero", emoji: "🏪", perfil: "P3", descripcion: "Tiene la tienda de la esquina." },
-  { id: "C6", nombre: "La vecina del perro", emoji: "🐕", perfil: "P11", descripcion: "Pasea a su perro cada día." },
+  { id: "C1", nombre: "Tú", icono: "PersonStanding", perfil: "P10", descripcion: "Vives en Lleida y vas al cole." },
+  { id: "C2", nombre: "La abuela", icono: "Armchair", perfil: "P5", descripcion: "Le cuesta andar y le gustan los bancos." },
+  { id: "C3", nombre: "El vecino", icono: "Moon", perfil: "P1", descripcion: "Trabaja de noche y quiere dormir." },
+  { id: "C4", nombre: "Los mayores del insti", icono: "Backpack", perfil: "P2", descripcion: "Quieren un sitio para quedar." },
+  { id: "C5", nombre: "El tendero", icono: "Store", perfil: "P3", descripcion: "Tiene la tienda de la esquina." },
+  { id: "C6", nombre: "La vecina del perro", icono: "Dog", perfil: "P11", descripcion: "Pasea a su perro cada día." },
 ];
+
+/** Icono de un personaje: el de los datos o, si no es personaje, el de su perfil. */
+function iconoDePersonaje(p: Personaje): LucideIcon {
+  return ICONOS_DATOS[p.icono] ?? ICONO_PERFIL[p.perfil] ?? PersonStanding;
+}
 
 export function VistaInfantil() {
   const { estado, decidir, avanzar, resultado, cronica, cargando, zona } = usePartida(useShallow((p) => ({
@@ -52,7 +64,7 @@ export function VistaInfantil() {
     <div className="mx-auto max-w-3xl space-y-4 text-[17px]">
       {/* Quién soy */}
       <div className="tarjeta p-4 flex items-center gap-3">
-        <span className="text-5xl" aria-hidden>{yo.emoji}</span>
+        <Icono nombre={yo.icono} className="size-12 text-[var(--acento)]" strokeWidth={1.5} />
         <div>
           <p className="font-bold text-xl">¡Hola! Soy {yo.nombre === "Tú" ? "tú" : yo.nombre}.</p>
           <p className="text-suave">Vivo en Lleida. Es {mes(estado)}, semana {estado.turno + 1}. ¿Me ayudas a decidir qué hacemos en el barrio?</p>
@@ -63,19 +75,23 @@ export function VistaInfantil() {
       {sit ? (
         <Tarjeta color={colorConsell(estado.situacion!.zona)} className="entrar">
           <div className="pt-4 space-y-4">
-            <p className="text-sm font-semibold" style={{ color: colorConsell(estado.situacion!.zona) }}>📍 {nombreZona(estado.situacion!.zona)}{sit.lugar ? ` · ${sit.lugar}` : ""}</p>
+            <p className="text-sm font-semibold inline-flex items-center gap-1" style={{ color: colorConsell(estado.situacion!.zona) }}>
+              <MapPin className="size-4 shrink-0" aria-hidden />{nombreZona(estado.situacion!.zona)}{sit.lugar ? ` · ${sit.lugar}` : ""}
+            </p>
             <h2 className="text-2xl font-extrabold leading-tight">{sit.pregunta ?? sit.titulo}</h2>
             <p className="leading-relaxed">{sit.descripcion}</p>
             <div data-demo="infantil-opciones" className={`grid gap-3 sm:grid-cols-2 ${sit.opciones.length === 3 ? "md:grid-cols-3" : ""}`}>
-              {sit.opciones.map((o, i) => (
+              {sit.opciones.map((o) => (
                 <button key={o.id} onClick={() => opcionDisponible(estado, sit, o).ok && decidir(o.id)} disabled={!opcionDisponible(estado, sit, o).ok}
                   className="rounded-2xl border-2 border-borde bg-papel p-4 text-left hover:border-[var(--acento)] hover:-translate-y-0.5 hover:shadow-lg transition focus-visible:border-[var(--acento)]">
-                  <span className="block text-4xl mb-2" aria-hidden>{o.emoji ?? ["🅰️", "🅱️", "©️", "🇩"][i]}</span>
+                  <Icono nombre={o.icono} className="size-9 mb-2 text-[var(--acento)]" strokeWidth={1.5} />
                   <span className="block font-bold leading-snug">{o.texto}</span>
                 </button>
               ))}
             </div>
-            <p className="text-sm rounded-xl bg-[var(--hundido)] p-3">💡 {sit.trade_off}</p>
+            <p className="text-sm rounded-xl bg-[var(--hundido)] p-3 flex items-start gap-2">
+              <Lightbulb className="size-4 shrink-0 mt-0.5" aria-hidden /><span>{sit.trade_off}</span>
+            </p>
           </div>
         </Tarjeta>
       ) : resultado ? (
@@ -85,20 +101,23 @@ export function VistaInfantil() {
       )}
 
       {!sit && !fin && (
-        <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario w-full py-4 text-lg rounded-2xl">
-          ¡Siguiente semana! →
+        <button onClick={() => avanzar()} disabled={cargando === "cronica"} className="boton boton-primario inline-flex items-center justify-center gap-2 w-full py-4 text-lg rounded-2xl">
+          ¡Siguiente semana! <ArrowRight className="size-5" aria-hidden />
         </button>
       )}
 
       {/* Cómo está mi barrio */}
-      <Tarjeta titulo={`¿Cómo está ${zona ? nombreCorto(zona) : "Lleida"}?`} icono="🌡️" color={colorConsell(zona)}>
+      <Tarjeta titulo={`¿Cómo está ${zona ? nombreCorto(zona) : "Lleida"}?`} icono={Thermometer} color={colorConsell(zona)}>
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
           {TERMOMETRO.map((t) => {
             const v = Math.round(valores[t.id]);
+            const I = t.icono;
             return (
               <div key={t.id} className="rounded-2xl bg-[var(--hundido)] p-3 text-center">
-                <div className="text-3xl" aria-hidden>{cara(v)}</div>
-                <div className="font-bold">{t.icono} {t.nombre}</div>
+                <div className="flex justify-center"><CaraAnimo animo={v} className="size-8" /></div>
+                <div className="font-bold leading-snug">
+                  <I className="mr-1 inline size-4 -mt-0.5 align-middle" aria-hidden />{t.nombre}
+                </div>
                 <Barra valor={v} color={colorNino(v)} alto={10} etiqueta={t.nombre} />
               </div>
             );
@@ -109,7 +128,7 @@ export function VistaInfantil() {
       <MapaPrincipal compacto />
 
       {/* El Diari dels Petits */}
-      <Tarjeta titulo={<span className="font-serif">El Diari dels Petits</span>} icono="🗞️">
+      <Tarjeta titulo={<span className="font-serif">El Diari dels Petits</span>} icono={Newspaper}>
         {cargando === "cronica" ? <Esqueleto lineas={3} /> : cronica ? (
           <article className="space-y-1">
             <h3 className="font-bold text-lg">{cronica.titular}</h3>
@@ -130,7 +149,7 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
   // Personajes fijos más quien sale en la situación aunque no sea personaje (familias, bici…).
   const extra: Personaje[] = (sit?.perfiles ?? [])
     .filter((pf) => !personajes.some((p) => p.perfil === pf))
-    .map((pf) => ({ id: pf, nombre: DATOS.perfiles.find((x) => x.id === pf)?.nombre ?? pf, emoji: EMOJI_PERFIL[pf] ?? "🙂", perfil: pf, descripcion: "" }));
+    .map((pf) => ({ id: pf, nombre: DATOS.perfiles.find((x) => x.id === pf)?.nombre ?? pf, icono: "", perfil: pf, descripcion: "" }));
   // Primero quien sale en la situación y a quien más afecta la decisión.
   const enSituacion = (p: Personaje) => (sit?.perfiles.includes(p.perfil) ? 1 : 0);
   const orden = [...personajes, ...extra].sort((a, b) => enSituacion(b) - enSituacion(a) || Math.abs(efectoDe(b.perfil)) - Math.abs(efectoDe(a.perfil)));
@@ -143,17 +162,25 @@ function ComoSeSienten({ personajes }: { personajes: Personaje[] }) {
 
   return (
     <div data-demo="infantil-sienten">
-    <Tarjeta titulo="¿Cómo se sienten?" icono="💬" color={colorConsell(resultado.zona)} className="entrar">
+    <Tarjeta titulo="¿Cómo se sienten?" icono={MessageCircle} color={colorConsell(resultado.zona)} className="entrar">
       <p className="mb-3">Has elegido: <strong>{resultado.opcion}</strong></p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {orden.map((p) => {
           const d = efectoDe(p.perfil);
           const frase = fraseDe(p);
+          const I = iconoDePersonaje(p);
+          const Estado = d > 0 ? Smile : d < 0 ? Frown : Meh;
+          const colorEstado = d > 0 ? "var(--bien)" : d < 0 ? "var(--mal)" : "var(--regular)";
           return (
             <li key={p.id} className="rounded-2xl border border-borde p-3 flex gap-3 items-start" style={{ background: d > 0 ? "var(--bien-suave)" : d < 0 ? "var(--mal-suave)" : undefined }}>
-              <span className="text-4xl leading-none" aria-hidden>{p.emoji}</span>
+              <I className="size-9 shrink-0" strokeWidth={1.5} aria-hidden />
               <div>
-                <p className="font-bold">{p.nombre} <span aria-label={d > 0 ? "contento" : d < 0 ? "triste" : "igual"}>{d > 0 ? "😄" : d < 0 ? "😢" : "😐"}</span></p>
+                <p className="font-bold inline-flex items-center gap-1.5">
+                  {p.nombre}
+                  <span aria-label={d > 0 ? "contento" : d < 0 ? "triste" : "igual"} className="inline-flex">
+                    <Estado className="size-4" style={{ color: colorEstado }} aria-hidden />
+                  </span>
+                </p>
                 <p className="text-sm">{frase ? `«${frase}»` : d === 0 ? "A mí no me cambia mucho." : d > 0 ? "¡Me gusta!" : "Pues a mí no me viene bien…"}</p>
               </div>
             </li>

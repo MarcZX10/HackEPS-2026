@@ -5,10 +5,11 @@ import { useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { Modo } from "@/motor";
 import { usePartida } from "@/estado/partida";
+import { Landmark, PersonStanding, type LucideIcon } from "lucide-react";
 
-const MODOS: { id: Modo; nombre: string; icono: string; ayuda: string }[] = [
-  { id: "adulto", nombre: "Adulto", icono: "🏛️", ayuda: "Gestiona la ciudad con datos, políticas y 40 vecinos" },
-  { id: "infantil", nombre: "Infantil", icono: "🧒", ayuda: "El barrio visto por niñas y niños, más sencillo" },
+const MODOS: { id: Modo; nombre: string; icono: LucideIcon; ayuda: string }[] = [
+  { id: "adulto", nombre: "Adulto", icono: Landmark, ayuda: "Gestiona la ciudad con datos, políticas y 40 vecinos" },
+  { id: "infantil", nombre: "Infantil", icono: PersonStanding, ayuda: "El barrio visto por niñas y niños, más sencillo" },
 ];
 
 export function SelectorModo({ compacto = false }: { compacto?: boolean }) {
@@ -25,10 +26,11 @@ export function SelectorModo({ compacto = false }: { compacto?: boolean }) {
     <div role="radiogroup" aria-label="Modo de juego" className="inline-flex rounded-xl border border-borde bg-[var(--hundido)] p-0.5">
       {MODOS.map((m) => {
         const sel = modo === m.id;
+        const I = m.icono;
         return (
           <button key={m.id} role="radio" aria-checked={sel} title={m.ayuda} onClick={() => cambiarModo(m.id)}
             className={`flex items-center gap-1 rounded-[10px] px-2.5 py-1 text-sm font-semibold transition ${sel ? "bg-papel shadow-sm" : "text-suave hover:text-tinta"}`}>
-            <span aria-hidden>{m.icono}</span>
+            <I aria-hidden className="size-4 shrink-0" />
             <span className={compacto ? "sr-only sm:not-sr-only" : ""}>{m.nombre}</span>
           </button>
         );

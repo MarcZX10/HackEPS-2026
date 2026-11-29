@@ -5,13 +5,14 @@
 // Ojo: recuadro y tarjeta son position: fixed; móntalo fuera de ancestros con transform, filter o perspective.
 
 import { useEffect, useId, useRef, useSyncExternalStore, type JSX } from "react";
+import { ArrowLeft, ArrowRight, X, type LucideIcon } from "lucide-react";
 
 export interface PasoRecorrido {
   id: string;
   titulo: string;
   texto: string;            // 1-3 frases
-  objetivo?: string;        // valor de data-demo del elemento a resaltar (p. ej. "mapa"); sin objetivo → tarjeta centrada
-  icono?: string;           // emoji grande opcional
+  objetivo?: string;        // valor de data-demo del elemento a resaltar (p. ej. "mapa"); sin objetivo, tarjeta centrada
+  icono?: LucideIcon;       // icono de Lucide grande opcional
   accion?: { etiqueta: string; alPulsar: () => void; principal?: boolean }; // p. ej. «Sancionar» o «Hazlo por mí»
   bloqueaSiguiente?: boolean; // true: «Siguiente» se desactiva hasta que el orquestador avance (el usuario hace la acción en la app)
   pista?: string;           // p. ej. «Pulsa la opción resaltada o usa “Hazlo por mí”»
@@ -80,7 +81,7 @@ function colocarTarjeta(rect: Rect | null, vw: number, vh: number, ancho: number
 }
 
 /**
- * Visita guiada. Teclado: → o Enter = siguiente (si no está bloqueado), ← = atrás, Esc = salir.
+ * Visita guiada. Teclado: flecha derecha o Enter = siguiente (si no está bloqueado), flecha izquierda = atrás, Esc = salir.
  * En el último paso «Siguiente» llama igualmente a onSiguiente; el orquestador decide si cierra.
  */
 export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etiquetaFinal }: {
@@ -249,6 +250,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   if (!paso) return null;
 
   const accion = paso.accion;
+  const IconoPaso = paso.icono;
 
   return (
     <>
@@ -299,11 +301,15 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
                 onClick={() => onSalir()}
                 className="-mr-1 min-h-9 rounded-md px-1 text-sm text-suave underline-offset-4 hover:text-tinta hover:underline"
               >
-                Salir de la visita <span aria-hidden>✕</span>
+                <span className="inline-flex items-center gap-1">Salir de la visita <X aria-hidden className="size-4 shrink-0" /></span>
               </button>
             </div>
 
-            {paso.icono && <div aria-hidden className="text-4xl sm:text-5xl leading-none">{paso.icono}</div>}
+            {IconoPaso && (
+              <div aria-hidden className="grid size-12 place-items-center rounded-2xl bg-[var(--hundido)] text-[var(--acento)]">
+                <IconoPaso className="size-7" strokeWidth={1.75} />
+              </div>
+            )}
 
             <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold leading-snug outline-none focus:outline-none focus-visible:outline-none">
               {paso.titulo}
@@ -316,7 +322,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-borde px-5 py-3 sm:px-6" style={movil ? { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" } : undefined}>
           {indice > 0 ? (
             <button type="button" onClick={() => onAtras()} className="boton boton-secundario min-h-11">
-              <span aria-hidden>←</span> Atrás
+              <ArrowLeft aria-hidden className="size-4 shrink-0" /> Atrás
             </button>
           ) : (
             <span />
@@ -337,7 +343,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
               disabled={bloqueado}
               className="boton boton-primario min-h-11"
             >
-              {ultimo ? (etiquetaFinal ?? "Terminar") : <>Siguiente <span aria-hidden>→</span></>}
+              {ultimo ? (etiquetaFinal ?? "Terminar") : <>Siguiente <ArrowRight aria-hidden className="size-4 shrink-0" /></>}
             </button>
           </div>
         </div>

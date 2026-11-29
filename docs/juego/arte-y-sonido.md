@@ -2,7 +2,7 @@
 
 Estado: alineado con el código a 28/11/2026
 
-Este documento es la guía de dirección visual. **Lo implementado hoy** es mucho menos: paleta propia en CSS (`--fondo #f6f1e9`, `--papel #fffdf8`, `--tinta #2b2622`, `--suave`, `--borde`, `--acento #b3261e`, `--verde #4f7d3a`, `--ambar #c98a1b`, en `src/app/globals.css`), fuente del sistema, los vecinos del mapa vivo (`MapaVivo.tsx`, canvas 2D, un punto de color por ánimo) y emojis para el ánimo. La antigua plaza PixiJS (`Plaza.tsx`, con bancos, árboles y farolas) se quitó: el mapa vivo la sustituye. No hay sprites, iconos propios, sonido ni `ATTRIBUTIONS.md`. Todo lo que sigue (paleta con tokens `barro`, `ribera`…, sprites, iconos de ánimo, tipografías, sonido) es **diseño pendiente**.
+Este documento es la guía de dirección visual. **Lo implementado hoy** es mucho menos: paleta propia en CSS (`--fondo #f6f1e9`, `--papel #fffdf8`, `--tinta #2b2622`, `--suave`, `--borde`, `--acento #b3261e`, `--verde #4f7d3a`, `--ambar #c98a1b`, en `src/app/globals.css`), fuente del sistema, los vecinos del mapa vivo (`MapaVivo.tsx`, canvas 2D, un punto de color por ánimo) e iconos SVG de Lucide (`lucide-react`) en toda la interfaz, con caras de ánimo propias (`CaraAnimo`, `src/componentes/iconos.tsx`). No se usan emojis. La antigua plaza PixiJS (`Plaza.tsx`, con bancos, árboles y farolas) se quitó: el mapa vivo la sustituye. No hay sprites, sonido ni `ATTRIBUTIONS.md`. Todo lo que sigue (paleta con tokens `barro`, `ribera`…, sprites, iconos de ánimo, tipografías, sonido) es **diseño pendiente**.
 
 ## 1. Dirección visual: original
 

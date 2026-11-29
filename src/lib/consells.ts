@@ -51,18 +51,6 @@ export const NOMBRE_INDICADOR: Record<string, string> = {
   confianza: "Confianza",
 };
 
-export const ICONO_INDICADOR: Record<string, string> = {
-  convivencia: "🤝",
-  seguridad_dia: "☀️",
-  seguridad_noche: "🌙",
-  inclusion: "♿",
-  actividad: "🎉",
-  ruido: "🔊",
-  limpieza: "🧹",
-  uso_espacio: "🧭",
-  confianza: "🏛️",
-};
-
 /** ¿Subir este indicador es bueno? (el ruido, al revés). */
 export const subirEsBueno = (ind: string) => ind !== "ruido";
 

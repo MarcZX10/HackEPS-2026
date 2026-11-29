@@ -7,6 +7,7 @@ import { useShallow } from "zustand/react/shallow";
 import { DATOS, indicadoresGlobales } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, colorCalidad, nombreCorto } from "@/lib/consells";
+import { Building2 } from "lucide-react";
 
 export function PestanasConsell() {
   const { estado, zona, capa, elegirZona } = usePartida(useShallow((p) => ({
@@ -38,7 +39,7 @@ export function PestanasConsell() {
         className={`w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition border ${activo ? "bg-tinta text-[var(--papel)] border-transparent shadow-md" : "bg-papel border-borde hover:bg-[var(--hundido)]"}`}
       >
         <span className="flex items-center gap-3">
-          <span className="text-xl" aria-hidden>🏙️</span>
+          <Building2 aria-hidden className="size-5 shrink-0" />
           <span>
             <span className="block font-semibold">Overview · Lleida</span>
           </span>

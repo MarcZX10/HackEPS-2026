@@ -2,15 +2,26 @@
 
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import {
+  Ban, Bike, BookOpen, Brush, ChevronDown, CircleCheck, Construction, FolderOpen, Handshake, Heart, Landmark, Megaphone, Search, Shield, Trees, Vote, type LucideIcon,
+} from "lucide-react";
 import { DATOS, mantenimientoTotal, puedeActivar, saturacion, zonaMasTensa } from "@/motor";
+import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
-import { COLOR_CONSELL, ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
+import { COLOR_CONSELL, NOMBRE_INDICADOR, colorConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
 import { Chip, Tarjeta, Vacio } from "./ui";
 
-const AMBITO: Record<string, string> = {
-  educativo: "📚 Educativo", espacio_publico: "🏞️ Espacio público", buen_trato: "💛 Buen trato", mediacion: "🤝 Mediación",
-  seguridad: "🛡️ Seguridad", movilidad: "🚲 Movilidad", limpieza: "🧹 Limpieza", participacion: "🗳️ Participación",
-  comunicacion: "📣 Comunicación", urbanismo: "🏗️ Urbanismo",
+const AMBITO: Record<string, { nombre: string; icono: LucideIcon }> = {
+  educativo: { nombre: "Educativo", icono: BookOpen },
+  espacio_publico: { nombre: "Espacio público", icono: Trees },
+  buen_trato: { nombre: "Buen trato", icono: Heart },
+  mediacion: { nombre: "Mediación", icono: Handshake },
+  seguridad: { nombre: "Seguridad", icono: Shield },
+  movilidad: { nombre: "Movilidad", icono: Bike },
+  limpieza: { nombre: "Limpieza", icono: Brush },
+  participacion: { nombre: "Participación", icono: Vote },
+  comunicacion: { nombre: "Comunicación", icono: Megaphone },
+  urbanismo: { nombre: "Urbanismo", icono: Construction },
 };
 const COSTE: Record<string, string> = { cero: "0", bajo: "1", medio: "2", "medio-alto": "3", alto: "4", ahorro: "−1" };
 const nombre = (k: string) => NOMBRE_INDICADOR[k] ?? DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
@@ -44,23 +55,27 @@ export function Acciones() {
       return { a, activa, ok, sat };
     }), [estado, ambito, busca, soloDisponibles, destino]);
 
-  const pestañas = [
-    { id: "activas", nombre: `✅ Activas (${estado.activas.length})` },
-    { id: "pacte", nombre: "🏛️ Del Pacte" },
+  const pestañas: { id: string; nombre: string; icono?: LucideIcon }[] = [
+    { id: "activas", nombre: `Activas (${estado.activas.length})`, icono: CircleCheck },
+    { id: "pacte", nombre: "Del Pacte", icono: Landmark },
     { id: "todas", nombre: "Todas" },
-    ...ambitos.map((a) => ({ id: a, nombre: AMBITO[a] ?? a })),
+    ...ambitos.map((a) => ({ id: a, nombre: AMBITO[a]?.nombre ?? a, icono: AMBITO[a]?.icono })),
   ];
 
   return (
-    <Tarjeta titulo="Políticas municipales" icono="🏛️" color={colorConsell(zona)}
+    <Tarjeta titulo="Políticas municipales" icono={Landmark} color={colorConsell(zona)}
       acciones={<span className="text-xs text-suave">€ {Math.round(estado.presupuesto)} · mantenimiento −{mantenimientoTotal(estado, DATOS)}/sem.</span>}>
       <div className="flex gap-1 overflow-x-auto sin-barra pb-2 -mx-1 px-1">
-        {pestañas.map((p) => (
-          <button key={p.id} onClick={() => setAmbito(p.id)} aria-pressed={ambito === p.id}
-            className={`shrink-0 text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${ambito === p.id ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>
-            {p.nombre}
-          </button>
-        ))}
+        {pestañas.map((p) => {
+          const I = p.icono;
+          return (
+            <button key={p.id} onClick={() => setAmbito(p.id)} aria-pressed={ambito === p.id}
+              className={`shrink-0 inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${ambito === p.id ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>
+              {I && <I className="size-3.5 shrink-0" aria-hidden />}
+              {p.nombre}
+            </button>
+          );
+        })}
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar política…" aria-label="Buscar política"
@@ -68,7 +83,7 @@ export function Acciones() {
         <label className="text-xs flex items-center gap-1.5"><input type="checkbox" checked={soloDisponibles} onChange={(e) => setSoloDisponibles(e.target.checked)} /> Solo disponibles</label>
       </div>
       {filas.length === 0 ? (
-        <Vacio icono={ambito === "activas" ? "🗂️" : "🔍"}>{ambito === "activas" ? "Aún no has activado ninguna política. Mira en «Del Pacte» o en «Todas»." : "No hay políticas con ese filtro."}</Vacio>
+        <Vacio icono={ambito === "activas" ? FolderOpen : Search}>{ambito === "activas" ? "Aún no has activado ninguna política. Mira en «Del Pacte» o en «Todas»." : "No hay políticas con ese filtro."}</Vacio>
       ) : (
         <ul className="space-y-2 max-h-[520px] overflow-auto pr-1">
           {filas.map(({ a, activa, ok, sat }) => {
@@ -97,13 +112,15 @@ export function Acciones() {
                 <div className="flex flex-wrap gap-1 mt-2">
                   {Object.entries(a.efectos).map(([k, d]) => {
                     const bueno = /^P\d+$/.test(k) ? d > 0 : subirEsBueno(k) ? d > 0 : d < 0;
-                    return <Chip key={k} tono={bueno ? "bien" : "mal"}>{ICONO_INDICADOR[k] ?? "👤"} {nombre(k)} {d > 0 ? "+" : ""}{d}</Chip>;
+                    return <Chip key={k} tono={bueno ? "bien" : "mal"}><IconoIndicador clave={k} />{nombre(k)} {d > 0 ? "+" : ""}{d}</Chip>;
                   })}
                 </div>
                 {activa?.zona && <p className="text-xs mt-1" style={{ color: COLOR_CONSELL[activa.zona] }}>Activa en {nombreCorto(activa.zona)} desde la semana {activa.desde + 1}{activa.hasta ? ` hasta la ${activa.hasta}` : ""}</p>}
-                {!activa && !ok.ok && <p className="text-xs text-[var(--mal-texto)] mt-1">⛔ {ok.motivo}</p>}
+                {!activa && !ok.ok && (
+                  <p className="flex items-center gap-1 text-xs text-[var(--mal-texto)] mt-1"><Ban className="size-3.5 shrink-0" aria-hidden />{ok.motivo}</p>
+                )}
                 {!activa && ok.ok && sat < 0.99 && (
-                  <p className="text-xs text-[var(--info-texto)] mt-1">↓ Ya la usaste hace poco: rinde un {Math.round(sat * 100)} %</p>
+                  <p className="flex items-center gap-1 text-xs text-[var(--info-texto)] mt-1"><ChevronDown className="size-3.5 shrink-0" aria-hidden />Ya la usaste hace poco: rinde un {Math.round(sat * 100)} %</p>
                 )}
                 <details className="text-xs mt-1"><summary className="cursor-pointer text-suave">Qué puede salir mal</summary><p className="mt-1">{a.efectos_secundarios}</p></details>
               </li>

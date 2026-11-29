@@ -2,11 +2,12 @@
 // Piezas de interfaz reutilizables.
 
 import type { ReactNode } from "react";
+import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 
 export function Tarjeta({
-  titulo, icono, acciones, children, className = "", id, color,
+  titulo, icono: IconoTitulo, acciones, children, className = "", id, color,
 }: {
-  titulo?: ReactNode; icono?: string; acciones?: ReactNode; children: ReactNode;
+  titulo?: ReactNode; icono?: LucideIcon; acciones?: ReactNode; children: ReactNode;
   className?: string; id?: string; color?: string;
 }) {
   return (
@@ -14,7 +15,7 @@ export function Tarjeta({
       {(titulo || acciones) && (
         <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-2">
           <h2 className="font-semibold text-[15px] flex items-center gap-2">
-            {icono && <span aria-hidden>{icono}</span>}
+            {IconoTitulo && <IconoTitulo aria-hidden className="size-4 shrink-0 text-suave" />}
             {titulo}
           </h2>
           {acciones}
@@ -63,7 +64,7 @@ export function Delta({ valor, invertido = false, sufijo = "" }: { valor: number
   const bueno = invertido ? v < 0 : v > 0;
   return (
     <span className={`text-xs font-semibold ${bueno ? "text-[var(--bien-texto)]" : "text-[var(--mal-texto)]"}`}>
-      {v > 0 ? "▲" : "▼"} {Math.abs(v)}{sufijo}
+      {v > 0 ? <ArrowUp aria-hidden className="inline size-3 -mt-0.5" /> : <ArrowDown aria-hidden className="inline size-3 -mt-0.5" />} {Math.abs(v)}{sufijo}
     </span>
   );
 }
@@ -82,10 +83,10 @@ export function Esqueleto({ lineas = 3 }: { lineas?: number }) {
   );
 }
 
-export function Vacio({ icono, children }: { icono: string; children: ReactNode }) {
+export function Vacio({ icono: IconoVacio, children }: { icono: LucideIcon; children: ReactNode }) {
   return (
     <div className="text-center text-sm text-suave py-6">
-      <div className="text-3xl mb-1" aria-hidden>{icono}</div>
+      <IconoVacio aria-hidden className="mx-auto mb-2 size-7 opacity-70" strokeWidth={1.5} />
       {children}
     </div>
   );

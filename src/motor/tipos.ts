@@ -39,8 +39,8 @@ export interface Opcion {
   condicion?: string;
   nota?: string;
   consecuencia_larga?: string;
-  /** Modo infantil: emoji de la opción y frase de cada personaje (id de perfil -> frase). */
-  emoji?: string;
+  /** Modo infantil: icono de la opción (nombre de Lucide, ver componentes/iconos.tsx) y frase de cada personaje (id de perfil -> frase). */
+  icono?: string;
   reacciones?: Record<string, string>;
 }
 
@@ -157,7 +157,8 @@ export type Modo = "adulto" | "infantil";
 export interface Personaje {
   id: string;
   nombre: string;
-  emoji: string;
+  /** Nombre del icono de Lucide (ver componentes/iconos.tsx). */
+  icono: string;
   perfil: string;
   descripcion: string;
 }

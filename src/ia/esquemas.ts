@@ -8,7 +8,6 @@ export const Pensamientos = z.object({
     z.object({
       id: z.string().describe("Id del vecino, p. ej. V01"),
       pensamiento: z.string().describe("Lo que piensa ahora, en primera persona, máximo 25 palabras"),
-      emoji: z.string().describe("Un solo emoji que resuma su ánimo"),
     }),
   ),
 });

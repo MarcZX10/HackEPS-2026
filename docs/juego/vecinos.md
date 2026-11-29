@@ -75,7 +75,7 @@ Es un único número por vecino (no una lista de entradas). Los deltas de perfil
 | 60 a 79 | a gusto |
 | 80 a 100 | encantada |
 
-La IA offline usa un emoji por tramo (`offline.ts`); la UI usa el emoji que devuelve la IA o 🙂.
+La interfaz pinta una cara SVG por tramo de ánimo (`CaraAnimo` en `src/componentes/iconos.tsx`); ni la IA ni el modo offline devuelven emojis.
 
 ### 4.6 Arranque
 
@@ -94,14 +94,14 @@ Hay conflicto cuando coinciden ambos grupos en la misma zona y franja. Un confli
 
 | Bloque | Contenido |
 | --- | --- |
-| Cabecera | Emoji (el del último pensamiento), nombre, edad, perfil, zona de casa, botón cerrar |
+| Cabecera | Cara según el ánimo, nombre, edad, perfil, zona de casa, botón cerrar |
 | Ánimo | Estado y número |
 | Pensamiento | Última frase de la IA para ese vecino |
 | Necesidades | 6 barras con color según valor |
 | Detalle plegable | Historia, los 8 rasgos con su número, rutina y relaciones (tipo y nombre) |
 | Conversación | Campo de pregunta; la respuesta sale de la tarea `conversacion` de la IA |
 
-La lista (`ListaVecinos`) muestra emoji, nombre, ánimo, variación del último turno y perfil, filtrada por la zona seleccionada (casa o rutina).
+La lista (`ListaVecinos`) muestra la cara del ánimo, nombre, ánimo, variación del último turno y perfil, filtrada por la zona seleccionada (casa o rutina).
 
 ## Pendiente / ideas
 
@@ -112,5 +112,4 @@ La lista (`ListaVecinos`) muestra emoji, nombre, ánimo, variación del último 
 - **Conflictos visibles:** icono de roce en la plaza y el mapa, y queja en bocadillo según la paciencia.
 - **Perfiles sin vecinos** mostrados como «sin vecinos»; satisfacción de ciudad como media de los 40.
 - **Rutinas que cambian** por políticas (A057, cierre de calles).
-- **Rostros de ánimo** como iconos propios (ver [arte-y-sonido.md](arte-y-sonido.md)) en lugar de emojis.
 - **Incidencias de datos:** `indicadores.json` aún describe `satisfaccion` como media ponderada con techo por línea roja (el código usa la media del ánimo); `confianza` figura como opcional pero la usan `necesidades.json` y las reglas; P8 no tiene `valora` ni `le_molesta` (redactar con cuidado y revisión externa, ver [ia.md](ia.md)).

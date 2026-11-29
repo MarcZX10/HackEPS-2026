@@ -50,7 +50,7 @@ interface Partida {
   vecino: string | null;
   capa: Capa;
   pestana: Pestana;
-  pensamientos: Record<string, { texto: string; emoji: string }>;
+  pensamientos: Record<string, { texto: string }>;
   reacciones: Reacciones["reacciones"];
   resultado: Resultado | null;
   cronica: Cronica | null;
@@ -203,7 +203,7 @@ export const usePartida = create<Partida>((set, get) => ({
         ia<Pensamientos>({ tarea: "pensamientos", estado: s, ids: visibles }),
       ]);
       const pensamientos = { ...get().pensamientos };
-      for (const x of pz.datos.pensamientos) pensamientos[x.id] = { texto: x.pensamiento, emoji: x.emoji };
+      for (const x of pz.datos.pensamientos) pensamientos[x.id] = { texto: x.pensamiento };
       set((p) => ({ cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40), cargando: null }));
       if (partidaTerminada(s)) await get().pedirInforme();
     } catch (e) {

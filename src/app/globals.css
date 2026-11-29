@@ -105,3 +105,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Iconos SVG (Lucide): que nunca se encojan dentro de botones o filas flexibles. */
+.lucide { flex-shrink: 0; }

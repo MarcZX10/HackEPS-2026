@@ -226,7 +226,6 @@ El diseño original proponía esto y el código no lo hace todavía.
 - **Gráficos:** indicadores de ciudad en radar, comparación antes y después tras cada decisión, mini-barras de la zona, decisiones por tipo en el final, tabla de datos alternativa.
 - **Línea temporal** de semanas con eventos y decisiones, y crónica por semana; **tira de eventos** (hoy los eventos solo salen en el registro del motor).
 - **Informe final** con gráfico inicio → fin, mapa final, momentos clave, «Jugar otra vez» y «Descargar JSON de la partida».
-- **Rostros de ánimo** como iconos propios, no emojis.
 - **Idiomas es/ca:** `src/i18n/es.json` y `ca.json` (todavía no existen), traducción de datos y selector. Hoy todo está en castellano, también los textos infantiles. La decisión D3 sigue abierta en [../decisiones.md](../decisiones.md).
 - **Modo infantil:** revisión de textos por docentes antes de usarlo con alumnado (ver [plan.md](plan.md)).
 - **Accesibilidad pendiente de comprobar:** contraste de la paleta con una herramienta, navegación completa por teclado en el mapa, zoom al 200 %, sonido (apagado por defecto, ver [arte-y-sonido.md](arte-y-sonido.md)).

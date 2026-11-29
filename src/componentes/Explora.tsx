@@ -10,13 +10,14 @@ import { SatisfaccionPerfiles, Evolucion } from "./Graficos";
 import { ListaVecinos } from "./Vecinos";
 import { Acciones } from "./Acciones";
 import { Cronica, InformeFinal, Trazas } from "./Cronica";
+import { Landmark, MapPin, Newspaper, TrendingUp, Users, type LucideIcon } from "lucide-react";
 
-const PESTANAS: { id: Pestana; icono: string; nombre: string }[] = [
-  { id: "barrio", icono: "📍", nombre: "El barrio" },
-  { id: "vecinos", icono: "👥", nombre: "Vecinos" },
-  { id: "politicas", icono: "🏛️", nombre: "Políticas" },
-  { id: "evolucion", icono: "📉", nombre: "Evolución" },
-  { id: "cronica", icono: "📰", nombre: "Crónica" },
+const PESTANAS: { id: Pestana; icono: LucideIcon; nombre: string }[] = [
+  { id: "barrio", icono: MapPin, nombre: "El barrio" },
+  { id: "vecinos", icono: Users, nombre: "Vecinos" },
+  { id: "politicas", icono: Landmark, nombre: "Políticas" },
+  { id: "evolucion", icono: TrendingUp, nombre: "Evolución" },
+  { id: "cronica", icono: Newspaper, nombre: "Crónica" },
 ];
 
 export function Explora() {
@@ -32,7 +33,7 @@ export function Explora() {
         {PESTANAS.map((p) => (
           <button key={p.id} role="tab" aria-selected={pestana === p.id} onClick={() => elegirPestana(p.id)}
             className={`shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm font-semibold border-b-[3px] -mb-px transition ${pestana === p.id ? "border-acento text-tinta" : "border-transparent text-suave hover:text-tinta"}`}>
-            <span aria-hidden>{p.icono}</span>{p.nombre}
+            <p.icono aria-hidden className="size-4 shrink-0" />{p.nombre}
           </button>
         ))}
       </div>

@@ -4,9 +4,11 @@ import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
-import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorCalidad, colorConsell, nombreCorto } from "@/lib/consells";
+import { NOMBRE_INDICADOR, colorCalidad, colorConsell, nombreCorto } from "@/lib/consells";
 import { Barra, Delta, Tarjeta, Vacio } from "./ui";
 import { GraficaLineas } from "./GraficaLineas";
+import { ICONO_INDICADOR } from "./iconos";
+import { ChartColumn, CircleHelp, Hourglass, TrendingUp, UserX } from "lucide-react";
 
 const LINEAS = [
   { id: "convivencia", color: "#4f9a3a" },
@@ -39,8 +41,8 @@ export function SatisfaccionPerfiles() {
   }, [estado, historia, zona]);
 
   return (
-    <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono="📈" color={colorConsell(zona)}>
-      {filas.length === 0 ? <Vacio icono="🫥">No hay vecinos en esta zona.</Vacio> : (
+    <Tarjeta titulo={`Ánimo por perfil · ${zona ? nombreCorto(zona) : "Lleida"}`} icono={ChartColumn} color={colorConsell(zona)}>
+      {filas.length === 0 ? <Vacio icono={UserX}>No hay vecinos en esta zona.</Vacio> : (
         <ul className="space-y-2">
           {(todos ? filas : filas.slice(0, 6)).map((f) => (
             <li key={f.id}>
@@ -71,17 +73,20 @@ export function Evolucion() {
   const alternar = (id: string) => setActivas((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
 
   return (
-    <Tarjeta titulo={`Evolución · ${zona ? nombreCorto(zona) : "media de Lleida"}`} icono="📉" color={colorConsell(zona)}>
+    <Tarjeta titulo={`Evolución · ${zona ? nombreCorto(zona) : "media de Lleida"}`} icono={TrendingUp} color={colorConsell(zona)}>
       <div className="flex flex-wrap gap-1 mb-2">
         {LINEAS.map((l) => (
           <button key={l.id} onClick={() => alternar(l.id)} aria-pressed={activas.includes(l.id)}
             className={`text-xs rounded-full px-2 py-0.5 border transition ${activas.includes(l.id) ? "text-white border-transparent" : "border-borde text-suave"}`}
             style={activas.includes(l.id) ? { background: l.color } : undefined}>
-            {ICONO_INDICADOR[l.id]} {NOMBRE_INDICADOR[l.id]}
+            <span className="inline-flex items-center gap-1">
+              {(() => { const IconoLinea = ICONO_INDICADOR[l.id] ?? CircleHelp; return <IconoLinea aria-hidden className="size-3.5 shrink-0" />; })()}
+              {NOMBRE_INDICADOR[l.id]}
+            </span>
           </button>
         ))}
       </div>
-      {datos.length < 2 ? <Vacio icono="⏳">La gráfica aparece al pasar la primera semana.</Vacio> : (
+      {datos.length < 2 ? <Vacio icono={Hourglass}>La gráfica aparece al pasar la primera semana.</Vacio> : (
         <GraficaLineas datos={datos} series={series} min={0} max={100} alto={240} />
       )}
     </Tarjeta>

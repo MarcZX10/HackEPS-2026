@@ -1,6 +1,8 @@
 """Valida los JSON de docs/datos. Uso: python docs/datos/validar.py"""
 import json
 import pathlib
+import re
+import os
 import sys
 import unicodedata
 
@@ -174,6 +176,25 @@ for (a, b), t in rel.items():
         errores.append(f"{a}: relación con {b}, que no existe")
     elif rel.get((b, a)) != t:
         errores.append(f"{a}-{b}: relación no simétrica")
+
+# Iconos del modo infantil: deben existir en ICONOS_DATOS (src/componentes/iconos.tsx). Sin emojis en los datos.
+_iconos_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "componentes", "iconos.tsx"), encoding="utf-8").read()
+_bloque = re.search(r"ICONOS_DATOS[^=]*=\s*\{(.*?)\};", _iconos_src, re.S)
+ICONOS_VALIDOS = set(re.findall(r"[A-Z][A-Za-z0-9]+", _bloque.group(1))) if _bloque else set()
+for pj in personajes:
+    if pj.get("icono") not in ICONOS_VALIDOS:
+        errores.append(f"personaje {pj['id']}: icono «{pj.get('icono')}» no está en ICONOS_DATOS")
+for s in sits_inf:
+    for o in s["opciones"]:
+        if "icono" in o and o["icono"] not in ICONOS_VALIDOS:
+            errores.append(f"{s['id']}-{o['id']}: icono «{o['icono']}» no está en ICONOS_DATOS")
+_emoji = re.compile("[🀀-🫿☀-➿]")
+for nombre in ("situaciones.json", "situaciones-infantiles.json", "acciones.json", "eventos.json", "perfiles.json", "zonas.json", "vecinos.json"):
+    try:
+        if _emoji.search(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), nombre), encoding="utf-8").read()):
+            errores.append(f"{nombre}: contiene emojis (usa iconos SVG)")
+    except FileNotFoundError:
+        pass
 
 print(f"{len(sits)} situaciones, {len(acciones)} acciones, {len(eventos)} eventos, "
       f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas, {len(vecinos)} vecinos, "

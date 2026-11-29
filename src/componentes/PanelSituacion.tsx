@@ -2,20 +2,24 @@
 
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
+import {
+  ArrowRight, Ban, BookOpen, CalendarDays, ChartColumn, ChevronDown, CircleHelp, Construction, Handshake, Hourglass, MapPin, Megaphone, Puzzle, Siren, Vote, type LucideIcon,
+} from "lucide-react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
+import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
-import { ICONO_INDICADOR, NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
+import { NOMBRE_INDICADOR, colorConsell, nombreZona, subirEsBueno } from "@/lib/consells";
 import { Chip, Delta, Esqueleto, Tarjeta } from "./ui";
 
-const TIPO: Record<string, { nombre: string; icono: string }> = {
-  sancion: { nombre: "Sanción", icono: "🚓" },
-  mediacion: { nombre: "Mediación", icono: "🤝" },
-  infraestructura: { nombre: "Obra", icono: "🏗️" },
-  educacion: { nombre: "Educación", icono: "📚" },
-  participacion: { nombre: "Participación", icono: "🗳️" },
-  comunicacion: { nombre: "Comunicación", icono: "📣" },
-  no_intervenir: { nombre: "No intervenir", icono: "🤷" },
-  mixta: { nombre: "Mixta", icono: "🧩" },
+const TIPO: Record<string, { nombre: string; icono: LucideIcon }> = {
+  sancion: { nombre: "Sanción", icono: Siren },
+  mediacion: { nombre: "Mediación", icono: Handshake },
+  infraestructura: { nombre: "Obra", icono: Construction },
+  educacion: { nombre: "Educación", icono: BookOpen },
+  participacion: { nombre: "Participación", icono: Vote },
+  comunicacion: { nombre: "Comunicación", icono: Megaphone },
+  no_intervenir: { nombre: "No intervenir", icono: CircleHelp },
+  mixta: { nombre: "Mixta", icono: Puzzle },
 };
 const COSTE: Record<string, string> = { cero: "Gratis", bajo: "€", medio: "€€", "medio-alto": "€€€", alto: "€€€€", ahorro: "Ahorra" };
 
@@ -36,7 +40,7 @@ export function PanelSituacion() {
       <div className="pt-3 space-y-3" aria-live="polite">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="rounded-full px-2 py-0.5 text-white font-semibold" style={{ background: color }}>{nombreZona(zona)}</span>
-          {sit.lugar && <span className="text-suave">📍 {sit.lugar}</span>}
+          {sit.lugar && <span className="inline-flex items-center gap-1 text-suave"><MapPin className="size-3.5 shrink-0" aria-hidden />{sit.lugar}</span>}
         </div>
         <h2 className="text-xl font-bold leading-snug">{sit.titulo}</h2>
         <p className="text-[15px] leading-relaxed">{sit.descripcion}</p>
@@ -57,15 +61,16 @@ export function PanelSituacion() {
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold leading-snug">{o.texto}</span>
                     {(tipo || COSTE[o.coste]) && (
-                      <span className="text-xs text-suave whitespace-nowrap" title={`Coste ${o.coste}`}>
-                        {[tipo && `${tipo.icono} ${tipo.nombre}`, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
+                      <span className="inline-flex items-center gap-1 text-xs text-suave whitespace-nowrap" title={`Coste ${o.coste}`}>
+                        {tipo && <tipo.icono className="size-3.5 shrink-0" aria-hidden />}
+                        {[tipo?.nombre, COSTE[o.coste] ?? o.coste].filter(Boolean).join(" · ")}
                       </span>
                     )}
                   </div>
                   {(!disp.ok || rinde < 0.99) && (
                     <div className="mt-2 flex flex-wrap gap-1 text-xs">
-                      {!disp.ok && <Chip tono="mal">⛔ {disp.motivo}</Chip>}
-                      {disp.ok && rinde < 0.99 && <Chip tono="info" title="Repetir la misma medida en el mismo consell rinde menos">↓ Ya lo has hecho aquí: rinde un {Math.round(rinde * 100)} %</Chip>}
+                      {!disp.ok && <Chip tono="mal"><Ban className="size-3.5 shrink-0" aria-hidden />{disp.motivo}</Chip>}
+                      {disp.ok && rinde < 0.99 && <Chip tono="info" title="Repetir la misma medida en el mismo consell rinde menos"><ChevronDown className="size-3.5 shrink-0" aria-hidden />Ya lo has hecho aquí: rinde un {Math.round(rinde * 100)} %</Chip>}
                     </div>
                   )}
                   <div className="mt-2 grid gap-1 text-xs">
@@ -81,7 +86,7 @@ export function PanelSituacion() {
                       <div className="flex flex-wrap gap-1 items-center"><span className="text-suave w-14">Barrio</span>
                         {inds.map(([k, d]) => {
                           const bueno = subirEsBueno(k) ? d > 0 : d < 0;
-                          return <Chip key={k} tono={bueno ? "bien" : "mal"}>{ICONO_INDICADOR[k]} {NOMBRE_INDICADOR[k] ?? k} {d > 0 ? "+" : ""}{d}{o.retardo?.[k] ? ` · en ${o.retardo[k]} sem.` : ""}</Chip>;
+                          return <Chip key={k} tono={bueno ? "bien" : "mal"}><IconoIndicador clave={k} />{NOMBRE_INDICADOR[k] ?? k} {d > 0 ? "+" : ""}{d}{o.retardo?.[k] ? ` · en ${o.retardo[k]} sem.` : ""}</Chip>;
                         })}</div>
                     )}
                   </div>
@@ -112,7 +117,7 @@ function ResultadoDecision() {
 
   return (
     <div data-demo="resultado">
-    <Tarjeta color={color} titulo="Resultado de tu decisión" icono="📊" className="entrar">
+    <Tarjeta color={color} titulo="Resultado de tu decisión" icono={ChartColumn} className="entrar">
       <div className="space-y-4" aria-live="polite">
         <div>
           <p className="text-xs text-suave">{resultado.titulo} · {nombreZona(resultado.zona)}</p>
@@ -125,16 +130,21 @@ function ResultadoDecision() {
             <div className="grid grid-cols-2 gap-2">
               {cambiosInd.map(({ k, d }) => (
                 <div key={k} className="rounded-lg border border-borde px-2 py-1.5 flex items-center justify-between text-sm">
-                  <span>{ICONO_INDICADOR[k]} {NOMBRE_INDICADOR[k]}</span>
-                  <span className="tabular-nums text-xs">{Math.round(resultado.antes[k])} → <strong>{Math.round(resultado.despues[k])}</strong> <Delta valor={d} invertido={!subirEsBueno(k)} /></span>
+                  <span className="inline-flex items-center gap-1.5"><IconoIndicador clave={k} />{NOMBRE_INDICADOR[k]}</span>
+                  <span className="inline-flex items-center gap-1 tabular-nums text-xs">{Math.round(resultado.antes[k])}<ArrowRight className="size-3 shrink-0" aria-hidden /><strong>{Math.round(resultado.despues[k])}</strong><Delta valor={d} invertido={!subirEsBueno(k)} /></span>
                 </div>
               ))}
             </div>
           </div>
         )}
         {resultado.retardados.length > 0 && (() => {
-          const txt = `⏳ Más adelante: ${resultado.retardados.map((r) => `${NOMBRE_INDICADOR[r.clave] ?? nombrePerfil(r.clave)} ${r.delta > 0 ? "+" : ""}${r.delta} en ${r.semanas} sem.`).join(" · ")}`;
-          return <p className="text-xs text-suave truncate" title={txt}>{txt}</p>;
+          const txt = `Más adelante: ${resultado.retardados.map((r) => `${NOMBRE_INDICADOR[r.clave] ?? nombrePerfil(r.clave)} ${r.delta > 0 ? "+" : ""}${r.delta} en ${r.semanas} sem.`).join(" · ")}`;
+          return (
+            <p className="flex items-center gap-1 text-xs text-suave" title={txt}>
+              <Hourglass className="size-3.5 shrink-0" aria-hidden />
+              <span className="min-w-0 truncate">{txt}</span>
+            </p>
+          );
         })()}
 
         <div>
@@ -161,7 +171,7 @@ function ResultadoDecision() {
         </div>
 
         <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {turno + 2} →
+          <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
         </button>
       </div>
     </Tarjeta>
@@ -174,11 +184,11 @@ function SinSituacion() {
     turno: p.estado.turno, fin: partidaTerminada(p.estado), avanzar: p.avanzar, cargando: p.cargando,
   })));
   return (
-    <Tarjeta titulo={`Semana ${turno + 1}`} icono="🗓️">
+    <Tarjeta titulo={`Semana ${turno + 1}`} icono={CalendarDays}>
       <div className="space-y-3">
         <p className="text-sm text-suave">Sin situación abierta esta semana.</p>
         <button onClick={() => avanzar()} disabled={fin || cargando === "cronica"} className="boton boton-primario w-full py-3">
-          Pasar a la semana {turno + 2} →
+          <span className="inline-flex items-center justify-center gap-1">Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /></span>
         </button>
       </div>
     </Tarjeta>

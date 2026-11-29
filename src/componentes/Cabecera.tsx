@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { TURNOS_POR_PARTIDA, mes, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
+import { ArrowRight, Clapperboard, Ellipsis, Play, Shuffle } from "lucide-react";
 import { SelectorModo } from "./SelectorModo";
 
 export function Cabecera() {
@@ -33,7 +34,7 @@ export function Cabecera() {
         <div className="ml-auto flex items-center gap-2">
           {demo === null && (
             <button onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3" title="Visita guiada de 3 minutos">
-              <span aria-hidden>▶</span><span className="hidden md:inline">Visita guiada</span>
+              <Play aria-hidden className="size-4 shrink-0" /><span className="hidden md:inline">Visita guiada</span>
             </button>
           )}
           {!nino && <div className="hidden sm:flex flex-col items-end text-xs leading-tight" title="Presupuesto disponible y mantenimiento semanal de las políticas activas">
@@ -47,14 +48,14 @@ export function Cabecera() {
           >
             <span className="hidden sm:inline">{abierta ? (nino ? "¡Elige primero!" : "Decide primero") : nino ? "¡Siguiente!" : "Siguiente semana"}</span>
             <span className="sm:hidden">{abierta ? "Decide" : "Semana"}</span>
-            <span aria-hidden>→</span>
+            <ArrowRight aria-hidden className="size-4 shrink-0" />
           </button>
           <div className="relative">
-            <button onClick={() => setMenu(!menu)} className="boton boton-secundario px-2.5" aria-haspopup="menu" aria-expanded={menu} aria-label="Menú de partida">⋯</button>
+            <button onClick={() => setMenu(!menu)} className="boton boton-secundario px-2.5" aria-haspopup="menu" aria-expanded={menu} aria-label="Menú de partida"><Ellipsis aria-hidden className="size-4" /></button>
             {menu && (
               <div role="menu" className="absolute right-0 mt-2 w-56 tarjeta p-1 entrar" onMouseLeave={() => setMenu(false)}>
-                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); }}>🎬 Partida de demo (semilla 2026)</button>
-                <button role="menuitem" className="w-full text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); }}>🎲 Nueva partida aleatoria</button>
+                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(2026); setMenu(false); }}><Clapperboard aria-hidden className="size-4 shrink-0" />Partida de demo (semilla 2026)</button>
+                <button role="menuitem" className="w-full flex items-center gap-2 text-left rounded-lg px-3 py-2 text-sm hover:bg-[var(--hundido)]" onClick={() => { nueva(); setMenu(false); }}><Shuffle aria-hidden className="size-4 shrink-0" />Nueva partida aleatoria</button>
               </div>
             )}
           </div>

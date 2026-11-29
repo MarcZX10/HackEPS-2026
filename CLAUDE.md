@@ -19,4 +19,5 @@ Lleida Viva: juego web de convivencia para el reto HackEPS 2026 del Ajuntament d
 - La IA solo narra. `src/ia/cliente.ts` usa `claude-opus-5-5`, con fallbacks de servidor, para la crónica y el informe, y `claude-haiku-5-5` para los textos cortos. La salida es estructurada con Zod (`messages.parse`). Si no hay clave, se usa `src/ia/offline.ts`.
 - No inventes datos reales de Lleida. Lo comprobado está en `docs/lleida/contexto.md`, con su fuente.
 - Si cambias parámetros del motor, actualiza `docs/juego/motor.md` y `docs/juego/vecinos.md`.
+- Nada de emojis en la interfaz ni en los datos: iconos SVG de Lucide (`lucide-react`). En el código, importa el icono; en los datos, guarda su nombre en `icono` y añádelo a `ICONOS_DATOS` (`src/componentes/iconos.tsx`). Caras de ánimo: `<CaraAnimo>`. `npm run validar` rechaza emojis en los datos.
 - Commits sin líneas de coautoría de IA.

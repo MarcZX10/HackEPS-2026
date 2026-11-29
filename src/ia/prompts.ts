@@ -20,7 +20,7 @@ export const SISTEMA_PENSAMIENTOS = `${COMUNES}
 
 Tarea: para cada vecino del contexto, escribe lo que piensa ahora mismo, en primera persona, como un
 pensamiento íntimo y concreto (máximo 25 palabras). Básate en sus necesidades más bajas, en su ánimo,
-en cómo ha cambiado y en lo último que ha pasado en su zona. Un emoji por vecino.`;
+en cómo ha cambiado y en lo último que ha pasado en su zona. Sin emojis.`;
 
 export const SISTEMA_REACCIONES = `${COMUNES}
 
@@ -67,7 +67,7 @@ export const SISTEMA_PENSAMIENTOS_INFANTIL = `${COMUNES_INFANTIL}
 Tarea: para cada vecino del contexto, escribe lo que piensa ahora mismo, en primera persona, con frases
 muy sencillas (máximo 25 palabras). Habla de lo que le importa en el barrio: jugar, descansar, ver a
 gente, moverse con facilidad. Básate en sus necesidades más bajas, en su ánimo y en lo último que ha
-pasado en su zona. Un emoji por vecino.`;
+pasado en su zona. Sin emojis.`;
 
 export const SISTEMA_REACCIONES_INFANTIL = `${COMUNES_INFANTIL}
 

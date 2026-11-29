@@ -6,23 +6,31 @@ import { DATOS, etiquetaAnimo } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { COLOR_CONSELL, colorCalidad, nombreCorto, nombreZona } from "@/lib/consells";
 import { Barra, Chip, Delta, Esqueleto, Sparkline, Tarjeta, Vacio } from "./ui";
+import { CaraAnimo } from "./iconos";
+import {
+  Bed, Building2, Briefcase, Dot, Footprints, Heart, House, MessageCircle, Moon, MoonStar, Search, Shield, Sun, Sunrise,
+  TreeDeciduous, Users, X, Zap, type LucideIcon,
+} from "lucide-react";
 
-const NEC: Record<string, { nombre: string; icono: string }> = {
-  descanso: { nombre: "Descanso", icono: "😴" },
-  seguridad: { nombre: "Seguridad", icono: "🛡️" },
-  social: { nombre: "Vida social", icono: "💬" },
-  movilidad: { nombre: "Moverse", icono: "🚶" },
-  entorno: { nombre: "Entorno", icono: "🌳" },
-  pertenencia: { nombre: "Pertenencia", icono: "🏠" },
+const NEC: Record<string, { nombre: string; icono: LucideIcon }> = {
+  descanso: { nombre: "Descanso", icono: Bed },
+  seguridad: { nombre: "Seguridad", icono: Shield },
+  social: { nombre: "Vida social", icono: MessageCircle },
+  movilidad: { nombre: "Moverse", icono: Footprints },
+  entorno: { nombre: "Entorno", icono: TreeDeciduous },
+  pertenencia: { nombre: "Pertenencia", icono: House },
 };
-const FRANJA: Record<string, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
-const RELACION: Record<string, string> = { familia: "👪", amistad: "🫶", vecindad: "🏘️", trabajo: "💼", tension: "⚡" };
-
-const caraAnimo = (a: number) => (a < 20 ? "😫" : a < 40 ? "😠" : a < 60 ? "😐" : a < 80 ? "🙂" : "😄");
+const FRANJA: Record<string, { nombre: string; icono: LucideIcon }> = {
+  manana: { nombre: "Mañana", icono: Sunrise },
+  tarde: { nombre: "Tarde", icono: Sun },
+  noche: { nombre: "Noche", icono: Moon },
+  madrugada: { nombre: "Madrugada", icono: MoonStar },
+};
+const RELACION: Record<string, LucideIcon> = { familia: Users, amistad: Heart, vecindad: Building2, trabajo: Briefcase, tension: Zap };
 
 export function ListaVecinos() {
-  const { estado, zona, vecino, elegirVecino, pensamientos } = usePartida(useShallow((p) => ({
-    estado: p.estado, zona: p.zona, vecino: p.vecino, elegirVecino: p.elegirVecino, pensamientos: p.pensamientos,
+  const { estado, zona, vecino, elegirVecino } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, vecino: p.vecino, elegirVecino: p.elegirVecino,
   })));
   const [busca, setBusca] = useState("");
   const [perfil, setPerfil] = useState("");
@@ -39,7 +47,7 @@ export function ListaVecinos() {
   const perfilesZona = useMemo(() => [...new Set(vecinosDeZona(zona).map((v) => v.perfil))], [zona]);
 
   return (
-    <Tarjeta titulo={`Vecinos · ${zona ? nombreCorto(zona) : "toda Lleida"}`} icono="👥" acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
+    <Tarjeta titulo={`Vecinos · ${zona ? nombreCorto(zona) : "toda Lleida"}`} icono={Users} acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
       <div className="flex flex-wrap gap-2 mb-2">
         <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o perfil…" aria-label="Buscar vecino"
           className="flex-1 min-w-40 border border-borde rounded-lg px-3 py-1.5 text-sm bg-papel" />
@@ -48,7 +56,7 @@ export function ListaVecinos() {
           {perfilesZona.map((p) => <option key={p} value={p}>{DATOS.perfiles.find((x) => x.id === p)?.nombre}</option>)}
         </select>
       </div>
-      {lista.length === 0 ? <Vacio icono="🔍">Nadie coincide con la búsqueda.</Vacio> : (
+      {lista.length === 0 ? <Vacio icono={Search}>Nadie coincide con la búsqueda.</Vacio> : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-auto pr-1">
           {lista.map((v) => {
             const ve = estado.vecinos[v.id];
@@ -59,7 +67,7 @@ export function ListaVecinos() {
                   className={`w-full text-left rounded-xl px-2.5 py-2 border flex items-center gap-2.5 transition ${sel ? "border-tinta bg-[var(--hundido)]" : "border-borde hover:bg-[var(--hundido)]"}`}>
                   <span className="relative shrink-0 grid place-items-center size-10 rounded-full text-white font-bold" style={{ background: COLOR_CONSELL[v.zona_casa] }}>
                     {v.nombre[0]}
-                    <span className="absolute -bottom-1 -right-1 text-base leading-none">{pensamientos[v.id]?.emoji ?? caraAnimo(ve.animo)}</span>
+                    <span className="absolute -bottom-1 -right-1 rounded-full bg-papel p-0.5"><CaraAnimo animo={ve.animo} className="size-5" /></span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-1">
@@ -113,14 +121,14 @@ export function FichaVecino() {
             <div className="flex items-start gap-3">
               <span className="relative grid place-items-center size-14 rounded-2xl text-white text-xl font-bold shrink-0" style={{ background: COLOR_CONSELL[v.zona_casa] }}>
                 {v.nombre[0]}
-                <span className="absolute -bottom-1.5 -right-1.5 text-2xl leading-none">{pensamientos[v.id]?.emoji ?? caraAnimo(ve.animo)}</span>
+                <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-papel p-0.5"><CaraAnimo animo={ve.animo} className="size-7" /></span>
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold text-lg leading-tight">{v.nombre}, {v.edad}</h2>
                 <p className="text-xs text-suave">{perfil?.nombre} · {v.pronombres}</p>
-                <button onClick={() => elegirZona(v.zona_casa)} className="text-xs underline decoration-dotted" style={{ color: COLOR_CONSELL[v.zona_casa] }}>🏠 {nombreZona(v.zona_casa)}</button>
+                <button onClick={() => elegirZona(v.zona_casa)} className="inline-flex items-center gap-1 text-xs underline decoration-dotted" style={{ color: COLOR_CONSELL[v.zona_casa] }}><House aria-hidden className="size-3.5 shrink-0" />{nombreZona(v.zona_casa)}</button>
               </div>
-              <button onClick={() => elegirVecino(null)} className="boton boton-secundario px-2.5 py-1" aria-label="Cerrar ficha">✕</button>
+              <button onClick={() => elegirVecino(null)} className="boton boton-secundario px-2.5 py-1" aria-label="Cerrar ficha"><X aria-hidden className="size-4" /></button>
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-[var(--hundido)] p-3">
@@ -135,12 +143,16 @@ export function FichaVecino() {
               : <p className="text-xs text-suave">Pasa una semana para leer lo que piensa.</p>}
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-              {Object.entries(ve.necesidades).map(([k, n]) => (
-                <div key={k}>
-                  <div className="flex justify-between text-xs"><span>{NEC[k]?.icono} {NEC[k]?.nombre ?? k}</span><span className="tabular-nums">{Math.round(n)}</span></div>
-                  <Barra valor={n} color={colorCalidad(n)} etiqueta={NEC[k]?.nombre} />
-                </div>
-              ))}
+              {Object.entries(ve.necesidades).map(([k, n]) => {
+                const N = NEC[k];
+                const IconoNec = N?.icono;
+                return (
+                  <div key={k}>
+                    <div className="flex justify-between text-xs"><span className="inline-flex items-center gap-1">{IconoNec && <IconoNec aria-hidden className="size-3.5 shrink-0" />}{N?.nombre ?? k}</span><span className="tabular-nums">{Math.round(n)}</span></div>
+                    <Barra valor={n} color={colorCalidad(n)} etiqueta={N?.nombre} />
+                  </div>
+                );
+              })}
             </div>
 
             <p className="text-sm"><strong>Le preocupa:</strong> {v.preocupacion}</p>
@@ -157,12 +169,22 @@ export function FichaVecino() {
                 ))}
               </div>
               <ul className="mt-2 space-y-0.5 text-xs">
-                {v.rutina.map((r) => <li key={r.franja}>{FRANJA[r.franja] ?? r.franja}: {r.actividad} · <span style={{ color: COLOR_CONSELL[r.zona] }}>{r.lugar}</span></li>)}
+                {v.rutina.map((r) => {
+                  const F = FRANJA[r.franja];
+                  const IconoFranja = F?.icono;
+                  return (
+                    <li key={r.franja} className="flex items-center gap-1">
+                      {IconoFranja && <IconoFranja aria-hidden className="size-3.5 shrink-0" />}
+                      <span>{F?.nombre ?? r.franja}: {r.actividad} · <span style={{ color: COLOR_CONSELL[r.zona] }}>{r.lugar}</span></span>
+                    </li>
+                  );
+                })}
               </ul>
               <div className="mt-2 flex flex-wrap gap-1">
                 {v.relaciones.map((r) => {
                   const otro = DATOS.vecinos.find((x) => x.id === r.con);
-                  return <button key={r.con} onClick={() => elegirVecino(r.con)}><Chip tono={r.tipo === "tension" ? "mal" : "neutro"}>{RELACION[r.tipo] ?? "•"} {otro?.nombre.split(" ")[0]}</Chip></button>;
+                  const IconoRelacion = RELACION[r.tipo] ?? Dot;
+                  return <button key={r.con} onClick={() => elegirVecino(r.con)}><Chip tono={r.tipo === "tension" ? "mal" : "neutro"}><IconoRelacion aria-hidden className="size-3" />{otro?.nombre.split(" ")[0]}</Chip></button>;
                 })}
               </div>
               <p className="mt-2 text-xs text-suave">Habla así: {v.voz}</p>

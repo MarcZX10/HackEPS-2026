@@ -21,6 +21,7 @@ import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
+import { ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
 
 // ---------- Datos y proyección (una sola vez) ----------
 
@@ -74,7 +75,10 @@ const CONSELLS_XY = CONSELLS.features.map((f) => ({
 const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.2, tertiary: 1.8, unclassified: 1.2, residential: 1.1, living_street: 1.1, pedestrian: 1.4 };
 
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
-const NOMBRE_FRANJA: Record<Franja, string> = { manana: "🌅 Mañana", tarde: "🌇 Tarde", noche: "🌙 Noche", madrugada: "🌌 Madrugada" };
+const NOMBRE_FRANJA: Record<Franja, string> = { manana: "Mañana", tarde: "Tarde", noche: "Noche", madrugada: "Madrugada" };
+const ICONO_FRANJA: Record<Franja, LucideIcon> = { manana: Sunrise, tarde: Sun, noche: Moon, madrugada: MoonStar };
+/** Icono de cada tipo de frase de «Qué pasa en la calle». */
+const ICONO_FRASE: Record<string, LucideIcon> = { reune: Users, dispersa: ArrowUpRight, evita: Ban, usa: Sparkles, tranquilo: Smile };
 const CAPAS: Capa[] = ["convivencia", "ruido", "seguridad_noche", "inclusion", "limpieza", "confianza", "actividad"];
 /** Velocidad fija del reloj de simulación: 5 veces el tiempo real (no se puede cambiar). */
 const VELOCIDAD = 5;
@@ -388,7 +392,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     return [{ ax, ay, bx, by, mx, my, ang: Math.atan2(by - my, bx - mx) }];
   }), [contexto]);
   const focoPos = useMemo(() => (foco ? proyectar(foco.punto) : null), [foco]);
-  const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "✔" : "!"} ${contexto.foco.titulo} · ${foco.nombre}` : "";
+  const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "" : "! "}${contexto.foco.titulo} · ${foco.nombre}` : "";
   // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
   const vivo = useRef({ estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
@@ -869,11 +873,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         <div className="flex shrink-0 gap-1" role="group" aria-label="Franja del día">
           {FRANJAS.map((f) => (
             <button key={f} onClick={() => setFranja(f)} aria-pressed={franja === f}
-              className={`text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{NOMBRE_FRANJA[f]}</button>
+              className={`inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-1 border whitespace-nowrap ${franja === f ? "bg-tinta text-[var(--papel)] border-tinta" : "border-borde hover:bg-[var(--hundido)]"}`}>{(() => { const I = ICONO_FRANJA[f]; return <I aria-hidden className="size-3.5" />; })()}{NOMBRE_FRANJA[f]}</button>
           ))}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad">🕒 <span ref={relojRef} /></span>
+          <span className="inline-flex items-center gap-1 font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad"><Clock aria-hidden className="size-3.5" /><span ref={relojRef} /></span>
         </div>
       </div>
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
@@ -895,8 +899,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         )}
         {/* Controles de zoom */}
         <div className="absolute right-2 top-2 flex flex-col gap-1">
-          <button onClick={() => acercar(1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Acercar">+</button>
-          <button onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Alejar">−</button>
+          <button onClick={() => acercar(1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Acercar"><Plus aria-hidden className="size-4" /></button>
+          <button onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-8 p-0 text-lg" aria-label="Alejar"><Minus aria-hidden className="size-4" /></button>
         </div>
         <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-[11px] flex flex-wrap gap-x-3 gap-y-0.5 items-center">
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
@@ -910,7 +914,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <ul className="space-y-1 text-sm">
             {resumen.slice(0, 3).map((r, i) => (
               <li key={i} className="flex gap-2">
-                <span aria-hidden>{r.tipo === "reune" ? "👥" : r.tipo === "dispersa" ? "↗️" : r.tipo === "evita" ? "🚫" : r.tipo === "usa" ? "✨" : "🙂"}</span>
+                {(() => { const I = ICONO_FRASE[r.tipo] ?? Smile; return <I aria-hidden className="mt-0.5 size-4 shrink-0 text-suave" />; })()}
                 <button className="text-left hover:underline" onClick={() => elegirZona(r.zona)}>{r.texto}</button>
               </li>
             ))}

@@ -31,7 +31,7 @@ Límites de la ruta: `pensamientos` hasta 12 ids, `reacciones` hasta 8. `max_tok
 
 Esquemas, en una línea cada uno (detalle y límites de palabras en `esquemas.ts`):
 
-- `Pensamientos`: lista de `{ id, pensamiento, emoji }`.
+- `Pensamientos`: lista de `{ id, pensamiento }` (sin emoji: la cara la pone la interfaz según el ánimo).
 - `Reacciones`: lista de `{ id, frase, postura: "a favor" | "en contra" | "dividida" }`.
 - `Cronica`: `{ titular, entradilla, voces[≤3] { id, cita }, pista }`.
 - `Informe`: `{ titulo, retrato, ganadores[], perdedores[], desplazados, pregunta_final }`.

@@ -8,6 +8,10 @@ import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, forzarDesplazamiento, forzarSituacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { nombreZona } from "@/lib/consells";
+import {
+  ArrowUpRight, CircleAlert, ClipboardList, Handshake, Hand, Map as MapaIcono, MessageCircle, PartyPopper,
+  PersonStanding, Scale, Siren, Smile, Users,
+} from "lucide-react";
 import { Recorrido, type PasoRecorrido } from "./Recorrido";
 
 const G = DATOS.demo;
@@ -56,35 +60,35 @@ export function VisitaGuiada() {
 
   const pasos = useMemo<(PasoRecorrido & { alEntrar?: () => void | Promise<void>; esperaResultado?: string })[]>(() => [
     {
-      id: "bienvenida", icono: "👋", titulo: "Lleida Viva en 3 minutos",
+      id: "bienvenida", icono: Hand, titulo: "Lleida Viva en 3 minutos",
       texto: "Decides en la Paeria y 40 vecinos de los 15 consells de barri lo viven, cada uno a su manera. Te enseñamos cómo funciona con una partida real.",
       pista: "Usa «Siguiente», las flechas del teclado o pulsa Esc para salir cuando quieras.",
       alEntrar: preparar,
     },
     {
-      id: "mapa", objetivo: "mapa", icono: "🗺️", titulo: "Esta es Lleida, en vivo",
+      id: "mapa", objetivo: "mapa", icono: MapaIcono, titulo: "Esta es Lleida, en vivo",
       texto: "Calles reales y vecinos caminando según su rutina. El color de cada punto es su ánimo: verde a gusto, ámbar regular, rojo mal. Los barrios se colorean según el indicador elegido.",
       pista: "Puedes acercarte con la rueda o pellizcando.",
       alEntrar: () => usePartida.getState().elegirZona(null),
     },
     {
-      id: "situacion", objetivo: "situacion", icono: "❗", titulo: "Algo pasa en un barrio",
+      id: "situacion", objetivo: "situacion", icono: CircleAlert, titulo: "Algo pasa en un barrio",
       texto: `${sitBotellon?.titulo ?? "Una situación"} en ${nombreZona(G.botellon.zona)}. Fíjate en el mapa: los vecinos implicados se juntan en una plaza.`,
       alEntrar: () => conEstado((s) => forzarSituacion(s, DATOS, G.botellon.situacion, G.botellon.zona), { zona: G.botellon.zona }),
     },
     {
-      id: "opciones", objetivo: "opciones", icono: "⚖️", titulo: "No hay respuesta correcta",
+      id: "opciones", objetivo: "opciones", icono: Scale, titulo: "No hay respuesta correcta",
       texto: "Cada opción dice quién gana, quién pierde y qué cambia en el barrio. Siempre hay alguien que sale perdiendo: de eso trata convivir.",
     },
     {
-      id: "sancion", objetivo: `opcion-${G.botellon.opcionSancion}`, icono: "🚓", titulo: "Probemos a sancionar",
+      id: "sancion", objetivo: `opcion-${G.botellon.opcionSancion}`, icono: Siren, titulo: "Probemos a sancionar",
       texto: `Elige «${opSancion?.texto ?? "la sanción"}». Es rápido y contundente… pero mira qué pasa después.`,
       pista: "Pulsa la opción resaltada o «Hazlo por mí».",
       accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirSancion(), principal: true },
       bloqueaSiguiente: true, esperaResultado: G.botellon.situacion,
     },
     {
-      id: "dispersion", objetivo: "mapa", icono: "↗️", titulo: "El problema se mueve",
+      id: "dispersion", objetivo: "mapa", icono: ArrowUpRight, titulo: "El problema se mueve",
       texto: "La gente perjudicada se dispersa y el problema se desplaza al barrio vecino más tranquilo: lo marca la flecha roja. Sancionar no lo resuelve: lo cambia de sitio.",
       alEntrar: () => {
         const st = usePartida.getState();
@@ -94,11 +98,11 @@ export function VisitaGuiada() {
       },
     },
     {
-      id: "resultado", objetivo: "resultado", icono: "💬", titulo: "Cada vecino lo vive distinto",
+      id: "resultado", objetivo: "resultado", icono: MessageCircle, titulo: "Cada vecino lo vive distinto",
       texto: "Aquí ves cómo cambia el barrio y qué dice cada vecino afectado. Pulsa a cualquiera para conocer su vida, su rutina y hablar con él o ella.",
     },
     {
-      id: "mediacion", objetivo: `opcion-${G.segunda.opcionMediacion}`, icono: "🤝", titulo: "Otra semana, otra forma de hacer",
+      id: "mediacion", objetivo: `opcion-${G.segunda.opcionMediacion}`, icono: Handshake, titulo: "Otra semana, otra forma de hacer",
       texto: `Ahora en ${nombreZona(G.segunda.zona)}: ${sitSegunda?.titulo ?? "una nueva situación"}. Esta vez prueba a «${opMediacion?.texto ?? "mediar"}».`,
       pista: "Pulsa la opción resaltada o «Hazlo por mí».",
       accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirMediacion(), principal: true },
@@ -112,11 +116,11 @@ export function VisitaGuiada() {
       },
     },
     {
-      id: "calle", objetivo: "calle", icono: "👥", titulo: "La calle responde",
+      id: "calle", objetivo: "calle", icono: Users, titulo: "La calle responde",
       texto: "Con la mediación se forma un grupo mixto: vecinos y jóvenes hablan en la plaza. Este panel cuenta en tiempo real lo que pasa en la calle.",
     },
     {
-      id: "informe", objetivo: "informe", icono: "📋", titulo: "El balance de tus decisiones",
+      id: "informe", objetivo: "informe", icono: ClipboardList, titulo: "El balance de tus decisiones",
       texto: "Al final, el informe cuenta quién ha ganado y quién ha perdido con tus decisiones, qué problemas se han movido de sitio y una pregunta para pensar.",
       alEntrar: () => {
         const st = usePartida.getState();
@@ -125,7 +129,7 @@ export function VisitaGuiada() {
       },
     },
     {
-      id: "infantil", objetivo: "infantil-opciones", icono: "🧒", titulo: "Y visto por niñas y niños",
+      id: "infantil", objetivo: "infantil-opciones", icono: PersonStanding, titulo: "Y visto por niñas y niños",
       texto: `El modo infantil cuenta el barrio con personajes y palabras sencillas. ${sitInfantil?.pregunta ?? sitInfantil?.titulo ?? ""}`,
       pista: "Elige una opción o pulsa «Hazlo por mí».",
       accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirInfantil(), principal: true },
@@ -138,11 +142,11 @@ export function VisitaGuiada() {
       },
     },
     {
-      id: "sienten", objetivo: "infantil-sienten", icono: "😊", titulo: "¿Cómo se sienten?",
+      id: "sienten", objetivo: "infantil-sienten", icono: Smile, titulo: "¿Cómo se sienten?",
       texto: `Has elegido «${opInfantil?.texto ?? "una opción"}». Cada personaje dice cómo le afecta: casi nunca todo el mundo está contento. Ideal para debatir en clase.`,
     },
     {
-      id: "fin", icono: "🎉", titulo: "¡Ya lo tienes!",
+      id: "fin", icono: PartyPopper, titulo: "¡Ya lo tienes!",
       texto: "Ahora juega tú: un año entero, 15 barrios y 40 vecinos. Puedes cambiar de modo arriba y volver a ver esta visita cuando quieras.",
     },
   ], [preparar, decidirSancion, decidirMediacion, decidirInfantil, sitBotellon, sitSegunda, sitInfantil, opSancion, opMediacion, opInfantil]);
