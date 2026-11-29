@@ -40,7 +40,7 @@ La IA recibe los 8 rasgos de cada protagonista (`src/ia/contexto.ts`).
 
 `tolerancia_ruido`, `sociabilidad`, `miedo_noche`, `arraigo`, `paciencia`, `civismo`, `confianza_institucional` y `apertura`, de 0 a 100.
 
-**El motor solo usa 5**, los que modulan una necesidad (sección 5.1). `sociabilidad` también entra en los conflictos (sección 6). Los otros tres (`paciencia`, `confianza_institucional` y `apertura`) se muestran en la ficha y van a la IA, pero no cambian ningún número. Ver «Pendiente».
+**El motor usa los 8.** Cinco modulan una necesidad (sección 5.1), y `sociabilidad` también entra en los conflictos (sección 6). Los otros tres tienen efecto sobre la memoria y el contagio: `paciencia` y `confianza_institucional` cambian cuánto pesa cada decisión (sección 5.3), y `apertura` suaviza el tirón de las relaciones de tensión (sección 5.2).
 
 ## 4. Las 6 necesidades (`necesidades.json`)
 
@@ -70,7 +70,7 @@ Los moduladores (por punto sobre 50) son: `tolerancia_ruido` +0,4 (descanso), `m
 
 1. **Suavizado.** `necesidad = 0,6 × anterior + 0,4 × objetivo`.
 2. **Ánimo propio.** `animoBase` (media ponderada de las necesidades con `pesos_necesidades`) más `memoria`, recortado a 0..100. Se calcula para todos antes de seguir, así el orden de los vecinos no importa.
-3. **Contagio.** Para cada relación con otro protagonista: `tirón = intensidad × (ánimo propio del otro − ánimo propio del vecino)`. Si la relación es de tipo `tension`, el tirón es `−0,5 × intensidad × diferencia`. El contagio es `0,1 × suma de tirones / suma de intensidades`. Es decir, un 10 % hacia las relaciones normales y un −5 % con las de tensión.
+3. **Contagio.** Para cada relación con otro protagonista: `tirón = intensidad × (ánimo propio del otro − ánimo propio del vecino)`. Si la relación es de tipo `tension`, el tirón es `−0,5 × intensidad × diferencia`, y si es negativo se multiplica por `1 − apertura / 200` (`factorTension`): la apertura suaviza solo el tirón negativo. El contagio es `0,1 × suma de tirones / suma de intensidades`. Es decir, un 10 % hacia las relaciones normales y un −5 % con las de tensión.
 4. **Ánimo final.** `round(propio + contagio)`, recortado a 0..100. `ultimoCambio` es el ánimo final menos el de la semana anterior.
 5. **Memoria.** `memoria × 0,8` (`RETENCION_MEMORIA`). Se hace después del paso 2, así que la memoria que cuenta en esta semana es la de antes de decaer.
 
@@ -81,7 +81,12 @@ Es un único número por protagonista, no una lista de decisiones. Las decisione
 - **Decae** cada semana: se queda con el 80 % (`RETENCION_MEMORIA`). Tarda unas 3 semanas en perder la mitad (ln 0,5 / ln 0,8 ≈ 3,1).
 - **Tope** de ±40 (`MEMORIA_MAX`), en `simulacion.ts`.
 
-La memoria no depende de `paciencia` ni de `confianza_institucional`.
+La memoria se guarda sin rasgos, pero cada efecto que se suma pasa por dos factores del vecino al recibirlo:
+
+- **Paciencia** amplifica lo negativo: `1 + (50 − paciencia) × 0,01`. Con paciencia 0 pesa ×1,5; con 50, ×1; con 100, ×0,5.
+- **Confianza institucional** hace lo mismo con lo positivo, con la misma escala.
+
+La pérdida pesa además el doble (`AVERSION_PERDIDA`, en [motor.md](motor.md), 8). Son constantes de diseño, no medidas.
 
 ### 5.4 Satisfacción de perfil (`satisfaccionPerfiles`)
 
@@ -112,7 +117,7 @@ Para cada protagonista y cada tramo de su rutina, se agrupa por zona y franja:
 
 Hay conflicto cuando, en la misma zona y franja, aparecen los dos grupos. Un conflicto no cambia ningún número. Solo sube +2 el peso de las situaciones de esa zona cuyo tema o título casan con `ruido`, `botell`, `ocio`, `noche`, `fiesta` o `terraza` (ver [motor.md](motor.md), sección 15).
 
-La interfaz no muestra los conflictos. Hoy solo los usa la elección de situación.
+La interfaz los muestra en «Choques en el barrio» (Explora › El barrio), solo cuando hay alguno, con el consell elegido o toda la ciudad. Además, la elección de situación los usa.
 
 ## 7. Protagonistas frente a residentes
 
@@ -143,7 +148,7 @@ Lo que sí comparten: las mismas 8 claves de rasgos, las mismas necesidades y mo
 | Pensamiento | Última frase de la IA para ese vecino |
 | Necesidades | Seis barras |
 | Detalle | Historia, los 8 rasgos con su número, rutina y relaciones |
-| Conversación | Pregunta libre. La respuesta sale de la tarea `conversacion` de la IA |
+| Conversación | Pregunta libre, solo en modo adulto. La respuesta sale de la tarea `conversacion` de la IA, con el ánimo percibido si lo devuelve |
 
 La lista de vecinos (`ListaVecinos`) muestra la cara del ánimo, nombre, ánimo, variación de la última semana y perfil. Se filtra por la zona elegida: vecinos que viven en ella o que pasan por ella en su rutina.
 
@@ -151,7 +156,6 @@ Un residente se abre con la misma ficha, pero sin la sección de conversación (
 
 ## Pendiente / ideas
 
-- **Rasgos sin efecto.** `paciencia` (amplificar la memoria negativa), `confianza_institucional` (memoria positiva) y `apertura` (fricción entre vecinos distintos). Hoy no entran en ninguna fórmula.
 - **Sensibilidad multiplicativa.** Cambiar el desplazamiento lineal de los rasgos por una sensibilidad multiplicativa. Y derivar los pesos de `indicadores_clave` del perfil, si se quitan de los datos.
 - **Memoria con entradas.** Guardar cada decisión (turno, valor, origen) para mostrar las últimas tres que le tocaron y por qué.
 - **Tensiones con puntuación.** Un umbral de tensión y más tipos de choque (social frente a seguridad, movilidad frente a uso del espacio, entorno frente a actividad). Hoy solo existe «vida frente a calma» de noche.

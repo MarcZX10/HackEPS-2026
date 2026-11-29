@@ -2,7 +2,7 @@
 
 ## Flujo
 
-1. Coge una tarea de la sección «Tareas pendientes» de [docs/juego/plan.md](docs/juego/plan.md), o un issue, y pon tu nombre.
+1. Coge una tarea de la sección «Pendiente» de [docs/juego/plan.md](docs/juego/plan.md), o un issue, y pon tu nombre. Lo que solo puede hacer una persona está en «Pendiente solo para personas», en el mismo documento.
 2. Crea una rama desde `main`: `git switch -c tu-nombre/lo-que-haces`.
 3. Haz cambios pequeños. Antes de hacer commit, ejecuta:
 
@@ -12,7 +12,7 @@
    ```
 
 4. Actualiza el documento de la parte que cambias (ver [Qué documento actualizar](#qué-documento-actualizar)).
-5. Abre un PR contra `main`. La CI (`.github/workflows/comprobar.yml`) corre en cada push a `main` y en cada PR: valida los datos, comprueba los tipos, ejecuta los tests y hace el build con `LLEIDA_VIVA_SIN_IA=1`. La CI no ejecuta el lint: pásalo en local.
+5. Abre un PR contra `main`. La CI (`.github/workflows/comprobar.yml`) corre en cada push a `main` y en cada PR: valida los datos, comprueba los tipos, pasa el lint, ejecuta los tests y hace el build con `LLEIDA_VIVA_SIN_IA=1`.
 6. Si el PR cambia una decisión, anótala en [docs/decisiones.md](docs/decisiones.md).
 
 ## Dónde va cada cosa

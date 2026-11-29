@@ -22,10 +22,10 @@ Estos documentos explican el juego tal como está en el código, pieza a pieza, 
 1. Decides en la Paeria. Cada turno es una semana (52 por partida). En un consell se abre una situación de convivencia y eliges una opción; en modo adulto también activas o retiras políticas con presupuesto.
 2. Cada opción dice quién gana, quién pierde y qué cambia en el barrio. Siempre hay alguien que sale perdiendo.
 3. El motor (determinista, con semilla) calcula todos los números: indicadores de cada consell y necesidades y ánimo de cada vecino. La IA solo pone voz: pensamientos, reacciones, conversación, crónica e informe.
-4. En Lleida viven 1.240 vecinos: 40 protagonistas con historia propia y 1.200 residentes generados con ficha completa. Una parte de ellos camina por el mapa en cada franja del día, con el color de su ánimo.
+4. En Lleida viven los vecinos del juego: 40 protagonistas con historia propia y residentes generados con ficha completa (cifras en [../README.md](../README.md)). Una parte de ellos camina por el mapa en cada franja del día, con el color de su ánimo.
 5. Lo malo pesa más que lo bueno (aversión a la pérdida) y el problema que se sanciona puede desplazarse al consell vecino.
 6. No hay nota final: el informe cuenta quién ha ganado y quién ha perdido con tus decisiones.
-7. Hay dos modos con el mismo motor: adulto (presupuesto y políticas) e infantil (24 situaciones y 6 personajes, sin presupuesto).
+7. Hay dos modos con el mismo motor: adulto (presupuesto y políticas) e infantil (situaciones y personajes propios, sin presupuesto).
 
 ## Cómo cumple los 5 puntos de la demo del reto
 
@@ -35,8 +35,8 @@ Estos documentos explican el juego tal como está en el código, pieza a pieza, 
 | 2. Tres perfiles o más | 17 perfiles; ánimo por perfil, fichas y reacciones ([vecinos.md](vecinos.md)) |
 | 3. Decisiones de la persona usuaria | Opciones de cada situación y políticas ([bucle-de-juego.md](bucle-de-juego.md)) |
 | 4. Efectos distintos según el perfil | Ganan y pierden en cada opción, ánimo de cada vecino, indicadores por consell y el mapa ([motor.md](motor.md)) |
-| 5. IA real | Pensamientos, reacciones, conversación, crónica e informe, con trazas visibles ([ia.md](ia.md)); la IA real aún no se ha probado con una clave |
+| 5. IA real | Pensamientos, reacciones, conversación, crónica e informe, con trazas visibles ([ia.md](ia.md)); la IA real no se ha probado con una clave (ver [ia.md](ia.md), sección 11) |
 
-## Originalidad
+## Referencias visuales
 
-Es un simulador de barrio original: no usa nombres, iconos ni estética de ningún juego comercial ([arte-y-sonido.md](arte-y-sonido.md)).
+No usa nombres, iconos ni estética de ningún juego comercial ([arte-y-sonido.md](arte-y-sonido.md)).

@@ -20,7 +20,7 @@ Fuentes del código: `src/app/globals.css` (tokens y estilos base), `src/app/lay
 | Personas y coches del mapa | Círculos coloreados por ánimo; coches como rectángulos a escala | `MapaVivo.tsx` (sección 3) |
 | Foco y desplazamientos | Círculo que late y flecha discontinua roja | `MapaVivo.tsx` (sección 3) |
 | Noche | Paleta «noche» en las franjas de noche y madrugada; faros en los coches | `MapaVivo.tsx` |
-| Movimiento | Animaciones y transiciones de la página se apagan con `prefers-reduced-motion`. La visita guiada no viaja con esa preferencia | `globals.css`; `Recorrido.tsx` |
+| Movimiento | Animaciones y transiciones de la página, y las transiciones entre vistas, se apagan con `prefers-reduced-motion`. La visita guiada no viaja con esa preferencia, y el mapa empieza en pausa | `globals.css`; `Recorrido.tsx`; `MapaVivo.tsx` |
 | Atribución | «© OpenStreetMap contributors · límites aproximados» bajo el mapa | `MapaVivo.tsx` |
 
 **No existe:** sprites o siluetas de personas (solo círculos), accesorios, animación de pasos, tilemap o baldosas, overlay de color por franja, sonido, rótulo «Esquema, no plano», archivo `ATTRIBUTIONS.md` y `tailwind.config` (con Tailwind 4 los tokens van en `@theme` dentro de `globals.css`). Tampoco hay ningún recurso de terceros: todo el dibujo lo hace el código.
@@ -37,13 +37,18 @@ Valores de `src/app/globals.css`. El modo claro está en `:root`. El modo oscuro
 | `--tinta` | `#26211d` | `#f1ebe3` | Texto principal |
 | `--suave` | `#6b6056` | `#b3a798` | Texto secundario |
 | `--borde` | `#e3d9ca` | `#3a342e` | Bordes |
-| `--acento` | `#b3261e` | `#e0564c` | Botón principal, logo, borde de una opción al pasar el ratón, marco de la visita guiada |
-| `--acento-hover` | `#94201a` | `#f06a60` | Botón principal al pasar el ratón |
-| `--verde` | `#4f7d3a` | igual | Token de Tailwind (`--color-verde`). Ningún componente lo usa hoy |
-| `--ambar` | `#c98a1b` | igual | Anillo de foco (`:focus-visible`, 3 px) |
-| `--bien` | `#4f9a3a` | igual | Ánimo alto, cambios positivos, barras |
-| `--regular` | `#d29a22` | igual | Ánimo medio; avisos de «regla» |
-| `--mal` | `#c8463d` | igual | Ánimo bajo, cambios negativos, avisos de error |
+| `--acento` | `#b3261e` | `#ec6a60` | Color de marca: borde de una opción al pasar el ratón, marco de la visita guiada, logo (con `--sobre-acento`) |
+| `--acento-hover` | `#94201a` | `#f06a60` | Acento al pasar el ratón |
+| `--acento-boton` / `--acento-boton-hover` | `#b3261e` / `#94201a` | igual | Fondo del botón principal (`.boton-primario`), con texto blanco (6,5:1 en claro y en oscuro) |
+| `--sobre-acento` | `#ffffff` | `#1a0f0d` | Texto sobre `--acento` (`text-sobre-acento`) |
+| `--borde-control` | `#9a8b78` | `#7a7064` | Bordes de campos, opciones y botones secundarios |
+| `--foco` | `#8a5d00` | `#e8b04a` | Anillo de foco (`:focus-visible`). 5,67:1 sobre papel en claro |
+| `--verde` | `#4f7d3a` | `#8cc474` | Token de Tailwind (`--color-verde`). Ningún componente lo usa hoy |
+| `--ambar` | `#c98a1b` | `#e8b04a` | Token de Tailwind (`--color-ambar`) |
+| `--bien` | `#4f9a3a` | `#6cbf55` | Ánimo alto, cambios positivos, barras y puntos |
+| `--regular` | `#d29a22` | `#e6b23c` | Ánimo medio; avisos de «regla» |
+| `--mal` | `#c8463d` | `#e66a60` | Ánimo bajo, cambios negativos, avisos de error, barras y puntos |
+| `--regular-texto` | `#8a5d00` | `#e6b23c` | Texto de calidad regular (contraste AA sobre papel) |
 | `--bien-suave` / `--bien-texto` | `#e3f1dc` / `#2f6b20` | `#20331a` / `#9fd88a` | Chips y fondos positivos |
 | `--mal-suave` / `--mal-texto` | `#f8e0dd` / `#9b2c24` | `#3a1f1c` / `#f3a39b` | Chips y fondos negativos |
 | `--info-suave` / `--info-texto` | `#e1ecf7` / `#2b5a8a` | `#1c2a38` / `#9cc3ea` | Chips informativos (Pacte 2026, aviso de saturación) y avisos de evento |
@@ -55,10 +60,13 @@ Otras reglas de estilo, en `globals.css`:
 
 - Tarjeta (`.tarjeta`): borde de 1 px, radio de 16 px, sombra `--sombra`.
 - Botón (`.boton`): radio de 10 px, texto de 14 px en negrita. Hay variantes `boton-primario` y `boton-secundario`.
-- Foco: contorno de 3 px en `--ambar`, con desfase de 2 px y radio de 6 px.
+- Foco: contorno de 3 px en `--foco`, con desfase de 2 px y un halo de papel. No cambia la forma del elemento.
 - Fondo del cuerpo: `--fondo` con texto `--tinta`.
+- Clases propias en `@layer components`: `.boton-primario` (texto blanco sobre `--acento-boton`), `.boton-secundario` (borde `--borde-control`), `.texto-consell` (color de consell oscurecido un 60 % en claro y aclarado un 70 % en oscuro) y `.fondo-consell` (fondo de consell oscurecido un 60 % con texto blanco). Los contrastes de las dos últimas se calculan con `contraste()` en `src/lib/consells.ts` y están en sus tests.
 
-Los colores del ánimo y de los indicadores no son tokens: vienen de funciones (`colorCalidad` en `src/lib/consells.ts`, `colorAnimo` en `iconos.tsx`) con los umbrales de la sección 5.
+Los tonos `--bien-texto`, `--mal-texto`, `--regular-texto` e `--info-texto` son los que se usan para texto sobre papel. `--bien`, `--regular` y `--mal` son para barras, puntos y bordes.
+
+Los colores del ánimo y de los indicadores no son tokens: vienen de funciones (`colorCalidad` para barras y `colorCalidadTexto` para texto, en `src/lib/consells.ts`; `colorAnimo`, en `iconos.tsx`) con los umbrales de la sección 5.
 
 ## 3. Mapa y consells
 
@@ -164,17 +172,19 @@ Objetivo: una maqueta de barrio hecha a mano, cálida y legible. Sin copiar icon
 
 ### Pendiente
 
-- **Paleta de marca:** tokens `papel`, `barro`, `ribera`, `huerta`, `ocre`, `ciruela`, `piedra` y `noche` en Tailwind, con sus valores sugeridos. Hoy la paleta es la de `globals.css`.
+- **Paleta de marca:** descartada. Hoy la paleta es la de `globals.css` (ver [../decisiones.md](../decisiones.md)).
 - **Mapa de calor de un solo color**, con rayado en la zona crítica, en lugar del degradado de rojo a verde.
 - **Color y forma por perfil:** paleta de 8 tonos distinguibles para daltonismo, más una forma propia por perfil.
 - **Personas con forma:** silueta por edad, accesorios (bastón, mochila, carrito, perro, patinete, bicicleta), dos fotogramas de paso, un fotograma de quieto y uno de «hablando». Sprites de 24×24 px, escalables ×2.
 - **Luz por franja:** overlay de color (mañana frío, tarde cálido, noche azul con farolas, madrugada gris) y un mapa de baldosas de 32 px con capas de suelo, mobiliario, fachadas, personas, bocadillos y luz.
-- **Iconos propios de ánimo** (nube, brote, brote con sol) en lugar de las caras de Lucide, y los de alerta, roce, saldo, tipos de acción y eventos (lluvia, calor, niebla, fiesta, rumor, protesta, obra).
-- **Tipografía con licencia abierta** (una sans humanista y una para títulos, ambas OFL), con cuerpo de 16 px y comprobación de l·l, ç y acentos del catalán.
-- **Movimiento del mapa:** que el canvas respete `prefers-reduced-motion`. Hoy el latido del foco, las rayas de las flechas y el paseo siguen sin importar esa preferencia.
-- **Placeholders** de Kenney.nl y OpenGameArt con licencia CC0, y `ATTRIBUTIONS.md` con el origen de cada recurso. Hoy no se usa ninguno.
+- **Iconos propios de ánimo** (nube, brote, brote con sol) en lugar de las caras de Lucide: descartados, se queda `CaraAnimo` con Lucide. Los iconos de alerta, roce, saldo, tipos de acción y eventos (lluvia, calor, niebla, fiesta, rumor, protesta, obra) siguen pendientes.
+- **Tipografía con licencia abierta:** descartada. Tipografía del sistema (ver [../decisiones.md](../decisiones.md)).
+- **Movimiento del mapa:** que el paseo de la gente respete `prefers-reduced-motion`. Hoy, con esa preferencia, el mapa empieza en pausa y no tiene latidos ni rayas en movimiento.
+- **Placeholders** de Kenney.nl y OpenGameArt con licencia CC0, y `ATTRIBUTIONS.md` con el origen de cada recurso: descartados. Hoy no se usa ningún recurso de terceros.
 
-### Sonido (opcional, apagado por defecto)
+### Sonido (descartado)
+
+El juego no tiene sonido (ver [../decisiones.md](../decisiones.md)). Esta propuesta se conserva por si se retoma:
 
 - Ambiente de la plaza, que sube con el indicador de actividad y se vuelve más grave de noche.
 - Un clic suave al cambiar de franja, un sello breve al decidir y un tono corto para las alertas.

@@ -9,7 +9,7 @@ Los términos van en orden alfabético. Cada uno dice dónde vive en el código 
 | **Acción** | Ver *Política*. En el código, `Accion`, con datos en `docs/datos/acciones.json` (60) |
 | **Acción real (Pacte)** | Política marcada como `real: true` en los datos. La interfaz la muestra con la etiqueta «Pacte 2026» y se filtra con «Del Pacte» dentro de «Políticas» |
 | **Alcance** | Si una política (`alcance`) se aplica a un consell («zona») o a toda la ciudad («ciudad») |
-| **Alerta** | Situación que sale en la semana. Hoy hay una por semana; la idea de tres alertas está en «Pendiente» |
+| **Alerta** | Situación que sale en la semana. Hoy hay una por semana. La idea de tres alertas por semana está descartada (ver [../decisiones.md](../decisiones.md)) |
 | **Ánimo** | Número de 0 a 100 de cada persona: su base según necesidades, más la memoria y el contagio (protagonistas). Tiene cinco etiquetas: desbordada, harta, a la expectativa, a gusto y encantada. Ver [vecinos.md](vecinos.md), sección 5 |
 | **Arraigo** | Rasgo: cuánto está atada una persona a su barrio. Modula la necesidad de pertenencia |
 | **Aversión a la pérdida** | Un efecto negativo sobre un perfil pesa el doble en la memoria que uno positivo del mismo tamaño. `AVERSION_PERDIDA` = 2 en `src/motor/simulacion.ts`. Ver [motor.md](motor.md), sección 8 |
@@ -36,6 +36,7 @@ Los términos van en orden alfabético. Cada uno dice dónde vive en el código 
 | **Factor ciudad** | Parte de un efecto de indicador sin zona que llega a cada consell: 0,4 (`FACTOR_CIUDAD`) |
 | **Final** | Desenlace que desbloquea una regla y termina la partida: `FIN_CONVIVIAL`, `FIN_FRACTURA`, `FIN_EQUILIBRIO` o `FIN_VIGILADA`. Ver [bucle-de-juego.md](bucle-de-juego.md), sección 8 |
 | **Franja** | Parte del día: `manana`, `tarde`, `noche` o `madrugada`. Se usa en las rutinas, en las necesidades, en los conflictos y en el selector del mapa. Las situaciones tienen además «dia» y «todo el dia», que el motor no usa |
+| **Generación** | Contador del store (`generacion`, en `src/estado/partida.ts`) que sube al empezar partida, al cambiar de modo y al pasar de semana. Una respuesta de la IA que llega con otra generación se descarta |
 | **Guion** | Lista de situaciones y opciones fijas de la visita guiada (`docs/datos/demo.json`). El campo `config.guion` de la partida corta está en «Pendiente» |
 | **Habituación** | Ver *Saturación* |
 | **Historial** | Lista de decisiones, políticas, eventos y reglas de la partida (`historial`). La usan la saturación y varias reglas |
@@ -60,7 +61,7 @@ Los términos van en orden alfabético. Cada uno dice dónde vive en el código 
 | **Perfil** | Arquetipo ficticio de persona (P1 a P17) que fija qué valora, qué le molesta y qué indicadores le importan. Describe necesidades, no colectivos. `docs/datos/perfiles.json` |
 | **Personaje** | En modo infantil, una cara conocida que representa a un perfil. Hay 6 en `docs/datos/situaciones-infantiles.json` |
 | **Política** | Medida que el jugador activa o retira con presupuesto, con coste de entrada, mantenimiento y duración. Se ve en la pestaña «Políticas». También llamada acción |
-| **Presupuesto** | Puntos ficticios para pagar políticas y opciones. 20 al inicio, más 2 por semana menos el mantenimiento. Puede quedar en negativo por las opciones |
+| **Presupuesto** | Puntos ficticios para pagar políticas y opciones. 20 al inicio, más 2 por semana menos el mantenimiento. Puede quedar en negativo por el mantenimiento |
 | **Protagonista** | Uno de los 40 vecinos de `docs/datos/vecinos.json`, con historia escrita a mano, voz y conversación con la IA. Ocho están marcados como `demo` |
 | **Reacción** | Frase con la que un protagonista responde a una decisión, con su postura (a favor, en contra o dividida). Tarea `reacciones` |
 | **Regla** | Consecuencia encadenada que se dispara cuando se cumple su condición `si_expr`: umbrales, saturación, desplazamiento, desbloqueos y finales. Hay 40 en `docs/datos/reglas.json`. Ver [motor.md](motor.md), sección 14 |
@@ -83,7 +84,7 @@ Los términos van en orden alfabético. Cada uno dice dónde vive en el código 
 | **Traza** | Registro de cada llamada a la IA: tarea, modelo, milisegundos, tokens, caché y si fue sin conexión (con el error si lo hubo). Se ve en la pestaña «Crónica» |
 | **Turno** | Una semana de juego. Son 52 por partida; el turno 0 es la primera semana de enero |
 | **Validado** | Marca de que alguien que conoce el barrio ha revisado la situación. Las 104 adultas tienen `validado: false` |
-| **Vecina más tranquila** | Consell vecino elegido para recibir un desplazamiento. El motor usa el malestar más bajo; la gente de la calle, la convivencia más alta. Ver [motor.md](motor.md), sección 12 |
+| **Vecina más tranquila** | Consell vecino elegido para recibir un desplazamiento: el de menor malestar. El motor lo decide y la gente de la calle lo sigue (registrado en `desplazamientos`). Ver [motor.md](motor.md), sección 12 |
 | **Vecino** | Término de código para cualquier persona con ficha (tipo `Vecino`). En la interfaz se dice protagonista o residente |
 | **Visita guiada** | Recorrido de 13 pasos con situaciones fijas, para la demo. Ver [demo.md](demo.md) |
 | **Zod** | Librería de esquemas. Valida la salida de la IA (`src/ia/esquemas.ts`). Los datos de `docs/datos` no pasan por Zod: los valida `validar.py` |

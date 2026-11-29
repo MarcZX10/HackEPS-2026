@@ -9,7 +9,7 @@ Hay **dos modos**, con el mismo motor:
 - **Adulto**: gestión de la ciudad, con presupuesto y políticas.
 - **Infantil**: el barrio visto por niñas y niños.
 
-El selector de la cabecera cambia de modo (`SelectorModo.tsx`). La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera al cargar. Cambiar de modo empieza una partida nueva con semilla 2026.
+El selector de la cabecera cambia de modo (`SelectorModo.tsx`). La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera una sola vez al cargar (`restaurarModo`, llamada desde `page.tsx`). Cambiar de modo empieza una partida nueva con semilla 2026.
 
 Toda la pantalla es una ruta, `/` (`src/app/page.tsx`). `layout.tsx` fija el idioma (`es`) y el título.
 
@@ -40,9 +40,9 @@ En escritorio (desde 1024 px, `lg`) la decisión va a la izquierda y el mapa a l
 
 - Logo, título, «Semana N de 52» y el mes (`mes(estado)` del motor).
 - Selector de modo (`SelectorModo.tsx`). En móvil solo muestra iconos y el texto se oculta.
-- Botón **Visita guiada**: aparece si no hay visita en marcha. Su atributo `title` dice «Visita guiada de 3 minutos» (ver sección 11).
-- **€ presupuesto**, redondeado. Solo en adulto.
-- Menú **⋯** con dos opciones: «Partida de demo (semilla 2026)» y «Nueva partida aleatoria».
+- Botón **Visita guiada**: aparece si no hay visita en marcha. Tiene `aria-label` «Visita guiada» y su `title` dice «Visita guiada paso a paso». El texto se ve desde `md`.
+- **Presupuesto** en euros (formato es-ES, sin decimales), con «Presupuesto:» para lectores de pantalla. Solo en adulto. Si el saldo queda en negativo, ver el aviso en la sección 1.8.
+- Menú **⋯** (`MenuPartida`): «Partida de ejemplo (siempre la misma)», «Nueva partida aleatoria», «Descargar la partida (JSON)» y el interruptor **Atajos de teclado** (activado por defecto; se guarda en `localStorage` con la clave `lleida-viva-atajos`). Es un menú de botones, no un `role="menu"`: lleva `aria-expanded` y `aria-controls`, el foco va al primer botón al abrir, Esc o un clic fuera lo cierran y Esc devuelve el foco al botón ⋯.
 
 No hay botón para pasar de semana en la cabecera. Se pasa desde el panel «Esta semana» o con la tecla N.
 
@@ -54,29 +54,32 @@ Hay tres estados:
   - Su texto, su tipo (con icono) y su coste (`COSTE`: «Gratis», «€», «€€», «€€€», «€€€€» o «Ahorra»). El nombre del tipo no se repite si es igual al texto de la opción.
   - **Ganan** y **Pierden**: los perfiles con delta positivo o negativo, en chips verdes o rojos, con su delta.
   - **Barrio**: los indicadores que cambian, en verde o rojo según `subirEsBueno`. Si el efecto tarda, añade «· en N sem.» (`retardo`).
-  - **No disponible**: la opción aparece deshabilitada, con un chip rojo que lleva un icono de prohibido y el motivo (por ejemplo, «No disponible: hace falta educadores de calle activos»). El motivo también sale en el `title` del botón. Viene de `opcionDisponible` (`src/motor/simulacion.ts`) y de `docs/datos/condiciones.json` (ver [motor.md](motor.md), 6.2).
+  - **No disponible**: la opción aparece con `aria-disabled` (sigue siendo enfocable), con un chip rojo que lleva un icono de prohibido y el motivo (por ejemplo, «No disponible: hace falta educadores de calle activos»). El motivo se ve en la tarjeta y lo lee el lector de pantalla (`aria-describedby`). Viene de `opcionDisponible` (`src/motor/simulacion.ts`) y de `docs/datos/condiciones.json` (ver [motor.md](motor.md), 11). También no está disponible una opción con coste que no cubre el saldo, salvo «No intervenir», que es gratis.
   - **Aviso de saturación**: si la opción está disponible y su medida ya ha rendido menos en este consell (`saturacion`, menos del 99 %), aparece el chip «Ya lo has hecho aquí: rinde un X %». Ver [motor.md](motor.md), 6.1.
-  - Al pie, «Lo que está en juego» (el `trade_off` de la situación).
+  - Al pie, «Lo que está en juego» (el `trade_off` de la situación). Cada opción muestra su tecla (1 a 9), y el botón de pasar de semana, la N (`Tecla`, solo desde `sm`).
 - **Tras decidir** (`ResultadoDecision`). Muestra:
   - El título de la situación, el consell y la opción elegida.
   - **En el barrio, ahora**: los indicadores que han cambiado en el consell, con antes → después y el delta. El ruido se invierte al colorear.
   - **Más adelante**: los efectos con retardo, con su semana.
-  - **Cómo lo viven los vecinos**: hasta seis protagonistas con más cambio de memoria (`resultado.cambios`, desde medio punto). Cada uno tiene un botón con su inicial, que abre su ficha, y su delta. Su frase llega de la IA. Mientras llega, se ve un esqueleto.
-  - El botón **Pasar a la semana N+1**.
+  - **Cómo lo viven los vecinos**: hasta seis protagonistas con más cambio de memoria (`resultado.cambios`, desde medio punto). Cada uno tiene un botón con su inicial, que abre su ficha, y su delta. Su frase y su postura («A favor», «En contra» o «Dividida») llegan de la IA. Mientras llega, se ve un esqueleto. En infantil no se pide ninguna reacción.
+  - El botón **Pasar a la semana N+1**, con la tecla N. Mientras la IA escribe la crónica, muestra «Escribiendo la crónica…» y queda ocupado.
 - **Sin situación abierta** (`SinSituacion`). Dice que esta semana no tiene nada abierto y ofrece el mismo botón para pasar de semana.
 
 ### 1.4 Tu ciudad (`ConsellActual.tsx`)
 
-Una tarjeta que dice qué se está viendo: **Lleida** (media de la ciudad) o un consell, con su valor en el indicador elegido (`capa`).
+Una tarjeta que dice qué se está viendo: **Lleida** (media de la ciudad) o un consell, con su valor en el indicador elegido (`capa`). Es un grupo (`role="group"`) con sus botones.
 
-- Pulsar un consell en el mapa lo elige. Pulsar la tarjeta con un consell elegido vuelve a Lleida.
-- Con el foco en la tarjeta, ← y → recorren los consells (Lleida, Z01, …, Z15) y Esc vuelve a Lleida.
+- Pulsar un consell en el mapa lo elige. **Consell anterior** y **Consell siguiente** recorren los consells (Lleida entra al principio y al final de la vuelta). Con un consell elegido, **Volver a toda Lleida** quita la elección.
+- Con el foco en la tarjeta, ← y → recorren los consells y Esc vuelve a Lleida.
+- El valor de la tarjeta está en una región `aria-live="polite"`.
 
 Lo elegido manda en toda la pantalla: indicadores, mapa, vecinos, gráficas y políticas.
 
 ### 1.5 Explora (`Explora.tsx`)
 
 La sección tiene un título («Explora · toda Lleida» o «Explora · [consell]») y cinco pestañas. Solo se ve una. La pestaña activa está en el store (`pestana`, por defecto «El barrio»). Fuera de pantalla no se calcula ni se pinta (`content-visibility: auto`).
+
+Las pestañas siguen el patrón ARIA: `role="tablist"`, cada botón con `role="tab"`, `aria-selected` y `aria-controls` apuntando al panel (`panel-explora`), y `tabIndex` móvil (solo la activa recibe Tab). ← y → cambian de pestaña, con Inicio y Fin para la primera y la última. Esas teclas no se propagan, para que la visita guiada no las recoja. El cambio entre pestañas usa `useDeferredValue` y `ViewTransition` (`pestana-entra` y `pestana-sale`, en `globals.css`); con movimiento reducido no se anima.
 
 | Pestaña | Componentes | Qué muestra |
 | --- | --- | --- |
@@ -91,9 +94,10 @@ La sección tiene un título («Explora · toda Lleida» o «Explora · [consell
 - **Ánimo medio**: la media de toda la gente de la selección (protagonistas y residentes), con la variación de la semana y «de N vecinos».
 - **Cinco principales** (`PRINCIPALES`): convivencia, seguridad de noche, ruido, limpieza e inclusión. Cada uno muestra su valor con el color de calidad (`colorCalidad`: menos de 35 rojo, menos de 55 ámbar, el resto verde), un minigráfico (`Sparkline`), la variación frente a la semana anterior y, en un consell, la media de la ciudad.
 - **«Ver los 9 indicadores»** muestra `INDICADORES_ZONA`. Son nueve: los cinco principales, más seguridad de día, actividad, uso del espacio y confianza.
-- Pulsar un indicador lo pinta en el mapa (`elegirCapa`). Son siete los que se pueden pintar; seguridad de día y uso del espacio no.
+- Pulsar un indicador lo pinta en el mapa (`elegirCapa`). Los nueve se pueden pintar: son los de `CAPAS` (`src/lib/consells.ts`).
+- **Choques en el barrio** (`ConflictosBarrio`, en la misma pestaña): solo aparece si hay alguno. Por consell y franja, dice quién quiere vida y quién quiere calma (ver [vecinos.md](vecinos.md), sección 6). Muestra hasta seis.
 
-La tarjeta «Ánimo por perfil» (`SatisfaccionPerfiles`) lista los perfiles que hay en la selección, con su media, su variación y una barra. Va de peor a mejor. Muestra los seis peores y «Ver los N perfiles» muestra todos.
+La tarjeta «Ánimo por perfil» (`SatisfaccionPerfiles`) lista los perfiles que hay en la selección, con su media, su variación y una barra. Va de peor a mejor. Muestra los seis con menos ánimo («Ver solo los 6 con menos ánimo») y «Ver los N perfiles» muestra todos.
 
 **Evolución.** Siete líneas (`LINEAS`): convivencia, ruido, seguridad de noche, inclusión, confianza, limpieza y actividad. Por defecto están activas convivencia, ruido, seguridad de noche y confianza. Pulsar un chip activa o quita la línea. Los datos son el historial de la semana (`historia`), de la ciudad o del consell elegido. Hasta que hay dos semanas, dice «La gráfica aparece al pasar la primera semana».
 
@@ -103,11 +107,11 @@ La tarjeta «Ánimo por perfil» (`SatisfaccionPerfiles`) lista los perfiles que
 
 ### 1.6 Políticas (`Acciones.tsx`)
 
-- **Pestañas**: «Activas (N)», «Del Pacte» (las 16 acciones con `real: true`), «Todas» y una por ámbito (diez ámbitos en `acciones.json`).
+- **Pestañas**: «Activas (N)», «Del Pacte» (las acciones con `real: true`), «Todas» y una por ámbito (diez ámbitos en `acciones.json`).
 - **Búsqueda** por nombre o descripción, y el filtro **Solo disponibles** (oculta las que no se pueden activar; las activas siempre se ven).
 - Cada política muestra:
-  - Su nombre, un chip «Pacte 2026» si es real, y una línea con «Barrio» o «Ciudad», coste de entrada (`COSTE`: 0 a 4, o −1 si ahorra), mantenimiento semanal y duración.
-  - El botón **Activar** o **Retirar**. Si no se puede activar, «Activar» está deshabilitado y el motivo sale en su `title`.
+  - Su nombre, un chip «Pacte 2026» si es real, y una línea con «Barrio» o «Ciudad», coste de entrada en texto (`COSTE`: Gratis, €, €€, €€€, €€€€ o Ahorra), mantenimiento semanal y duración.
+  - El botón **Activar** o **Retirar**, con su nombre en `aria-label`. Si no se puede activar, «Activar» está deshabilitado y el motivo se ve en la tarjeta.
   - La descripción, los efectos en chips (verdes o rojos según el signo y `subirEsBueno`) y, si está activa, «Activa en [consell] desde la semana N hasta la M».
   - Si no se puede activar, el motivo con un icono de prohibido.
   - Si se puede activar pero rinde menos en el consell de destino, «Ya la usaste hace poco: rinde un X %».
@@ -119,26 +123,26 @@ La tarjeta «Ánimo por perfil» (`SatisfaccionPerfiles`) lista los perfiles que
 
 - **La Veu del Barri**: titular, entradilla, citas de las voces (cada nombre abre su ficha) y una pista. Lleva «Edición semana N». Hasta que sale la primera edición, dice «La primera edición sale al acabar la semana». Mientras se genera, se ve un esqueleto.
 - **Informe de la partida** (`InformeFinal`): sin informe, un botón «Pedir informe (semana N)». Con informe, muestra el retrato, «Han ganado» y «Han perdido» (perfil y por qué), «Desplazado, no resuelto», la pregunta final y «Actualizar informe». El informe se pide solo al terminar la partida, desde `avanzar`, o a mano.
-- **Uso de la IA** (`Trazas`): las últimas 40 llamadas, con tarea, modelo, milisegundos y «sin conexión» cuando aplica. Un chip cuenta las llamadas hechas con Claude. Sobre la IA, ver [ia.md](ia.md).
+- **Uso de la IA** (`Trazas`, solo en modo adulto): las últimas 40 llamadas, con tarea, modelo, milisegundos, tokens de entrada, de salida y leídos de la caché, y «sin conexión» cuando aplica. Debajo, el total de la partida. Un chip cuenta las llamadas hechas con Claude. Sobre la IA, ver [ia.md](ia.md).
 
 Cuando la partida termina, el informe también aparece arriba de la portada (`page.tsx`).
 
 ### 1.8 Avisos (`Avisos.tsx`)
 
-Son mensajes flotantes, abajo a la derecha, con `role="status"` y `aria-live="polite"`. Cada tipo tiene su icono y el borde de color:
+Son mensajes flotantes, abajo a la derecha, dentro de una región `aria-live="polite"`. Los de tipo error llevan `role="alert"`. Cada tipo tiene su icono y el borde de color:
 
 | Tipo | Origen | Icono | Borde |
 | --- | --- | --- | --- |
 | `evento` | «Evento: …» del registro del motor | `CalendarDays` | `--info-texto` |
 | `regla` | Reglas que saltan, como los desplazamientos | `Settings` | `--regular` |
 | `info` | «Termina: …» y avisos generales | `CircleCheck` | `--bien` |
-| `error` | Fallos de la IA o del motor | `TriangleAlert` | `--mal` |
+| `error` | Fallos de la IA o del motor, y el saldo en negativo | `TriangleAlert` | `--mal` |
 
-`avisar()` (`partida.ts`) muestra un máximo de tres a la vez. Se cierran solos a los 5 segundos (los de error, a los 8). `avanzar()` avisa de hasta cuatro entradas del registro del motor de la semana.
+`avisar()` (`partida.ts`) muestra como máximo tres a la vez: al llegar un cuarto, se quita el más antiguo. Los avisos de error no se cierran solos: se quitan con su botón ×. Los demás se cierran a los 5 segundos, y se pausan mientras el ratón o el foco están encima. `avanzar()` avisa de hasta cuatro entradas del registro del motor de la semana, y el aviso de saldo en negativo va siempre el primero.
 
 ## 2. Modo infantil (`VistaInfantil.tsx`)
 
-El modo infantil se elige con **Infantil** en el selector de la cabecera. No tiene presupuesto, políticas, Explora ni la tarjeta «Tu ciudad». Es una sola columna, de arriba abajo:
+El modo infantil se elige con **Infantil** en el selector de la cabecera. No tiene presupuesto, políticas, Explora ni la tarjeta «Tu ciudad», y no tiene chat con los vecinos ni reacciones de la IA: sus frases vienen de los datos. Es una sola columna, de arriba abajo:
 
 1. **Quién soy.** Nil (C1, perfil P10) dice «¡Hola! Soy Nil.» y lo que sigue.
 2. **Qué pasa.** La situación: el consell y el lugar, la pregunta, la descripción, tres opciones grandes (cada una con un icono y su texto) y, al pie, «lo que está en juego». Sin situación abierta, dice «Esta semana todo está tranquilo». Tras decidir, pasa a «¿Cómo se sienten?».
@@ -155,14 +159,16 @@ El modo infantil se elige con **Infantil** en el selector de la cabecera. No tie
 
    Cada uno lleva una cara de ánimo y una barra. Los colores son más severos que en adulto: rojo menos de 30, ámbar menos de 50 y verde el resto (`colorNino`).
 
-5. **Mapa** (`MapaPrincipal` en versión compacta): sin título ni selector de indicador. Tiene las mismas franjas, el reloj, el mapa y «Qué pasa en la calle» que en adulto (sección 3). Tocar un consell lo elige; tocarlo otra vez vuelve a toda la ciudad.
-6. **El Diari dels Petits.** La crónica semanal: titular y entradilla. Sin crónica, dice «El periódico sale al final de cada semana».
+5. **Mapa** (`MapaPrincipal` en versión compacta): sin título ni selector de indicador. Tiene las mismas franjas, el reloj, el mapa y «Qué pasa en la calle» que en adulto (sección 3). Pinta siempre la convivencia. Tocar un consell lo elige; tocarlo otra vez vuelve a toda la ciudad.
+6. **El Diari dels Petits.** La crónica semanal: titular y entradilla. Sin crónica, dice «El periódico sale al final de cada semana». Mientras se escribe, muestra «Escribiendo la crónica…».
+
+**Fin de partida.** Al terminar la semana 52 (o con un final), la pantalla cambia a «¡Se ha acabado el año en el barrio!». Muestra el balance del informe (quién ha ganado y quién ha perdido, en palabras sencillas: «Han ganado», «Han perdido») y el botón **Volver a empezar**, que empieza una partida nueva con semilla 2026. El informe se pide al terminar, y el balance aparece cuando llega.
 
 **¿Cómo se sienten?** Tras elegir, aparecen los personajes y los perfiles de la situación:
 
 - Primero, quien sale en la situación. Después, por lo que le afecta la decisión.
-- Cada uno lleva un icono de personaje y un gesto (sonrisa si gana, ceño si pierde, cara neutra si no cambia). El color de la tarjeta sigue el efecto: verde o rojo.
-- La frase es, por este orden: la de la opción para ese perfil (`reacciones` en `situaciones-infantiles.json`); la de un protagonista de ese perfil, si la IA la ha escrito; o una de cuatro frases genéricas por tipo de efecto.
+- Cada uno lleva un icono de personaje y un gesto (sonrisa si gana, ceño si pierde, cara neutra si no cambia), con su texto para lectores de pantalla («contento», «triste» o «igual»). El color de la tarjeta sigue el efecto: verde o rojo.
+- La frase es la de la opción para ese perfil (`reacciones` en `situaciones-infantiles.json`). Si la opción no la trae, sale una de cuatro frases genéricas según el efecto (`SIN_CAMBIO`, `LE_GUSTA` o `NO_LE_GUSTA`), que no se repiten dentro de la misma lista. En infantil no se pide ninguna frase a la IA.
 - Al pie: «Fíjate: casi nunca todo el mundo está contento».
 
 **Datos infantiles** (`docs/datos/situaciones-infantiles.json`):
@@ -188,7 +194,9 @@ Los textos infantiles no están revisados por docentes (ver [plan.md](plan.md)).
 | Colores de consell y nombres de indicador | `src/lib/consells.ts` |
 | Datos | `docs/datos/mapa/` ([README](../datos/mapa/README.md)) |
 
-`src/lib/caminantes.ts` solo reexporta los tipos `Calle` y `Punto`.
+`src/lib/caminantes.ts` solo reexporta los tipos `Calle` y `Punto`. Los nombres que caben en el mapa los decide `src/lib/rotulos.ts` (sección 3.2).
+
+Si el mapa falla al pintarse, `LimiteMapa` (`src/componentes/LimiteMapa.tsx`, un límite de error de `next/error`) muestra «El mapa no se ha podido dibujar», con un botón «Reintentar el mapa». El resto del juego sigue funcionando.
 
 ### 3.2 Qué se dibuja
 
@@ -196,7 +204,7 @@ Los textos infantiles no están revisados por docentes (ver [plan.md](plan.md)).
 - **Orden de las capas** (de abajo arriba), para que lo importante nunca quede tapado por la gente:
   1. **Capa fija** (`pintarFija`, canvas cacheado fuera de React): fondo, consells coloreados por el indicador, parques, calles (dos pasadas: borde y relleno), el río Segre y el borde de cada consell. Sin textos.
   2. **Gente y coches**, en cada fotograma: residentes que caminan, coches y protagonistas.
-  3. **Rótulos** (`pintarRotulos`, otro canvas cacheado y transparente, con la misma clave que la capa fija): nombres de las plazas (desde zoom 4,5), nombres de las calles (desde zoom 6) y número de cada consell, con halo para leerse sobre la gente.
+  3. **Rótulos** (`pintarRotulos`, otro canvas cacheado y transparente, con la misma clave que la capa fija): nombres de las plazas (desde zoom 4,5), nombres de las calles (desde zoom 6) y número de cada consell, con halo para leerse sobre la gente. Las calles se nombran por importancia: trunk, primary y secondary, y las peatonales solo de cerca (desde zoom 9). Los nombres no se pisan (separación de 180 × 28 px en pantalla), y como mucho se escriben 12 calles y 8 plazas. Son estimaciones de diseño, no medidas (`src/lib/rotulos.ts`).
   4. **Avisos y señales**, en cada fotograma: círculo «!» de la situación abierta, flechas de desplazamiento, foco con su etiqueta, nombres de los protagonistas (al acercarse o bajo el puntero) y la persona señalada o seguida.
 - **Calles con anchura real.** Cada tipo de vía tiene una anchura en metros (`ANCHO_CALLE` en `peatones.ts`): trunk 24, primary 20, secondary 16, tertiary 12, unclassified 9, residential 9, living_street 7 y pedestrian 10. Sin dato, 9. Al acercarse se dibujan con esa anchura. Al alejarse, cada tipo tiene un grosor mínimo en píxeles (`GROSOR`: de 1,1 px en residential a 3,2 px en trunk) para que se vea la red.
 - **Teselas.** Las calles se reparten en una rejilla de 8 × 6 (`TESELAS_X`, `TESELAS_Y`), con un `Path2D` por tipo de vía en cada tesela. Solo se trazan las que se ven.
@@ -207,7 +215,8 @@ Los textos infantiles no están revisados por docentes (ver [plan.md](plan.md)).
 
 - **Zoom** de 1× a 14× (`scaleExtent([1, 14])`): rueda, pellizco o arrastrar. El doble clic no hace zoom (`dblclick.zoom` se desactiva).
 - **Botones «+» y «−»** (arriba a la derecha, `Acercar` y `Alejar`) multiplican o dividen por 1,6.
-- **Volver a ver toda la ciudad**: pulsar la tarjeta «Tu ciudad» con un consell elegido, o pulsar el consell otra vez en el mapa.
+- **Botones de desplazamiento**: cuatro flechas debajo de los de zoom, con su `aria-label`. Mueven el mapa con `translateBy` de d3-zoom.
+- **Volver a ver toda la ciudad**: pulsar «Volver a toda Lleida» en la tarjeta «Tu ciudad», o pulsar el consell otra vez en el mapa.
 - **Encuadre de un consell**: al elegirlo, el mapa se acerca hasta 8× y centra la caja del consell. Lo anima en 450 ms con una curva hecha a mano (sin `d3-transition`). L'Horta (Z13) no tiene encuadre propio: vuelve a la vista de la ciudad.
 
 ### 3.4 Franjas, reloj y velocidad
@@ -215,6 +224,7 @@ Los textos infantiles no están revisados por docentes (ver [plan.md](plan.md)).
 - **Franjas** (botones con `aria-pressed`): Mañana, Tarde (por defecto), Noche y Madrugada.
 - **Reloj** (`Clock`, «hh:mm») en la barra de franjas. Empieza en la hora de la franja (`HORA_FRANJA`: 9:00, 17:00, 22:00 y 3:00) y avanza con la simulación.
 - **Velocidad fija de 5×** (`VELOCIDAD = 5`). No se puede cambiar. Así la gente se mueve a un ritmo visible sin parecer acelerada.
+- **Pausa.** Botón junto al reloj (`aria-pressed`, «Pausar la animación del mapa»). En pausa no avanzan personas ni coches, y el reloj se queda parado; la hora sigue visible. Con `prefers-reduced-motion` el mapa empieza en pausa.
 - **Qué rehace el mundo.** Cambiar de franja crea otras personas anónimas (`crearGente(grafo, franja, 11)`) y un mundo nuevo para los protagonistas (`crearMundo`, con semilla `turno × 7 + 3`). Cambiar de semana rehace el mundo de los protagonistas, pero no las personas anónimas. El ánimo no rehace nada: `actualizarAnimos` solo ajusta la velocidad base de cada persona.
 - **Memoria entre modos.** Los mundos se guardan fuera del componente (`MUNDO_GUARDADO`, `GENTE_GUARDADA`). Cambiar de modo no los reinicia.
 - De noche y de madrugada, el mapa usa la paleta «noche» y los coches llevan faros.
@@ -311,7 +321,8 @@ El mapa busca lo que hay bajo el puntero, por este orden, con un radio de 9 px d
 
 - Leyenda de colores de las personas (a gusto, regular, mal) abajo a la izquierda, y el control de zoom.
 - Pie: «© OpenStreetMap contributors · límites aproximados».
-- En adulto, el selector de la tarjeta ofrece siete indicadores: convivencia, ruido, seguridad de noche, inclusión, limpieza, confianza y actividad.
+- En adulto, el selector del mapa ofrece los nueve indicadores de `CAPAS`, incluidos seguridad de día y uso del espacio.
+- Hay además una lista oculta visualmente (`sr-only`, «Consells de Lleida») con un botón por consell y su valor, para elegir sin puntero.
 
 ### 3.13 Cuánta gente hay
 
@@ -333,7 +344,7 @@ Son estimaciones de diseño, no datos medidos.
 
 ### 4.1 Protagonistas y residentes
 
-- **Los 40 protagonistas** (`docs/datos/vecinos.json`) tienen historia escrita a mano, voz y relaciones. Ocho son de la demo (`demo: true`). Pueden conversar con la IA desde su ficha.
+- **Los 40 protagonistas** (`docs/datos/vecinos.json`) tienen historia escrita a mano, voz y relaciones. Ocho son de la demo (`demo: true`). Pueden conversar con la IA desde su ficha, en modo adulto.
 - **Los 1.200 residentes** los genera `src/motor/poblacion.ts` con la semilla 2026, siempre la misma (`RESIDENTES = 1200`). Sus fichas las hace `generarHabitante` (`src/motor/habitantes.ts`):
   - Nombre: combinación de `docs/datos/nombres.json`, con nombre y apellido del mismo grupo de origen.
   - Edad: un tramo por perfil (`EDAD`), que es una estimación de diseño.
@@ -355,7 +366,7 @@ Los residentes no tienen chat ni pensamiento de la IA. Su ficha, como la de los 
 `ListaVecinos` (`Vecinos.tsx`) reúne a los protagonistas y a los residentes de la selección. Con la ciudad entera son **1.240** (40 + 1.200).
 
 - **Orden fijo**: peor ánimo primero.
-- **Filtros**: buscador por nombre o por nombre de perfil, y un selector de perfil.
+- **Filtros**: buscador por nombre o por nombre de perfil, y un selector de perfil. La búsqueda se aplica con `useDeferredValue` y cada fila usa `content-visibility`, para que teclear no se trabe con 1.240 filas.
 - **Páginas de 60** (`PAGINA`). El botón «Ver N más (M por ver)» añade la siguiente.
 - **Contador**: «X de Y», según los filtros.
 - Cada fila muestra el avatar con la inicial (color del consell de casa), la cara de ánimo, el nombre, el perfil y la variación.
@@ -363,15 +374,15 @@ Los residentes no tienen chat ni pensamiento de la IA. Su ficha, como la de los 
 
 ### 4.3 Ficha de vecino (`FichaVecino`)
 
-Está en `Vecinos.tsx`. Es un panel lateral de 440 px a la derecha en escritorio (desde 768 px, `md`). En móvil, es una hoja que sube desde abajo y ocupa hasta el 88 % de la altura.
+Está en `Vecinos.tsx`, como un `<dialog>` abierto con `showModal()`: es modal de verdad, el resto de la página queda inerte, y Esc lo cierra el navegador. En escritorio es un panel lateral de 440 px a la derecha (desde 768 px, `md`); en móvil, una hoja que sube desde abajo y ocupa hasta el 88 % de la altura. Solo se monta mientras hay alguien elegido. Al abrir, el foco va al nombre; al cerrar, vuelve a quien la abrió. Un clic en el fondo la cierra.
 
-- **Cabecera**: avatar, nombre y edad, perfil y pronombres, y el consell de casa (pulsarlo elige ese consell). El botón de cierre tiene un icono de cruz.
+- **Cabecera**: avatar, nombre y edad, perfil y pronombres, y el consell de casa (pulsarlo elige ese consell). El botón de cierre («Cerrar ficha») tiene un icono de cruz.
 - **Estado de ánimo**: etiqueta, valor, variación de la semana y un minigráfico con su historia de ánimo. Los residentes no tienen historia, así que no lo muestran.
 - **Lo que piensa**: su última frase, de la IA o sin conexión. Los pensamientos se generan cada semana para los diez primeros protagonistas de la selección (`visibles`). Un residente no tiene pensamiento: lo dice la ficha.
 - **Necesidades**: seis barras (descanso, seguridad, vida social, moverse, entorno y pertenencia).
 - **Le preocupa**: su preocupación.
 - **Personalidad, rutina y relaciones** (desplegable): historia, los ocho rasgos en barras, la rutina por franja con su lugar y su consell, las relaciones (cada una abre la ficha de esa persona, las de tensión en rojo) y su forma de hablar.
-- **Hablar con** (solo protagonistas): tres preguntas sugeridas, un campo de texto y el botón «Enviar». Cada vecino tiene su propio hilo.
+- **Hablar con** (solo protagonistas y solo en modo adulto): tres preguntas sugeridas, un campo de texto y el botón «Enviar». Si el campo está vacío, «Enviar» avisa y no envía. Cada vecino tiene su propio hilo. Si la IA lo ha devuelto, debajo de cada respuesta sale «Su ánimo va mejor», «sigue igual» o «va peor».
 - **Cierre**: el botón de cierre, un clic en el fondo oscuro o Esc.
 
 ## 5. Visita guiada
@@ -433,7 +444,7 @@ El recuadro se dibuja con un borde de 3 px en `--acento` y una sombra de `100vma
 
 **Foco.** El título del paso recibe el foco en el siguiente fotograma, sin desplazar la página (para lectores de pantalla). La barra de progreso es un `role="progressbar"`.
 
-**Restos.** `preparar` escribe `localStorage["lleida-viva-intro"]`, pero ningún código lo lee: la introducción de cuatro pasos ya no existe.
+**Restos.** Ninguno. La visita no usa `localStorage`, y la introducción de cuatro pasos ya no existe.
 
 ## 6. Iconos y piezas comunes
 
@@ -449,17 +460,21 @@ Ver [arte-y-sonido.md](arte-y-sonido.md), sección 5, para la lista completa.
 **Piezas** (`src/componentes/ui.tsx`):
 
 - `Tarjeta`: título, icono, acciones y un borde superior de 4 px del color que se le pase.
-- `Chip`: tonos `bien`, `mal`, `neutro` e `info`.
-- `Barra`: un `role="meter"` con su valor de 0 a 100.
+- `Chip`: tonos `bien`, `mal`, `neutro` e `info`. Los de `bien` y `mal` llevan icono (check o cruz) y un «(favorable)» o «(desfavorable)» para lectores: el color no es lo único.
+- `Pastilla`: etiqueta redondeada para zonas, series y opciones. Con `color` lleva un punto; con `relleno`, el fondo del consell y texto blanco.
+- `Tecla`: un atajo de teclado en una caja pequeña. Solo se ve desde `sm`. Lo usan las opciones (1 a 9) y el botón de pasar de semana (N).
+- `Barra`: un `role="meter"` con su valor de 0 a 100 y su etiqueta. Se anima con `transform` (no con `width`).
 - `Sparkline`: minigráfico de línea en SVG.
-- `Delta`: flecha y número. Con `invertido`, el delta negativo es el bueno (ruido).
+- `Delta`: flecha y número. Con `invertido`, el delta negativo es el bueno (ruido). Para lectores, la frase completa («sube 3, mejora»).
+- `OrigenTexto`: etiqueta «Escrito por IA (Claude)» o «Texto automático sin conexión», según la última traza de ese tipo.
 - `Esqueleto`: líneas que parpadean mientras llega un dato.
 - `Vacio`: icono y texto cuando no hay nada que mostrar.
-- `Tecla`: está definido, pero no se usa en ningún componente.
+
+Los colores de consell con texto o fondo (`.texto-consell`, `.fondo-consell`) y las clases de botón (`.boton`, `.boton-primario`, `.boton-secundario`) están en `globals.css`, en `@layer components`. Ver [arte-y-sonido.md](arte-y-sonido.md), sección 2.
 
 ## 7. Accesibilidad y teclado
 
-**Atajos** (en `page.tsx`). No actúan mientras se escribe en un campo, ni con Ctrl, Alt o Meta.
+**Atajos** (en `page.tsx`). No actúan mientras se escribe en un campo, con Ctrl, Alt o Meta, con un diálogo abierto (la ficha, la visita), con la partida terminada ni con el interruptor «Atajos de teclado» apagado (menú ⋯). Ese interruptor está activado por defecto y se guarda en `localStorage`.
 
 | Tecla | Dónde | Qué hace |
 | --- | --- | --- |
@@ -472,22 +487,22 @@ Ver [arte-y-sonido.md](arte-y-sonido.md), sección 5, para la lista completa.
 
 **Lo que ya está hecho:**
 
-- **Foco visible**: contorno de 3 px en `--ambar` (`globals.css`).
-- **Estados de los controles**: `aria-pressed` en los filtros, en los indicadores y en los chips de franja; `role="tab"` y `aria-selected` en las pestañas de Explora; `role="radio"` y `aria-checked` en el selector de modo.
-- **Barras**: `role="meter"` con valor, mínimo y máximo.
-- **Directo**: `aria-live="polite"` en la situación, el resultado, la crónica, el resumen de la calle y los avisos.
+- **Foco visible**: contorno de 3 px en `--foco` (`#8a5d00` en claro y `#e8b04a` en oscuro), con un halo de papel. No cambia la forma del elemento (`globals.css`). Los elementos con `tabindex="-1"` no lo muestran.
+- **Estados de los controles**: `aria-pressed` en los filtros, en los indicadores, en las franjas, en el botón de pausa del mapa y en el selector de modo (un grupo de dos botones). Las pestañas de Explora son `role="tab"` con `aria-selected` y `aria-controls`, con las flechas, Inicio y Fin (sección 1.5). Las opciones no disponibles usan `aria-disabled` y su motivo se lee.
+- **Barras**: `role="meter"` con valor, mínimo, máximo y etiqueta.
+- **Directo**: una sola región para la partida (`anuncio`, sr-only en `page.tsx`), con frases cortas: «Semana N: título en consell», «Decisión aplicada» y «Crónica publicada». Los avisos tienen su propia región, y los de error llevan `role="alert"`. El valor de «Tu ciudad» también se anuncia (`aria-live="polite"`). La crónica no tiene región propia: se anuncia una vez.
 - **Gráficas**: `role="img"` con su resumen, y una tabla oculta (`sr-only`) con los mismos valores semana a semana.
-- **Mapa**: el canvas es `role="img"` con un `aria-label`. Dice cuántos protagonistas hay, qué indicador colorea el mapa y cómo elegir un consell. Las frases de «Qué pasa en la calle» son botones.
-- **Consell elegido**: la tarjeta «Tu ciudad» es un botón con nombre y valor.
-- **Movimiento**: `prefers-reduced-motion` apaga las animaciones y transiciones de la página (`globals.css`), y el viaje de la visita guiada.
+- **Mapa**: el canvas es `role="img"` con un `aria-label`. Dice cuántos vecinos hay, qué indicador colorea el mapa y cómo elegir un consell. Las frases de «Qué pasa en la calle» son botones, y hay una lista oculta de consells con botones (sección 3.12).
+- **Consell elegido**: «Tu ciudad» es un grupo con «Consell anterior», «Consell siguiente» y, con un consell elegido, «Volver a toda Lleida».
+- **Movimiento**: `prefers-reduced-motion` apaga las animaciones y transiciones de la página (`globals.css`), las transiciones entre vistas y el viaje de la visita guiada. En el mapa, con esa preferencia, empieza en pausa: sin latidos ni rayas en movimiento.
 - **Color**: el modo oscuro sigue a `prefers-color-scheme`. No hay interruptor.
 
 **Lo que falta** (ver también [arte-y-sonido.md](arte-y-sonido.md) y la sección 11):
 
-- El mapa no se navega con el teclado y no tiene una lista alternativa.
-- El canvas no respeta `prefers-reduced-motion`: el latido del foco, las rayas de las flechas y el paseo siguen. Ver las secciones 10 y 11.
+- El mapa no se navega con el teclado: solo hay una lista oculta de consells y los botones de zoom y desplazamiento.
+- Con movimiento reducido, el mapa empieza en pausa, pero al reanudar el reloj las personas y los coches siguen andando. Ver las secciones 10 y 11.
 - Los tooltips solo responden al puntero.
-- Contraste de la paleta, zoom al 200 % y lector de pantalla completo: sin comprobar.
+- El contraste de los colores de consell y del texto está calculado con la fórmula WCAG en `src/lib/consells.ts` (con tests). El zoom al 200 % y el lector de pantalla completo, sin comprobar.
 
 ## 8. Rendimiento
 
@@ -511,13 +526,16 @@ Medido con `scripts/medir-grafo.ts` (4 pasadas): `crearGrafo` tarda entre 19 y 4
 - **Tres trazados para las personas anónimas**, uno por color de ánimo, en vez de uno por persona.
 - **Un bucle de dibujo persistente.** Se crea una sola vez y lee el último estado de React desde una ref (`vivo`). No se reinicia con cada cambio del juego.
 - **Tamaño del lienzo** con `ResizeObserver`. No se lee `getBoundingClientRect` en cada fotograma, porque fuerza el cálculo de la disposición.
+- **Puntero.** `pointermove` usa `offsetX` y `offsetY`. El consell bajo el puntero se decide con `isPointInPath` sobre los trazados que ya existen (no con `geoContains`), y se procesa como mucho un movimiento por fotograma.
 - **Tema** leído al empezar y al cambiar el esquema del sistema. No se lee en cada fotograma.
 - **Bucle parado** cuando el mapa no está en pantalla (`IntersectionObserver`) o la pestaña está oculta (`visibilitychange`).
 - **Medición.** En desarrollo, el mapa guarda el tiempo medio de dibujo de 60 fotogramas en `window.__mapaMs`.
 
 ### 8.3 Estado y re-renderizados
 
-- **Suscripciones mínimas.** `page.tsx` solo se suscribe al modo y a si la partida ha terminado. Los atajos leen el estado al pulsar (`getState`), sin suscribirse.
+- **Suscripciones mínimas.** `page.tsx` solo se suscribe al modo, al anuncio y a si la partida ha terminado. Los atajos leen el estado al pulsar (`getState`), sin suscribirse. `Cabecera` se suscribe solo a la semana, el presupuesto y el mes.
+- **Respuestas tardías.** El store lleva un contador de generación que sube al empezar una partida nueva, al cambiar de modo y al pasar de semana. Una respuesta de la IA que llega con otra generación se descarta, y no toca lo que se ve (`src/estado/partida.ts`).
+- **Tareas en curso.** `cargando` muestra una sola tarea (crónica, informe, reacciones o conversación, en ese orden de prioridad). Terminar una no borra el indicador de otra que sigue en marcha.
 - **Selectores con `useShallow`** en los componentes. `ResultadoDecision` e `InformeFinal` solo se suscriben a la semana, al fin de partida y a lo que muestran.
 - **Reloj y globo del puntero** se escriben en el DOM directamente (`relojRef.textContent`, el estilo del globo). El componente no se re-renderiza cada minuto simulado ni con cada movimiento del puntero.
 - **«Qué pasa en la calle»** se recalcula cada 2 s, y solo actualiza el estado si el texto cambia.
@@ -555,34 +573,38 @@ Medido con `scripts/medir-contexto.ts`, en el mismo equipo y el mismo día:
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/app/page.tsx` | Portada. Elige el modo, muestra el informe final y los atajos de teclado |
-| `src/app/layout.tsx` | Raíz HTML: idioma `es`, título y descripción |
-| `src/app/globals.css` | Tokens de color, estilos base, animaciones y movimiento reducido |
-| `src/componentes/Cabecera.tsx` | Semana, mes, selector de modo, visita guiada, presupuesto y menú ⋯ |
-| `src/componentes/SelectorModo.tsx` | Adulto o infantil. Recuerda la elección en `localStorage` |
+| `src/app/page.tsx` | Portada. Modo, informe final, atajos de teclado, enlace «Saltar al juego» y la región de anuncios |
+| `src/app/layout.tsx` | Raíz HTML: idioma `es`, título, descripción y colores de la barra del navegador (`viewport`) |
+| `src/app/error.tsx` | Error de la aplicación: «Algo ha fallado» y el botón «Reintentar» |
+| `src/app/globals.css` | Tokens de color (claro y oscuro), `@theme`, capas de base y componentes, foco, transiciones entre vistas y movimiento reducido |
+| `src/componentes/Cabecera.tsx` | Semana, mes, selector de modo, visita guiada, presupuesto y menú ⋯ (con el interruptor de atajos) |
+| `src/componentes/SelectorModo.tsx` | Adulto o infantil. El modo lo lee y lo guarda la partida |
 | `src/componentes/PanelSituacion.tsx` | «Esta semana»: situación, opciones, resultado o semana sin situación |
-| `src/componentes/ConsellActual.tsx` | «Tu ciudad»: Lleida o el consell elegido, con su valor |
-| `src/componentes/MapaPrincipal.tsx` | Carga `MapaVivo` en el navegador, sin SSR |
-| `src/componentes/MapaVivo.tsx` | Mapa «Lleida, en vivo»: dibujo, zoom, clic, pasar el ratón y reloj |
-| `src/componentes/Explora.tsx` | Las cinco pestañas |
-| `src/componentes/Indicadores.tsx` | Ánimo medio y los indicadores (cinco o nueve) |
+| `src/componentes/ConsellActual.tsx` | «Tu ciudad»: Lleida o el consell elegido, con su valor y los botones de consell anterior y siguiente |
+| `src/componentes/MapaPrincipal.tsx` | Carga `MapaVivo` en el navegador, sin SSR, dentro de `LimiteMapa` |
+| `src/componentes/LimiteMapa.tsx` | Límite de error del mapa: aviso y «Reintentar el mapa» |
+| `src/componentes/MapaVivo.tsx` | Mapa «Lleida, en vivo»: dibujo, zoom, clic, pasar el ratón, pausa y reloj |
+| `src/componentes/Explora.tsx` | Las cinco pestañas, con roles ARIA y transiciones |
+| `src/componentes/Indicadores.tsx` | Ánimo medio, los indicadores (cinco o nueve) y los choques del barrio (`ConflictosBarrio`) |
 | `src/componentes/Graficos.tsx` | Ánimo por perfil (`SatisfaccionPerfiles`) y evolución (`Evolucion`) |
 | `src/componentes/GraficaLineas.tsx` | Gráfica de líneas en SVG, con tooltip y tabla oculta para lectores de pantalla |
-| `src/componentes/Vecinos.tsx` | Lista de vecinos (`ListaVecinos`) y ficha (`FichaVecino`) |
+| `src/componentes/Vecinos.tsx` | Lista de vecinos (`ListaVecinos`) y ficha (`FichaVecino`, un `<dialog>`) |
 | `src/componentes/Acciones.tsx` | Políticas: pestañas, búsqueda, activar y retirar, avisos |
 | `src/componentes/Cronica.tsx` | La Veu del Barri, informe de la partida y uso de la IA |
-| `src/componentes/VistaInfantil.tsx` | Modo infantil, en una columna |
+| `src/componentes/VistaInfantil.tsx` | Modo infantil, en una columna, con la tarjeta de fin de año |
 | `src/componentes/VisitaGuiada.tsx` | Los 13 pasos y sus preparaciones |
 | `src/componentes/Recorrido.tsx` | El recuadro, la tarjeta, el viaje y el teclado de la visita |
 | `src/componentes/Avisos.tsx` | Avisos flotantes de eventos, reglas, información y errores |
 | `src/componentes/iconos.tsx` | Iconos de Lucide por nombre, caras de ánimo e iconos de indicador |
-| `src/componentes/ui.tsx` | Tarjeta, chip, barra, minigráfico, delta, esqueleto y estado vacío |
-| `src/lib/consells.ts` | Colores y nombres de consell e indicador, y umbrales de calidad |
+| `src/componentes/ui.tsx` | Tarjeta, chip, pastilla, tecla, barra, minigráfico, delta, origen del texto, esqueleto y estado vacío |
+| `src/componentes/ayudas.ts` | Funciones puras de la interfaz (sin React): exportar la partida, totales de trazas y medias de ánimo |
+| `src/lib/consells.ts` | Colores y nombres de consell e indicador, umbrales de calidad, contraste (`textoSobre`, `oscurecer`), `CAPAS` y `COSTE` |
+| `src/lib/rotulos.ts` | Qué nombres de calle y de plaza caben en el mapa, y en qué orden |
 | `src/lib/peatones.ts` | Simulación de la calle: personas, coches, foco, reacciones y desplazamientos |
 | `src/lib/red-calles.ts` | Grafo de calles, búsqueda del nodo más cercano y A* |
 | `src/lib/transeuntes.ts` | Personas anónimas que caminan por esquinas |
 | `src/lib/caminantes.ts` | Solo reexporta los tipos `Calle` y `Punto` |
-| `src/estado/partida.ts` | Estado de la interfaz (Zustand): partida, zona, pestaña, avisos, visita, IA |
+| `src/estado/partida.ts` | Estado de la interfaz (Zustand): partida, zona, pestaña, avisos pausables, visita, IA (con su generación), anuncios y atajos |
 | `src/estado/poblacion.ts` | Estado de los 1.200 residentes, en trozos |
 | `src/motor/poblacion.ts` | Los 1.200 residentes y su reparto por consell |
 | `src/motor/habitantes.ts` | Ficha de cada residente, y sus necesidades y ánimo |
@@ -593,10 +615,10 @@ Las llamadas a la IA pasan por `src/app/api/ia/route.ts`. Ver [ia.md](ia.md).
 
 - **L'Horta (Z13)** no tiene calles ni residentes. Si la situación es de L'Horta, el foco cae en el centro de la caja de calles y se rotula «Z13». No es un sitio real.
 - **Nombres de consell en el mapa.** Los motivos de «Evita [consell] de noche» y «Se van a [consell] tras la sanción» salen con el id del consell (Z05) o con el nombre de una plaza de ese consell, no con el nombre del consell. `MapaVivo` no pasa `nombres` en el contexto de la calle (ver `resumenCalle` y `nombreZona` en `peatones.ts`).
-- **Infantil**: no muestra la semana ni el mes (la cabecera sí). Las opciones no llevan número visible: se eligen con 1, 2 o 3. Cuando la partida termina, no aparece ningún informe ni mensaje de fin.
+- **Infantil**: la pantalla no muestra la semana ni el mes (la cabecera sí). Las opciones no llevan número visible: se eligen con 1, 2 o 3.
 - **Tooltips** dependen del puntero. Con el teclado, no hay tooltips.
-- **Movimiento**: el canvas del mapa no respeta `prefers-reduced-motion`.
-- **Móvil**: el mapa nuevo no está probado en móvil.
+- **Movimiento**: con `prefers-reduced-motion`, el mapa empieza en pausa y no tiene latidos ni rayas, pero la gente sigue andando al reanudar (sección 7).
+- **Móvil**: el mapa se ha mirado a 360 px en el navegador (captura, sin teléfono real). La cabecera a 360 px no se ha comprobado en el navegador.
 - **Textos infantiles** no revisados por docentes.
 - **IA**: la conexión real no se ha probado con una clave de la API. Ver [ia.md](ia.md).
 
@@ -604,24 +626,20 @@ Las llamadas a la IA pasan por `src/app/api/ia/route.ts`. Ver [ia.md](ia.md).
 
 Lo que el diseño original proponía y el código no hace todavía:
 
-- **Pantalla de título** y rutas `/juego` e `/informe`. No existen. Hoy hay una portada y la visita guiada. Las opciones de idioma y de modo de IA (directa, caché o sin IA) no están en el código. La decisión D3, sobre el idioma, sigue abierta en [decisiones.md](../decisiones.md).
-- **Cabecera ampliada**: saldo con tendencia, selector de idioma, pausa, atajos `T` (trazas) y `?` (ayuda), y tamaño de texto.
+- **Pantalla de título** y rutas `/juego` e `/informe`: descartadas. La portada y la visita guiada hacen ese papel (ver [decisiones.md](../decisiones.md)). Las opciones de idioma y de modo de IA (directa, caché o sin IA) no están en el código. La decisión D3, sobre el idioma, sigue abierta en [decisiones.md](../decisiones.md).
+- **Cabecera ampliada**: saldo con tendencia, selector de idioma, atajos `T` (trazas) y `?` (ayuda), y tamaño de texto. La pausa ya está en el mapa (sección 3.4).
 - **Idiomas es y ca**: `src/i18n/` no existe. Hoy todo está en castellano, también los textos infantiles.
-- **Lista de alertas** de tres por turno, y «¿Por qué esta alerta?». Hoy hay una sola situación por semana.
 - **Flechas ▲▼** de ganancia o pérdida por perfil antes de confirmar. Hoy las opciones muestran «Ganan» y «Pierden» con el delta crudo, sin flechas.
 - **Mapa**:
   - Iconos de roce y de evento sobre cada consell, y de acción activa.
   - Panel del consell al pulsarlo, con indicadores, historial, acciones y vecinos.
-  - Capas de seguridad de día y de uso del espacio (hoy hay siete capas, sin esas dos).
-  - Patrón de rayado en las zonas críticas.
-  - Lista alternativa para lector de pantalla y navegación por teclado del mapa.
   - Foco en L'Horta, que hoy no tiene calles.
   - Prueba en móvil.
-  - Respeto de `prefers-reduced-motion` en el canvas.
+  - Navegación por teclado del mapa (hoy solo hay una lista oculta de consells).
   - Bocadillos con pensamientos y quejas sobre la gente, y objetos que reflejan limpieza, ruido y seguridad de noche.
 - **Gráficos**: radar de los indicadores de la ciudad, comparación antes y después de cada decisión, mini-barras de la zona, decisiones por tipo en el informe y tabla alternativa.
-- **Línea temporal** de semanas con eventos y decisiones, y una tira de eventos. Hoy los eventos solo salen en los avisos y en el registro del motor.
-- **Informe final** con gráfico de inicio a fin, mapa final, momentos clave, «Jugar otra vez» y descarga del JSON de la partida.
+- **Tira de eventos** en el tiempo. Hoy los eventos salen en los avisos y en el registro del motor. La línea temporal se sustituye por la gráfica de evolución (ver [decisiones.md](../decisiones.md)).
+- **Informe final** con mapa final y momentos clave. Ya tiene la evolución del ánimo, «Jugar otra vez» y la descarga del JSON de la partida (menú ⋯).
 - **Modo infantil**: revisión de los textos por docentes antes de usarlo con alumnado (ver [plan.md](plan.md)).
-- **Accesibilidad pendiente**: contraste de la paleta con una herramienta, navegación completa por teclado en el mapa, zoom al 200 %, y sonido (apagado por defecto, ver [arte-y-sonido.md](arte-y-sonido.md)).
-- **Estructura de componentes** más fina (`src/ui/…`). Hoy hay 19 archivos en `src/componentes`.
+- **Accesibilidad pendiente**: navegación completa por teclado en el mapa y zoom al 200 %. El sonido está descartado (ver [decisiones.md](../decisiones.md)).
+- **Estructura de componentes** más fina (`src/ui/…`). Hoy hay 22 archivos en `src/componentes`, con sus tests.

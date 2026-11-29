@@ -17,8 +17,11 @@ La ruta `/api/ia` devuelve solo texto. `src/estado/partida.ts` guarda ese texto 
 | `src/ia/prompts.ts` | Prompts de sistema: `COMUNES` y `COMUNES_INFANTIL` más un prompt por tarea y modo. `sistemaPara(tarea, modo)` elige el prompt |
 | `src/ia/esquemas.ts` | Esquemas Zod de lo que devuelve la IA |
 | `src/ia/contexto.ts` | `fichaVecino`, `resumenCiudad`, `resumenZona`: el contexto JSON que se envía |
+| `src/ia/cuerpo.ts` | `validarCuerpo`: valida con Zod el cuerpo de `POST /api/ia` (tarea, forma mínima del estado, ids, longitudes) |
+| `src/ia/coherencia.ts` | `soloPedidos` y `ajustarReacciones`: solo llegan los vecinos pedidos, una vez y en orden, y la postura va con el signo del cambio |
+| `src/ia/filtro.ts` | Filtro de salida: una lista corta de términos ofensivos o discriminatorios (castellano y catalán) |
 | `src/ia/offline.ts` | Textos sin conexión: `pensamientosOffline`, `reaccionesOffline`, `cronicaOffline`, `informeOffline`, `respuestaOffline`, con sus variantes infantiles |
-| `src/ia/ia.test.ts` | 5 pruebas: prompts por modo y textos sin conexión infantiles. No llaman a la API |
+| `src/ia/*.test.ts` | Pruebas de prompts, textos sin conexión, validación, coherencia, filtro, esquemas, la ruta y la partida. Ninguna llama a la API real: el SDK o el `fetch` se simulan, y sin clave la ruta cae al modo sin conexión |
 | `src/estado/partida.ts` | Lanza las llamadas (`decidir`, `avanzar`, `preguntar`, `pedirInforme`) con la función `ia()`, que hace un `fetch` a `/api/ia` |
 
 ## 3. Tareas
@@ -26,12 +29,12 @@ La ruta `/api/ia` devuelve solo texto. `src/estado/partida.ts` guarda ese texto 
 | Tarea (`tarea`) | Modelo | Prompt adulto / infantil | Esquema | Cuándo la lanza la interfaz |
 | --- | --- | --- | --- | --- |
 | `pensamientos` | `claude-haiku-5-5` | `SISTEMA_PENSAMIENTOS` / `SISTEMA_PENSAMIENTOS_INFANTIL` | `Pensamientos` | Al pasar de semana (`avanzar`), a la vez que la crónica. Hasta 10 vecinos: los que viven en la zona elegida o pasan por ella; sin zona, los 8 con `demo: true` de `docs/datos/vecinos.json` |
-| `reacciones` | `claude-haiku-5-5` | `SISTEMA_REACCIONES` / `SISTEMA_REACCIONES_INFANTIL` | `Reacciones` | Tras `decidir`. Hasta 6 vecinos de `DATOS.vecinos` con el mayor cambio de memoria (`resultado.cambios`) |
+| `reacciones` | `claude-haiku-5-5` | `SISTEMA_REACCIONES` / `SISTEMA_REACCIONES_INFANTIL` | `Reacciones` | Tras `decidir`, en modo adulto. Hasta 6 vecinos de `DATOS.vecinos` con el mayor cambio de memoria (`resultado.cambios`). En infantil no se pide (sección 8) |
 | `conversacion` | `claude-haiku-5-5` | `SISTEMA_CONVERSACION` / `SISTEMA_CONVERSACION_INFANTIL` | `Respuesta` | Al enviar una pregunta en la ficha de uno de los 40 vecinos (`preguntar`). Pregunta de hasta 400 caracteres |
 | `cronica` | `claude-opus-5-5` | `SISTEMA_CRONICA` / `SISTEMA_CRONICA_INFANTIL` | `Cronica` | Al pasar de semana (`avanzar`) |
-| `informe` | `claude-opus-5-5` | `SISTEMA_INFORME` / `SISTEMA_INFORME_INFANTIL` | `Informe` | Al terminar la partida (`avanzar` con `partidaTerminada`) o con «Pedir informe» (`InformeFinal` en `src/componentes/Cronica.tsx`) |
+| `informe` | `claude-opus-5-5` | `SISTEMA_INFORME` / `SISTEMA_INFORME_INFANTIL` | `Informe` | Al terminar la partida (`avanzar` con `partidaTerminada`, en los dos modos) o con «Pedir informe» (`InformeFinal` en `src/componentes/Cronica.tsx`, solo en adulto) |
 
-La ruta limita los ids: `pensamientos` admite hasta 12 y `reacciones` hasta 8.
+La ruta limita los ids: `pensamientos` admite hasta 12 y `reacciones` hasta 8 (`src/ia/cuerpo.ts`). Los ids han de ser de vecinos de la partida.
 
 Los prompts de sistema del modo adulto están en `src/ia/prompts.ts`:
 
@@ -66,12 +69,14 @@ Notas sobre estos parámetros:
 
 | Esquema | Campos | Límites que aplica Zod |
 | --- | --- | --- |
-| `Pensamientos` | `pensamientos[]` de `{ id, pensamiento }` | Ninguno. «Máximo 25 palabras» solo está en el prompt y en `describe()` |
-| `Reacciones` | `reacciones[]` de `{ id, frase, postura }`. `postura`: «a favor», «en contra» o «dividida» | Ninguno. La interfaz no muestra la postura |
-| `Cronica` | `titular`, `entradilla`, `voces[]` de `{ id, cita }`, `pista` | `voces` como máximo 3. Lo demás de longitud, solo en el prompt |
-| `Informe` | `titulo`, `retrato`, `ganadores[]` y `perdedores[]` de `{ perfil, por_que }`, `desplazados`, `pregunta_final` | Ninguno |
-| `Respuesta` | `respuesta`, `animo_percibido` («mejor», «igual» o «peor») | Ninguno. La interfaz no usa `animo_percibido` |
-| `SituacionNueva` | Título, descripción, 3 a 6 perfiles, 3 o 4 opciones (`id` A-D, `tipo`, `coste`, `efectos` enteros de −3 a 3), `trade_off` | Sin uso (ver «Pendiente») |
+| `Pensamientos` | `pensamientos[]` de `{ id, pensamiento }` | Longitud máxima en caracteres (`LIMITES`, estimación de diseño de 25 palabras). El número de palabras solo está en el prompt |
+| `Reacciones` | `reacciones[]` de `{ id, frase, postura }`. `postura`: «a favor», «en contra» o «dividida» | Longitud máxima de la frase (30 palabras). La postura se corrige según el signo del cambio (`ajustarReacciones`) |
+| `Cronica` | `titular`, `entradilla`, `voces[]` de `{ id, cita }`, `pista` | `voces` como máximo 3, y longitudes máximas en caracteres |
+| `Informe` | `titulo`, `retrato`, `ganadores[]` y `perdedores[]` de `{ perfil, por_que }`, `desplazados`, `pregunta_final` | Longitudes máximas en caracteres |
+| `Respuesta` | `respuesta`, `animo_percibido` («mejor», «igual» o «peor») | Longitud máxima de la respuesta (60 palabras) |
+| `SituacionNueva` | Título, descripción, 3 a 6 perfiles, 3 o 4 opciones (`id` A-D, `tipo`, `coste`, `efectos` enteros de −3 a 3), `trade_off` | Sin uso (ver «Pendiente»). Tiene longitudes máximas |
+
+Los límites de `LIMITES` son estimaciones de diseño (caracteres por palabra con margen), no medidas. Zod comprueba caracteres, no palabras.
 
 ## 4. Contexto que se envía (`src/ia/contexto.ts`)
 
@@ -91,11 +96,12 @@ Qué lleva cada bloque:
 
 ## 5. La ruta `POST /api/ia` (`src/app/api/ia/route.ts`)
 
-- Cuerpo: `{ tarea, estado, ...parámetros }`. Si no valida, responde `400` con `{ error }`.
-- El campo `estado` es `z.any()`: el servidor no valida la partida que le manda el navegador. Como la ruta no escribe nada, el riesgo es de texto y de coste: cada llamada manda el estado entero.
+- Cuerpo: `{ tarea, estado, ...parámetros }`, validado con `validarCuerpo` (`src/ia/cuerpo.ts`). Si no valida, responde `400` con `{ error }`. Un cuerpo que no es JSON también responde `400`.
+- El `estado` se valida en su forma mínima (`EstadoMinimo`: modo, turno, zonas, vecinos, historial, activas, finales y registro). El resto se acepta tal cual. Como la ruta no escribe nada, el riesgo es de texto y de coste: cada llamada manda el estado entero.
+- Los ids deben ser de vecinos de `docs/datos/vecinos.json`. La pregunta libre tiene como máximo 400 caracteres, y la descripción de la decisión 500.
+- La respuesta se filtra antes de salir: `soloPedidos` deja solo los vecinos pedidos, una vez y en su orden, y `ajustarReacciones` corrige la postura según el signo del cambio de memoria (`src/ia/coherencia.ts`).
 - Respuesta correcta: `{ datos, traza }`. También la hay cuando la IA no está disponible: en ese caso `traza.sin_conexion` es `true`.
-- `req.json()` no tiene `try/catch`. Un cuerpo que no sea JSON provoca un error del servidor sin control.
-- En el navegador, `ia()` (`src/estado/partida.ts`) lanza «La IA no ha respondido (código)» si la respuesta no es `ok`.
+- En el navegador, `ia()` (`src/estado/partida.ts`) lanza «La IA no ha respondido (código)» si la respuesta no es `ok`. Una respuesta que llega con otra generación se descarta sin aviso (sección 3 de [interfaz.md](interfaz.md), «Respuestas tardías»).
 
 ## 6. Modo sin conexión (`src/ia/offline.ts`)
 
@@ -104,15 +110,20 @@ Qué lleva cada bloque:
 1. `LLEIDA_VIVA_SIN_IA=1`.
 2. No hay `ANTHROPIC_API_KEY` ni `ANTHROPIC_AUTH_TOKEN`.
 3. La llamada falla. La traza guarda el motivo en `error`: «Límite de peticiones», «Sin conexión con la API», «Error de la API (código)», «La IA ha rechazado la petición», «Salida no válida» u otro mensaje.
+4. La salida contiene una expresión del filtro de términos (`src/ia/filtro.ts`). La traza dice «La salida contenía términos no permitidos».
 
-El juego sigue funcionando sin red. Los textos salen del estado del motor. No hay indicador visible del modo sin conexión en la pantalla: solo lo dice el panel de trazas.
+El juego sigue funcionando sin red. Los textos salen del estado del motor. En la pantalla, el origen de cada texto se ve con la etiqueta `OrigenTexto` («Escrito por IA (Claude)» o «Texto automático sin conexión»), y el panel de trazas lo detalla.
+
+### Filtro de salida (`src/ia/filtro.ts`)
+
+Una lista corta de expresiones ofensivas o discriminatorias, en castellano y en catalán, que se comparan sin tildes y sin distinguir mayúsculas. Si la salida contiene alguna, se descarta y sale el texto sin conexión. Es una red de seguridad, no un moderador completo: no detecta todo el contenido inadecuado y no sustituye a las instrucciones del prompt.
 
 ### Cómo genera los textos (modo adulto)
 
 - **Pensamientos:** `"{tendencia} {cierre}"`. La tendencia depende de `ultimoCambio` del vecino: más de +2 «mejor», menos de −2 «peor», si no «igual». Cada grupo tiene 5 frases. El cierre usa su necesidad más baja (`peorNecesidad`, con nombres de `NOMBRES_NEC`) y elige entre 6 `CIERRES_NECESIDAD`.
 - **Reacciones:** la postura sale del cambio de memoria `d`: más de 1 «a favor», menos de −1 «en contra», si no «dividida». Hay 8, 8 y 5 frases (`FRASES`). Las reacciones «en contra» añaden la preocupación del vecino.
-- **Crónica:** titular «Semana N: la ciudad mira de reojo su …» con el indicador más bajo (la clave con `_` cambiada por espacio). Entradilla con las tres primeras entradas de `registro`. Pista con convivencia y confianza. Sin voces.
-- **Informe:** título a partir de `finales[0]` («ciudad convivial», por ejemplo) o «Un año en Lleida». Tres perfiles con más ánimo medio y tres con menos. `desplazados` y `pregunta_final` son textos fijos.
+- **Crónica:** titular «Semana N: preocupa la [indicador]» con el indicador más bajo, con su nombre legible (`NOMBRE_INDICADOR`, en minúsculas). Entradilla con las tres primeras entradas de `registro`. Pista: «La convivencia está en X y la confianza en Y.». Sin voces.
+- **Informe:** título a partir de `finales[0]` (con mayúscula inicial) o «Un año en Lleida». Tres perfiles con más ánimo medio y tres con menos, con el motivo «Su ánimo ha sido de los más altos» o «de los más bajos». `desplazados` dice que las flechas rojas del mapa marcan los problemas que se han movido de un consell a otro. `pregunta_final` es «¿A quién dejarías de lado la próxima vez, y por qué?».
 - **Conversación:** «Ahora mismo estoy {etiqueta}. Lo que más me preocupa es {necesidad}.» Siempre devuelve `animo_percibido: "igual"`.
 
 Dentro de una misma tanda, `repartidor` no repite una frase hasta agotar la lista. El punto de partida cambia con la semana (`turno`). Lo usan los pensamientos y las reacciones de los dos modos.
@@ -121,16 +132,16 @@ Dentro de una misma tanda, `repartidor` no repite una frase hasta agotar la list
 
 - **Pensamientos:** frase según el grupo de `ultimoCambio` (tres frases por grupo) y, al final, «Me gustaría {necesidad}.». La frase se reparte con `repartidor`, así que dos vecinos de la misma tanda no dicen lo mismo.
 - **Reacciones:** si la opción elegida tiene frase propia para el perfil (`opcion.reacciones[perfil]` en `situaciones-infantiles.json`), se usa esa. Si no, `FRASES_INFANTILES` con `repartidor`.
-- **Crónica:** titular «Semana N: el barrio se fija en …» con nombres sencillos (`NOMBRE_INDICADOR_INFANTIL`). Pista: «Si seguimos así…».
-- **Informe:** título fijo «Lo que ha pasado en tu barrio» y motivos fijos.
+- **Crónica:** titular «Semana N: el barrio se fija en …» con nombres sencillos (`NOMBRE_INDICADOR_INFANTIL`). Pista: «La convivencia está en X y la confianza en Y.».
+- **Informe:** título fijo «Lo que ha pasado en tu barrio», retrato con la convivencia y la confianza, motivos fijos y `desplazados` con las flechas rojas que enseñan qué problemas se han ido a otro barrio.
 - **Conversación:** `animoInfantil(ánimo)` y «Lo que más me gustaría es …».
 
 ## 7. Trazas
 
 - Forma de `Traza` (`src/ia/cliente.ts`): `tarea`, `modelo`, `ms`, `tokens_entrada`, `tokens_salida`, `cache_leida`, `sin_conexion` y `error`.
 - `partida.trazas` guarda las 40 últimas (`slice(0, 40)` en `src/estado/partida.ts`). Se vacían al empezar partida nueva. No se guardan fuera del navegador.
-- El componente `Trazas` (`src/componentes/Cronica.tsx`) aparece en «Explora › Crónica», solo en el modo adulto. Muestra la tarea, el modelo y los milisegundos. Si hay al menos una llamada real, marca «sin conexión» en las que fallaron. El error sale como texto emergente al pasar el ratón.
-- **No muestra los tokens ni la caché**, aunque la traza los trae. El chip de la propia tarjeta («N con Claude» o «sin conexión») cuenta las llamadas hechas con Claude.
+- El componente `Trazas` (`src/componentes/Cronica.tsx`) aparece en «Explora › Crónica», solo en el modo adulto. Muestra la tarea, el modelo, los milisegundos y los tokens de entrada, salida y caché de cada llamada, con el total de la partida. Si hay al menos una llamada real, marca «sin conexión» en las que fallaron. El error sale como texto emergente al pasar el ratón.
+- El chip de la propia tarjeta («N llamadas a Claude» o «sin conexión») cuenta las llamadas hechas con Claude. No hay precios: el coste se calcula a mano con los tokens (ver «Pendiente»).
 
 ## 8. La IA en el modo infantil
 
@@ -139,12 +150,12 @@ Usa la misma ruta y los mismos esquemas. `sistemaPara` elige el prompt infantil.
 | Tarea | ¿Se ve en el modo infantil? |
 | --- | --- |
 | `pensamientos` | Sí, en la ficha de un vecino abierta desde el mapa |
-| `reacciones` | **No.** «¿Cómo se sienten?» muestra las frases de la opción (`situaciones-infantiles.json`). La llamada se hace igual y gasta una petición |
+| `reacciones` | **No se pide.** «¿Cómo se sienten?» muestra las frases de la opción (`situaciones-infantiles.json`) |
 | `cronica` | Sí: titular y entradilla de «El Diari dels Petits» |
-| `informe` | **No.** Al terminar la partida se pide igual (`avanzar` → `pedirInforme`) y el resultado no se muestra |
-| `conversacion` | Sí, en la ficha de los 40 vecinos. Hay un campo de texto libre (ver `modo-infantil.md`) |
+| `informe` | Sí, como balance en la tarjeta de fin de año («¡Se ha acabado el año en el barrio!»). Se pide al terminar la partida (`avanzar` → `pedirInforme`) |
+| `conversacion` | **No.** No hay chat en infantil: la ficha no lo muestra y `preguntar` no hace nada |
 
-Detalles de `modo-infantil.md` que afectan a esta tabla: la pantalla infantil no tiene `InformeFinal` ni `Trazas`.
+La pantalla infantil no tiene `InformeFinal` ni `Trazas`. El balance del final es otro componente (`BalanceInfantil`, en `VistaInfantil.tsx`).
 
 ## 9. Los residentes no hablan con la IA
 
@@ -154,7 +165,7 @@ Lo que hace el código:
 
 - `fichaVecino` solo acepta ids de `DATOS.vecinos`. Para cualquier otro lanza un error.
 - Las llamadas de `pensamientos` y `reacciones` solo incluyen a esos 40.
-- `FichaVecino` (`src/componentes/Vecinos.tsx`) no muestra el chat para un residente y dice: «no habla con la IA».
+- `FichaVecino` (`src/componentes/Vecinos.tsx`) no muestra el chat para un residente y dice: «Es residente: su ánimo cambia con tus decisiones, pero no puedes conversar con él o ella».
 
 El código no explica el motivo. Una razón probable (inferencia, no medida): sin historia escrita, la IA tendría que inventar a cada persona. Y pedir texto para 1.240 personas cada semana multiplicaría el número de llamadas.
 
@@ -169,12 +180,12 @@ Los límites están en `COMUNES` (y `COMUNES_INFANTIL`) de `src/ia/prompts.ts`:
 - No hay decisiones correctas ni se recomienda qué elegir.
 - No se cambian números.
 
-No hay filtro de salida: no existe `src/ia/filtro.ts`. Los límites son solo instrucciones en el prompt. Nadie revisa la salida antes de mostrarla.
+Además de las instrucciones del prompt, hay un filtro de salida corto (`src/ia/filtro.ts`, sección 6). Es una red de seguridad: nadie revisa a mano la salida antes de mostrarla.
 
 ## 11. Qué está probado y qué no
 
-- **Probado con `npm test`** (96 pruebas en 6 archivos, medido el 29/11/2026): `sistemaPara`, los textos sin conexión infantiles y el motor. Ver `src/ia/ia.test.ts`.
-- **No probado: la IA real con una clave.** Ninguna prueba llama a la API. No se han probado la ruta, `pedir()` con la API real, el esquema contra una respuesta de Claude, la caché, el coste ni los tiempos.
+- **Probado con `npm test`** (248 pruebas en 17 archivos, medido el 29/11/2026): prompts, textos sin conexión, validación del cuerpo, coherencia, filtro, esquemas, la ruta y la partida con la IA simulada (`src/ia/*.test.ts`), además del motor.
+- **No probado: la IA real con una clave.** Ninguna prueba llama a la API real: el SDK o el `fetch` se simulan. No se han probado la ruta con la API real, `pedir()` con la API real, el esquema contra una respuesta de Claude, la caché, el coste ni los tiempos.
 - **No probado: el modo sin conexión con la red cortada en un navegador.** Está previsto en el plan B de [demo.md](demo.md).
 
 Para probar la IA real: copiar `.env.example` a `.env.local`, poner `ANTHROPIC_API_KEY`, dejar `LLEIDA_VIVA_SIN_IA=0` y mirar el panel de trazas.
@@ -183,14 +194,10 @@ Para probar la IA real: copiar `.env.example` a `.env.local`, poner `ANTHROPIC_A
 
 Son cosas que el código hace hoy y que no están bien. No se han corregido.
 
-1. En el modo infantil se piden `reacciones` e `informe` que no se muestran (sección 8).
-2. El panel de trazas no muestra tokens ni caché, aunque la traza los guarda.
-3. `Reacciones.postura` y `Respuesta.animo_percibido` no se muestran en ninguna pantalla.
-4. `partida.ts` escribe las respuestas por el id que devuelve la IA, sin comprobar que sea uno de los pedidos.
-5. El servidor no valida el estado que recibe (`z.any()`).
-6. Los límites de palabras son solo del prompt: Zod no los comprueba.
-8. `ANTHROPIC_AUTH_TOKEN` también activa la IA, pero no aparece en `.env.example`.
-9. El comentario de `Resultado.cambios` en `src/estado/partida.ts` dice «puntos de ánimo». En realidad son cambios de memoria.
+1. El servidor valida solo la forma mínima del estado (sección 5): el resto se acepta tal cual.
+2. Los límites de palabras son solo del prompt: Zod comprueba longitudes en caracteres.
+3. `Respuesta.animo_percibido` solo se muestra en la ficha del modo adulto, y `Reacciones.postura`, en el panel de situación. En infantil no se usan.
+4. El modo sin conexión de la conversación siempre devuelve «igual» como ánimo percibido.
 
 ## Pendiente / ideas
 
@@ -199,11 +206,10 @@ El diseño original proponía esto. El código no lo hace todavía.
 - **Modo libre (`generar_situacion`):** `SISTEMA_SITUACION` y `SituacionNueva` existen, pero no hay ruta ni botón. Falta la validación determinista antes de que entre una situación: una opción `no_intervenir` de coste cero, efectos positivos y negativos en cada opción, retardos solo sobre claves de `efectos`, perfiles existentes y un filtro de términos. Marcarla `generada: true` y `validado: false`.
 - **Diálogos entre vecinos** (`dialogo`, con Haiku) cuando coinciden con tensión.
 - **Catalán:** variable `idioma` en las entradas y prompt de salida en catalán.
-- **Validaciones de coherencia:** que la postura coincida con el signo del cambio, que `quienGana` y `quienPierde` salgan de los datos, corrección de etiquetas y un reintento si el esquema falla.
+- **Más coherencia:** que `ganadores` y `perdedores` del informe salgan de los datos, y un reintento si el esquema falla. La postura ya se corrige según el signo del cambio.
 - **Campos más ricos:** factor citado y tono en los pensamientos, valoración por perfil, momentos clave y `aQuienDejasteAtras` en el informe.
-- **Filtro de salida** con lista de términos (`src/ia/filtro.ts`) y textos pregenerados y revisados para los perfiles sensibles (P8 y P9) y los discursos de odio (S304 a S307 y S327).
+- **Textos pregenerados y revisados** para los perfiles sensibles (P8 y P9) y los discursos de odio (S304 a S307 y S327). El filtro de salida ya existe (sección 6).
 - **Caché y precache de la partida de demo:** `src/ia/precache/DEMO-1.json` y un modo `directa`, `cache` u `off` en la interfaz. Tiempos límite (6 s con Haiku y 20 s con Opus).
-- **Panel de trazas ampliado:** entrada y salida de cada llamada, contadores reales, caché y offline, exportación a JSON y atajo `T`.
+- **Panel de trazas ampliado:** contadores de llamadas sin conexión, exportación a JSON y atajo `T`. Ya muestra tokens de entrada, salida y caché.
 - **Temperatura** por tarea (0,7, 0,5 y 0,3) si el SDK y los modelos la admiten. Presupuesto máximo de tokens y límite de ritmo por sesión.
-- **Etiqueta visible «generado por IA»** en los textos.
 - **Coste por partida:** sin medir. Hay que medirlo con las trazas (tokens reales) y los precios vigentes (ver [../decisiones.md](../decisiones.md)). Una partida de 52 semanas lanza 52 crónicas, unas 52 tandas de pensamientos y una tanda de reacciones por decisión.

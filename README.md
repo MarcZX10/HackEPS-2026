@@ -1,10 +1,10 @@
 # Lleida Viva · HackEPS 2026 «Convivència en joc»
 
-Juego web para el reto «Convivència en joc» del Ajuntament de Lleida. Decides en la Paeria y ves cómo lo viven los 1.240 vecinos de los 15 consells de barri (40 protagonistas con historia propia y 1.200 residentes generados), cada uno con su personalidad, sus necesidades y su ánimo. Un motor determinista calcula las consecuencias de cada decisión. La IA (Claude) escribe los textos: crónica, reacciones, pensamientos y el informe final.
+Juego web para el reto «Convivència en joc» del Ajuntament de Lleida. Decides en la Paeria y ves cómo lo viven los vecinos de los 15 consells de barri, cada uno con su personalidad, sus necesidades y su ánimo. Un motor determinista calcula las consecuencias de cada decisión. La IA (Claude) escribe los textos: crónica, reacciones, pensamientos y el informe final.
 
-Tiene **dos modos** con el mismo motor: **adulto** (presupuesto y políticas) e **infantil** (el mismo barrio visto por niñas y niños, con 24 situaciones y 6 personajes, sin presupuesto). El mapa dibuja los 15 consells con límites **aproximados** de OpenStreetMap. No son límites oficiales.
+Tiene **dos modos** con el mismo motor: **adulto** (presupuesto y políticas) e **infantil** (el mismo barrio visto por niñas y niños, sin presupuesto). El mapa dibuja los 15 consells con límites **aproximados** de OpenStreetMap. No son límites oficiales.
 
-> **Documentación:** en [docs/](docs/README.md) se puede seguir todo el proyecto: qué hace cada pieza, en qué archivo está, de dónde salen los datos y qué falta. Empieza por [docs/README.md](docs/README.md).
+> **Documentación:** en [docs/](docs/README.md) se puede seguir todo el proyecto: qué hace cada pieza, en qué archivo está, de dónde salen los datos y qué falta. Las cifras del proyecto están en [docs/README.md](docs/README.md#el-proyecto-en-cifras). Empieza por [docs/README.md](docs/README.md).
 
 ## Arrancar
 
@@ -16,7 +16,7 @@ cp .env.example .env.local   # opcional: pon ANTHROPIC_API_KEY para la IA real
 npm run dev                  # http://localhost:3000
 ```
 
-Sin clave, o con `LLEIDA_VIVA_SIN_IA=1`, el juego funciona en **modo sin conexión**: los textos los genera el motor a partir de sus números (`src/ia/offline.ts`). Ese mismo modo se activa si la llamada a la API falla. Con clave, el servidor la lee de `ANTHROPIC_API_KEY` o `ANTHROPIC_AUTH_TOKEN` (`src/ia/cliente.ts`); nunca llega al navegador. La llamada real a la API todavía no se ha probado con una clave.
+Sin clave, o con `LLEIDA_VIVA_SIN_IA=1`, el juego funciona en **modo sin conexión**: los textos los genera el motor a partir de sus números (`src/ia/offline.ts`). Ese mismo modo se activa si la llamada a la API falla. Con clave, el servidor la lee de `ANTHROPIC_API_KEY` o `ANTHROPIC_AUTH_TOKEN` (`src/ia/cliente.ts`); nunca llega al navegador. La llamada real a la API no se ha probado con una clave (ver [docs/juego/ia.md](docs/juego/ia.md), sección 11).
 
 Para la demo conviene la versión de producción:
 
@@ -34,9 +34,9 @@ La visita guiada se abre con `http://localhost:3000/?demo=1` o con el botón «V
 | `npm run dev` | Servidor de desarrollo en el puerto 3000 |
 | `npm run build` | Build de producción |
 | `npm run start` | Sirve el build de producción |
-| `npm run lint` | ESLint con `eslint.config.mjs`. La CI no lo ejecuta |
+| `npm run lint` | ESLint con `eslint.config.mjs`. La CI también lo ejecuta |
 | `npm run typecheck` | `next typegen` y `tsc --noEmit` |
-| `npm test` | Tests con Vitest: 96 en 6 archivos |
+| `npm test` | Tests con Vitest (todos los `src/**/*.test.ts`) |
 | `npm run test:watch` | Tests en modo vigilancia |
 | `npm run validar` | Valida `docs/datos/*.json` con `docs/datos/validar.py`: referencias, rangos y emojis |
 | `npm run simular -- 2026 mediacion` | Simula una partida sin interfaz. Argumentos: semilla (2026 por defecto) y estrategia `azar` (por defecto), `primera`, `ultima`, `mediacion` o `sancion` |
@@ -82,9 +82,10 @@ docs/
 ├── datos/        fuente única de datos (JSON), el validador y mapa/ con los datos geográficos
 ├── juego/        diseño y funcionamiento de cada parte
 ├── lleida/       hechos de Lleida comprobados, con fuente
-├── analisis/     análisis previos a la construcción (históricos), y propuesta.md
+├── analisis/     análisis previos a la construcción (históricos)
+├── propuesta.md  análisis previo a la construcción (histórico)
 ├── decisiones.md decisiones tomadas y abiertas
-└── reto.md       el reto y la checklist de la demo
+└── reto.md       el reto y la lista de comprobación de la demo
 scripts/          simulación y diagnóstico (simular.ts, medir-*.ts) y mapa/ (generación de datos)
 .github/          plantillas de issues y de pull request, y la CI (workflows/comprobar.yml)
 ```
@@ -108,7 +109,7 @@ Versiones según `package.json`.
 
 Lleida Viva no usa Recharts ni PixiJS. Las gráficas y el mapa se dibujan a mano sobre SVG y canvas.
 
-## Reglas de oro
+## Normas básicas
 
 - **La IA da voz; el motor decide los números.** Ningún texto de la IA cambia el estado de la partida.
 - **Lleida real, problemas no medidos.** Los vecinos y las situaciones son ficticios o plausibles. Lo comprobado, con su fuente, está en [docs/lleida/contexto.md](docs/lleida/contexto.md).
@@ -119,5 +120,5 @@ Lleida Viva no usa Recharts ni PixiJS. Las gráficas y el mapa se dibujan a mano
 
 1. [docs/README.md](docs/README.md): índice de toda la documentación.
 2. [docs/juego/plan.md](docs/juego/plan.md): qué está hecho y qué falta.
-3. [docs/reto.md](docs/reto.md): el reto y la checklist de la demo.
+3. [docs/reto.md](docs/reto.md): el reto y la lista de comprobación de la demo.
 4. [CONTRIBUTING.md](CONTRIBUTING.md): cómo trabajamos.

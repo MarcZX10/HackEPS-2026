@@ -1,6 +1,6 @@
 # Documentación de Lleida Viva
 
-Aquí se puede seguir todo el proyecto sin abrir el código: qué es, cómo funciona cada pieza, en qué archivo está, de dónde salen los datos, qué se ha medido, qué se ha decidido y qué falta. Cada documento describe el código tal como está hoy y enlaza a los demás en vez de repetirlos.
+Aquí se puede seguir todo el proyecto sin abrir el código. Cada documento describe el código tal como está hoy y enlaza a los demás en vez de repetirlos.
 
 Lleida Viva es el juego web del equipo para el reto «Convivència en joc» del Ajuntament de Lleida (HackEPS 2026). Decides en la Paeria qué hacer con situaciones de convivencia en los 15 consells de barri y ves cómo lo vive cada vecino. Tiene dos modos con el mismo motor: adulto (presupuesto y políticas) e infantil (el barrio visto por niñas y niños).
 
@@ -13,7 +13,7 @@ Lleida Viva es el juego web del equipo para el reto «Convivència en joc» del 
 | Saber cómo se juega, semana a semana | [juego/bucle-de-juego.md](juego/bucle-de-juego.md) |
 | Ver el índice del diseño del juego | [juego/README.md](juego/README.md) |
 | Preparar la demo para el jurado | [juego/demo.md](juego/demo.md) |
-| Saber qué está hecho y qué falta | [juego/plan.md](juego/plan.md) |
+| Saber qué está hecho y qué falta, y qué necesita una persona del equipo | [juego/plan.md](juego/plan.md), secciones «Pendiente» y «Pendiente solo para personas» |
 | Ver qué se ha decidido y qué sigue abierto | [decisiones.md](decisiones.md) |
 | Saber qué es real de Lleida y con qué fuente | [lleida/contexto.md](lleida/contexto.md) |
 | Colaborar en el repositorio | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
@@ -45,14 +45,14 @@ Contadas en los datos y el código actuales. Si cambian, se actualizan en el doc
 | Situaciones | 104 en modo adulto (`situaciones.json`) y 24 en modo infantil, con 6 personajes (`situaciones-infantiles.json`) |
 | Políticas, eventos y reglas | 60, 35 y 40 (`acciones.json`, `eventos.json`, `reglas.json`) |
 | Semanas por partida | 52 |
-| Tests | 96 (`npm test`) |
+| Tests | 248 en 17 archivos (`npm test`, medido el 29/11/2026) |
 
 ## Estructura de `docs/`
 
 ```
 docs/
 ├── README.md          este índice
-├── reto.md            el reto y el checklist de la demo
+├── reto.md            el reto y la lista de comprobación de la demo
 ├── decisiones.md      decisiones tomadas y abiertas
 ├── juego/             diseño y funcionamiento de Lleida Viva (índice en juego/README.md)
 ├── datos/             datos del juego (fuente única) y su validador

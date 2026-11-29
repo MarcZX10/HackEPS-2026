@@ -22,7 +22,7 @@
 
 **Temas posibles:** civismo, limpieza y ruido, movilidad, uso del espacio público, seguridad percibida, perspectiva de género, accesibilidad, inclusión, diversidad generacional, mediación.
 
-## Checklist de la demo final
+## Lista de comprobación de la demo final
 
 El PDF (página 4) pide que la demo permita ver estos cinco puntos. La marca indica lo que el proyecto cumple hoy.
 

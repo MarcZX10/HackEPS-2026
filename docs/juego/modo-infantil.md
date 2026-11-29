@@ -17,7 +17,7 @@ Qué cambia frente al adulto: el mismo motor, otras situaciones, otros personaje
 - `SelectorModo` (en la cabecera, `src/componentes/SelectorModo.tsx`) tiene dos botones: «Adulto» e «Infantil». La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera al cargar.
 - `cambiarModo` (`src/estado/partida.ts`) empieza una partida nueva con semilla 2026 en el modo elegido. La partida en curso se pierde.
 - `src/app/page.tsx` muestra `VistaInfantil` en lugar de la pantalla adulta. En infantil no se montan `Explora`, `PanelSituacion`, `InformeFinal` ni `Trazas`.
-- Los atajos de teclado siguen activos: 1 a 9 eligen opción y N pasa de semana (`useAtajos`).
+- Los atajos de teclado siguen activos: 1 a 3 eligen opción y N pasa de semana (`useAtajos`). El interruptor del menú ⋯ los apaga en los dos modos.
 - El motor elige las situaciones del modo con `situacionesDelModo` (`src/motor/simulacion.ts`): si el modo es infantil, usa `datos.situacionesInfantiles`.
 
 ## 3. La pantalla, de arriba abajo
@@ -58,7 +58,7 @@ Lo muestra `ComoSeSienten` después de decidir.
 - Orden: primero los que están en la situación. Después, por el tamaño del efecto sobre su perfil (`|efectos[perfil]|`).
 - Cara: sonrisa si el efecto es positivo, ceño si es negativo y neutra si es cero (`Smile`, `Frown`, `Meh`). Fondo verde o rojo suave.
 - Frase: la de `opcion.reacciones[perfil]` en el JSON. Todas las opciones de las 24 situaciones tienen frase para cada perfil de su situación. Para un personaje que no está en la situación no hay frase propia. Entonces sale una de `LE_GUSTA`, `NO_LE_GUSTA` o `SIN_CAMBIO` (cuatro frases cada una, elegidas por la posición).
-- Pie fijo: «Fíjate: casi nunca todo el mundo está contento. Convivir es buscar el equilibrio.»
+- Pie fijo: «Fíjate: casi nunca todo el mundo está contento.»
 
 La IA no escribe estas frases. Ver [ia.md](ia.md), sección 8.
 
@@ -82,7 +82,7 @@ La cara sale de `CaraAnimo` (`iconos.tsx`) con seis niveles, en los umbrales 20,
 
 ### 3.5 Mapa compacto
 
-`MapaPrincipal compacto` monta `MapaVivo` con `compacto` (`src/componentes/MapaVivo.tsx`, línea 1100). El modo compacto quita la tarjeta con título y el selector de indicador. Queda:
+`MapaPrincipal compacto` monta `MapaVivo` con la prop `compacto` (`src/componentes/MapaVivo.tsx`). El modo compacto quita la tarjeta con título y el selector de indicador. Queda:
 
 - Las franjas (Mañana, Tarde, Noche, Madrugada) y el reloj simulado.
 - El lienzo con calles, gente y coches. El tiempo corre a 5 veces la velocidad real (`VELOCIDAD`).
@@ -90,9 +90,9 @@ La cara sale de `CaraAnimo` (`iconos.tsx`) con seis niveles, en los umbrales 20,
 - El panel «Qué pasa en la calle ahora».
 - La atribución de OpenStreetMap.
 
-Pulsar un consell lo elige (`elegirZona`). El indicador que colorea los barrios no se puede cambiar en infantil: es el que estaba elegido en modo adulto.
+Pulsar un consell lo elige (`elegirZona`). En infantil el mapa pinta siempre la convivencia: el indicador no se puede cambiar, y no depende del que se eligió en adulto.
 
-Pulsar a una persona, un coche o un transeúnte abre `FichaVecino` (`src/componentes/Vecinos.tsx`). Esa ficha es la del modo adulto, con su chat (sección 8).
+Pulsar a una persona, un coche o un transeúnte abre `FichaVecino` (`src/componentes/Vecinos.tsx`). Es la misma ficha que en adulto, pero sin el apartado de conversación.
 
 ### 3.6 El Diari dels Petits
 
@@ -148,7 +148,7 @@ Todas tienen tres opciones. Cada opción tiene su icono y su frase para cada per
 
 ### Estructura de `situaciones-infantiles.json`
 
-- `_nota`: texto del autor. Dice que el archivo «se rellena en docs/juego/modo-infantil.md», pero los datos están en el JSON. Conviene cambiar esa nota.
+- `_nota`: describe el archivo y dice dónde se explica cada cosa (`docs/datos/README.md` para la estructura y este documento para el modo).
 - `personajes`: los seis de la sección 3.1.
 - `situaciones`: 24 objetos con los campos `id`, `titulo`, `tema`, `zona`, `lugar`, `franja`, `temporada`, `perfiles`, `pregunta`, `descripcion`, `opciones`, `trade_off`, `pacte`, `encadena` y `validado`.
 - Cada opción: `id`, `texto`, `icono`, `tipo`, `coste`, `efectos` y `reacciones` (una frase por perfil de la situación).
@@ -166,7 +166,7 @@ Cómo usa el código cada campo:
 | `reacciones` | Lo lee `ComoSeSienten` |
 | `coste` | Resta presupuesto en `decidir` (ver abajo) |
 
-Sobre el presupuesto: `decidir` resta `COSTE_PUNTOS[coste]` del presupuesto y no comprueba el saldo. En infantil no se muestra, así que no hay forma de verlo. Las opciones no se bloquean por presupuesto (solo lo hacen las políticas, que no existen en infantil). El saldo puede bajar de cero.
+Sobre el presupuesto: `decidir` resta `COSTE_PUNTOS[coste]` del presupuesto, sin bajar de cero. En infantil el presupuesto no se muestra y `saldoBasta` da siempre `true`, así que ninguna opción se bloquea por dinero.
 
 ### Cómo se valida
 
@@ -179,17 +179,17 @@ Sobre el presupuesto: `decidir` resta `COSTE_PUNTOS[coste]` del presupuesto y no
 - Iconos de personajes y de opciones dentro de `ICONOS_DATOS` (`iconos.tsx`).
 - Ningún emoji en los JSON.
 
-Resultado el 29/11/2026: «24 situaciones infantiles, 6 personajes. Sin errores».
+Resultado el 29/11/2026: «104 situaciones, 60 acciones, 35 eventos, 40 reglas, 17 perfiles, 15 zonas, 40 vecinos, 24 situaciones infantiles y 6 personajes. Sin errores».
 
-Pruebas (`src/ia/ia.test.ts`): cuatro comprueban textos sin conexión infantiles (pensamientos con «Me gustaría», reacciones con la frase propia de la opción, crónica e informe con sus títulos, y el modo que indica el resumen de la ciudad). Una comprueba que `sistemaPara` elige el prompt infantil.
+Pruebas: `src/ia/ia.test.ts` comprueba los textos sin conexión infantiles (pensamientos con «Me gustaría», reacciones con la frase propia de la opción, crónica e informe con sus títulos) y que `sistemaPara` elige el prompt infantil. `src/ia/partida-ia.test.ts` comprueba que en infantil no se piden reacciones ni se abre conversación, y que el informe sí se pide al terminar.
 
 ## 6. Textos, IA y límites de contenido
 
 - Las frases de los personajes (`reacciones` de cada opción) están escritas a mano en el JSON. No pasan por la IA.
 - «El Diari dels Petits» sí viene de la IA (`cronica`, Opus), con el prompt infantil. Sin conexión, sale del respaldo `cronicaInfantil`.
-- Todos los textos del modo infantil tienen `validado: false`. Nadie de Lleida ni docentes los han revisado. No hay caché revisada ni filtro de salida.
+- Todos los textos del modo infantil tienen `validado: false`. Nadie de Lleida ni docentes los han revisado. No hay caché revisada. Lo que escribe la IA en infantil pasa por el mismo filtro de salida que en adulto (`src/ia/filtro.ts`).
 - No se piden datos personales. No hay registro, cuentas ni formularios: la partida vive en el navegador.
-- El chat existe (sección 8). No es un chat libre sin límites: es el de la ficha, con un campo de texto y tres preguntas sugeridas.
+- En infantil no hay chat con los vecinos: la ficha no muestra la conversación y `preguntar` no hace nada. Tampoco se piden reacciones a la IA.
 - Los prompts piden no estereotipar y que ningún personaje sea «el problema» (`COMUNES_INFANTIL`). Eso no se ha revisado a fondo.
 
 ## 7. Diferencias con el modo adulto
@@ -203,21 +203,18 @@ Pruebas (`src/ia/ia.test.ts`): cuatro comprueban textos sin conexión infantiles
 | Presupuesto | Sí (cabecera «€») | Existe en el motor, no se muestra |
 | Políticas | Sí (pestaña «Políticas») | No hay interfaz |
 | Mapa | Tarjeta completa con selector de indicador | Compacto, sin selector |
-| Final | `InformeFinal` con el informe de Opus | Tarjeta «¡Se ha acabado el año en el barrio!» con «Volver a empezar»; el informe de Opus se pide pero no se muestra |
+| Final | `InformeFinal` con el informe de Opus | Tarjeta «¡Se ha acabado el año en el barrio!» con el balance del informe y «Volver a empezar» |
 | Explora | Sí | No |
-| Chat con la IA | En la ficha de los 40 vecinos | Igual, desde el mapa |
+| Chat con la IA | En la ficha de los 40 vecinos | No hay chat |
 | Pensamientos y trazas | Sí, en la ficha y en «Explora › Crónica» | Pensamientos en la ficha. Sin trazas |
 
 ## 8. Problemas actuales
 
 Son cosas que el código hace hoy. No se han corregido.
 
-1. **Hay chat libre en infantil.** Pulsar a un vecino en el mapa compacto abre `FichaVecino`, que tiene un campo de texto y llama a la IA (`conversacion`). Esto no encaja con la idea de un modo sin chat libre.
-2. **El informe final no se ve en este modo.** Al acabar la semana 52, `VistaInfantil` muestra la tarjeta «¡Se ha acabado el año en el barrio!» con el botón «Volver a empezar» (`nueva(2026)`). El informe de Opus se pide igual (`avanzar` en `src/estado/partida.ts`) y no se muestra.
-3. **Llamadas que no se usan.** `reacciones` se pide tras cada decisión, pero «¿Cómo se sienten?» muestra las frases del JSON. El informe también se pide sin mostrarse.
-4. **Dos juegos de umbrales** en el termómetro (sección 3.4).
-5. **El indicador del mapa** es el último elegido en adulto (`partidaNueva` no lo reinicia).
-6. **Desplazamientos en infantil:** las sanciones infantiles no mueven problemas, porque ninguna cumple la condición de efectos de `partirSancion` (ver [demo.md](demo.md), sección 2c). Esto se comprobó con los datos el 29/11/2026.
+1. **Dos juegos de umbrales** en el termómetro (sección 3.4).
+2. **Desplazamientos en infantil:** las sanciones infantiles no mueven problemas, porque ninguna cumple la condición de efectos de `partirSancion` (ver [demo.md](demo.md), sección 8). Esto se comprobó con los datos el 29/11/2026.
+3. **La frase de C1 depende del nombre.** La pantalla saluda con «¡Hola!» sin nombre solo si el personaje se llama «Tú» (`VistaInfantil.tsx`). Los datos llaman «Nil» a C1, así que sale «¡Hola! Soy Nil.».
 
 ## 9. Pendiente
 
@@ -225,7 +222,6 @@ Son cosas que el código hace hoy. No se han corregido.
 - [ ] Decidir el idioma: castellano hoy. El catalán está pendiente en [interfaz.md](interfaz.md).
 - [ ] Caché de textos infantiles revisada a mano (ver [ia.md](ia.md), «Pendiente»).
 - [ ] Resolver los problemas de la sección 8.
-- [ ] Mostrar el informe final adaptado al modo infantil y, si se quiere, una pantalla de título.
 - [ ] Protección de datos de menores: revisión legal, fuera de las fuentes del proyecto. Consultarla antes de usar la app con alumnado real.
 - [ ] Prueba con alumnado real. No se ha hecho.
 - [ ] Verificar la frase del Plenari dels Infants i Joves («centrado este año en civismo y seguridad») y el texto oficial de la ordenanza de civismo antes de citarlos. Vienen de [../lleida/contexto.md](../lleida/contexto.md), no se han vuelto a comprobar aquí.

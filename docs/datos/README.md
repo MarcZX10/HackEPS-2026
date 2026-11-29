@@ -47,7 +47,7 @@ Casi todos los archivos llevan un `_nota` o `_fuente` con su origen. Las situaci
 - **Ids y grupos:** `S01`–`S14` son genéricas (sin `zona` y con 3 opciones cada una). `S100`–`S129`, `S200`–`S229` y `S300`–`S329` están ambientadas en zonas de Lleida (90 con `zona`, de `Z01` a `Z15`).
 - **Opciones:** 434 en total. 42 son de las 14 genéricas (3 por situación), 232 de 58 situaciones con 4 y 160 de 32 situaciones con 5.
 - **Franja:** `dia` (37), `tarde` (29), `noche` (27), `madrugada` (9), `todo el dia` (1) y `manana` (1). El motor no filtra por franja.
-- **Campos que lee el motor:** `perfiles`, `tema` y `temporada` (puntuación al elegir la situación, `src/motor/simulacion.ts`, líneas 180 y 186), `encadena` (desbloquea otras situaciones) y, en cada opción, `efectos`, `retardo`, `coste`, `tipo` (lo usan las reglas `historial.tipo`) y `condicion`.
+- **Campos que lee el motor:** `perfiles`, `tema` y `temporada` (puntuación al elegir la situación, en `src/motor/simulacion.ts`), `encadena` (desbloquea otras situaciones) y, en cada opción, `efectos`, `retardo`, `coste`, `tipo` (lo usan las reglas `historial.tipo`) y `condicion`.
 - **Campos que el código no lee:** `consecuencia_larga` (está en `src/motor/tipos.ts`, pero ninguna lógica lo usa), `evento`, `pacte`, `validado`, `nota` y `demo`. De `demo` sólo `S01` y `S03` lo tienen a `true`, y nada lo lee.
 - **Campos que muestra la interfaz:** `trade_off` y `lugar` (`src/componentes/PanelSituacion.tsx`). La IA también recibe `trade_off`.
 - **`validado: false`** en las 90 situaciones de zona. Ver [lleida/contexto.md](../lleida/contexto.md), sección «Regla para el equipo».
@@ -63,7 +63,7 @@ Hay una incidencia abierta en `S12` (opción A, `ruido +3`). Ver [decisiones.md]
 - Los personajes son `C1`–`C6`: Nil (`P10`), Pilar (`P5`), Jordi (`P1`), Pau y su grupo (`P2`), Rosa (`P3`) y Marta (`P11`). Cada uno tiene `icono` y el perfil al que representa.
 - Todas llevan `validado: false`.
 
-El `_nota` del propio JSON dice que el contenido se rellena en `docs/juego/modo-infantil.md`. Es un comentario antiguo: ese documento describe el modo, no sus datos.
+El `_nota` del propio JSON dice dónde se explica cada cosa: la estructura, en este documento, y el modo, en `docs/juego/modo-infantil.md`. Los datos están en el JSON.
 
 ## Acciones (`acciones.json`)
 
@@ -71,15 +71,15 @@ El `_nota` del propio JSON dice que el contenido se rellena en `docs/juego/modo-
 - `alcance`: `zona` (35) o `ciudad` (25). `duracion`: `permanente` (47) o un número de turnos (13).
 - `coste` (25 bajo, 24 medio, 8 alto, 3 medio-alto) y `coste_mantenimiento` (37 bajo, 18 medio, 3 alto, 2 cero). El mantenimiento suma `MANTENIMIENTO_PUNTOS`; R038 bloquea medidas cuando el total llega a 12.
 - `requiere` (5 acciones): `A005` necesita `A004`; `A019` necesita `A016`; `A022` y `A023` necesitan `A020`; `A024` necesita `A021`.
-- `incompatible` (3 casos): `A026` no puede convivir con `A024`; `A056` y `A060` se excluyen entre sí. La comprobación está en `src/motor/simulacion.ts`, líneas 239 y 241.
+- `incompatible` (3 casos): `A026` no puede convivir con `A024`; `A056` y `A060` se excluyen entre sí. La comprobación está en `puedeActivar` (`src/motor/simulacion.ts`).
 - `efectos_secundarios` y `pacte` son texto. La interfaz muestra `efectos_secundarios` en `src/componentes/Acciones.tsx`.
-- Empiezan bloqueadas `A028`, `A044`, `A048` y `A049`. La lista está en el código, no en el JSON (`src/motor/simulacion.ts`, línea 66). Las desbloquean R019 (`A028`), R004 (`A044`, `A048`) y R039 (`A049`).
+- Empiezan bloqueadas `A028`, `A044`, `A048` y `A049`. La lista está en el código, no en el JSON (`crearPartida`, en `src/motor/simulacion.ts`). Las desbloquean R019 (`A028`), R004 (`A044`, `A048`) y R039 (`A049`).
 
 ## Eventos (`eventos.json`)
 
 - 35 eventos, `E001`–`E035`. Tipos: `calendario` (12), `social` (10), `clima` (7) y `aleatorio` (6).
 - 23 tienen `probabilidad` (`E013`–`E035`), y el motor los sortea (`src/motor/simulacion.ts`).
-- `cuando` es un mes, una estación o un texto (`aleatorio`, «fecha sin verificar»…). El motor interpreta los meses en `src/motor/simulacion.ts`, línea 521.
+- `cuando` es un mes, una estación o un texto (`aleatorio`, «fecha sin verificar»…). El motor interpreta los meses en `src/motor/simulacion.ts`.
 - `fecha_verificada: true` en `E001` (Festa Major de Sant Anastasi: el mes, no el día), `E009` (jornada de evaluación del Pacte) y `E010` (primer mes de la unidad de inspección). En los otros 32 la fecha no está comprobada. El código no lee este campo.
 - `zona`: `ciudad` (27) o un consell (8).
 - `modifica` es texto. El código no lo lee.
@@ -87,7 +87,7 @@ El `_nota` del propio JSON dice que el contenido se rellena en `docs/juego/modo-
 ## Reglas (`reglas.json`)
 
 - 40 reglas, `R001`–`R040`. Cada una tiene `si` y `entonces` (texto) y `si_expr` (la condición que se evalúa).
-- Tienen `efectos` 33 reglas. Sin ellos: R005 (sólo texto; la pendiente 6 de [juego/plan.md](../juego/plan.md) decide si le damos efecto o la quitamos), R006 (sus efectos están dentro de `desplaza`), R008–R011 (finales) y R038 (sólo bloquea).
+- Tienen `efectos` 33 reglas. Sin ellos: R005 (sólo explicativa; la pendiente 8 de [juego/plan.md](../juego/plan.md) decide si le damos efecto o la quitamos), R006 (sus efectos están dentro de `desplaza`), R008–R011 (finales) y R038 (sólo bloquea).
 - `desplaza` en R003 y R006. Sus efectos recaen en la vecina, no en la zona de la regla. `desplaza.a` admite `vecina_mas_tranquila` (lo usan los dos) y `todas_vecinas` (ningún dato lo usa). Ver [juego/motor.md](../juego/motor.md), sección 8.3.
 - `desbloquea` en 7 reglas (R004, R008–R011, R019, R039) y `bloquea` en R038. Esas 7 reglas de desbloqueo llevan `una_vez: true`.
 - Finales: `FIN_CONVIVIAL` (R008), `FIN_FRACTURA` (R009), `FIN_EQUILIBRIO` (R010) y `FIN_VIGILADA` (R011).
@@ -126,7 +126,7 @@ Hay 16 opciones con `condicion`:
 - 40 vecinos, `V01`–`V40`. Perfiles: P1 (5), P2 (5), P5 (5), P3 (4), P4 (4), P6 (2), P7 (2), P9 (2), P10 (2), P13 (2) y uno cada uno de P8, P11, P12, P14, P15, P16 y P17.
 - Campos: `id`, `nombre`, `edad`, `pronombres`, `perfil`, `zona_casa`, `rasgos` (8 valores), `pesos_necesidades` (suman 1), `necesidades` (6 valores), `animo`, `rutina` (una entrada por franja: 4 × 40 = 160), `relaciones`, `historia`, `voz`, `preocupacion` y `demo`.
 - `relaciones`: 76 entradas, es decir, 38 relaciones escritas en los dos sentidos. Tipos: `vecindad` (28), `amistad` (22), `tension` (14), `familia` (6) y `trabajo` (6).
-- `demo: true` en 8 vecinos (`V01`, `V06`, `V11`, `V15`, `V19`, `V20`, `V29`, `V37`). `src/estado/partida.ts`, línea 203, los muestra cuando no hay zona seleccionada.
+- `demo: true` en 8 vecinos (`V01`, `V06`, `V11`, `V15`, `V19`, `V20`, `V29`, `V37`). `src/estado/partida.ts` (`avanzar`) los elige para los pensamientos cuando no hay zona seleccionada.
 - `historia`, `voz` y `preocupacion` son textos escritos a mano. La IA los usa como contexto (`src/ia/contexto.ts`).
 
 Los vecinos son ficticios. Sus rasgos son individuales y no se asignan por origen, edad ni género (así lo dice el `_nota` del archivo).
@@ -134,8 +134,8 @@ Los vecinos son ficticios. Sus rasgos son individuales y no se asignan por orige
 ## Necesidades y rasgos
 
 - `necesidades.json` define 6 necesidades: `descanso`, `seguridad`, `social`, `movilidad`, `entorno` y `pertenencia`. Cada una sale de uno o dos indicadores con un peso (`fuentes`). `ruido` entra invertido.
-- Cinco necesidades tienen un rasgo moderador (`modulador`): `descanso` con `tolerancia_ruido`, `seguridad` con `miedo_noche`, `social` con `sociabilidad`, `entorno` con `civismo` y `pertenencia` con `arraigo`. `movilidad` no tiene. El código aplica el moderador en `src/motor/vecinos.ts`, línea 43.
-- Tres rasgos no los nombra ningún código: `paciencia`, `confianza_institucional` y `apertura`. Sólo aparecen en `rasgos.json` y en las fichas de `vecinos.json`. Es la pendiente 8 de [juego/plan.md](../juego/plan.md).
+- Cinco necesidades tienen un rasgo moderador (`modulador`): `descanso` con `tolerancia_ruido`, `seguridad` con `miedo_noche`, `social` con `sociabilidad`, `entorno` con `civismo` y `pertenencia` con `arraigo`. `movilidad` no tiene. El código aplica el moderador en `src/motor/vecinos.ts`.
+- Los tres rasgos `paciencia`, `confianza_institucional` y `apertura` tienen efecto sobre la memoria y el contagio (ver [juego/vecinos.md](../juego/vecinos.md), sección 5).
 - El ánimo tiene 5 estados (`desbordada`, `harta`, `a la expectativa`, `a gusto`, `encantada`), definidos en `necesidades.json`. Su fórmula está en el `_nota` del archivo.
 
 ## Zonas e indicadores

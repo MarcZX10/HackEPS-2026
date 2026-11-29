@@ -70,6 +70,7 @@ Todas las constantes del motor. Si una es «no exportada», solo la usa el archi
 | `MEMORIA_MAX` | 40 | `simulacion.ts` | Tope de la memoria de un vecino, en valor absoluto |
 | `AVERSION_PERDIDA` | 2 | `simulacion.ts` | Multiplicador de los efectos negativos sobre perfiles (Tversky y Kahneman, 1992, estimaron unos 2,25) |
 | `RETENCION_MEMORIA` | 0,8 | `vecinos.ts` | Parte de la memoria que queda cada semana |
+| `SENSIBILIDAD_RASGO` | 0,01 | `vecinos.ts` (no exportada) | Cuánto cambia el efecto de un rasgo por cada punto por encima o debajo de 50 (paciencia, confianza institucional; también la tensión y la apertura) |
 | `ENFRIAMIENTO_REGLA` | 4 | `simulacion.ts` (no exportada) | Semanas hasta que una regla puede volver a disparar en la misma zona |
 | `ENFRIAMIENTO_SITUACION` | 10 | `simulacion.ts` (no exportada) | Semanas hasta que una situación puede volver a salir |
 | `VENTANA_SATURACION` | 6 | `simulacion.ts` (no exportada) | Semanas que cuenta la saturación, incluida la actual |
@@ -152,7 +153,7 @@ Las decisiones no esperan al paso de semana: sus efectos se aplican en cuanto el
 2. Calcula el factor de saturación de su `tipo` en la zona de la situación (`saturacion`, sección 10). Se calcula antes de anotar esta decisión.
 3. Escala los efectos por ese factor.
 4. Reparte la sanción si corresponde (sección 12.1). Lo que se queda en la zona se programa con `programarEfectos`.
-5. Resta `COSTE_PUNTOS[coste]` del presupuesto **sin comprobar el saldo**. Puede quedar negativo.
+5. Resta `COSTE_PUNTOS[coste]` del presupuesto. Antes, `opcionDisponible` comprueba el saldo: sin dinero para el coste, la opción no está disponible (motivo «No hay presupuesto suficiente»). La opción «no intervenir» es gratuita. El saldo solo puede quedar en negativo por el mantenimiento (paso 6 del turno), y entonces `avanzarTurno` pone al frente del registro `AVISO_SALDO_NEGATIVO`. No se retira nada.
 6. Anota la decisión en `historial` (clase `situacion`, con `tipo`), añade las `encadena` de la situación a `encadenadas` y escribe el mensaje en `registro`.
 7. Si hubo desplazamiento, programa lo que se va en la zona vecina y lo anota en `desplazamientos`.
 8. Cierra la situación (`situacion = undefined`).
@@ -168,7 +169,8 @@ Para cada clave: `puntos = delta × ESCALA_DELTA × factor`.
 - **Indicador.** Con zona, se suma a esa zona. Sin zona, se suma a todas multiplicado por `FACTOR_CIUDAD` (0,4). Siempre se recorta a 0..100.
 - **Perfil.** Se suma a la **memoria** de cada protagonista de ese perfil:
   - `cerca` es verdadero si no hay zona, si el vecino vive en ella o si su rutina pasa por ella.
-  - `efecto = puntos × (cerca ? 1 : lejos) × (puntos < 0 ? AVERSION_PERDIDA : 1)`.
+  - `efecto = puntos × (cerca ? 1 : lejos) × (puntos < 0 ? AVERSION_PERDIDA : 1) × rasgo`.
+  - `rasgo` es `factorMemoriaNegativa` (paciencia) si el efecto es negativo, o `factorMemoriaPositiva` (confianza institucional) si es positivo. Cada uno vale 1 + (50 − rasgo) × 0,01: paciencia 0 da ×1,5 y 100 da ×0,5 (ver [vecinos.md](vecinos.md), 5.3).
   - `lejos` vale 0,5 por defecto. Las reglas zonales lo ponen a 0, así que solo llegan a los vecinos de la zona.
   - La memoria se recorta a ±`MEMORIA_MAX`.
 
@@ -182,7 +184,7 @@ Los pendientes ya guardados no se cancelan al retirar la política que los creó
 
 ### 8.2 Retirar una política (`desactivarAccion`)
 
-Retirar aplica otra vez los `efectos` de la acción con factor −0,5, en su zona, y los aplica todos al momento (también los que tenían retardo). No aplica la saturación ni cancela los pendientes. Por la fórmula de arriba, el resultado es este (medido con `activarAccion` y `desactivarAccion` sobre una partida con semilla 1):
+Retirar aplica otra vez los `efectos` de la acción con factor −0,5, en su zona, y los aplica todos al momento (también los que tenían retardo). No aplica la saturación ni cancela los pendientes. Si otra medida activa la requiere (`requiere` en `acciones.json`), se retira también, en cascada, y el registro dice «Desactivada en cascada: [medida] (requería [causa])». La cascada es recursiva. Lo mismo pasa cuando una medida caduca (sección 9). Por la fórmula de arriba, el resultado es este (medido con `activarAccion` y `desactivarAccion` sobre una partida con semilla 1):
 
 | Acción | Efecto sobre un perfil | Memoria tras activar | Memoria tras retirar |
 | --- | --- | --- | --- |
@@ -199,6 +201,7 @@ En indicadores la retirada devuelve la mitad del efecto de la activación (A030,
 | `activarAccion` | Si `alcance === "zona"`, usa la zona pasada o la más tensa (`zonaMasTensa`: la de menor convivencia). Si `alcance === "ciudad"`, no tiene zona. La duración sale de `duracion`: «permanente» no caduca; «N turnos» pone `hasta = turno + N`. Resta el coste y aplica los efectos (con retardos y con la saturación de su id en esa zona) |
 | Mantenimiento | `mantenimientoTotal` suma `MANTENIMIENTO_PUNTOS[coste_mantenimiento]` de las activas. Se paga en el paso 6 de cada turno |
 | Sin sostén | Las políticas no vuelven a aplicar efectos cada semana |
+| Cascada | Al retirar o al caducar una medida, se retiran también las activas que la requieren (`retirarDependientes`) |
 
 `zonaMasTensa` devuelve la zona con menor `convivencia`. La interfaz la usa cuando el jugador no ha elegido consell.
 
@@ -221,7 +224,7 @@ Repetir una medida en la misma zona rinde menos. `saturacion(estado, { tipo?, ac
 - La saturación se aplica a todos los efectos de la opción o de la acción, también a los retardados. La retirada no se satura.
 - La interfaz avisa cuando el factor baja de 99 % («Ya lo has hecho aquí: rinde un X %»).
 
-La regla R005 («Saturación de una medida») dispara cuando la misma medida sale 3 veces, pero no tiene efectos. Su texto dice «rinde la mitad», que no es lo que hace el factor. Ver «Pendiente».
+La regla R005 («Saturación de una medida») dispara cuando la misma medida sale 3 veces. No tiene efectos: es solo explicativa. Su texto describe el factor de arriba (1 / (1 + 0,5 · n)), que es el que sí actúa.
 
 ## 11. Condiciones de las opciones
 
@@ -253,7 +256,7 @@ Un problema puede irse de una zona a su vecina. El motor lo hace de dos formas: 
 
 **Vecina más tranquila** (`vecina_mas_tranquila`): de las zonas de `vecinosDe(zona)` que tienen datos, la de menor malestar. En empate, gana el id más pequeño en orden alfabético. `vecinosDe` lee `docs/datos/mapa/vecindad.json` (ver [../datos/mapa/README.md](../datos/mapa/README.md)) y devuelve una copia.
 
-El paseo de la gente por la calle usa otro criterio: la vecina con más convivencia entre las que tienen red de calles (`vecinaMasTranquila` en `src/lib/peatones.ts`). Ver «Pendiente».
+La gente de la calle no calcula su propio destino: lee el que el motor registró para esa sanción en `Estado.desplazamientos`, con `destinoSancion` (`src/lib/consells.ts`). Así la flecha del mapa y las personas que se van apuntan al mismo consell.
 
 ### 12.1 Sanciones (`partirSancion`)
 
@@ -485,7 +488,7 @@ Así, la gente del mapa es una parte de la población de 1.200. No son personas 
 
 ## 19. Tests y herramientas
 
-- `npm test` (`vitest run`): **96 tests en 6 archivos**, todos en verde el 29/11/2026. Son `src/motor/motor.test.ts`, `src/motor/habitantes.test.ts`, `src/ia/ia.test.ts`, `src/lib/peatones.test.ts`, `src/lib/red-calles.test.ts` y `src/lib/transeuntes.test.ts`.
+- `npm test` (`vitest run`): **248 tests en 17 archivos**, todos en verde el 29/11/2026. Entre ellos, `src/motor/motor.test.ts`, `src/motor/datos.test.ts`, `src/motor/habitantes.test.ts`, `src/lib/peatones.test.ts`, `src/lib/rotulos.test.ts`, `src/lib/consells.test.ts` y `src/ia/*.test.ts`.
 - `src/motor/motor.test.ts` cubre:
   - Datos: todas las reglas se analizan; hay 40 protagonistas y todos los perfiles tienen alguno.
   - Intérprete: comparaciones y combinaciones.
@@ -509,10 +512,8 @@ Estas ideas están en el diseño y el código aún no las hace.
 - **Validación Zod de los datos.** `datos.ts` solo hace un cast. Hoy la validación de los datos es `validar.py` y los tests. Zod sí valida la salida de la IA (`src/ia/esquemas.ts`).
 - **Partida corta y modos.** Semilla de texto (`DEMO-1`), partida de 6 turnos, modo práctica, guion en la configuración y calendario configurable. Hoy solo hay la partida de 52 semanas. El guion de la visita guiada sí existe (`docs/datos/demo.json`).
 - **Sostén de acciones.** Volver a aplicar una parte de sus efectos cada semana.
-- **Retirada en cascada.** Si se retira una acción requerida, retirar las que dependen de ella. Hoy no pasa.
-- **Saldo negativo.** Bloquear políticas y opciones con coste cuando el saldo sea negativo. Hoy `decidir` no comprueba el saldo.
-- **R005.** No tiene efecto y su texto no coincide con el factor. Decidir si se quita o se le da efecto.
-- **Criterio de la vecina destino.** El motor usa el malestar (sección 12). La gente de la calle usa la convivencia (`vecinaMasTranquila` en `src/lib/peatones.ts`). Hay que unificarlo.
+- **Saldo negativo.** El mantenimiento puede dejar el saldo en negativo. Con saldo negativo no se activan políticas ni se eligen opciones con coste, y se avisa. Pendiente: limitar las opciones con coste a `cero` o `bajo` en esa situación.
+- **R005.** Sigue siendo solo explicativa (sección 10): decidir si se quita o se le da efecto.
 - **Condiciones.** Solo hay tres patrones. Tres textos no tienen acción equivalente (sección 11).
 - **Modificadores de efecto.** `modifica`, `efectos_secundarios` y `nota` son texto. Tampoco se leen los modificadores escritos dentro de `condicion`.
 - **Opciones desatendidas.** Hoy la situación siempre se resuelve eligiendo una opción. No existe «dejar pasar» con un efecto parcial.

@@ -2,7 +2,7 @@
 
 Una fila por decisión. Cuando se cierre una, cambia el estado a **Decidida**, anota quién y cuándo y, si afecta a los datos, actualiza `datos/`.
 
-Las decisiones ya tomadas tienen fecha y motivo deducidos del historial de git (`git log`, 36 commits del 28 y 29/11/2026). Cuando el motivo es una deducción y no lo dice el propio commit o un documento, se indica. «Equipo» indica que la decisión la tomó el equipo: el historial no permite saber quién la tomó.
+Las decisiones ya tomadas tienen fecha y motivo deducidos del historial de git (`git log`, 41 commits del 28 y 29/11/2026). Cuando el motivo es una deducción y no lo dice el propio commit o un documento, se indica. «Equipo» indica que la decisión la tomó el equipo: el historial no permite saber quién la tomó.
 
 ## Abiertas
 
@@ -41,10 +41,10 @@ D5 (situaciones de la demo) se ha cerrado y está en [Decididas](#decididas).
 | I5 | `acciones.json` | El Plan 2026 tiene 14 acciones, pero la noticia sólo nombra 12 (ver [lleida/contexto.md](lleida/contexto.md)). Hay 16 con `real: true`: incluyen recursos (mediación, educadores, EstimaLleida) y la unidad de inspección y civismo |
 | I6 | `situaciones.json`, campo `franja` | Usa `dia`, `tarde`, `noche`, `madrugada`, `todo el dia` y `manana`. Los vecinos usan `manana`. El motor no usa la franja de la situación; la interfaz la muestra tal cual. Unificar si se usa para algo |
 | I7 | Mapa | El mapa usa límites aproximados de los 15 consells (OSM + Voronoi, `docs/datos/mapa/`), dibujados en `src/componentes/MapaVivo.tsx`. No son límites oficiales: sustituir si la Paeria los publica (Q8). `MapaReal.tsx` y `MapaZonas.tsx` ya no existen |
-| I8 | Indicadores iniciales | Los valores iniciales por zona son ficticios: `ruido` empieza en 40 ± 10 y el resto en 55 ± 10, con la semilla (`src/motor/simulacion.ts`, línea 51). No representan datos reales de Lleida |
-| I9 | `docs/datos/mapa/poblacion.json` | **L'Horta (`Z13`) no tiene residentes generados.** El archivo no tiene peso para `Z13`, y `calles.json` no tiene calles con `z: "Z13"`. Hay que decidir si es intencionado (zona de fincas) o si hay que corregir el asignado de las calles |
-| I10 | `docs/datos/demo.json` | `validar.py` no comprueba sus ids. Si se renombra una situación del guion, el fallo aparece al jugar la visita guiada |
-| I11 | `docs/datos/situaciones-infantiles.json`, `_nota` | Dice que el contenido se rellena en `docs/juego/modo-infantil.md`. Es un comentario antiguo: ese documento describe el modo, no sus datos |
+| I8 | Indicadores iniciales | Los valores iniciales por zona son ficticios: `ruido` empieza en 40 ± 10 y el resto en 55 ± 10, con la semilla (`src/motor/simulacion.ts`, en `crearPartida`). No representan datos reales de Lleida |
+| I9 | `docs/datos/mapa/poblacion.json` | **Resuelta.** L'Horta (`Z13`) no tiene calles en `calles.json`; su peso es una estimación de diseño del 4 % (`PARTE_HORTA` en `scripts/mapa/poblacion.mjs`). Su gente tiene ficha pero no camina por el mapa |
+| I10 | `docs/datos/demo.json` | **Resuelta.** `validar.py` comprueba que cada situación, opción y zona del guion de la visita guiada existe |
+| I11 | `docs/datos/situaciones-infantiles.json`, `_nota` | **Resuelta.** La nota remite a `docs/datos/README.md` (estructura y validación) y a `docs/juego/modo-infantil.md` (cómo funciona el modo) |
 
 ## Decididas
 
@@ -58,7 +58,7 @@ D5 (situaciones de la demo) se ha cerrado y está en [Decididas](#decididas).
 | — | Modo sin conexión automático ante cualquier fallo de la API o sin clave | Equipo | 28/11/2026 (commit `617b766`, que añade `src/ia/offline.ts`) | D4. Motivo: que la demo no dependa de la red |
 | — | Límites aproximados de los consells (OSM + Voronoi) en lugar de esperar un fichero oficial | Equipo | 28/11/2026 (commits `9d73bb3`, `d5978f0`) | Motivo deducido de Q8: el fichero oficial dio 404 el 28/11/2026 |
 | — | Desplazamiento de problemas a consells vecinos, saturación de medidas y condiciones de opciones | Equipo | 28/11/2026 (commit `e93dd3b`) | Motivo deducido de `diseno.md` y de [juego/motor.md](juego/motor.md): que las decisiones tengan efectos que se mueven |
-| — | Visita guiada de unos 3 minutos para el jurado, con guion fijo | Equipo | 28/11/2026 (commit `7f5e7d6`) | El commit y el título de la sección de la demo |
+| — | Visita guiada para el jurado, con guion fijo (antes se hablaba de «unos 3 minutos», sin medir) | Equipo | 28/11/2026 (commit `7f5e7d6`) | El commit y el título de la sección de la demo. La interfaz ya no dice «3 minutos» |
 | — | Quitar elementos que no aportan (intro, guía de tres pasos, redundancias y pestañas de consell) | Equipo | 28/11/2026 y 29/11/2026 (commits `7c36ef0`, `617b766`, `d7922ae`, `bf0be83`) | Simplificar la portada. El mensaje de los commits es «quita los detalles innecesarios» y «fuera redundancias» |
 | — | Sin PixiJS ni Recharts: canvas para el mapa y SVG propio para las gráficas | Equipo | 28/11/2026 (commit `9001c4f`) | Rendimiento. El mensaje del commit es «mapa con capas cacheadas, sin PixiJS ni Recharts» |
 | — | El consell se elige pulsando en el mapa, no con pestañas | Equipo | 29/11/2026 (commits `d7922ae`, `bf0be83`) | Redundancia con el propio mapa. ← → en el teclado |
@@ -68,3 +68,15 @@ D5 (situaciones de la demo) se ha cerrado y está en [Decididas](#decididas).
 | — | Toda la gente del mapa tiene ficha propia y estadísticas del motor | Equipo | 29/11/2026 (commits `ab7c01d`, `dc5033e`) | Que la gente del mapa no sea decoración |
 | — | Aversión a la pérdida (2) y memoria de las decisiones en toda la gente | Equipo | 29/11/2026 (commit `7dcc8d6`) | El mensaje del commit: «las decisiones se notan». La constante es `AVERSION_PERDIDA` en `src/motor/simulacion.ts` |
 | — | Población de 1.240: 40 vecinos protagonistas y 1.200 residentes generados | Equipo | 29/11/2026 (commit `23fc051`) | `RESIDENTES = 1200` en `src/motor/poblacion.ts`. Los 40 vecinos tienen historia escrita a mano; los residentes, no |
+| — | Sprites o personas animadas por fotogramas: no, se queda el dibujo vectorial (círculos y rectángulos en canvas) | Equipo | 29/11/2026 | Rendimiento del mapa y alcance. No hay recursos de terceros en el proyecto |
+| — | Sonido: no | Equipo | 29/11/2026 | Fuera del alcance de la demo. No hay código de audio |
+| — | Paleta de marca, tipografías web y placeholders de Kenney: no. Tipografía del sistema y tokens propios en `globals.css` | Equipo | 29/11/2026 | Sin fuentes ni recursos de terceros que cargar; la paleta propia cumple AA |
+| — | Iconos de ánimo propios: no. `CaraAnimo` usa Lucide | Equipo | 29/11/2026 | Consistencia con el resto de iconos (ver la decisión de emojis) |
+| — | Pantalla de título: no. La visita guiada presenta el juego | Equipo | 29/11/2026 | La portada ya es el inicio y la visita enseña el juego paso a paso |
+| — | Tres alertas por turno: no. Una situación por semana | Equipo | 29/11/2026 | Con una sola situación el juego se entiende mejor en la demo. La idea queda en [juego/bucle-de-juego.md](juego/bucle-de-juego.md) como posible |
+| — | Partida corta y precarga de la IA: no, por ahora | Equipo | 29/11/2026 | Tiempo. La visita guiada hace el papel de partida de demo |
+| — | Modo libre (la IA genera situaciones): no, por ahora | Equipo | 29/11/2026 | Haría falta una validación determinista antes de que entre una situación. D2 sigue como está |
+| — | Idioma: castellano por ahora. El catalán queda pendiente (D3 sigue abierta) | Equipo | 29/11/2026 | Prioridad de la demo. Ver D3 |
+| — | Diálogos entre vecinos: no | Equipo | 29/11/2026 | Un uso de la IA que no aporta a la demo (recorte 3 del plan) |
+| — | Línea temporal de semanas: no. Se muestra una gráfica de evolución del ánimo | Equipo | 29/11/2026 | La gráfica de evolución cuenta lo mismo con menos espacio |
+| — | Eventos de varias semanas: no | Equipo | 29/11/2026 | Complica el motor sin ganancia visible para la demo |
