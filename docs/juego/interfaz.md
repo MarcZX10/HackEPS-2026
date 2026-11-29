@@ -100,6 +100,13 @@ Datos (`docs/datos/mapa/`, ver el [README del mapa](../datos/mapa/README.md)):
 - **Foco.** La situación abierta marca el punto de la zona donde se junta la gente: la plaza de la zona más cercana a su centro (sin plazas, el nodo central de la zona). Allí hay un círculo rojo que late, con el texto «! [título] · [plaza]». En el consell de la situación hay además un círculo rojo con «!». Tras decidir, el círculo pasa a verde con «✔».
 - **Corrillo.** Quien tiene un perfil de la situación en ese consell, y hasta cuatro vecinos de consells vecinos con ese perfil, va al foco. Allí pasea despacio (0,15–0,3 m/s) a 6–12 m del punto durante 240–600 s simulados (de 4 a 10 minutos), con paradas de 30 a 90 s entre paseos. Al acabar, con probabilidad 0,7, vuelve al foco en su siguiente ruta.
 
+### Gente anónima (transeúntes)
+
+Además de los 40 vecinos modelados (puntos de color según su ánimo), el mapa muestra mucha más gente anónima: puntos pequeños grises («otra gente» en la leyenda). Viven en `src/lib/transeuntes.ts` y son muy ligeros: no tienen ánimo, rutina ni rutas; caminan de esquina en esquina eligiendo la siguiente calle al azar (con preferencia por las peatonales y residenciales, nunca por autovías), por la acera y con alguna parada. Se dibujan en un solo trazado.
+
+- **Dónde aparecen.** No hay cifras públicas de población por consell de barri (el padrón da el total: 149.524 habitantes en septiembre de 2024), así que no se inventan: la gente aparece en proporción a los metros de calle de vivienda de cada consell según OpenStreetMap (residencial y peatonal pesan más que avenidas y carreteras, `PESO_APARICION`); fuera de los consells no aparece nadie.
+- **Cuánta.** Depende de la franja: 1.000 por la mañana, 1.200 por la tarde, 450 de noche y 90 de madrugada (`CANTIDAD`). Es una estimación de diseño para que se note el ritmo del día, no un dato medido; un punto no equivale a un número fijo de habitantes.
+
 ### Reacción de la calle
 
 Tras decidir, la calle reacciona al resultado. El efecto es completo durante 900 s simulados (3 min reales a 5×) y después baja a cero en otros 900 s. Se mantiene mientras el resultado está en pantalla, hasta que se pasa de semana. Según el tipo de medida:

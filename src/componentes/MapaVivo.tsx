@@ -19,6 +19,7 @@ import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/cons
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
+import { crearGente, desplazamientoAcera, pasoGente, type Gente } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
 import { ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
@@ -50,6 +51,17 @@ const CALLES = callesJson as unknown as DatosCalles;
  */
 let GRAFO_LISTO: Grafo | null = null;
 const grafo = () => (GRAFO_LISTO ??= crearGrafo(CALLES.calles));
+/** Posición de cada nodo del grafo en coordenadas base del dibujo (x, y intercalados). Se calcula una vez. */
+let NODOS_BASE: Float64Array | null = null;
+const nodosBase = () => {
+  if (NODOS_BASE) return NODOS_BASE;
+  const g = grafo();
+  const xy = new Float64Array(g.nodos.length * 2);
+  g.nodos.forEach((n, i) => { const [x, y] = proyectar(n.p); xy[2 * i] = x; xy[2 * i + 1] = y; });
+  return (NODOS_BASE = xy);
+};
+/** Gente anónima de la última franja: sobrevive a que el mapa se desmonte al cambiar de modo. */
+let GENTE_GUARDADA: { franja: Franja; gente: Gente } | null = null;
 
 const proyectar = (p: Punto): [number, number] => PROY(p) as [number, number];
 const CALLES_XY = CALLES.calles.map((c) => ({ t: c.t, n: c.n, xy: c.c.map(proyectar) }));
@@ -153,6 +165,8 @@ function colorIndicador(q: number, alfa: number, luz = 48) {
 interface Paleta {
   fondo: string; parque: string; borde: string; calle: string; calleMayor: string; rio: string;
   texto: string; halo: string; plaza: string; nombreCalle: string; focoBien: string; focoMal: string;
+  /** Color de la gente anónima (transeúntes). */
+  gente: string;
   /** Opacidad del color del indicador: consell atenuado, normal y elegido. */
   alfa: [number, number, number];
   luz: number;
@@ -160,17 +174,17 @@ interface Paleta {
 const PALETAS: Record<"claro" | "oscuro" | "noche", Paleta> = {
   claro: {
     fondo: "#efe6d6", parque: "rgba(108,160,90,.55)", borde: "rgba(120,104,84,.55)", calle: "#fffdf8", calleMayor: "#fffdf8",
-    rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22",
+    rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22", gente: "rgba(74,64,54,.62)",
     alfa: [0.08, 0.22, 0.32], luz: 48,
   },
   oscuro: {
     fondo: "#1c1a18", parque: "rgba(86,140,84,.42)", borde: "#0d0c0b", calle: "#57514b", calleMayor: "#80776d",
-    rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f",
+    rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "rgba(226,218,206,.6)",
     alfa: [0.05, 0.16, 0.3], luz: 60,
   },
   noche: {
     fondo: "#1d2333", parque: "rgba(70,120,70,.45)", borde: "#0f131d", calle: "#566078", calleMayor: "#717c9c",
-    rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f",
+    rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "rgba(214,220,236,.55)",
     alfa: [0.05, 0.17, 0.3], luz: 60,
   },
 };
@@ -337,6 +351,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const encuadrarZona = useRef<(animar: boolean) => (() => void) | void>(() => {});
   const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
   const mundo = useRef<Mundo | null>(null);
+  const gente = useRef<Gente | null>(null);
   const minutoMostrado = useRef(-1);
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
@@ -393,6 +408,15 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   }), [contexto]);
   const focoPos = useMemo(() => (foco ? proyectar(foco.punto) : null), [foco]);
   const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "" : "! "}${contexto.foco.titulo} · ${foco.nombre}` : "";
+  // Gente anónima: se crea al tener el grafo y al cambiar de franja (cuánta hay depende de la hora).
+  useEffect(() => {
+    if (!listo) return;
+    if (GENTE_GUARDADA?.franja === franja) { gente.current = GENTE_GUARDADA.gente; return; }
+    nodosBase();
+    gente.current = crearGente(grafo(), franja, 11);
+    GENTE_GUARDADA = { franja, gente: gente.current };
+  }, [franja, listo]);
+
   // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
   const vivo = useRef({ estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
@@ -573,6 +597,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       ultimo = ahora;
       if (mundo.current) {
         mundo.current = pasoMundo(mundo.current, grafo(), dt * VELOCIDAD);
+        if (gente.current) pasoGente(grafo(), gente.current, dt * VELOCIDAD);
         const minuto = Math.floor(mundo.current.reloj / 60);
         if (minuto !== minutoMostrado.current && relojRef.current) {
           // La hora se escribe directamente: sin re-render del mapa cada minuto simulado.
@@ -695,6 +720,28 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ctx.fillStyle = reaccion ? pal.focoBien : pal.focoMal;
           ctx.fillText(focoTexto, fx, fy - 22 * px);
         }
+      }
+      // Gente anónima: un solo trazado con todos los puntos (mucho más barato que uno por persona).
+      const nb = NODOS_BASE;
+      if (gente.current && nb) {
+        const rg = 2.1 * Math.min(1.7, 0.8 + k / 6) * px;
+        const sMetro = 1 / METROS_POR_UNIDAD;
+        // Lo que se ve, en coordenadas base, para no trazar a quien está fuera de pantalla.
+        const vx0 = -t.x / (k * s) - 5 * rg, vy0 = -t.y / (k * s) - 5 * rg;
+        const vx1 = (r.width - t.x) / (k * s) + 5 * rg, vy1 = (r.height - t.y) / (k * s) + 5 * rg;
+        ctx.fillStyle = pal.gente;
+        ctx.beginPath();
+        for (const p of gente.current.lista) {
+          const ax = nb[2 * p.a], ay = nb[2 * p.a + 1], bx = nb[2 * p.b], by = nb[2 * p.b + 1];
+          const dx = bx - ax, dy = by - ay;
+          const l = Math.hypot(dx, dy) || 1;
+          const off = desplazamientoAcera(p) * sMetro;
+          const x = ax + dx * p.t - (dy / l) * off, y = ay + dy * p.t + (dx / l) * off;
+          if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+          ctx.moveTo(x + rg, y);
+          ctx.arc(x, y, rg, 0, Math.PI * 2);
+        }
+        ctx.fill();
       }
       // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? SIN_AGENTES;
@@ -883,7 +930,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
           onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida con calles y ${DATOS.vecinos.length} vecinos caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
+          role="img" aria-label={`Mapa de Lleida con calles, ${DATOS.vecinos.length} vecinos y mucha más gente caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
@@ -906,6 +953,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#4f9a3a] inline-block" /> a gusto</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d29a22] inline-block" /> regular</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#c8463d] inline-block" /> mal</span>
+          <span className="flex items-center gap-1" title="Gente anónima, repartida según los metros de calle de cada barrio"><span className="size-1.5 rounded-full bg-[var(--suave)] inline-block" /> otra gente</span>
         </div>
       </div>
       {resumen.length > 0 && (
