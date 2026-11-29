@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { DATOS, etiquetaAnimo } from "@/motor";
+import { DATOS, estadoHabitante, etiquetaAnimo } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { COLOR_CONSELL, colorCalidad, nombreCorto, nombreZona } from "@/lib/consells";
 import { Barra, Chip, Delta, Esqueleto, Sparkline, Tarjeta, Vacio } from "./ui";
@@ -91,12 +91,16 @@ export function ListaVecinos() {
 
 /** Ficha del vecino: columna en escritorio, hoja deslizante en móvil. */
 export function FichaVecino() {
-  const { estado, vecino, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona } = usePartida(useShallow((p) => ({
-    estado: p.estado, vecino: p.vecino, pensamientos: p.pensamientos, conversaciones: p.conversaciones, preguntar: p.preguntar,
+  const { estado, vecino, habitante, pensamientos, conversaciones, preguntar, cargando, elegirVecino, historia, elegirZona } = usePartida(useShallow((p) => ({
+    estado: p.estado, vecino: p.vecino, habitante: p.habitante, pensamientos: p.pensamientos, conversaciones: p.conversaciones, preguntar: p.preguntar,
     cargando: p.cargando, elegirVecino: p.elegirVecino, historia: p.historia, elegirZona: p.elegirZona,
   })));
   const [texto, setTexto] = useState("");
-  const v = DATOS.vecinos.find((x) => x.id === vecino);
+  // Uno de los 40 vecinos protagonistas, o una persona anónima del mapa (habitante generado).
+  const v = DATOS.vecinos.find((x) => x.id === vecino) ?? habitante ?? undefined;
+  const esHabitante = !!v && !estado.vecinos[v.id];
+  // Las estadísticas de un habitante se calculan al momento con las mismas fórmulas que las de los vecinos.
+  const estadoHab = useMemo(() => (v && esHabitante ? estadoHabitante(v, estado, DATOS) : null), [v, esHabitante, estado]);
 
   useEffect(() => {
     const cerrar = (e: KeyboardEvent) => e.key === "Escape" && elegirVecino(null);
@@ -105,10 +109,10 @@ export function FichaVecino() {
   }, [elegirVecino]);
 
   if (!v) return null;
-  const ve = estado.vecinos[v.id];
+  const ve = estado.vecinos[v.id] ?? estadoHab!;
   const perfil = DATOS.perfiles.find((p) => p.id === v.perfil);
   const conv = conversaciones[v.id] ?? [];
-  const serie = historia.map((h) => h.animo[v.id] ?? ve.animo);
+  const serie = esHabitante ? [] : historia.map((h) => h.animo[v.id] ?? ve.animo);
   const sugerencias = ["¿Qué tal el barrio esta semana?", "¿Qué cambiarías tú?", "¿Qué te parece mi última decisión?"];
 
   return (
@@ -140,6 +144,7 @@ export function FichaVecino() {
             </div>
 
             {pensamientos[v.id] ? <p className="text-[15px] italic border-l-4 pl-3" style={{ borderColor: COLOR_CONSELL[v.zona_casa] }}>«{pensamientos[v.id].texto}»</p>
+              : esHabitante ? <p className="text-xs text-suave">Vive en la Lleida del juego como los 40 vecinos protagonistas: sus necesidades y su ánimo cambian con tus decisiones, pero no habla con la IA.</p>
               : <p className="text-xs text-suave">Pasa una semana para leer lo que piensa.</p>}
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -187,10 +192,10 @@ export function FichaVecino() {
                   return <button key={r.con} onClick={() => elegirVecino(r.con)}><Chip tono={r.tipo === "tension" ? "mal" : "neutro"}><IconoRelacion aria-hidden className="size-3" />{otro?.nombre.split(" ")[0]}</Chip></button>;
                 })}
               </div>
-              <p className="mt-2 text-xs text-suave">Habla así: {v.voz}</p>
+              {v.voz && <p className="mt-2 text-xs text-suave">Habla así: {v.voz}</p>}
             </details>
 
-            <div className="border-t border-borde pt-3">
+            {!esHabitante && <div className="border-t border-borde pt-3">
               <h3 className="text-xs font-semibold text-suave mb-2">Hablar con {v.nombre.split(" ")[0]}</h3>
               <ul className="space-y-2 mb-2">
                 {conv.map((c, i) => (
@@ -211,7 +216,7 @@ export function FichaVecino() {
                   className="flex-1 border border-borde rounded-lg px-3 py-2 text-sm bg-papel" />
                 <button className="boton boton-primario" disabled={cargando === "conversacion" || !texto.trim()}>Enviar</button>
               </form>
-            </div>
+            </div>}
           </div>
         </Tarjeta>
       </div>

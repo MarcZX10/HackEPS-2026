@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import {
   DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion, elegirSituacion,
-  indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores,
+  indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores, type Vecino,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import type { Traza } from "@/ia/cliente";
@@ -48,6 +48,8 @@ interface Partida {
   historia: Instantanea[];
   zona: string | null; // null = overview (media de la ciudad)
   vecino: string | null;
+  /** Persona anónima del mapa cuya ficha está abierta (generada: no está en DATOS.vecinos). */
+  habitante: Vecino | null;
   capa: Capa;
   pestana: Pestana;
   pensamientos: Record<string, { texto: string }>;
@@ -63,6 +65,7 @@ interface Partida {
   nueva: (semilla?: number) => void;
   elegirZona: (z: string | null) => void;
   elegirVecino: (v: string | null) => void;
+  elegirHabitante: (h: Vecino | null) => void;
   elegirCapa: (c: Capa) => void;
   elegirPestana: (p: Pestana) => void;
   cambiarModo: (m: Modo) => void;
@@ -114,6 +117,7 @@ export const usePartida = create<Partida>((set, get) => ({
   historia: [instantanea(ESTADO_INICIAL)],
   zona: null,
   vecino: null,
+  habitante: null,
   capa: "convivencia",
   pestana: "barrio",
   pensamientos: {},
@@ -128,7 +132,8 @@ export const usePartida = create<Partida>((set, get) => ({
 
   nueva: (semilla) => set(partidaNueva(semilla ?? Math.floor(Math.random() * 1e6), get().modo)),
   elegirZona: (zona) => set({ zona }),
-  elegirVecino: (vecino) => set({ vecino }),
+  elegirVecino: (vecino) => set({ vecino, habitante: null }),
+  elegirHabitante: (habitante) => set({ habitante, vecino: null }),
   elegirCapa: (capa) => set({ capa }),
   elegirPestana: (pestana) => set({ pestana }),
   cambiarModo: (modo) => {

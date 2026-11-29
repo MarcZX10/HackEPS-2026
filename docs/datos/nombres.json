@@ -1,0 +1,245 @@
+{
+  "_nota": "Nombres y apellidos para generar a la gente anónima del mapa (src/motor/habitantes.ts). Las combinaciones son ficticias: no corresponden a personas reales. Van por grupos de origen para que nombre y apellido casen; el peso de cada grupo es una estimación de diseño, no un dato del padrón.",
+  "grupos": [
+    {
+      "id": "local",
+      "peso": 78,
+      "mujer": [
+        "Montserrat",
+        "Núria",
+        "Laia",
+        "Marta",
+        "Anna",
+        "Maria",
+        "Carme",
+        "Rosa",
+        "Pilar",
+        "Mercè",
+        "Júlia",
+        "Paula",
+        "Laura",
+        "Cristina",
+        "Sílvia",
+        "Elena",
+        "Lucía",
+        "Carla",
+        "Clara",
+        "Aina",
+        "Ona",
+        "Emma",
+        "Martina",
+        "Sofía",
+        "Irene",
+        "Alba",
+        "Teresa",
+        "Dolors",
+        "Isabel",
+        "Josefina",
+        "Rocío",
+        "Noemí"
+      ],
+      "hombre": [
+        "Jordi",
+        "Josep",
+        "Joan",
+        "Pere",
+        "Marc",
+        "Pau",
+        "Arnau",
+        "Oriol",
+        "Albert",
+        "Xavier",
+        "Ramon",
+        "Francesc",
+        "Antoni",
+        "Manel",
+        "Miquel",
+        "David",
+        "Sergi",
+        "Àlex",
+        "Pol",
+        "Nil",
+        "Biel",
+        "Hugo",
+        "Martí",
+        "Jaume",
+        "Lluís",
+        "Enric",
+        "Carlos",
+        "Javier",
+        "Manuel",
+        "José",
+        "Luis",
+        "Miguel"
+      ],
+      "apellidos": [
+        "Vidal",
+        "Solé",
+        "Puig",
+        "Font",
+        "Serra",
+        "Soler",
+        "Ferrer",
+        "Pujol",
+        "Roca",
+        "Sala",
+        "Mas",
+        "Prat",
+        "Camps",
+        "Bosch",
+        "Vila",
+        "Riera",
+        "Torres",
+        "Molina",
+        "Badia",
+        "Farré",
+        "Pons",
+        "Llobet",
+        "Segura",
+        "Escolà",
+        "Gené",
+        "Bertran",
+        "García",
+        "Martínez",
+        "López",
+        "Sánchez",
+        "Pérez",
+        "Gómez",
+        "Fernández",
+        "Ruiz",
+        "Díaz",
+        "Moreno",
+        "Jiménez",
+        "Navarro",
+        "Andreu",
+        "Baeza",
+        "Beltrán"
+      ]
+    },
+    {
+      "id": "magreb",
+      "peso": 9,
+      "mujer": [
+        "Fàtima",
+        "Amina",
+        "Khadija",
+        "Salma",
+        "Yasmina",
+        "Nadia",
+        "Samira"
+      ],
+      "hombre": [
+        "Hassan",
+        "Mohamed",
+        "Youssef",
+        "Karim",
+        "Omar",
+        "Rachid",
+        "Said"
+      ],
+      "apellidos": [
+        "Benali",
+        "El Idrissi",
+        "Ouali",
+        "Amrani",
+        "Bouzid",
+        "El Amrani",
+        "Haddad"
+      ]
+    },
+    {
+      "id": "europa_este",
+      "peso": 6,
+      "mujer": [
+        "Olena",
+        "Iryna",
+        "Ioana",
+        "Andreea",
+        "Elena",
+        "Maria"
+      ],
+      "hombre": [
+        "Ion",
+        "Andrei",
+        "Mihai",
+        "Dmytro",
+        "Oleh",
+        "Vasile"
+      ],
+      "apellidos": [
+        "Kovalenko",
+        "Shevchenko",
+        "Popescu",
+        "Ionescu",
+        "Moldovan",
+        "Bondarenko"
+      ]
+    },
+    {
+      "id": "subsahariana",
+      "peso": 3,
+      "mujer": [
+        "Mariama",
+        "Fatoumata",
+        "Aminata",
+        "Awa"
+      ],
+      "hombre": [
+        "Abdoulaye",
+        "Mamadou",
+        "Ousmane",
+        "Moussa"
+      ],
+      "apellidos": [
+        "Diallo",
+        "Bah",
+        "Camara",
+        "Sow",
+        "Traoré"
+      ]
+    },
+    {
+      "id": "latinoamerica",
+      "peso": 3,
+      "mujer": [
+        "Camila",
+        "Valentina",
+        "Daniela",
+        "Gabriela"
+      ],
+      "hombre": [
+        "Mateo",
+        "Thiago",
+        "Diego",
+        "Kevin"
+      ],
+      "apellidos": [
+        "Herrera",
+        "Castro",
+        "Rojas",
+        "Vargas",
+        "Mendoza"
+      ]
+    },
+    {
+      "id": "china",
+      "peso": 1,
+      "mujer": [
+        "Lin",
+        "Mei",
+        "Xiu"
+      ],
+      "hombre": [
+        "Wei",
+        "Jun",
+        "Hao"
+      ],
+      "apellidos": [
+        "Zhang",
+        "Wang",
+        "Chen",
+        "Li"
+      ]
+    }
+  ]
+}

@@ -29,12 +29,19 @@ export interface Transeunte {
   borde: number;
   /** Segundos que le quedan parado (charlando, mirando un escaparate…). */
   espera: number;
+  /** Fases de su paso irregular (acelera y frena un poco, como los vecinos modelados). */
+  f1: number;
+  f2: number;
+  /** Diferencia de ánimo respecto a la media de su perfil y barrio (-12 a 12): no todos están igual. */
+  sesgo: number;
 }
 
 export interface Gente {
   lista: Transeunte[];
   /** Estado del generador de números (determinista con la semilla). */
   rng: number;
+  /** Segundos simulados desde que se creó. */
+  reloj: number;
 }
 
 /** Cuánta gente anónima hay en la calle en cada franja (estimación de diseño, no un dato medido). */
@@ -111,7 +118,7 @@ function tramoEn(tr: Tramos, x: number): number {
 
 /** Crea la gente de una franja, repartida por metros de calle transitable. */
 export function crearGente(g: Grafo, franja: Franja, semilla = 1): Gente {
-  const gente: Gente = { lista: [], rng: semilla | 0 };
+  const gente: Gente = { lista: [], rng: semilla | 0, reloj: 0 };
   const tr = tramosDe(g);
   if (tr.total === 0) return gente;
   const n = CANTIDAD[franja];
@@ -137,6 +144,9 @@ export function crearGente(g: Grafo, franja: Franja, semilla = 1): Gente {
       lado: azar(gente) < 0.5 ? -1 : 1,
       borde: 0.7 + azar(gente) * 0.25,
       espera: azar(gente) < 0.15 ? azar(gente) * 20 : 0,
+      f1: azar(gente) * Math.PI * 2,
+      f2: azar(gente) * Math.PI * 2,
+      sesgo: (azar(gente) - 0.5) * 24,
     });
   }
   return gente;
@@ -169,9 +179,13 @@ function siguiente(g: Grafo, gente: Gente, p: Transeunte): void {
 /** Avanza la gente `dt` segundos simulados. Muta y devuelve la misma Gente (se llama en cada fotograma). */
 export function pasoGente(g: Grafo, gente: Gente, dt: number): Gente {
   if (dt <= 0) return gente;
+  gente.reloj += dt;
+  const r = gente.reloj;
   for (const p of gente.lista) {
     if (p.espera > 0) { p.espera -= dt; continue; }
-    p.t += (p.v * dt) / p.largo;
+    // Mismo paso irregular que los vecinos modelados (peatones.ts, objetivoVelocidad).
+    const variacion = 1 + 0.07 * Math.sin(r / 7 + p.f1) + 0.03 * Math.sin(r / 2.3 + p.f2);
+    p.t += (p.v * variacion * dt) / p.largo;
     let vueltas = 0;
     while (p.t >= 1 && vueltas++ < 4) {
       const sobra = (p.t - 1) * p.largo;
