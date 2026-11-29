@@ -60,7 +60,8 @@ export function Explora() {
           ) : <span className="text-tinta">· toda Lleida</span>}
         </h2>
       </div>
-      <div role="tablist" aria-label="Secciones" className="flex gap-1 overflow-x-auto sin-barra border-b border-borde">
+      {/* Con flex-wrap todas las pestañas se ven en móvil (pueden ir en dos filas); sin scroll oculto. */}
+      <div role="tablist" aria-label="Secciones" className="flex flex-wrap gap-1 border-b border-borde">
         {PESTANAS.map((p, i) => {
           const sel = pestana === p.id;
           return (

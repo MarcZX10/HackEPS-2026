@@ -23,7 +23,8 @@ export function Avisos() {
     avisos: p.avisos, quitarAviso: p.quitarAviso, pausarAviso: p.pausarAviso, reanudarAviso: p.reanudarAviso,
   })));
   return (
-    <div className="fixed z-[60] bottom-20 lg:bottom-4 right-3 left-3 sm:left-auto sm:w-96 space-y-2 pointer-events-none" aria-live="polite">
+    // En móvil, abajo (sobre la barra inferior). En escritorio, arriba a la derecha, bajo la cabecera: no tapan los controles del mapa.
+    <div className="fixed z-[60] bottom-20 lg:bottom-auto lg:top-[4.5rem] right-3 left-3 sm:left-auto sm:w-96 lg:max-w-sm space-y-2 pointer-events-none" aria-live="polite">
       {avisos.map((a) => (
         <div key={a.id}
           role={a.tipo === "error" ? "alert" : undefined}

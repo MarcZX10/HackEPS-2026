@@ -85,6 +85,10 @@ interface Partida {
   anuncio: string;
   /** Atajos de teclado 1-9 y N (on por defecto; el interruptor está en el menú de la cabecera). */
   atajos: boolean;
+  /** false hasta que `restaurarModo` ha leído el modo guardado: la página no muestra el contenido hasta entonces (sin parpadeo). */
+  modoListo: boolean;
+  /** true tras un cambio de modo hecho por la persona. La restauración al cargar no anima la vista. */
+  animarModo: boolean;
 
   nueva: (semilla?: number) => void;
   elegirZona: (z: string | null) => void;
@@ -207,6 +211,16 @@ function partidaNueva(semilla: number, modo: Modo) {
   };
 }
 
+/**
+ * Empieza una partida nueva en `modo`, en un solo cambio (un solo render).
+ * `animar`: si la vista debe hacer la transición entre modos (solo cuando la persona cambia de modo).
+ */
+function empezarEnModo(modo: Modo, animar: boolean, extra: Partial<Partida> = {}) {
+  nuevaGeneracion();
+  limpiarCierres();
+  usePartida.setState({ modo, animarModo: animar, ...partidaNueva(2026, modo), ...extra });
+}
+
 export const usePartida = create<Partida>((set, get) => ({
   demo: null,
   irDemo: (demo) => set({ demo }),
@@ -229,6 +243,8 @@ export const usePartida = create<Partida>((set, get) => ({
   avisos: [],
   anuncio: "",
   atajos: true,
+  modoListo: false,
+  animarModo: false,
 
   nueva: (semilla) => {
     nuevaGeneracion();
@@ -247,9 +263,7 @@ export const usePartida = create<Partida>((set, get) => ({
   cambiarModo: (modo) => {
     if (modo === get().modo) return;
     try { localStorage.setItem(CLAVE_MODO, modo); } catch {}
-    nuevaGeneracion();
-    limpiarCierres();
-    set({ modo, ...partidaNueva(2026, modo) }); // un solo cambio: un solo render
+    empezarEnModo(modo, true);
   },
 
   avisar: (texto, tipo = "info") => {
@@ -431,7 +445,8 @@ export const usePartida = create<Partida>((set, get) => ({
 }));
 
 /**
- * Recupera el modo guardado en localStorage y lo aplica. Solo se ejecuta una vez por carga de la página
+ * Recupera el modo guardado en localStorage y lo aplica, sin animar la vista (no es un cambio de la persona).
+ * Marca `modoListo` al acabar, con o sin modo guardado. Solo se ejecuta una vez por carga de la página
  * (aunque el efecto de React se llame dos veces en desarrollo): así no se repite ni pisa una elección posterior.
  */
 let modoRestaurado = false;
@@ -440,7 +455,9 @@ export function restaurarModo() {
   modoRestaurado = true;
   let guardado: string | null = null;
   try { guardado = localStorage.getItem(CLAVE_MODO); } catch {}
-  if (guardado === "infantil" || guardado === "adulto") usePartida.getState().cambiarModo(guardado);
+  const modo: Modo | null = guardado === "infantil" || guardado === "adulto" ? guardado : null;
+  if (modo && modo !== usePartida.getState().modo) empezarEnModo(modo, false, { modoListo: true });
+  else usePartida.setState({ modoListo: true });
 }
 
 /** Recupera el interruptor de atajos (una sola vez, como `restaurarModo`). Por defecto, activados. */

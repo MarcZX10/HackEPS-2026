@@ -28,9 +28,11 @@ Lleida Viva es el juego web del equipo para el reto «Convivència en joc» del 
 | `src/componentes/` | Interfaz: portada, mapa vivo, fichas, Explora, visita guiada, modo infantil, iconos | [juego/interfaz.md](juego/interfaz.md), [juego/modo-infantil.md](juego/modo-infantil.md), [juego/demo.md](juego/demo.md) |
 | `src/lib/` | Red de calles, peatones, coches y gente que camina por el mapa | [juego/interfaz.md](juego/interfaz.md) |
 | `src/app/globals.css` | Colores, temas claro y oscuro | [juego/arte-y-sonido.md](juego/arte-y-sonido.md) |
+| `docs/marca/`, `scripts/marca/`, `src/componentes/Logo.tsx` | Símbolo de Lleida Viva, favicon, iconos de app, imagen para compartir y su exportación | [marca/README.md](marca/README.md) |
 | `docs/datos/*.json` | Fuente única de datos del juego | [datos/README.md](datos/README.md) |
 | `docs/datos/mapa/`, `scripts/mapa/` | Límites de los consells, río, calles, vecindad y reparto de la población | [datos/mapa/README.md](datos/mapa/README.md) |
 | `scripts/` | Simulación sin interfaz y scripts de medición | [../README.md](../README.md) |
+| `e2e/` | Pruebas de extremo a extremo con Playwright para Python | [../e2e/README.md](../e2e/README.md) |
 | `.github/workflows/` | Integración continua | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 ## El proyecto en cifras
@@ -45,7 +47,7 @@ Contadas en los datos y el código actuales. Si cambian, se actualizan en el doc
 | Situaciones | 104 en modo adulto (`situaciones.json`) y 24 en modo infantil, con 6 personajes (`situaciones-infantiles.json`) |
 | Políticas, eventos y reglas | 60, 35 y 40 (`acciones.json`, `eventos.json`, `reglas.json`) |
 | Semanas por partida | 52 |
-| Tests | 248 en 17 archivos (`npm test`, medido el 29/11/2026) |
+| Tests | 255 en 18 archivos (`npm test`, medido el 29/11/2026) |
 
 ## Estructura de `docs/`
 
@@ -55,6 +57,7 @@ docs/
 ├── reto.md            el reto y la lista de comprobación de la demo
 ├── decisiones.md      decisiones tomadas y abiertas
 ├── juego/             diseño y funcionamiento de Lleida Viva (índice en juego/README.md)
+├── marca/            símbolo, colores y cómo se exportan los iconos
 ├── datos/             datos del juego (fuente única) y su validador
 │   └── mapa/          datos geográficos de Lleida y cómo se generan
 ├── lleida/            hechos comprobados de Lleida (contexto.md) y el primer diseño (diseno.md, histórico)

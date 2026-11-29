@@ -51,6 +51,9 @@ export default function Inicio() {
   const modo = usePartida((p) => p.modo);
   const fin = usePartida((p) => partidaTerminada(p.estado));
   const anuncio = usePartida((p) => p.anuncio);
+  // Hasta leer el modo guardado el contenido está oculto (conserva su sitio): así no se ve el modo adulto antes que el infantil.
+  const modoListo = usePartida((p) => p.modoListo);
+  const animarModo = usePartida((p) => p.animarModo);
   // Con useDeferredValue la transición entre modos sale del cambio diferido, no bloquea el clic en el selector.
   const vista = useDeferredValue(modo);
   useAtajos();
@@ -69,8 +72,9 @@ export default function Inicio() {
       {/* Una sola región para lectores de pantalla: frases cortas (situación abierta, decisión, crónica). */}
       <p className="sr-only" aria-live="polite">{anuncio}</p>
       <Cabecera />
-      <main id="principal" tabIndex={-1} className="mx-auto w-full max-w-juego px-3 sm:px-5 pt-4 pb-16 space-y-6">
-        <ViewTransition key={vista} enter="modo-entra" exit="modo-sale" default="none">
+      <main id="principal" tabIndex={-1} className={`mx-auto w-full max-w-juego px-3 sm:px-5 pt-4 pb-16 space-y-6${modoListo ? "" : " invisible"}`}>
+        {/* La restauración del modo al cargar no anima: solo el cambio que hace la persona (animarModo). */}
+        <ViewTransition key={vista} enter={animarModo ? "modo-entra" : "none"} exit={animarModo ? "modo-sale" : "none"} default="none">
           <div className="space-y-6">
             {vista === "infantil" ? <VistaInfantil /> : (
               <>

@@ -9,7 +9,7 @@ Hay **dos modos**, con el mismo motor:
 - **Adulto**: gestión de la ciudad, con presupuesto y políticas.
 - **Infantil**: el barrio visto por niñas y niños.
 
-El selector de la cabecera cambia de modo (`SelectorModo.tsx`). La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera una sola vez al cargar (`restaurarModo`, llamada desde `page.tsx`). Cambiar de modo empieza una partida nueva con semilla 2026.
+El selector de la cabecera cambia de modo (`SelectorModo.tsx`). La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera una sola vez al cargar (`restaurarModo`, llamada desde `page.tsx`). Hasta entonces (`modoListo` en el store) el contenido principal está oculto (`invisible`) y el selector no marca ningún modo, para que al recargar no aparezca un instante el modo adulto; la restauración no se anima (`animarModo`), solo los cambios que hace la persona. Cambiar de modo empieza una partida nueva con semilla 2026.
 
 Toda la pantalla es una ruta, `/` (`src/app/page.tsx`). `layout.tsx` fija el idioma (`es`) y el título.
 
@@ -31,14 +31,14 @@ Toda la pantalla es una ruta, `/` (`src/app/page.tsx`). `layout.tsx` fija el idi
 │ Explora · toda Lleida  [El barrio | Vecinos | Políticas | Evolución | Crónica]   │
 └─────────────────────────────────────────────────────────────────────────────────┘
 Encima de todo: ficha de vecino (FichaVecino), visita guiada (VisitaGuiada)
-y avisos (Avisos), abajo a la derecha.
+y avisos (Avisos), abajo en móvil y arriba a la derecha, bajo la cabecera, en pantallas grandes.
 ```
 
 En escritorio (desde 1024 px, `lg`) la decisión va a la izquierda y el mapa a la derecha, con el mapa algo más ancho. Debajo, «Explora» ocupa todo el ancho. El contenido máximo es de 1320 px.
 
 ### 1.2 Cabecera (`Cabecera.tsx`)
 
-- Logo, título, «Semana N de 52» y el mes (`mes(estado)` del motor).
+- Símbolo de la marca (`Logo.tsx`, ver [../marca/README.md](../marca/README.md)), título, «Semana N de 52» y el mes (`mes(estado)` del motor).
 - Selector de modo (`SelectorModo.tsx`). En móvil solo muestra iconos y el texto se oculta.
 - Botón **Visita guiada**: aparece si no hay visita en marcha. Tiene `aria-label` «Visita guiada» y su `title` dice «Visita guiada paso a paso». El texto se ve desde `md`.
 - **Presupuesto** en euros (formato es-ES, sin decimales), con «Presupuesto:» para lectores de pantalla. Solo en adulto. Si el saldo queda en negativo, ver el aviso en la sección 1.8.
@@ -62,7 +62,7 @@ Hay tres estados:
   - **En el barrio, ahora**: los indicadores que han cambiado en el consell, con antes → después y el delta. El ruido se invierte al colorear.
   - **Más adelante**: los efectos con retardo, con su semana.
   - **Cómo lo viven los vecinos**: hasta seis protagonistas con más cambio de memoria (`resultado.cambios`, desde medio punto). Cada uno tiene un botón con su inicial, que abre su ficha, y su delta. Su frase y su postura («A favor», «En contra» o «Dividida») llegan de la IA. Mientras llega, se ve un esqueleto. En infantil no se pide ninguna reacción.
-  - El botón **Pasar a la semana N+1**, con la tecla N. Mientras la IA escribe la crónica, muestra «Escribiendo la crónica…» y queda ocupado.
+  - El botón **Pasar a la semana N+1**, con la tecla N. En la semana 52 dice «Ver el final del año» (en el modo infantil, «¡Ver cómo acaba el año!»). Mientras la IA escribe la crónica, muestra «Escribiendo la crónica…» y queda ocupado.
 - **Sin situación abierta** (`SinSituacion`). Dice que esta semana no tiene nada abierto y ofrece el mismo botón para pasar de semana.
 
 ### 1.4 Tu ciudad (`ConsellActual.tsx`)
@@ -79,7 +79,7 @@ Lo elegido manda en toda la pantalla: indicadores, mapa, vecinos, gráficas y po
 
 La sección tiene un título («Explora · toda Lleida» o «Explora · [consell]») y cinco pestañas. Solo se ve una. La pestaña activa está en el store (`pestana`, por defecto «El barrio»). Fuera de pantalla no se calcula ni se pinta (`content-visibility: auto`).
 
-Las pestañas siguen el patrón ARIA: `role="tablist"`, cada botón con `role="tab"`, `aria-selected` y `aria-controls` apuntando al panel (`panel-explora`), y `tabIndex` móvil (solo la activa recibe Tab). ← y → cambian de pestaña, con Inicio y Fin para la primera y la última. Esas teclas no se propagan, para que la visita guiada no las recoja. El cambio entre pestañas usa `useDeferredValue` y `ViewTransition` (`pestana-entra` y `pestana-sale`, en `globals.css`); con movimiento reducido no se anima.
+Las pestañas siguen el patrón ARIA: `role="tablist"`, cada botón con `role="tab"`, `aria-selected` y `aria-controls` apuntando al panel (`panel-explora`), y `tabIndex` móvil (solo la activa recibe Tab). En móvil las pestañas pasan a dos filas si no caben (`flex-wrap`), sin scroll oculto. ← y → cambian de pestaña, con Inicio y Fin para la primera y la última. Esas teclas no se propagan, para que la visita guiada no las recoja. El cambio entre pestañas usa `useDeferredValue` y `ViewTransition` (`pestana-entra` y `pestana-sale`, en `globals.css`); con movimiento reducido no se anima.
 
 | Pestaña | Componentes | Qué muestra |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Cuando la partida termina, el informe también aparece arriba de la portada (`pa
 
 ### 1.8 Avisos (`Avisos.tsx`)
 
-Son mensajes flotantes, abajo a la derecha, dentro de una región `aria-live="polite"`. Los de tipo error llevan `role="alert"`. Cada tipo tiene su icono y el borde de color:
+Son mensajes flotantes (abajo en móvil; en pantallas grandes, arriba a la derecha bajo la cabecera, para no tapar los controles del mapa), dentro de una región `aria-live="polite"`. Los de tipo error llevan `role="alert"`. Cada tipo tiene su icono y el borde de color:
 
 | Tipo | Origen | Icono | Borde |
 | --- | --- | --- | --- |
@@ -221,10 +221,10 @@ Si el mapa falla al pintarse, `LimiteMapa` (`src/componentes/LimiteMapa.tsx`, un
 
 ### 3.4 Franjas, reloj y velocidad
 
-- **Franjas** (botones con `aria-pressed`): Mañana, Tarde (por defecto), Noche y Madrugada.
+- **Franjas** (botones con `aria-pressed`): Mañana, Tarde (por defecto), Noche y Madrugada. En móvil van en una rejilla de cuatro columnas, todas a la vista, y el reloj y la pausa en su propia fila.
 - **Reloj** (`Clock`, «hh:mm») en la barra de franjas. Empieza en la hora de la franja (`HORA_FRANJA`: 9:00, 17:00, 22:00 y 3:00) y avanza con la simulación.
 - **Velocidad fija de 5×** (`VELOCIDAD = 5`). No se puede cambiar. Así la gente se mueve a un ritmo visible sin parecer acelerada.
-- **Pausa.** Botón junto al reloj (`aria-pressed`, «Pausar la animación del mapa»). En pausa no avanzan personas ni coches, y el reloj se queda parado; la hora sigue visible. Con `prefers-reduced-motion` el mapa empieza en pausa.
+- **Pausa.** Botón junto al reloj; su etiqueta dice lo que hará: «Pausar la animación del mapa» o «Reanudar la animación del mapa». En pausa no avanzan personas ni coches, y el reloj se queda parado; la hora sigue visible. Con `prefers-reduced-motion` el mapa empieza en pausa.
 - **Qué rehace el mundo.** Cambiar de franja crea otras personas anónimas (`crearGente(grafo, franja, 11)`) y un mundo nuevo para los protagonistas (`crearMundo`, con semilla `turno × 7 + 3`). Cambiar de semana rehace el mundo de los protagonistas, pero no las personas anónimas. El ánimo no rehace nada: `actualizarAnimos` solo ajusta la velocidad base de cada persona.
 - **Memoria entre modos.** Los mundos se guardan fuera del componente (`MUNDO_GUARDADO`, `GENTE_GUARDADA`). Cambiar de modo no los reinicia.
 - De noche y de madrugada, el mapa usa la paleta «noche» y los coches llevan faros.
@@ -322,7 +322,7 @@ El mapa busca lo que hay bajo el puntero, por este orden, con un radio de 9 px d
 - Leyenda de colores de las personas (a gusto, regular, mal) abajo a la izquierda, y el control de zoom.
 - Pie: «© OpenStreetMap contributors · límites aproximados».
 - En adulto, el selector del mapa ofrece los nueve indicadores de `CAPAS`, incluidos seguridad de día y uso del espacio.
-- Hay además una lista oculta visualmente (`sr-only`, «Consells de Lleida») con un botón por consell y su valor, para elegir sin puntero.
+- Hay además una lista «Consells de Lleida» con un botón por consell y su valor, para elegir sin puntero. Está oculta (`sr-only`) hasta que uno de sus botones recibe el foco: entonces se ve sobre el mapa, arriba a la izquierda.
 
 ### 3.13 Cuánta gente hay
 
@@ -488,7 +488,7 @@ Los colores de consell con texto o fondo (`.texto-consell`, `.fondo-consell`) y 
 **Lo que ya está hecho:**
 
 - **Foco visible**: contorno de 3 px en `--foco` (`#8a5d00` en claro y `#e8b04a` en oscuro), con un halo de papel. No cambia la forma del elemento (`globals.css`). Los elementos con `tabindex="-1"` no lo muestran.
-- **Estados de los controles**: `aria-pressed` en los filtros, en los indicadores, en las franjas, en el botón de pausa del mapa y en el selector de modo (un grupo de dos botones). Las pestañas de Explora son `role="tab"` con `aria-selected` y `aria-controls`, con las flechas, Inicio y Fin (sección 1.5). Las opciones no disponibles usan `aria-disabled` y su motivo se lee.
+- **Estados de los controles**: `aria-pressed` en los filtros, en los indicadores, en las franjas y en el selector de modo (un grupo de dos botones). Las pestañas de Explora son `role="tab"` con `aria-selected` y `aria-controls`, con las flechas, Inicio y Fin (sección 1.5). Las opciones no disponibles usan `aria-disabled` y su motivo se lee.
 - **Barras**: `role="meter"` con valor, mínimo, máximo y etiqueta.
 - **Directo**: una sola región para la partida (`anuncio`, sr-only en `page.tsx`), con frases cortas: «Semana N: título en consell», «Decisión aplicada» y «Crónica publicada». Los avisos tienen su propia región, y los de error llevan `role="alert"`. El valor de «Tu ciudad» también se anuncia (`aria-live="polite"`). La crónica no tiene región propia: se anuncia una vez.
 - **Gráficas**: `role="img"` con su resumen, y una tabla oculta (`sr-only`) con los mismos valores semana a semana.

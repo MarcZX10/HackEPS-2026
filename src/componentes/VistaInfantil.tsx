@@ -10,7 +10,7 @@ import {
   MessageCircle, Moon, Newspaper, Package, PartyPopper, PersonStanding, Shield, Shirt, Smile, Thermometer, Users, Wheat,
   type LucideIcon,
 } from "lucide-react";
-import { DATOS, buscarSituacion, indicadoresGlobales, opcionDisponible, partidaTerminada, type Personaje } from "@/motor";
+import { DATOS, buscarSituacion, indicadoresGlobales, opcionDisponible, partidaTerminada, TURNOS_POR_PARTIDA, type Personaje } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import type { Informe } from "@/ia/esquemas";
 import { colorConsell, nombreCorto, nombreZona } from "@/lib/consells";
@@ -136,7 +136,7 @@ export function VistaInfantil() {
       {!sit && !fin && (
         <button onClick={() => avanzar()} disabled={escribiendo} aria-busy={escribiendo || undefined}
           className="boton boton-primario inline-flex items-center justify-center gap-2 w-full py-4 text-lg rounded-2xl">
-          {escribiendo ? <><Loader2 className="size-5 animate-spin" aria-hidden />Escribiendo la crónica…</> : <>¡Siguiente semana! <ArrowRight className="size-5" aria-hidden /></>}
+          {escribiendo ? <><Loader2 className="size-5 animate-spin" aria-hidden />Escribiendo la crónica…</> : <>{estado.turno + 1 >= TURNOS_POR_PARTIDA ? "¡Ver cómo acaba el año!" : "¡Siguiente semana!"} <ArrowRight className="size-5" aria-hidden /></>}
         </button>
       )}
 

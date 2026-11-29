@@ -12,14 +12,15 @@ const MODOS: { id: Modo; nombre: string; icono: LucideIcon; ayuda: string }[] = 
 ];
 
 export function SelectorModo() {
-  const { modo, cambiarModo } = usePartida(useShallow((p) => ({ modo: p.modo, cambiarModo: p.cambiarModo })));
+  const { modo, modoListo, cambiarModo } = usePartida(useShallow((p) => ({ modo: p.modo, modoListo: p.modoListo, cambiarModo: p.cambiarModo })));
 
   // Dos botones con aria-pressed dentro de un grupo: el teclado llega a cada uno con Tab.
   // En pantallas pequeñas se ve solo el icono; el nombre queda para lectores de pantalla.
   return (
     <div role="group" aria-label="Modo de juego" className="inline-flex rounded-xl border border-borde bg-hundido p-0.5">
+      {/* Hasta restaurar el modo guardado no se marca ninguno: así no salta de «Adulto» al guardado al cargar. */}
       {MODOS.map((m) => {
-        const sel = modo === m.id;
+        const sel = modoListo && modo === m.id;
         const I = m.icono;
         return (
           <button key={m.id} type="button" aria-pressed={sel} title={m.ayuda} onClick={() => cambiarModo(m.id)}

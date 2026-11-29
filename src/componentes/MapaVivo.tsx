@@ -23,7 +23,7 @@ import { ZOOM_ROTULO_CALLE, ZOOM_ROTULO_PLAZA, elegirRotulos, ordenarRotulosCall
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import { MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
-import { Pastilla, Tarjeta } from "./ui";
+import { Tarjeta } from "./ui";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Pause, Play, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
 
 // ---------- Datos y proyección (una sola vez) ----------
@@ -1192,26 +1192,27 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   const contenido = (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 text-xs">
-        {/* Las franjas se desplazan en horizontal si no caben; el reloj y la pausa siempre a la vista. */}
-        <div className="sin-barra flex min-w-0 flex-1 gap-1 overflow-x-auto" role="group" aria-label="Franja del día">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {/* En móvil, las cuatro franjas en una rejilla de ancho completo (todas a la vista); desde sm, en fila. */}
+        <div className="grid w-full min-w-0 grid-cols-4 gap-1 sm:flex sm:w-auto sm:flex-1" role="group" aria-label="Franja del día">
           {FRANJAS.map((f) => {
             const I = ICONO_FRANJA[f];
             const activa = franja === f;
             return (
-              // El botón da la altura táctil (36 px en móvil); la pastilla se ve como siempre.
+              // El botón da la altura táctil (36 px en móvil); la pastilla se ve como siempre desde sm (en móvil, icono encima).
               <button key={f} type="button" onClick={() => setFranja(f)} aria-pressed={activa}
-                className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full sm:min-h-0">
-                <Pastilla className={activa ? "border-tinta! bg-tinta! text-papel!" : "hover:bg-hundido"}>
+                className="inline-flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full sm:min-h-0 sm:w-auto">
+                <span className={`inline-flex min-h-6 w-full flex-col items-center justify-center gap-0.5 rounded-full border px-1 py-0.5 text-xs font-medium leading-4 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-2.5 sm:leading-5 ${activa ? "border-tinta bg-tinta text-papel" : "border-borde bg-papel text-tinta hover:bg-hundido"}`}>
                   <I aria-hidden className="size-3.5" />{NOMBRE_FRANJA[f]}
-                </Pastilla>
+                </span>
               </button>
             );
           })}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        {/* En móvil, el reloj y la pausa van en su propia fila, a la derecha. */}
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
           <span className="inline-flex items-center gap-1 font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad"><Clock aria-hidden className="size-3.5" /><span ref={relojRef} /></span>
-          <button type="button" onClick={() => setPausa((p) => !p)} aria-pressed={pausa} aria-label="Pausar la animación del mapa" title="Pausar la animación del mapa"
+          <button type="button" onClick={() => setPausa((p) => !p)} aria-label={pausa ? "Reanudar la animación del mapa" : "Pausar la animación del mapa"} title={pausa ? "Reanudar la animación del mapa" : "Pausar la animación del mapa"}
             className="boton boton-secundario size-9 p-0 sm:size-7">
             {pausa ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
           </button>
@@ -1222,7 +1223,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           onPointerMove={enMovimiento}
           onPointerLeave={() => { cancelAnimationFrame(turnoPuntero.current); turnoPuntero.current = 0; puntero.current = null; encimaRef.current = null; setEncima(null); }}
           onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles, ${DATOS.vecinos.length} vecinos y gente caminando por las calles. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista que hay debajo del mapa.`} />
+          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles, ${DATOS.vecinos.length} vecinos y gente caminando por las calles. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista de consells del mapa con el teclado.`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-tarjeta -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
@@ -1261,17 +1262,20 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-regular inline-block" /> regular</span>
           <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-mal inline-block" /> mal</span>
         </div>
+        {/* Los 15 consells, cada uno como botón que lo elige. Para teclado y lectores de pantalla: va recortada hasta que un botón tiene el foco; entonces se ve encima del mapa, arriba a la izquierda. */}
+        <div className="absolute left-2 top-2 bottom-2 z-10 max-w-[calc(100%-1rem)] overflow-y-auto overscroll-contain">
+          <ul className="sr-only focus-within:not-sr-only focus-within:border rounded-2xl border-borde bg-papel shadow-tarjeta" aria-label="Consells de Lleida">
+            {DATOS.zonas.map((z) => (
+              <li key={z.id} className="p-1.5">
+                <button type="button" aria-pressed={zona === z.id} onClick={() => elegirZona(z.id)}
+                  className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-tinta hover:bg-hundido aria-pressed:bg-tinta aria-pressed:text-papel">
+                  {`${z.consell}. ${z.nombre}: ${NOMBRE_INDICADOR[capa]} ${Math.round(estado.zonas[z.id][capa])}`}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      {/* Para lectores de pantalla: los 15 consells con su valor en el indicador actual, cada uno como botón que lo elige. */}
-      <ul className="sr-only" aria-label="Consells de Lleida">
-        {DATOS.zonas.map((z) => (
-          <li key={z.id}>
-            <button type="button" aria-pressed={zona === z.id} onClick={() => elegirZona(z.id)}>
-              {`${z.consell}. ${z.nombre}: ${NOMBRE_INDICADOR[capa]} ${Math.round(estado.zonas[z.id][capa])}`}
-            </button>
-          </li>
-        ))}
-      </ul>
       {resumen.length > 0 && (
         <div className="rounded-xl bg-hundido p-3" data-demo="calle">
           {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>}

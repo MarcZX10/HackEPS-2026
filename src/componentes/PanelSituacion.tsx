@@ -5,7 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import {
   ArrowRight, Ban, BookOpen, CalendarDays, ChartColumn, ChevronDown, CircleHelp, Construction, Handshake, Hourglass, Loader2, MapPin, Megaphone, Puzzle, Siren, Vote, type LucideIcon,
 } from "lucide-react";
-import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
+import { DATOS, TURNOS_POR_PARTIDA, buscarSituacion, opcionDisponible, partidaTerminada, saturacion } from "@/motor";
 import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
 import type { Reacciones } from "@/ia/esquemas";
@@ -126,14 +126,20 @@ export function PanelSituacion() {
   );
 }
 
-/** Botón «Pasar a la semana». Mientras se escribe la crónica, muestra el indicador de carga. */
+/**
+ * Botón «Pasar a la semana». Mientras se escribe la crónica, muestra el indicador de carga.
+ * En la última semana (turno + 1 = 52) no hay semana siguiente: el botón cierra el año y termina la partida.
+ */
 function BotonSemana({ turno, cargando, avanzar }: { turno: number; cargando: string | null; avanzar: () => void }) {
   const escribiendo = cargando === "cronica";
+  const ultimaSemana = turno + 1 >= TURNOS_POR_PARTIDA;
   return (
     <button type="button" onClick={() => avanzar()} disabled={escribiendo} aria-busy={escribiendo || undefined}
       className="boton boton-primario w-full py-3">
       {escribiendo ? (
         <><Loader2 className="size-4 animate-spin" aria-hidden />Escribiendo la crónica…</>
+      ) : ultimaSemana ? (
+        <>Ver el final del año<ArrowRight className="size-4" aria-hidden /><span aria-hidden><Tecla>N</Tecla></span></>
       ) : (
         <>Pasar a la semana {turno + 2}<ArrowRight className="size-4" aria-hidden /><span aria-hidden><Tecla>N</Tecla></span></>
       )}
