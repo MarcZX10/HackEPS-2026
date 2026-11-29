@@ -1,0 +1,75 @@
+// Cabecera de la página: semana y mes, presupuesto, visita guiada, menú de la partida, selector de modo,
+// el cierre de los avisos y la tarjeta del consell actual (lo que se ve sobre el mapa).
+import { definir } from "../textos";
+
+export const cabecera = definir({
+  es: {
+    semana: (n: number, total: number) => `Semana ${n} de ${total}`,
+    presupuesto: "Presupuesto: ",
+    visita: "Visita guiada",
+    visitaAyuda: "Visita guiada paso a paso",
+    menu: "Menú de partida",
+    ejemplo: "Partida de ejemplo (siempre la misma)",
+    aleatoria: "Nueva partida aleatoria",
+    descargar: "Descargar la partida (JSON)",
+    modoAria: "Modo de juego",
+    modos: { adulto: "Adulto", infantil: "Infantil" },
+    modoAyuda: {
+      adulto: "Gestiona la ciudad con presupuesto y políticas",
+      infantil: "El barrio visto por niñas y niños, más sencillo",
+    },
+    cerrarAviso: "Cerrar aviso",
+    consell: {
+      grupo: "Lo que se ve ahora",
+      volver: "Volver a toda Lleida",
+      anterior: "Consell anterior",
+      siguiente: "Consell siguiente",
+    },
+  },
+  ca: {
+    semana: (n, total) => `Setmana ${n} de ${total}`,
+    presupuesto: "Pressupost: ",
+    visita: "Visita guiada",
+    visitaAyuda: "Visita guiada pas a pas",
+    menu: "Menú de la partida",
+    ejemplo: "Partida d'exemple (sempre la mateixa)",
+    aleatoria: "Nova partida aleatòria",
+    descargar: "Descarrega la partida (JSON)",
+    modoAria: "Mode de joc",
+    modos: { adulto: "Adult", infantil: "Infantil" },
+    modoAyuda: {
+      adulto: "Gestiona la ciutat amb pressupost i polítiques",
+      infantil: "El barri vist per nenes i nens, més senzill",
+    },
+    cerrarAviso: "Tanca l'avís",
+    consell: {
+      grupo: "Què es veu ara",
+      volver: "Torna a tot Lleida",
+      anterior: "Consell anterior",
+      siguiente: "Consell següent",
+    },
+  },
+  en: {
+    semana: (n, total) => `Week ${n} of ${total}`,
+    presupuesto: "Budget: ",
+    visita: "Guided tour",
+    visitaAyuda: "Guided tour, step by step",
+    menu: "Game menu",
+    ejemplo: "Example game (always the same)",
+    aleatoria: "New random game",
+    descargar: "Download the game (JSON)",
+    modoAria: "Game mode",
+    modos: { adulto: "Adult", infantil: "Kids" },
+    modoAyuda: {
+      adulto: "Run the city with a budget and policies",
+      infantil: "The neighbourhood as girls and boys see it, simpler",
+    },
+    cerrarAviso: "Close notice",
+    consell: {
+      grupo: "What's showing now",
+      volver: "Back to all of Lleida",
+      anterior: "Previous council",
+      siguiente: "Next council",
+    },
+  },
+});

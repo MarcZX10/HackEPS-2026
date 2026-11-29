@@ -7,6 +7,8 @@
 import { movimientoReducido } from "@/lib/ajustes";
 import { useEffect, useId, useRef, useSyncExternalStore, type JSX, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, X, type LucideIcon } from "lucide-react";
+import { useT } from "@/i18n/textos";
+import { visita } from "@/i18n/textos/visita";
 
 export interface PasoRecorrido {
   id: string;
@@ -100,6 +102,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
   const total = pasos.length;
   const ultimo = indice >= total - 1;
   const movil = useSyncExternalStore(suscribirMovil, esMovil, () => false);
+  const t = useT(visita);
   const tituloId = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   const tarjetaRef = useRef<HTMLDivElement>(null);
@@ -282,11 +285,11 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
       >
         <div
           role="progressbar"
-          aria-label="Progreso de la visita"
+          aria-label={t.progreso}
           aria-valuemin={1}
           aria-valuemax={total}
           aria-valuenow={indice + 1}
-          aria-valuetext={`Paso ${indice + 1} de ${total}`}
+          aria-valuetext={t.paso(indice + 1, total)}
           className="h-1.5 shrink-0 bg-[var(--hundido)]"
         >
           <div className="h-full w-full origin-left bg-acento transition-transform duration-300" style={{ transform: `scaleX(${(indice + 1) / total})` }} />
@@ -298,13 +301,13 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
             className="entrar flex flex-col gap-2 p-5 sm:gap-3 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold text-suave">Paso {indice + 1} de {total}</p>
+              <p className="text-xs font-semibold text-suave">{t.paso(indice + 1, total)}</p>
               <button
                 type="button"
                 onClick={() => onSalir()}
                 className="-mr-1 min-h-9 rounded-md px-1 text-sm text-suave underline-offset-4 hover:text-tinta hover:underline"
               >
-                <span className="inline-flex items-center gap-1">Salir de la visita <X aria-hidden className="size-4 shrink-0" /></span>
+                <span className="inline-flex items-center gap-1">{t.salir} <X aria-hidden className="size-4 shrink-0" /></span>
               </button>
             </div>
 
@@ -325,7 +328,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-borde px-5 py-3 sm:px-6" style={movil ? { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" } : undefined}>
           {indice > 0 ? (
             <button type="button" onClick={() => onAtras()} className="boton boton-secundario min-h-11">
-              <ArrowLeft aria-hidden className="size-4 shrink-0" /> Atrás
+              <ArrowLeft aria-hidden className="size-4 shrink-0" /> {t.atras}
             </button>
           ) : (
             <span />
@@ -346,7 +349,7 @@ export function Recorrido({ pasos, indice, onSiguiente, onAtras, onSalir, etique
               disabled={bloqueado}
               className={`boton min-h-11 ${bloqueado ? "boton-secundario" : "boton-primario"}`}
             >
-              {ultimo ? (etiquetaFinal ?? "Terminar") : <>Siguiente <ArrowRight aria-hidden className="size-4 shrink-0" /></>}
+              {ultimo ? (etiquetaFinal ?? t.terminar) : <>{t.siguiente} <ArrowRight aria-hidden className="size-4 shrink-0" /></>}
             </button>
           </div>
         </div>

@@ -22,6 +22,15 @@ afterEach(() => {
 });
 
 describe("modo al cargar: modoListo y animarModo", () => {
+  it("actualiza el anuncio accesible al idioma actual", async () => {
+    const m = await partidaFresca();
+    const { useIdioma } = await import("@/i18n/estado");
+    m.usePartida.getState().nueva(2026);
+    expect(m.usePartida.getState().anuncio).toMatch(/^Setmana/);
+    useIdioma.getState().elegirIdioma("en");
+    m.actualizarAnuncioIdioma();
+    expect(m.usePartida.getState().anuncio).toMatch(/^Week/);
+  });
   it("antes de restaurar, el modo no está listo y no hay animación pendiente", async () => {
     const m = await partidaFresca();
     expect(m.usePartida.getState().modoListo).toBe(false);

@@ -1,22 +1,22 @@
 {
  "necesidades": {
   "descanso": {
-   "nombre": "Descanso"
+   "nombre": "Rest"
   },
   "seguridad": {
-   "nombre": "Seguridad"
+   "nombre": "Safety"
   },
   "social": {
-   "nombre": "Vida social"
+   "nombre": "Social life"
   },
   "movilidad": {
-   "nombre": "Moverse bien"
+   "nombre": "Getting around"
   },
   "entorno": {
-   "nombre": "Entorno cuidado"
+   "nombre": "Well-kept surroundings"
   },
   "pertenencia": {
-   "nombre": "Sentirse parte"
+   "nombre": "Belonging"
   }
  }
 }

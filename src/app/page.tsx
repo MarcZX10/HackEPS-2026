@@ -2,8 +2,10 @@
 
 import { useDeferredValue, useEffect, ViewTransition } from "react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada } from "@/motor";
-import { restaurarAtajos, restaurarModo, usePartida } from "@/estado/partida";
+import { actualizarAnuncioIdioma, restaurarAtajos, restaurarModo, usePartida } from "@/estado/partida";
 import { useIdioma } from "@/i18n/estado";
+import { useT } from "@/i18n/textos";
+import { pagina } from "@/i18n/textos/pagina";
 import { leerAjustes } from "@/lib/ajustes";
 import { Cabecera } from "@/componentes/Cabecera";
 import { ConsellActual } from "@/componentes/ConsellActual";
@@ -49,6 +51,8 @@ function useAtajos() {
 }
 
 export default function Inicio() {
+  const t = useT(pagina);
+  const idioma = useIdioma((s) => s.idioma);
   // Solo lo que cambia la pantalla: la página no se re-renderiza por cada cambio del estado (sus hijos son la mayoría del árbol).
   const modo = usePartida((p) => p.modo);
   const fin = usePartida((p) => partidaTerminada(p.estado));
@@ -59,6 +63,9 @@ export default function Inicio() {
   useEffect(() => {
     if (modoListo) document.documentElement.removeAttribute("data-restaurando");
   }, [modoListo]);
+  useEffect(() => {
+    actualizarAnuncioIdioma();
+  }, [idioma]);
   const animarModo = usePartida((p) => p.animarModo);
   // Con useDeferredValue la transición entre modos sale del cambio diferido, no bloquea el clic en el selector.
   const vista = useDeferredValue(modo);
@@ -75,7 +82,7 @@ export default function Inicio() {
   return (
     <>
       <a href="#principal" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-papel focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg">
-        Saltar al juego
+        {t.saltar}
       </a>
       {/* Una sola región para lectores de pantalla: frases cortas (situación abierta, decisión, crónica). */}
       <p className="sr-only" aria-live="polite">{anuncio}</p>

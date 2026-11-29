@@ -9,15 +9,23 @@ import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS, indicadoresGlobales } from "@/motor";
 import { usePartida } from "@/estado/partida";
-import { NOMBRE_INDICADOR, estiloConsell } from "@/lib/consells";
+import { estiloConsell } from "@/lib/consells";
+import { porId, useDatos } from "@/i18n/datos";
+import { useT } from "@/i18n/textos";
+import { cabecera } from "@/i18n/textos/cabecera";
+import { ui } from "@/i18n/textos/ui";
 import { Building2, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 export function ConsellActual() {
   const { estado, zona, capa, elegirZona } = usePartida(useShallow((p) => ({
     estado: p.estado, zona: p.zona, capa: p.capa, elegirZona: p.elegirZona,
   })));
+  const t = useT(cabecera).consell;
+  const nombreIndicador = useT(ui).indicadores;
+  // Nombres de los consells en el idioma elegido; los ids siguen saliendo de DATOS.
+  const d = useDatos();
   const glob = useMemo(() => indicadoresGlobales(estado), [estado]);
-  const z = DATOS.zonas.find((x) => x.id === zona);
+  const z = zona ? porId(d.zonas, zona) : undefined;
 
   // Toda Lleida es la posición «null»: desde ella, «siguiente» va al primer consell y «anterior» al último.
   const mover = (dir: number) => {
@@ -36,7 +44,7 @@ export function ConsellActual() {
   return (
     <div
       role="group"
-      aria-label="Lo que se ve ahora"
+      aria-label={t.grupo}
       onKeyDown={alTeclear}
       className={`w-full rounded-2xl px-4 py-3 shadow-tarjeta ${z ? "fondo-consell" : "bg-tinta text-papel"}`}
       style={z ? estiloConsell(z.id) : undefined}
@@ -50,22 +58,22 @@ export function ConsellActual() {
             <p className="truncate font-semibold">{z ? z.nombre : "Lleida"}</p>
             {z && (
               <button type="button" onClick={() => elegirZona(null)} className="mt-0.5 inline-flex min-h-6 items-center gap-1 text-xs hover:underline">
-                <X aria-hidden className="size-3" />Volver a toda Lleida
+                <X aria-hidden className="size-3" />{t.volver}
               </button>
             )}
           </div>
         </div>
         <p aria-live="polite" className="shrink-0 text-right">
           <span className="block text-2xl font-bold leading-none tabular-nums">{valor}</span>
-          <span className="block text-xs">{NOMBRE_INDICADOR[capa]}</span>
+          <span className="block text-xs">{nombreIndicador[capa]}</span>
         </p>
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={() => mover(-1)} className="boton boton-secundario text-tinta">
-          <ChevronLeft aria-hidden className="size-4" />Consell anterior
+          <ChevronLeft aria-hidden className="size-4" />{t.anterior}
         </button>
         <button type="button" onClick={() => mover(1)} className="boton boton-secundario text-tinta">
-          Consell siguiente<ChevronRight aria-hidden className="size-4" />
+          {t.siguiente}<ChevronRight aria-hidden className="size-4" />
         </button>
       </div>
     </div>

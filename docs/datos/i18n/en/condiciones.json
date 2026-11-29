@@ -1,13 +1,13 @@
 {
  "patrones": {
   "requiere educador": {
-   "descripcion": "Educadores de calle activos"
+   "descripcion": "Street educators active"
   },
   "requiere control tecnico": {
-   "descripcion": "Unidad de inspección y civismo activa (control técnico)"
+   "descripcion": "Inspection and civic-behaviour unit active (technical check)"
   },
   "catalogo del pacte": {
-   "descripcion": "Catálogo educativo de convivencia activo"
+   "descripcion": "Educational coexistence catalogue active"
   }
  }
 }

@@ -33,7 +33,8 @@ Lleida Viva es el juego web del equipo para el reto «Convivència en joc» del 
 | `docs/datos/mapa/`, `scripts/mapa/` | Límites de los consells, río, calles, vecindad y reparto de la población | [datos/mapa/README.md](datos/mapa/README.md) |
 | `scripts/` | Simulación sin interfaz y scripts de medición | [../README.md](../README.md) |
 | `e2e/` | Pruebas de extremo a extremo con Playwright para Python | [../e2e/README.md](../e2e/README.md) |
-| `.github/workflows/` | Integración continua | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
+| `.github/workflows/` | Integración continua y publicación en GitHub Pages | [despliegue.md](despliegue.md), [../CONTRIBUTING.md](../CONTRIBUTING.md) |
+| `next.config.ts`, `public/manifest.webmanifest` | Build normal y exportación estática (`PAGES=1`) | [despliegue.md](despliegue.md) | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 ## El proyecto en cifras
 
@@ -55,6 +56,7 @@ Contadas en los datos y el código actuales. Si cambian, se actualizan en el doc
 docs/
 ├── README.md          este índice
 ├── reto.md            el reto y la lista de comprobación de la demo
+├── despliegue.md      cómo se publica (GitHub Pages automático, o con servidor y IA real)
 ├── sobre-el-projecte.md  presentación del proyecto en catalán (inspiración, construcción, retos, aprendizajes)
 ├── decisiones.md      decisiones tomadas y abiertas
 ├── juego/             diseño y funcionamiento de Lleida Viva (índice en juego/README.md)

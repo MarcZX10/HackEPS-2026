@@ -3,8 +3,12 @@ import "./globals.css";
 import { SCRIPT_AJUSTES } from "@/lib/ajustes";
 
 export const metadata: Metadata = {
+  // Para que la imagen al compartir (opengraph-image) lleve su dirección completa.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITIO ?? "http://localhost:3000"),
   title: "Lleida Viva",
   description: "Joc de convivència a l'espai públic de Lleida · HackEPS 2026",
+  // Manifest estático (public/): rutas relativas, valen con o sin la ruta base de GitHub Pages (next.config.ts).
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
 };
 
 // Los mismos valores que --fondo en globals.css, claro y oscuro.

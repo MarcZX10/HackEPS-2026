@@ -1,862 +1,862 @@
 {
  "situaciones": {
   "K01": {
-   "titulo": "Pelota en la plaza",
-   "pregunta": "¿Podemos jugar a la pelota en la plaza sin molestar a nadie?",
-   "descripcion": "Unos niños juegan a la pelota en la plaza. Una pelota ha tirado una maceta y una vecina mayor se ha llevado un buen susto. La ordenanza regula la pelota cuando molesta o estropea el mobiliario.",
-   "trade_off": "Prohibir es rápido, pero lo paga la infancia; la portería da sitio y hace ruido; hablar tarda y nadie queda del todo contento.",
+   "titulo": "Ball in the square",
+   "pregunta": "Can we play ball in the square without bothering anyone?",
+   "descripcion": "Some children are playing ball in the square. A ball knocked over a plant pot, and an older neighbour got a big fright. The local rules say when ball games can bother people or damage the benches and lamps.",
+   "trade_off": "Banning it is quick, but children pay the price. A goal gives them space, but it makes noise. Talking takes time, and nobody is fully happy.",
    "lugar": "Placa de Sant Joan",
    "opciones": {
     "A": {
-     "texto": "Prohibir la pelota en la plaza",
+     "texto": "Ban ball games in the square",
      "reacciones": {
-      "P10": "Nos quitan la pelota y no sabemos dónde jugar.",
-      "P1": "Por fin puedo descansar por la tarde sin pelotazos.",
-      "P5": "Ya no tengo miedo de que me den con una pelota.",
-      "P3": "Hay menos jaleo en la plaza, y lo noto en la tienda."
+      "P10": "They take our ball, and we don't know where to play.",
+      "P1": "At last I can rest in the afternoon, with no balls flying past.",
+      "P5": "I'm no longer scared of being hit by a ball.",
+      "P3": "There's less racket in the square, and I notice it in the shop."
      }
     },
     "B": {
-     "texto": "Un rincón de juego con portería",
+     "texto": "A play corner with a goal",
      "reacciones": {
-      "P10": "Por fin tenemos portería y un sitio para jugar.",
-      "P1": "Hay algo más de ruido, pero concentrado en un sitio.",
-      "P5": "Me gusta verles jugar, aunque el ruido me cansa.",
-      "P3": "Más niños en la plaza, más gente en la tienda."
+      "P10": "At last we have a goal and a place to play.",
+      "P1": "It's a bit louder, but the noise is in one place.",
+      "P5": "I like watching them play, though the noise tires me.",
+      "P3": "More children in the square, more people in the shop."
      }
     },
     "C": {
-     "texto": "Reunir a vecinos y niños para acordar horarios",
+     "texto": "Gather neighbours and children to agree on times",
      "reacciones": {
-      "P10": "Nos preguntan a nosotros, y eso nos gusta mucho.",
-      "P1": "Hablar antes de enfadarnos ayuda a todo el bloque.",
-      "P5": "Me escuchan y encontramos horas para cada uno.",
-      "P3": "Me quita tiempo, pero la gente se conoce más."
+      "P10": "They ask us, and we really like that.",
+      "P1": "Talking before we get cross helps the whole block.",
+      "P5": "They listen to me, and we find times for everyone.",
+      "P3": "It takes my time, but people get to know each other better."
      }
     }
    }
   },
   "K02": {
-   "titulo": "Parque con basura",
-   "pregunta": "¿Quién recoge los cristales y los papeles para que podamos jugar?",
-   "descripcion": "El parque tiene papeles, cristales y restos de comida. Hay zonas donde no se puede jugar ni sentarse. Las familias piden que alguien lo limpie antes de que alguien se haga daño.",
-   "trade_off": "Más limpieza cuesta dinero; limpiar juntos da trabajo a las familias; multar deja el suelo limpio, pero da miedo y quita confianza.",
-   "lugar": "Parque del barrio",
+   "titulo": "Park with litter",
+   "pregunta": "Who will pick up the glass and the paper so we can play?",
+   "descripcion": "The park is full of paper, broken glass and bits of food. Some areas are not safe to play or sit in. Families are asking for someone to clean it up before somebody gets hurt.",
+   "trade_off": "More cleaning costs money. Cleaning together means families do the work. Fines keep the ground clean, but they are scary and cut trust.",
+   "lugar": "Neighbourhood park",
    "opciones": {
     "A": {
-     "texto": "Más limpieza y papeleras nuevas",
+     "texto": "More cleaning and new bins",
      "reacciones": {
-      "P10": "¡Por fin podemos jugar sin pisar cristales!",
-      "P6": "Mis hijos pueden jugar en la arena tranquilos.",
-      "P1": "Se nota el parque más cuidado desde la mañana.",
-      "P11": "Me piden recoger más, y ahora me vigilan más."
+      "P10": "At last we can play without stepping on glass!",
+      "P6": "My children can play in the sand safely.",
+      "P1": "You can tell the park is looked after from the morning.",
+      "P11": "They ask me to pick up more, and now they watch me more."
      }
     },
     "B": {
-     "texto": "Limpieza de tarde con niños y vecinos",
+     "texto": "Afternoon clean-up with children and neighbours",
      "reacciones": {
-      "P10": "Limpiamos nosotros, y el parque es también nuestro.",
-      "P6": "Me gusta que los niños ayuden a cuidar su parque.",
-      "P1": "Me gusta, pero las voces por la tarde se oyen en casa.",
-      "P11": "Ayudo a recoger lo que tire mi perro, sin problema."
+      "P10": "We clean it ourselves, and the park is ours too.",
+      "P6": "I like that children help look after their park.",
+      "P1": "I like it, but voices in the afternoon carry into our flat.",
+      "P11": "I'll pick up whatever my dog leaves, no problem."
      }
     },
     "C": {
-     "texto": "Multar a quien ensucie el parque",
+     "texto": "Fine anyone who makes the park dirty",
      "reacciones": {
-      "P10": "Nos da corte que nos miren como si fuéramos culpables.",
-      "P6": "Mejor así: que quien ensucie pague.",
-      "P1": "Menos basura en el suelo, y eso se agradece.",
-      "P11": "Una multa por cualquier papel es demasiado."
+      "P10": "We feel awkward being looked at as if we were to blame.",
+      "P6": "Better this way: whoever makes a mess should pay.",
+      "P1": "Less litter on the ground, and that's appreciated.",
+      "P11": "A fine for any scrap of paper is too much."
      }
     }
    }
   },
   "K03": {
-   "titulo": "Camino al colegio",
-   "pregunta": "¿Cómo podemos llegar al cole sin que los coches pasen tan cerca?",
-   "descripcion": "Para ir al cole hay que cruzar una calle con mucho tráfico. A la hora de entrada, los coches aparcan en la acera y no se ve bien. Las familias se ponen nerviosas cada mañana.",
-   "trade_off": "Cortar la calle es lo más seguro, pero molesta a quien conduce; el paso de cebra es barato, pero ayuda menos; los grupos necesitan adultos que se apunten.",
-   "lugar": "Camino al colegio del barrio",
+   "titulo": "Way to school",
+   "pregunta": "How can we get to school without cars passing so close?",
+   "descripcion": "To get to school, we have to cross a busy road. At going-in time, cars park on the pavement and you can't see well. Families feel worried every morning.",
+   "trade_off": "Closing the street is the safest, but it annoys drivers. A zebra crossing is cheap, but it helps less. Walking groups need grown-ups to join in.",
+   "lugar": "Way to the neighbourhood school",
    "opciones": {
     "A": {
-     "texto": "Cortar el tráfico a la hora de entrada",
+     "texto": "Close the road at school arrival time",
      "reacciones": {
-      "P10": "Llegamos andando, sin miedo a los coches.",
-      "P6": "Puedo dejarles ir con menos nervios cada mañana.",
-      "P7": "Tengo que dar un rodeo cada mañana, y cuesta.",
-      "P17": "Tardo más en llegar al trabajo cada mañana."
+      "P10": "We walk to school without being scared of cars.",
+      "P6": "I can let them go with less worry every morning.",
+      "P7": "I have to go the long way round every morning, and it's a pain.",
+      "P17": "I get to work later every morning."
      }
     },
     "B": {
-     "texto": "Pintar un paso de cebra y bajar la velocidad",
+     "texto": "Paint a zebra crossing and slow the traffic down",
      "reacciones": {
-      "P10": "Un cruce bien pintado, y los coches frenan un poco.",
-      "P6": "Se ve el paso, y eso da tranquilidad.",
-      "P17": "Hay que frenar más en esa curva, pero es lógico.",
-      "P7": "Con el paso claro, puedo ir más seguro en patinete."
+      "P10": "A clear crossing, and the cars slow down a bit.",
+      "P6": "You can see the crossing, and that makes me feel calmer.",
+      "P17": "I have to brake more on that bend, but it makes sense.",
+      "P7": "With a clear crossing, I can ride my scooter more safely."
      }
     },
     "C": {
-     "texto": "Grupos de familias que van juntos al cole",
+     "texto": "Groups of families who walk to school together",
      "reacciones": {
-      "P10": "Vamos en grupo y nos lo pasamos genial.",
-      "P6": "Hay adultos en la ruta, y eso me tranquiliza.",
-      "P17": "Hay menos coches en la puerta del cole.",
-      "P7": "Tengo que ir al paso del grupo, y voy más lento."
+      "P10": "We go in a group, and we have a brilliant time.",
+      "P6": "There are grown-ups on the way, and that makes me feel calmer.",
+      "P17": "There are fewer cars at the school gate.",
+      "P7": "I have to go at the group's pace, so I go more slowly."
      }
     }
    }
   },
   "K04": {
-   "titulo": "Patio del cole por la tarde",
-   "pregunta": "¿Podemos jugar en el patio del cole cuando salimos de clase?",
-   "descripcion": "Por la tarde el patio del cole está cerrado. Los niños no tienen sitio para jugar y algunos jóvenes se quedan en la calle. Algunas familias piden abrirlo con personas adultas presentes.",
-   "trade_off": "Abrirlo da sitio y actividad, pero cuesta vigilancia y ruido; dejarlo cerrado no cuesta nada, pero lo pagan los niños y los jóvenes; decidir con ellos tarda más.",
-   "lugar": "Patio del colegio",
+   "titulo": "School playground in the afternoon",
+   "pregunta": "Can we play in the school playground when lessons finish?",
+   "descripcion": "In the afternoon, the school playground is locked. Children have nowhere to play, and some teenagers end up on the street. Some families want it opened with grown-ups there.",
+   "trade_off": "Opening it gives space and activity, but it means supervision and noise. Keeping it shut costs nothing, but children and teenagers pay for it. Deciding together takes longer.",
+   "lugar": "School playground",
    "opciones": {
     "A": {
-     "texto": "Abrirlo por la tarde con personas adultas",
+     "texto": "Open it in the afternoon with grown-ups present",
      "reacciones": {
-      "P10": "¡Por fin un sitio para jugar después de clase!",
-      "P6": "Hay personas adultas, y eso me da tranquilidad.",
-      "P2": "Mejor que la calle, aunque haya normas.",
-      "P1": "Más voces por la tarde, cerca de casa."
+      "P10": "A place to play after school at last!",
+      "P6": "There are grown-ups there, and that makes me feel calm.",
+      "P2": "Better than the street, even with rules.",
+      "P1": "More voices in the afternoon, close to home."
      }
     },
     "B": {
-     "texto": "Dejarlo cerrado como siempre",
+     "texto": "Keep it locked, as always",
      "reacciones": {
-      "P10": "Nos quedamos sin sitio y jugamos en la calle.",
-      "P6": "Mis hijos no tienen patio, y me preocupa dónde están.",
-      "P2": "Sin sitio, acabamos en cualquier esquina.",
-      "P1": "Silencio por la tarde, y eso se nota en casa."
+      "P10": "We have nowhere to go, so we play in the street.",
+      "P6": "My children have no playground, and I worry where they are.",
+      "P2": "With no place to go, we end up on any corner.",
+      "P1": "Quiet afternoons, and you notice it at home."
      }
     },
     "C": {
-     "texto": "Horario fijo con normas que decidan los niños",
+     "texto": "Fixed hours, with rules the children decide",
      "reacciones": {
-      "P10": "Votamos las normas nosotros, y eso mola.",
-      "P6": "Me gusta que los niños decidan algo de su patio.",
-      "P2": "Tenemos voz, aunque sea con horario.",
-      "P1": "Bien, si se respetan las horas de descanso."
+      "P10": "We vote on the rules ourselves, and that's brilliant.",
+      "P6": "I like that the children get to decide something about their playground.",
+      "P2": "We have a say, even if it's within set hours.",
+      "P1": "Good, as long as the quiet hours are respected."
      }
     }
    }
   },
   "K05": {
-   "titulo": "Bancos o pelota",
-   "pregunta": "¿Dónde podemos jugar si los bancos ocupan casi toda la plaza?",
-   "descripcion": "La plaza tiene bancos donde descansan las personas mayores y un espacio pequeño para jugar. Las pelotas pasan cerca de los bancos. Nadie quiere quitar lo que usa el otro.",
-   "trade_off": "Separar la plaza cuesta dinero y obras; cambiar horarios deja a la infancia sin tarde; hablar tarda, pero reparte mejor el espacio.",
-   "lugar": "Plaza con bancos",
+   "titulo": "Benches or ball?",
+   "pregunta": "Where can we play if the benches take up almost the whole square?",
+   "descripcion": "The square has benches where older people rest, and a small space to play. Balls fly close to the benches. Nobody wants to give up what the other person uses.",
+   "trade_off": "Splitting the square costs money and building work. Changing the times leaves children without an afternoon. Talking takes time, but it shares the space more fairly.",
+   "lugar": "Square with benches",
    "opciones": {
     "A": {
-     "texto": "Separar bancos y juegos en dos zonas",
+     "texto": "Split the benches and the play area into two zones",
      "reacciones": {
-      "P10": "Tenemos nuestro sitio, y los mayores su banco.",
-      "P5": "Puedo sentarme sin que me den con una pelota.",
-      "P6": "Mis hijos tienen un espacio que es suyo.",
-      "P1": "Las obras molestan un tiempo, pero queda mejor."
+      "P10": "We have our own place, and the older people have their benches.",
+      "P5": "I can sit down without being hit by a ball.",
+      "P6": "My children have a space that is theirs.",
+      "P1": "The building work is a nuisance for a while, but it will look better."
      }
     },
     "B": {
-     "texto": "Juegos por la mañana, bancos por la tarde",
+     "texto": "Play in the morning, benches in the afternoon",
      "reacciones": {
-      "P10": "Por la tarde no podemos jugar, y no me gusta.",
-      "P5": "Por la tarde descanso en mi banco, sin prisas.",
-      "P6": "Mis hijos se quedan sin tarde de juegos.",
-      "P1": "Silencio por la tarde, mejor para todos."
+      "P10": "We can't play in the afternoon, and I don't like it.",
+      "P5": "In the afternoon I rest on my bench, with no rush.",
+      "P6": "My children lose their afternoons for play.",
+      "P1": "Quiet in the afternoon, better for everyone."
      }
     },
     "C": {
-     "texto": "Preguntar a vecinos y abuelos cómo repartir la plaza",
+     "texto": "Ask neighbours and grandparents how to share the square",
      "reacciones": {
-      "P10": "Nos preguntan a nosotros, y eso nos hace sentir importantes.",
-      "P5": "Me preguntan qué necesito, y se agradece mucho.",
-      "P6": "Hablar entre todos da buenos resultados.",
-      "P1": "Reuniones largas, pero quizá lleguemos a un acuerdo."
+      "P10": "They ask us, and that makes us feel important.",
+      "P5": "They ask me what I need, and I really appreciate that.",
+      "P6": "Talking together gets good results.",
+      "P1": "Long meetings, but maybe we'll reach an agreement."
      }
     }
    }
   },
   "K06": {
-   "titulo": "Perros sin correa",
-   "pregunta": "¿Podemos jugar en el parque sin que un perro grande se nos acerque corriendo?",
-   "descripcion": "Algunos perros corren sin correa por el parque. Los niños más pequeños tienen miedo y una vecina mayor tropezó al esquivarlos. Otros dueños dicen que sus perros necesitan correr.",
-   "trade_off": "Prohibir da calma, pero deja sin correr a los perros; la zona de suelta cuesta y obliga a obras; hablar tarda y no obliga a nadie.",
-   "lugar": "Parque",
+   "titulo": "Dogs off the lead",
+   "pregunta": "Can we play in the park without a big dog running up to us?",
+   "descripcion": "Some dogs run off the lead in the park. Little children are scared, and an older neighbour tripped when she dodged them. Other owners say their dogs need to run.",
+   "trade_off": "A ban brings calm, but dogs get no running. A dog run costs money and needs building work. Talking takes time and doesn't force anyone.",
+   "lugar": "Park",
    "opciones": {
     "A": {
-     "texto": "Prohibir perros sin correa en todo el parque",
+     "texto": "Ban dogs off the lead across the whole park",
      "reacciones": {
-      "P10": "Ya no me acerco con miedo a los perros.",
-      "P5": "Puedo pasear por el parque sin sustos.",
-      "P6": "Mis hijos juegan más tranquilos ahora.",
-      "P11": "Mi perro no puede correr, y esto no me gusta."
+      "P10": "I no longer walk up to dogs feeling scared.",
+      "P5": "I can walk round the park without any scares.",
+      "P6": "My children play more calmly now.",
+      "P11": "My dog can't run, and I don't like this."
      }
     },
     "B": {
-     "texto": "Zona de suelta con valla y horario",
+     "texto": "Dog run with a fence and set times",
      "reacciones": {
-      "P10": "Perros en su zona y yo en la mía, genial.",
-      "P5": "La obra de la valla me obliga a dar un rodeo.",
-      "P6": "Un espacio para perros y otro para niños, perfecto.",
-      "P11": "Por fin mi perro tiene sitio para correr."
+      "P10": "Dogs in their area and me in mine, brilliant.",
+      "P5": "The fence work means I have to go the long way round.",
+      "P6": "A space for dogs and another for children, perfect.",
+      "P11": "At last my dog has somewhere to run."
      }
     },
     "C": {
-     "texto": "Charla con dueños de perros y normas claras",
+     "texto": "Talk to dog owners and set clear rules",
      "reacciones": {
-      "P10": "Hablamos con los dueños y los perros se portan mejor.",
-      "P5": "Me escuchan y me siento parte del barrio.",
-      "P6": "Hablar con los dueños funciona mejor que castigar.",
-      "P11": "Está bien, pero también tengo que cumplir normas."
+      "P10": "We talk to the owners, and the dogs behave better.",
+      "P5": "They listen to me, and I feel part of the neighbourhood.",
+      "P6": "Talking to owners works better than punishing them.",
+      "P11": "That's fine, but I also have to follow the rules."
      }
     }
    }
   },
   "K07": {
-   "titulo": "Patinetes en la acera",
-   "pregunta": "¿Dónde podemos andar en patinete sin asustar a nadie?",
-   "descripcion": "Los patinetes van por la acera y pasan muy cerca de la gente. Una persona mayor con andador tiene que apartarse. Algunos niños y jóvenes quieren usar sus patinetes, pero no tienen dónde.",
-   "trade_off": "Prohibir libera la acera, pero deja sin sitio a quien va en patinete; el carril cuesta más y quita espacio; hablar tarda y depende de que todos cumplan.",
-   "lugar": "Acera de la calle",
+   "titulo": "Scooters on the pavement",
+   "pregunta": "Where can we ride scooters without scaring anyone?",
+   "descripcion": "Scooters go along the pavement and pass very close to people. An older person with a walker has to move out of the way. Some children and teenagers want to use their scooters, but they have nowhere to go.",
+   "trade_off": "A ban clears the pavement, but scooter riders have nowhere to go. A separate lane costs more and takes up space. Talking takes time, and it depends on everyone following the rules.",
+   "lugar": "Street pavement",
    "opciones": {
     "A": {
-     "texto": "Prohibir los patinetes en las aceras",
+     "texto": "Ban scooters on the pavements",
      "reacciones": {
-      "P10": "Sin patinete en la acera, y sin sitio donde usarlo.",
-      "P5": "Por fin puedo pasear sin esquivar a nadie.",
-      "P7": "Me toca ir por la calzada, y da miedo.",
-      "P2": "Prohibir sin dar alternativa siempre molesta."
+      "P10": "No scooters on the pavement, and nowhere to use them.",
+      "P5": "At last I can walk without dodging people.",
+      "P7": "Now I have to ride on the road, and it's scary.",
+      "P2": "Banning things without offering an alternative always causes trouble."
      }
     },
     "B": {
-     "texto": "Carril para patinetes separado de la acera",
+     "texto": "A scooter lane separate from the pavement",
      "reacciones": {
-      "P10": "Tenemos carril propio y podemos ir sin prisas.",
-      "P5": "Aceras libres: puedo pasear sin prisas.",
-      "P7": "Carril propio: por fin voy tranquilo.",
-      "P2": "El carril es estrecho y no hay sitio para parar."
+      "P10": "We have our own lane, and we can ride without rushing.",
+      "P5": "Clear pavements: I can walk without rushing.",
+      "P7": "Our own lane: at last I can ride calmly.",
+      "P2": "The lane is narrow, and there's no room to stop."
      }
     },
     "C": {
-     "texto": "Normas hechas juntos con quienes van en patinete",
+     "texto": "Rules made together with people who ride scooters",
      "reacciones": {
-      "P10": "Tengo que ir más despacio, aunque lo entiendo.",
-      "P5": "Si hablamos, se respeta más a los mayores.",
-      "P7": "Normas que ayudé a decidir: eso sí me gusta.",
-      "P2": "Nos escuchan, y eso cambia mucho las cosas."
+      "P10": "I have to go slower, though I understand why.",
+      "P5": "If we talk, people respect the older neighbours more.",
+      "P7": "Rules I helped to decide: now that's something I like.",
+      "P2": "They listen to us, and that changes things a lot."
      }
     }
    }
   },
   "K08": {
-   "titulo": "Fiesta con música",
-   "pregunta": "¿Cómo puedo dormir si la música de la fiesta suena hasta muy tarde?",
-   "descripcion": "Hay una fiesta en la plaza con música y mucha gente. Algunos niños se quedan despiertos y los vecinos no pueden dormir. Los comercios venden más, pero hay mucho jaleo.",
-   "trade_off": "Cortar la música a tiempo da calma, pero deja sin fiesta a la gente joven; la zona con horario da fiesta, pero cuesta y hace algo de ruido; hablar tarda y no lo arregla todo.",
-   "lugar": "Plaza de la fiesta",
+   "titulo": "Party with music",
+   "pregunta": "How can I sleep if the party music goes on until very late?",
+   "descripcion": "There's a party in the square with music and lots of people. Some children stay awake, and neighbours can't sleep. The shops sell more, but it's very noisy.",
+   "trade_off": "Stopping the music on time brings calm, but it takes the party away from young people. A party zone with set hours is fun, but it costs money and is a bit noisy. Talking takes time and won't fix everything.",
+   "lugar": "Party square",
    "opciones": {
     "A": {
-     "texto": "Acabar la música a las 22 h",
+     "texto": "End the music at 10 pm",
      "reacciones": {
-      "P10": "Nos vamos a casa antes y nos perdemos la fiesta.",
-      "P1": "Por fin puedo dormir, gracias.",
-      "P2": "Se acaba la fiesta demasiado pronto.",
-      "P3": "Menos clientes por la noche, y se nota."
+      "P10": "We'd have to go home earlier and miss the party.",
+      "P1": "At last I can sleep. Thank you!",
+      "P2": "The party ends much too early.",
+      "P3": "Fewer customers at night, and you can tell."
      }
     },
     "B": {
-     "texto": "Música más baja y zona de fiesta con horario",
+     "texto": "Quieter music and a party zone with set hours",
      "reacciones": {
-      "P10": "Hay música y podemos quedarnos un rato.",
-      "P1": "Se oye algo de música, y eso cansa.",
-      "P2": "Tenemos sitio para bailar, con horario.",
-      "P3": "Más gente comprando, y el ruido se controla."
+      "P10": "There's music, and we can stay for a while.",
+      "P1": "You can still hear some music, and that wears me out.",
+      "P2": "We have somewhere to dance, within set hours.",
+      "P3": "More people shopping, and the noise is kept under control."
      }
     },
     "C": {
-     "texto": "Mesa de diálogo entre vecinos y organizadores",
+     "texto": "Talks between neighbours and the people organising the party",
      "reacciones": {
-      "P10": "Preguntan a los niños qué queremos en la fiesta.",
-      "P1": "Hablamos antes y descansamos mejor toda la semana.",
-      "P2": "Nos dejan decidir algo, y eso mola.",
-      "P3": "Pierdo tiempo en reuniones, pero me escuchan."
+      "P10": "They ask the children what we want at the party.",
+      "P1": "If we talk first, we all rest better all week.",
+      "P2": "They let us decide something, and that's brilliant.",
+      "P3": "I lose time in meetings, but at least they listen to me."
      }
     }
    }
   },
   "K09": {
-   "titulo": "Cristales en la hierba",
-   "pregunta": "¿Podemos jugar en la hierba si hay cristales de botellas?",
-   "descripcion": "En la hierba del parque hay botellas rotas. Los niños se podrían cortar y los perros también. Nadie sabe quién las dejó.",
-   "trade_off": "Limpiar cada mañana cuesta dinero y hace ruido; avisar y hablar tarda y no obliga a nadie; multar limpia, pero da miedo y resta confianza.",
-   "lugar": "Parque del barrio",
+   "titulo": "Glass in the grass",
+   "pregunta": "Can we play on the grass if there is broken glass from bottles in it?",
+   "descripcion": "There are broken bottles in the grass in the park. Children could cut themselves, and so could dogs. Nobody knows who left them there.",
+   "trade_off": "Cleaning up every morning costs money and makes noise. Warning people and talking takes time and forces nobody. Fines clean things up, but they are scary and cut trust.",
+   "lugar": "Neighbourhood park",
    "opciones": {
     "A": {
-     "texto": "Limpiar cristales cada mañana",
+     "texto": "Clean up the glass every morning",
      "reacciones": {
-      "P10": "Los cristales se recogen y podemos jugar tranquilos.",
-      "P6": "Me quedo más tranquila al dejar a mis hijos.",
-      "P11": "Mi perro puede correr sin cortarse.",
-      "P1": "Me despierta el camión temprano, aunque se agradece."
+      "P10": "The glass is picked up, and we can play safely.",
+      "P6": "I feel calmer letting my children play.",
+      "P11": "My dog can run without getting cut.",
+      "P1": "The lorry wakes me early, but I appreciate it."
      }
     },
     "B": {
-     "texto": "Charla en el parque con familias sobre cuidarlo",
+     "texto": "Talk with families in the park about looking after it",
      "reacciones": {
-      "P10": "Hablan con nosotros y nos explican por qué importa.",
-      "P6": "Así sabemos todas las familias lo mismo.",
-      "P11": "Estoy de acuerdo, y ayudo a vigilar.",
-      "P1": "Buena idea, aunque las charlas hacen ruido."
+      "P10": "They talk with us and explain why it matters.",
+      "P6": "That way, all the families know the same thing.",
+      "P11": "I agree, and I'll help keep an eye out.",
+      "P1": "Good idea, though the talks make noise."
      }
     },
     "C": {
-     "texto": "Multar a quien deje botellas en el parque",
+     "texto": "Fine anyone who leaves bottles in the park",
      "reacciones": {
-      "P10": "Nos da miedo que nos culpen a nosotros.",
-      "P6": "Quien ensucia, paga: me parece justo.",
-      "P11": "Una multa está bien si es solo para quien ensucia.",
-      "P1": "Menos basura en el suelo, y eso se agradece."
+      "P10": "We're scared they'll blame us.",
+      "P6": "Whoever makes the mess pays: I think that's fair.",
+      "P11": "A fine is fine, as long as it's only for whoever makes the mess.",
+      "P1": "Less litter on the ground, and that's appreciated."
      }
     }
    }
   },
   "K10": {
-   "titulo": "Columpios rotos",
-   "pregunta": "¿Cuándo vuelven a funcionar los columpios del parque?",
-   "descripcion": "Dos columpios del parque están rotos y tienen una cinta de peligro. Las familias quieren arreglarlos cuanto antes. El arreglo cuesta dinero y puede tardar varias semanas.",
-   "trade_off": "Arreglar cuesta dinero y hace obras; cerrar deja sin sitio a la infancia; preguntar tarda, pero los niños opinan sobre su parque.",
-   "lugar": "Parque infantil",
+   "titulo": "Broken swings",
+   "pregunta": "When will the swings in the park work again?",
+   "descripcion": "Two swings in the park are broken and have danger tape on them. Families want them fixed as soon as possible. The repair costs money and may take several weeks.",
+   "trade_off": "Repairing costs money and means building work. Closing the swings leaves children with nowhere to play. Asking takes time, but children get a say about their park.",
+   "lugar": "Children's play park",
    "opciones": {
     "A": {
-     "texto": "Arreglar los columpios cuanto antes",
+     "texto": "Fix the swings as soon as possible",
      "reacciones": {
-      "P10": "¡Por fin columpios para todos!",
-      "P6": "Un parque seguro: eso es lo que pedimos.",
-      "P9": "Me alegra que el barrio cuide a los niños.",
-      "P1": "Hay obras con ruido un tiempo, y se nota."
+      "P10": "Swings for everyone at last!",
+      "P6": "A safe park: that's what we're asking for.",
+      "P9": "I'm glad the neighbourhood looks after the children.",
+      "P1": "There will be building work and noise for a while, and you notice it."
      }
     },
     "B": {
-     "texto": "Cerrar el parque hasta que se arregle",
+     "texto": "Close the park until it's fixed",
      "reacciones": {
-      "P10": "Sin parque, nos quedamos sin sitio donde jugar.",
-      "P6": "Me preocupa tener que buscar otro sitio.",
-      "P9": "Cerrado y sin fecha: es difícil saber cuándo volver.",
-      "P1": "Tranquilidad en el parque, y menos gente por la tarde."
+      "P10": "With no park, we have nowhere to play.",
+      "P6": "I'm worried we'll have to find somewhere else.",
+      "P9": "Closed with no date given: it's hard to know when to come back.",
+      "P1": "Peace and quiet in the park, and fewer people in the afternoon."
      }
     },
     "C": {
-     "texto": "Encuesta a niños del cole sobre cómo arreglarlo",
+     "texto": "Survey school children on how to fix it",
      "reacciones": {
-      "P10": "Podemos decir qué columpio queremos de verdad.",
-      "P6": "Me gusta que los niños opinen sobre su parque.",
-      "P9": "Me siento parte del barrio desde el primer día.",
-      "P1": "Tardará más, pero quizá quede mejor."
+      "P10": "We can say which swing we really want.",
+      "P6": "I like that children get a say in their park.",
+      "P9": "I feel part of the neighbourhood from day one.",
+      "P1": "It will take longer, but it may turn out better."
      }
     }
    }
   },
   "K11": {
-   "titulo": "Pista compartida",
-   "pregunta": "¿Podemos jugar en la pista si un grupo de jóvenes ya está ahí?",
-   "descripcion": "Un grupo de jóvenes juega al fútbol en la pista de la plaza. Hay niños que quieren jugar también y poco espacio para todos. Un vecino dice que el balón pasa cerca de su banco.",
-   "trade_off": "Los turnos reparten el tiempo, pero no siempre gustan; reservar la pista a los jóvenes deja a la infancia sin sitio; hablar tarda, pero reparte mejor.",
+   "titulo": "Shared court",
+   "pregunta": "Can we use the court if a group of teenagers is already there?",
+   "descripcion": "A group of teenagers is playing football on the court in the square. Some children want to play too, and there isn't much room for everyone. One neighbour says the ball flies close to his bench.",
+   "trade_off": "Taking turns shares the time, but not everyone likes it. Reserving the court for teenagers leaves children without space. Talking takes time, but it shares things out better.",
    "lugar": "Plaza Ricard Vinyes",
    "opciones": {
     "A": {
-     "texto": "Turnos de pista: una hora para cada grupo",
+     "texto": "Court turns: one hour for each group",
      "reacciones": {
-      "P10": "Tenemos nuestra hora y nos turnamos bien.",
-      "P2": "Una hora es poco para un buen partido.",
-      "P5": "Así hay momentos de calma en la plaza.",
-      "P1": "Con turnos hay menos jaleo a la vez."
+      "P10": "We have our hour, and we take turns well.",
+      "P2": "One hour is not enough for a good match.",
+      "P5": "This way there are calm moments in the square.",
+      "P1": "With turns, there's less racket at the same time."
      }
     },
     "B": {
-     "texto": "La pista sólo para jóvenes",
+     "texto": "The court only for teenagers",
      "reacciones": {
-      "P10": "No puedo jugar en la pista, y me quedo sin sitio.",
-      "P2": "Por fin tenemos la pista para nosotros.",
-      "P5": "Los balones se acercan a mi banco, y no me gusta.",
-      "P1": "Menos pelotas cerca de casa; eso se agradece."
+      "P10": "I can't play on the court, and I've got no place.",
+      "P2": "At last we have the court to ourselves.",
+      "P5": "The balls come close to my bench, and I don't like it.",
+      "P1": "Fewer balls near home, and that's appreciated."
      }
     },
     "C": {
-     "texto": "Sentarse con los jóvenes y decidir juntos el uso",
+     "texto": "Sit down with the teenagers and decide together how to use it",
      "reacciones": {
-      "P10": "Preguntan a todos, también a nosotros.",
-      "P2": "Nos sentamos a hablar, y nos sentimos escuchados.",
-      "P5": "Lleva tiempo, y mientras, hay ruido en la plaza.",
-      "P1": "Me gusta que hablen; así nos entendemos mejor."
+      "P10": "They ask everyone, us included.",
+      "P2": "We sit down to talk, and we feel listened to.",
+      "P5": "It takes time, and meanwhile there's noise in the square.",
+      "P1": "I like that they talk; then we understand each other better."
      }
     }
    }
   },
   "K12": {
-   "titulo": "Recreo con alguien nuevo",
-   "pregunta": "¿Cómo puedo jugar con alguien que acaba de llegar y habla otro idioma en casa?",
-   "descripcion": "Un niño acaba de llegar al barrio y al colegio. En casa se habla otro idioma y todavía no conoce a nadie. En el recreo se queda solo, y algunos le miran raro.",
-   "trade_off": "No hacer nada no cuesta, pero deja solo al recién llegado; los compañeros de recreo dan trabajo al colegio; hablar en clase tarda y puede incomodar a alguien.",
-   "lugar": "Patio del colegio",
+   "titulo": "Break time with someone new",
+   "pregunta": "How can I play with someone who has just arrived and speaks another language at home?",
+   "descripcion": "A child has just arrived in the neighbourhood and at school. At home they speak another language, and he doesn't know anyone yet. At break time he is on his own, and some children stare at him.",
+   "trade_off": "Doing nothing costs nothing, but it leaves the newcomer on his own. Break-time buddies give the school more work. Talking in class takes time, and it may make someone uncomfortable.",
+   "lugar": "School playground",
    "opciones": {
     "A": {
-     "texto": "Dejar que se adapte solo",
+     "texto": "Let him settle in on his own",
      "reacciones": {
-      "P10": "Menos líos en el recreo, pero él está solo.",
-      "P9": "Me quedo solo en el patio y no sé con quién hablar.",
-      "P6": "No me gusta que se quede solo en el recreo."
+      "P10": "Fewer arguments at break, but he's on his own.",
+      "P9": "I'm left alone in the playground and don't know who to talk to.",
+      "P6": "I don't like him being on his own at break."
      }
     },
     "B": {
-     "texto": "Compañeros de recreo durante el primer mes",
+     "texto": "Break-time buddies for the first month",
      "reacciones": {
-      "P10": "Juego con él, y ahora somos buenos amigos.",
-      "P9": "Tengo alguien con quien jugar desde el primer día.",
-      "P6": "Me toca organizar más cosas con el colegio."
+      "P10": "I play with him, and now we're good friends.",
+      "P9": "I have someone to play with from the first day.",
+      "P6": "I'd have to organise more things with the school."
      }
     },
     "C": {
-     "texto": "Hablar en clase de cómo nos sentimos todos",
+     "texto": "Talk in class about how we all feel",
      "reacciones": {
-      "P10": "Hablar en clase me ayuda a entender a los demás.",
-      "P9": "Me hablan y me siento parte de la clase.",
-      "P6": "Me preocupa que algunos niños se sientan señalados."
+      "P10": "Talking in class helps me understand other people.",
+      "P9": "They talk to me, and I feel part of the class.",
+      "P6": "I'm worried that some children will feel singled out."
      }
     }
    }
   },
   "K13": {
-   "titulo": "Pintadas en la pared",
-   "pregunta": "¿Podemos pintar un mural bonito en lugar de borrar las pintadas?",
-   "descripcion": "Alguien ha pintado con spray la pared de un portal. Algunos vecinos quieren borrarla enseguida. Otros creen que una pared puede ser un mural bonito.",
-   "trade_off": "Borrar es rápido, pero no deja expresarse; el mural tarda y no a todos les gusta; vigilar da calma, pero rompe la confianza.",
-   "lugar": "Muro de un portal de la rambla",
+   "titulo": "Graffiti on the wall",
+   "pregunta": "Can we paint a nice mural instead of covering up the graffiti?",
+   "descripcion": "Someone has sprayed graffiti on the wall of a doorway. Some neighbours want it cleaned off straight away. Others think a wall can be a nice mural.",
+   "trade_off": "Cleaning it off is quick, but it leaves no room for self-expression. A mural takes time, and not everyone will like it. Watching the doorway brings calm, but it breaks trust.",
+   "lugar": "Wall of a doorway on the Rambla",
    "opciones": {
     "A": {
-     "texto": "Borrar la pintada en el acto",
+     "texto": "Paint over the graffiti straight away",
      "reacciones": {
-      "P10": "Me gustaría pintar algo, pero todo se borra enseguida.",
-      "P1": "La pared queda limpia, y el portal, más bonito.",
-      "P3": "Mi escaparate ya no tiene pintadas.",
-      "P15": "Borrar es rápido, pero no enseña nada a nadie."
+      "P10": "I'd like to paint something, but everything gets wiped off straight away.",
+      "P1": "The wall is clean, and the doorway looks nicer.",
+      "P3": "My shop window has no graffiti on it now.",
+      "P15": "Cleaning it off is quick, but it doesn't teach anyone anything."
      }
     },
     "B": {
-     "texto": "Mural pactado con vecinos y niños",
+     "texto": "A mural agreed with neighbours and children",
      "reacciones": {
-      "P10": "Podemos pintar algo que nos guste de verdad.",
-      "P1": "Si queda bonito, me gusta más que una pintada.",
-      "P3": "Espero más tiempo, y el escaparate sigue sucio.",
-      "P15": "Decidirlo juntos da trabajo, pero merece la pena."
+      "P10": "We can paint something we really like.",
+      "P1": "If it looks nice, I like it more than graffiti.",
+      "P3": "I'll have to wait longer, and my shop window stays dirty.",
+      "P15": "Deciding together takes effort, but it's worth it."
      }
     },
     "C": {
-     "texto": "Vigilar el portal por la noche y denunciar",
+     "texto": "Watch the doorway at night and report it",
      "reacciones": {
-      "P10": "Nos miran como si fuéramos malos.",
-      "P1": "Más tranquilidad por la noche, sin pintadas.",
-      "P3": "Vigilar ayuda a mi tienda, aunque no me gusta mucho.",
-      "P15": "Desconfiar de todos rompe el barrio."
+      "P10": "They look at us as if we were up to something bad.",
+      "P1": "More peace and quiet at night, without graffiti.",
+      "P3": "Watching helps my shop, though I don't like it much.",
+      "P15": "Not trusting everyone breaks the neighbourhood apart."
      }
     }
    }
   },
   "K14": {
-   "titulo": "Agua en verano",
-   "pregunta": "¿Dónde puedo beber agua y mojarme en verano sin gastar dinero?",
-   "descripcion": "En verano hace mucho calor. Las fuentes de la rambla están cerradas o secas. Los niños quieren mojarse, y las personas mayores necesitan beber agua.",
-   "trade_off": "Abrir todo gasta agua y deja el suelo mojado; abrir sólo a ciertas horas no sirve a todos; pedirlo juntos tarda, pero llega más lejos.",
-   "lugar": "Fuente de la rambla",
+   "titulo": "Water in summer",
+   "pregunta": "Where can I drink water and get wet in summer without spending money?",
+   "descripcion": "In summer it gets very hot. The fountains on the Rambla are closed or dry. Children want to get wet, and older people need to drink water.",
+   "trade_off": "Turning everything on uses lots of water and leaves the ground wet. Opening only at certain times doesn't help everyone. Asking together takes time, but it goes further.",
+   "lugar": "Fountain on the Rambla",
    "opciones": {
     "A": {
-     "texto": "Abrir todas las fuentes durante el verano",
+     "texto": "Turn on all the fountains through the summer",
      "reacciones": {
-      "P10": "¡Por fin agua fresca, y podemos mojarnos!",
-      "P5": "Puedo beber agua cuando paseo, sin sufrir.",
-      "P6": "Mis hijos se refrescan sin tener que volver a casa.",
-      "P3": "El suelo mojado asusta a algunos clientes."
+      "P10": "Cool water at last, and we can get wet!",
+      "P5": "I can drink water when I'm out walking, without suffering.",
+      "P6": "My children cool off without having to go home.",
+      "P3": "Wet ground worries some of my customers."
      }
     },
     "B": {
-     "texto": "Fuentes sólo en las horas de más calor",
+     "texto": "Fountains only in the hottest hours",
      "reacciones": {
-      "P10": "Solo a ciertas horas: por la mañana no me sirve.",
-      "P5": "Cuando hace más calor, agradezco el agua.",
-      "P6": "Algo es algo, y ya ayuda con el calor.",
-      "P3": "Más gente se para a refrescarse y compra algo."
+      "P10": "Only at certain times: in the morning it's no use to me.",
+      "P5": "When it's hottest, I'm grateful for the water.",
+      "P6": "Something is better than nothing, and it helps with the heat.",
+      "P3": "More people stop to cool down, and they buy something."
      }
     },
     "C": {
-     "texto": "Pedir a vecinos un punto de agua y sombra",
+     "texto": "Ask neighbours for a water point and some shade",
      "reacciones": {
-      "P10": "Pedimos juntos algo fresco para todos.",
-      "P5": "Me gusta que se piense en quienes tienen calor.",
-      "P6": "Si lo pedimos juntos, es más fácil que llegue.",
-      "P3": "La sombra en la calle quita sitio a mis mesas."
+      "P10": "We ask together for something cool for everyone.",
+      "P5": "I like that people think about those who feel the heat.",
+      "P6": "If we ask together, it's more likely to happen.",
+      "P3": "Shade on the street takes up space for my tables."
      }
     }
    }
   },
   "K15": {
-   "titulo": "Cruce con coches",
-   "pregunta": "¿Cómo puedo cruzar la avenida si el semáforo cambia tan rápido?",
-   "descripcion": "En una avenida con mucho aparcamiento, el semáforo cambia rápido y algunos coches giran sin mirar. Cruzan niños, personas mayores y familias con carritos a la vez.",
-   "trade_off": "Más verde cuesta más espera a los peatones; quitar plazas es lo más seguro, pero da problemas a quien conduce; hablar tarda y depende de todos.",
-   "lugar": "Avinguda Blondel, junto al aparcamiento",
+   "titulo": "Crossing with cars",
+   "pregunta": "How can I cross the avenue if the traffic lights change so quickly?",
+   "descripcion": "On an avenue with lots of parking, the lights change quickly, and some cars turn without looking. Children, older people and families with prams cross at the same time.",
+   "trade_off": "More green time means longer waits for people on foot. Removing parking spaces is the safest option, but it causes problems for drivers. Talking takes time, and it depends on everyone.",
+   "lugar": "Avinguda Blondel, next to the car park",
    "opciones": {
     "A": {
-     "texto": "Más tiempo en verde para cruzar",
+     "texto": "More green light time to cross",
      "reacciones": {
-      "P10": "Puedo cruzar sin correr, y eso es mejor.",
-      "P5": "Cruzo sin prisas, y eso lo agradezco mucho.",
-      "P6": "Mis hijos cruzan con más calma.",
-      "P17": "Espero más en cada semáforo, y pierdo tiempo."
+      "P10": "I can cross without running, and that's better.",
+      "P5": "I cross without rushing, and I'm really grateful for that.",
+      "P6": "My children cross more calmly.",
+      "P17": "I wait longer at every light, and I lose time."
      }
     },
     "B": {
-     "texto": "Quitar plazas de aparcamiento junto al cruce",
+     "texto": "Remove parking spaces next to the crossing",
      "reacciones": {
-      "P10": "Veo a los coches llegar desde lejos.",
-      "P5": "Puedo cruzar viendo bien, sin sustos.",
-      "P6": "Veo a mis hijos cruzar sin que nada lo tape.",
-      "P17": "Pierdo plazas y tardo mucho en aparcar."
+      "P10": "I can see the cars coming from far away.",
+      "P5": "I can cross and see clearly, without a scare.",
+      "P6": "I can see my children crossing with nothing in the way.",
+      "P17": "I lose parking spaces and take ages to park."
      }
     },
     "C": {
-     "texto": "Reunir a familias, colegio y conductores",
+     "texto": "Bring together families, the school and drivers",
      "reacciones": {
-      "P10": "Nos escuchan a los niños y acuerdan horarios.",
-      "P5": "Me gusta que se hable entre todos.",
-      "P6": "Acordar horarios de entrada me da tranquilidad.",
-      "P17": "Tengo que cambiar mi hora de entrada al trabajo."
+      "P10": "They listen to us children and agree on times.",
+      "P5": "I like that everyone talks it through.",
+      "P6": "Agreeing on arrival times gives me peace of mind.",
+      "P17": "I have to change my starting time at work."
      }
     }
    }
   },
   "K16": {
-   "titulo": "Mercadillo lleno",
-   "pregunta": "¿Podemos pasar en bici por el mercadillo sin que nadie se enfade?",
-   "descripcion": "En días de mercadillo, la calle se llena de puestos, carros y gente. Los niños se pierden entre la gente y las personas mayores tardan en pasar. Los puestos quieren más espacio.",
-   "trade_off": "Un pasillo quita espacio a los puestos; quitar el mercadillo deja sin compra y sin paseo a muchos; hablar tarda y no contenta a todos.",
+   "titulo": "Busy market",
+   "pregunta": "Can I ride my bike through the market without anyone getting cross?",
+   "descripcion": "On market days, the street fills up with stalls, trolleys and people. Children get lost in the crowd, and older people take a long time to get past. The stalls want more space.",
+   "trade_off": "A side path takes space from the stalls. Removing the market leaves many people without shopping or a stroll. Talking takes time, and it won't please everyone.",
    "lugar": "Carrer Major",
    "opciones": {
     "A": {
-     "texto": "Un paso lateral para bicis y carros",
+     "texto": "A side path for bikes and trolleys",
      "reacciones": {
-      "P10": "Tenemos un pasillo para pasar sin empujones.",
-      "P3": "Menos sitio para mis puestos, y lo noto.",
-      "P5": "Puedo pasar sin esperar tanto entre la gente.",
-      "P1": "Menos empujones y menos gritos en la calle."
+      "P10": "We have a path to get through without pushing.",
+      "P3": "Less space for my stalls, and I notice it.",
+      "P5": "I can get past without waiting so long in the crowd.",
+      "P1": "Less pushing and fewer shouts in the street."
      }
     },
     "B": {
-     "texto": "Quitar el mercadillo de la calle",
+     "texto": "Move the market off the street",
      "reacciones": {
-      "P10": "Ya no hay sitio para pasear entre los puestos.",
-      "P3": "Pierdo clientes que compraban cada semana.",
-      "P5": "Sin mercadillo, tengo que buscar la compra lejos.",
-      "P1": "Calle más tranquila, sin tanto jaleo."
+      "P10": "There's no room left to stroll between the stalls.",
+      "P3": "I lose customers who used to buy from me every week.",
+      "P5": "Without the market, I have to go a long way for my shopping.",
+      "P1": "A quieter street, without so much fuss."
      }
     },
     "C": {
-     "texto": "Hablar con puestos y vecinos sobre horarios",
+     "texto": "Talk with stallholders and neighbours about times",
      "reacciones": {
-      "P10": "Preguntan a los niños dónde nos perdemos.",
-      "P3": "Hablar me cuesta tiempo, pero los clientes vuelven.",
-      "P5": "Me gusta que hablen con los vecinos mayores.",
-      "P1": "Tardo más en llegar a casa en horas de mercado."
+      "P10": "They ask the children where we get lost.",
+      "P3": "Talking takes my time, but the customers come back.",
+      "P5": "I like that they talk to the older neighbours.",
+      "P1": "I take longer to get home on market days."
      }
     }
    }
   },
   "K17": {
-   "titulo": "Patio sin sombra",
-   "pregunta": "¿Por qué no hay sombra en el patio si a mediodía hace tanto calor?",
-   "descripcion": "En verano, el patio del cole es muy caluroso a mediodía. Casi no hay sombra. Algunas familias piden árboles o toldos para el recreo.",
-   "trade_off": "Los toldos cuestan y dan obras; el porche no da sombra a todos; votar tarda y deja un tiempo al sol.",
-   "lugar": "Patio del colegio",
+   "titulo": "Playground with no shade",
+   "pregunta": "Why is there no shade in the playground when it's so hot at midday?",
+   "descripcion": "In summer, the school playground is very hot at midday. There is almost no shade. Some families want trees or awnings for break time.",
+   "trade_off": "Awnings cost money and mean building work. The covered porch doesn't shade everyone. Voting takes time, and children stay in the sun for a while.",
+   "lugar": "School playground",
    "opciones": {
     "A": {
-     "texto": "Toldos y árboles nuevos en el patio",
+     "texto": "New awnings and trees in the playground",
      "reacciones": {
-      "P10": "¡Sombra para jugar, por fin!",
-      "P6": "Mis hijos saldrán al recreo sin tanto calor.",
-      "P9": "Me alegra que cuiden el patio de todos.",
-      "P5": "Hay obras y polvo un tiempo, y eso molesta."
+      "P10": "Shade to play in, at last!",
+      "P6": "My children will go out for break without so much heat.",
+      "P9": "I'm glad they're looking after everyone's playground.",
+      "P5": "There's building work and dust for a while, and that's a nuisance."
      }
     },
     "B": {
-     "texto": "Jugar sólo bajo el porche cubierto",
+     "texto": "Play only under the covered porch",
      "reacciones": {
-      "P10": "Solo tenemos un trozo pequeño para jugar.",
-      "P6": "Al menos no pasan tanto calor en el recreo.",
-      "P9": "Ayuda, aunque el patio es mucho más grande.",
-      "P5": "Me siento bajo el porche, con algo de sombra."
+      "P10": "We only have a small bit to play in.",
+      "P6": "At least they won't be in the heat so much at break.",
+      "P9": "It helps, though the playground is much bigger.",
+      "P5": "I sit under the porch, with a bit of shade."
      }
     },
     "C": {
-     "texto": "Ideas de sombra votadas por las familias",
+     "texto": "Shade ideas voted on by families",
      "reacciones": {
-      "P10": "Votamos la sombra que queremos, ¡mola!",
-      "P6": "Participar en la idea me hace sentir parte.",
-      "P9": "Me alegra que se cuente con todas las familias.",
-      "P5": "Votar lleva tiempo, y mientras sigo al sol."
+      "P10": "We vote on the shade we want. Brilliant!",
+      "P6": "Taking part in the idea makes me feel I belong.",
+      "P9": "I'm glad that all the families are asked.",
+      "P5": "Voting takes time, and meanwhile I'm still in the sun."
      }
     }
    }
   },
   "K18": {
-   "titulo": "Paseo del río",
-   "pregunta": "¿Dónde puedo ir en bici sin que la gente que pasea se asuste?",
-   "descripcion": "El paseo del río tiene un carril para bicis, pero no está pintado. Hay gente que pasea, perros y niños pequeños. Las bicis van rápidas y algunos se asustan.",
-   "trade_off": "El carril pintado da orden, pero necesita espacio y obras; ir despacio calma el paseo, pero molesta a quien pedalea; hablar tarda y depende de todos.",
-   "lugar": "Paseo junto al río Segre",
+   "titulo": "River path",
+   "pregunta": "Where can I ride my bike without scaring people who are out walking?",
+   "descripcion": "The riverside path has a cycle lane, but it isn't painted. There are people walking, dogs and small children. Bikes go fast, and some people get scared.",
+   "trade_off": "A painted lane brings order, but it needs space and roadworks. Going slowly calms the path, but it annoys people on bikes. Talking takes time, and it depends on everyone.",
+   "lugar": "Path along the River Segre",
    "opciones": {
     "A": {
-     "texto": "Pintar un carril para bicis y señalizarlo",
+     "texto": "Paint a bike lane and sign it",
      "reacciones": {
-      "P10": "Ya sé por dónde van las bicis y por dónde andamos.",
-      "P7": "Por fin tengo un carril claro para mi bici.",
-      "P5": "Caminar es más fácil sabiendo dónde van las bicis.",
-      "P11": "Tengo que ir con mi perro por el lado de la acera."
+      "P10": "I know where the bikes go and where we walk.",
+      "P7": "At last I have a clear lane for my bike.",
+      "P5": "Walking is easier when you know where the bikes are.",
+      "P11": "I have to walk my dog on the pavement side."
      }
     },
     "B": {
-     "texto": "Bicis a paso lento en todo el paseo",
+     "texto": "Bikes at walking pace along the whole path",
      "reacciones": {
-      "P10": "Voy despacio, pero se puede pasear mejor.",
-      "P7": "Ir tan despacio me molesta mucho, la verdad.",
-      "P5": "Puedo pasear sin sustos cuando van despacio.",
-      "P11": "Mi perro se tranquiliza si van despacio."
+      "P10": "I go slowly, but people can enjoy the walk better.",
+      "P7": "Going that slowly really annoys me, to be honest.",
+      "P5": "I can walk without scares when they go slowly.",
+      "P11": "My dog calms down if they go slowly."
      }
     },
     "C": {
-     "texto": "Hablar con ciclistas y paseantes sobre el paseo",
+     "texto": "Talk to cyclists and walkers about the path",
      "reacciones": {
-      "P10": "Preguntan a los niños cómo nos sentimos en el paseo.",
-      "P7": "Me dejan ir por el lado correcto, y voy tranquilo.",
-      "P5": "Hablar ayuda; yo también quiero pasear con calma.",
-      "P11": "Tengo que pensar en mi perro en cada paseo."
+      "P10": "They ask the children how we feel about the path.",
+      "P7": "They let me use the right side, and I ride calmly.",
+      "P5": "Talking helps; I want to walk calmly too.",
+      "P11": "I have to think about my dog on every walk."
      }
     }
    }
   },
   "K19": {
-   "titulo": "Ideas para el barrio",
-   "pregunta": "¿Podemos proponer ideas para el barrio y que alguien nos escuche de verdad?",
-   "descripcion": "Un grupo de niños quiere proponer ideas: más sitios para jugar, menos basura y pasos más seguros. Saben que existe el Plenari dels Infants i Joves, pero no todos saben cómo participar.",
-   "trade_off": "Dar espacio fijo da voz a la infancia, pero cuesta tiempo a las entidades; decidir sólo los adultos es rápido, pero deja fuera a quienes viven aquí; el taller educa, pero pide tiempo a las familias.",
-   "lugar": "Centro cívico del barrio",
+   "titulo": "Ideas for the neighbourhood",
+   "pregunta": "Can we suggest ideas for the neighbourhood and have someone really listen?",
+   "descripcion": "A group of children want to suggest ideas: more places to play, less litter and safer crossings. They know the Plenari dels Infants i Joves exists, but not everyone knows how to take part.",
+   "trade_off": "A fixed space gives children a voice, but it takes time from local groups. Letting only adults decide is quick, but it leaves out the people who live here. The workshop teaches, but it asks families for their time.",
+   "lugar": "Neighbourhood civic centre",
    "opciones": {
     "A": {
-     "texto": "Dar un espacio fijo a las ideas de la infancia",
+     "texto": "Give children's ideas a fixed space",
      "reacciones": {
-      "P10": "Por fin nos escuchan, y eso nos encanta.",
-      "P15": "Es buena idea, aunque me quita tiempo.",
-      "P9": "Una forma clara de participar: me gusta.",
-      "P6": "Mis hijos aprenden a proponer cosas con respeto."
+      "P10": "At last they listen to us, and we love that.",
+      "P15": "It's a good idea, though it takes up my time.",
+      "P9": "A clear way to take part: I like it.",
+      "P6": "My children learn to make suggestions respectfully."
      }
     },
     "B": {
-     "texto": "Que decidan sólo las personas adultas",
+     "texto": "Let only adults decide",
      "reacciones": {
-      "P10": "No nos preguntan, y nos quedamos sin voz.",
-      "P15": "Menos reuniones para nosotros, pero sin contar con el barrio.",
-      "P9": "No sé cómo participar, y eso me deja fuera.",
-      "P6": "Nadie pregunta a los niños, y eso no me gusta."
+      "P10": "They don't ask us, and we're left without a voice.",
+      "P15": "Fewer meetings for us, but without asking the neighbourhood.",
+      "P9": "I don't know how to take part, and that leaves me out.",
+      "P6": "Nobody asks the children, and I don't like that."
      }
     },
     "C": {
-     "texto": "Taller con niños para preparar propuestas",
+     "texto": "Workshop with children to prepare proposals",
      "reacciones": {
-      "P10": "Aprendemos a proponer cosas y a escucharnos.",
-      "P15": "Preparar propuestas juntos es buen trabajo.",
-      "P9": "Aprendo cómo funciona el barrio, paso a paso.",
-      "P6": "Me toca preparar más cosas con los niños en casa."
+      "P10": "We learn to make suggestions and to listen to each other.",
+      "P15": "Preparing proposals together is good work.",
+      "P9": "I learn how the neighbourhood works, step by step.",
+      "P6": "I'll have to prepare more things with the children at home."
      }
     }
    }
   },
   "K20": {
-   "titulo": "Bolsas fuera del contenedor",
-   "pregunta": "¿Por qué hay bolsas de basura en el suelo cada noche?",
-   "descripcion": "Las bolsas están junto al contenedor y no dentro. Huele mal, y hay gatos y perros revolviendo. Un vecino dice que vienen de un bar.",
-   "trade_off": "Un contenedor nuevo cuesta dinero y quita sitio; multar es rápido, pero pesa sobre quien no tiene la culpa; hablar tarda y no obliga a nadie.",
-   "lugar": "Calle junto al contenedor",
+   "titulo": "Bags outside the bin",
+   "pregunta": "Why are there rubbish bags on the ground every night?",
+   "descripcion": "The bags are next to the bin, not inside it. It smells bad, and cats and dogs are rummaging through them. One neighbour says they come from a bar.",
+   "trade_off": "A new bin costs money and takes up space. Fines are quick, but they fall on people who aren't to blame. Talking takes time, and it doesn't force anyone.",
+   "lugar": "Street by the bin",
    "opciones": {
     "A": {
-     "texto": "Contenedor con tapa y más recogidas",
+     "texto": "Bin with a lid and more collections",
      "reacciones": {
-      "P10": "Ya no hay bolsas por el suelo al jugar.",
-      "P1": "Por fin no huele mal al salir de casa.",
-      "P6": "La calle queda más limpia, y eso tranquiliza.",
-      "P3": "El contenedor nuevo me quita sitio en la acera."
+      "P10": "No more bags on the ground when we play.",
+      "P1": "At last it doesn't smell when I leave the house.",
+      "P6": "The street is cleaner, and that's reassuring.",
+      "P3": "The new bin takes up room on the pavement."
      }
     },
     "B": {
-     "texto": "Multar a quien deje la bolsa fuera",
+     "texto": "Fine anyone who leaves the bag outside",
      "reacciones": {
-      "P10": "Mejor que no tiren basura fuera del contenedor.",
-      "P1": "Una multa avisa mejor que mil quejas.",
-      "P6": "Me parece bien, mientras sea justo.",
-      "P3": "Me preocupa que me multen por la basura de otros."
+      "P10": "Better that they don't leave rubbish outside the bin.",
+      "P1": "A fine warns people better than a thousand complaints.",
+      "P6": "I think that's fine, as long as it's fair.",
+      "P3": "I'm worried I'll be fined for other people's rubbish."
      }
     },
     "C": {
-     "texto": "Hablar con bares y vecinos sobre horarios de basura",
+     "texto": "Talk to bars and neighbours about bin times",
      "reacciones": {
-      "P10": "Hablar entre todos es mejor que castigar.",
-      "P1": "Si hablan, la basura sale a la hora buena.",
-      "P6": "Me gusta que hablen con los bares, no solo multar.",
-      "P3": "Tengo que cambiar mi hora de sacar la basura."
+      "P10": "Talking together is better than punishing.",
+      "P1": "If they talk, the rubbish goes out at the right time.",
+      "P6": "I like that they talk to the bars, not just fine people.",
+      "P3": "I'll have to change my time for putting out the rubbish."
      }
     }
    }
   },
   "K21": {
-   "titulo": "Horario de la pista",
-   "pregunta": "¿A qué hora podemos usar la pista si los equipos también la necesitan?",
-   "descripcion": "La pista tiene un horario: por la tarde la usan los equipos. Los niños y los jóvenes quieren jugar en otro horario. Hay que decidir si se cambia o no.",
-   "trade_off": "Abrir la pista da juego a todos, pero hace más ruido; mantener el horario calma la tarde, pero deja a la infancia sin hueco; repartir horas tarda y pide acuerdo.",
-   "lugar": "Pista del barrio",
+   "titulo": "Court timetable",
+   "pregunta": "What time can we use the court if the teams need it too?",
+   "descripcion": "The court has a timetable: in the afternoon, the teams use it. Children and teenagers want to play at another time. It has to be decided whether to change it or not.",
+   "trade_off": "Opening the court to everyone gives space for all, but it makes more noise. Keeping the timetable keeps the afternoon calm, but it leaves no space for children. Sharing out hours takes time and needs agreement.",
+   "lugar": "Neighbourhood court",
    "opciones": {
     "A": {
-     "texto": "Pista libre cuando no hay equipos",
+     "texto": "Court free when no teams are using it",
      "reacciones": {
-      "P10": "Podemos jugar cuando no hay partidos.",
-      "P6": "Mis hijos tienen un hueco para jugar.",
-      "P2": "Por fin podemos usarla cuando queremos.",
-      "P1": "Más pelotas y voces, aunque sea por ratos."
+      "P10": "We can play when there are no matches.",
+      "P6": "My children have a space to play.",
+      "P2": "At last we can use it whenever we want.",
+      "P1": "More balls and voices, even if only for a while."
      }
     },
     "B": {
-     "texto": "Mantener el horario de siempre",
+     "texto": "Keep the usual timetable",
      "reacciones": {
-      "P10": "Seguimos sin pista, y nos quedamos sin sitio.",
-      "P6": "Mis hijos siguen sin tener hueco para jugar.",
-      "P2": "Sin cambios, no tenemos dónde quedar.",
-      "P1": "Más calma por la tarde, y se nota."
+      "P10": "We still have no court, and we have nowhere to go.",
+      "P6": "My children still have no space to play.",
+      "P2": "No changes means nowhere to meet.",
+      "P1": "Calmer afternoons, and you can tell."
      }
     },
     "C": {
-     "texto": "Reunión con clubes y vecinos para repartir horas",
+     "texto": "Meeting with clubs and neighbours to share out the hours",
      "reacciones": {
-      "P10": "Preguntan a los niños y nos dan un hueco.",
-      "P6": "Hablar con los clubes es buena idea.",
-      "P2": "Nos sentamos a repartir, y eso se agradece.",
-      "P1": "Reuniones largas, y no se arregla enseguida."
+      "P10": "They ask the children and give us a slot.",
+      "P6": "Talking to the clubs is a good idea.",
+      "P2": "We sit down to share things out, and that's appreciated.",
+      "P1": "Long meetings, and it won't be sorted out quickly."
      }
     }
    }
   },
   "K22": {
-   "titulo": "Cruzar con andador",
-   "pregunta": "¿Cómo podemos ayudar a la vecina a cruzar si el semáforo va tan rápido?",
-   "descripcion": "Una vecina mayor tarda más en cruzar con su andador. El semáforo se pone en verde para los coches antes de que termine. Un niño la ayuda y espera con ella.",
-   "trade_off": "Alargar el semáforo es rápido, pero retrasa a los coches; el paso elevado es lo más cómodo, pero cuesta obras; acompañar da calma, pero depende de que alguien esté ahí.",
-   "lugar": "Cruce de la calle del barrio",
+   "titulo": "Crossing with a walker",
+   "pregunta": "How can we help our neighbour cross when the lights change so quickly?",
+   "descripcion": "An older neighbour takes longer to cross with her walker. The lights turn green for cars before she has finished. A child helps her and waits with her.",
+   "trade_off": "Lengthening the light is quick, but it slows the cars down. A raised crossing is the most comfortable, but it costs building work. Walking with someone brings calm, but it depends on someone being there.",
+   "lugar": "Crossing on the neighbourhood street",
    "opciones": {
     "A": {
-     "texto": "Alargar el tiempo del semáforo para peatones",
+     "texto": "Lengthen the time on the pedestrian light",
      "reacciones": {
-      "P10": "Hay tiempo de sobra para cruzar sin prisa.",
-      "P5": "Puedo cruzar sin prisas y sin miedo.",
-      "P17": "Espero más en el semáforo, y se nota en el día.",
-      "P1": "Menos frenazos y bocinazos en la esquina."
+      "P10": "There's plenty of time to cross without hurrying.",
+      "P5": "I can cross without rushing and without fear.",
+      "P17": "I wait longer at the lights, and you can tell it through the day.",
+      "P1": "Fewer sudden stops and car horns on the corner."
      }
     },
     "B": {
-     "texto": "Rebaje y paso elevado en la esquina",
+     "texto": "Dropped kerb and raised crossing on the corner",
      "reacciones": {
-      "P10": "La acera queda más plana y se ve mejor.",
-      "P5": "Puedo cruzar sin escalones ni prisas.",
-      "P17": "Tengo que frenar un poco más en esa esquina.",
-      "P1": "Obras en la esquina durante un tiempo, y molesta."
+      "P10": "The pavement is flatter now, and it's easier to see.",
+      "P5": "I can cross with no steps and no rush.",
+      "P17": "I have to brake a bit more on that corner.",
+      "P1": "Roadworks on the corner for a while, and it's a nuisance."
      }
     },
     "C": {
-     "texto": "Grupo de vecinos que acompaña a cruzar",
+     "texto": "Group of neighbours who walk across with people",
      "reacciones": {
-      "P10": "Ayudar a cruzar nos hace sentir útiles.",
-      "P5": "Cruzar acompañado da mucha seguridad.",
-      "P17": "Tengo que frenar en cada cruce, aunque sea justo.",
-      "P1": "Me gusta ver a los vecinos ayudándose."
+      "P10": "Helping people cross makes us feel useful.",
+      "P5": "Crossing with company gives great reassurance.",
+      "P17": "I have to stop at every crossing, even though it's fair.",
+      "P1": "I like seeing the neighbours help each other."
      }
     }
    }
   },
   "K23": {
-   "titulo": "Noche de Sant Joan",
-   "pregunta": "¿Podemos ver los petardos de Sant Joan sin que se asusten los perros?",
-   "descripcion": "Por Sant Joan hay hogueras y petardos con autorización. A muchos niños les encanta, pero a los perros les dan miedo y algunos vecinos mayores se asustan. Hay que decidir dónde y a qué hora.",
-   "trade_off": "Los petardos alegran la noche, pero asustan a animales y mayores; prohibirlos calma el barrio, pero quita parte de la fiesta a la infancia; hablar tarda y no contenta a todas las familias.",
+   "titulo": "Sant Joan night",
+   "pregunta": "Can we watch the Sant Joan fireworks without frightening the dogs?",
+   "descripcion": "For Sant Joan there are bonfires and fireworks, with permission. Many children love them, but dogs are scared, and some older neighbours get frightened too. A place and a time must be decided.",
+   "trade_off": "Fireworks brighten the night, but they scare animals and older people. Banning them brings calm to the neighbourhood, but it takes part of the fun away from children. Talking takes time, and it won't please every family.",
    "lugar": "Placa de Sant Joan",
    "opciones": {
     "A": {
-     "texto": "Petardos sólo en la zona y hora autorizadas",
+     "texto": "Fireworks only in the approved place and time",
      "reacciones": {
-      "P10": "Podemos verlos desde un sitio seguro.",
-      "P11": "Lejos de mi perro, con aviso antes, está bien.",
-      "P1": "Se oye la fiesta, pero en un sitio concreto.",
-      "P5": "Los estallidos me asustan, aunque estén lejos."
+      "P10": "We can watch them from a safe spot.",
+      "P11": "Far from my dog, with a warning first, that's fine.",
+      "P1": "You can hear the party, but in one specific place.",
+      "P5": "The bangs scare me, even when they're far away."
      }
     },
     "B": {
-     "texto": "Prohibir petardos y hacer sólo hogueras pequeñas",
+     "texto": "Ban fireworks and only have small bonfires",
      "reacciones": {
-      "P10": "Sin petardos, pero las hogueras también molan.",
-      "P11": "Mi perro se queda tranquilo, y eso me alegra.",
-      "P1": "Noche más tranquila, sin estallidos.",
-      "P5": "Sin estruendos, la noche se vive mejor."
+      "P10": "No fireworks, but bonfires are great too.",
+      "P11": "My dog stays calm, and that makes me happy.",
+      "P1": "A quieter night, without the bangs.",
+      "P5": "Without the bangs, the night is much nicer to enjoy."
      }
     },
     "C": {
-     "texto": "Hablar con familias y vecinos del programa",
+     "texto": "Talk with families and neighbours about the plan",
      "reacciones": {
-      "P10": "Opinamos sobre la fiesta y la vivimos mejor.",
-      "P11": "Tengo que dejar a mi perro en casa esa noche.",
-      "P1": "Me gusta que hablen antes de decidir.",
-      "P5": "Me avisan antes, y así me preparo."
+      "P10": "We have a say about the party, and we enjoy it more.",
+      "P11": "I have to leave my dog at home that night.",
+      "P1": "I like that they talk before deciding.",
+      "P5": "They warn me in advance, so I can get ready."
      }
     }
    }
   },
   "K24": {
-   "titulo": "Huerto en el solar",
-   "pregunta": "¿Podemos plantar tomates y lechugas en el solar que está lleno de hierbas?",
-   "descripcion": "Un solar vacío del barrio está lleno de hierbas y basura. Un grupo de familias propone un huerto para cultivar verduras y aprender a cuidar la tierra. Algunos vecinos temen que se ensucie más.",
-   "trade_off": "El huerto da vida y actividad, pero necesita cuidado y puede ensuciar; limpiar y dejarlo vacío es rápido, pero quita sitio a la infancia; hablar tarda y no siempre llega a acuerdo.",
-   "lugar": "Solar junto al camino de la huerta",
+   "titulo": "Vegetable patch on the plot",
+   "pregunta": "Can we plant tomatoes and lettuces on the plot that is full of weeds?",
+   "descripcion": "An empty plot in the neighbourhood is full of weeds and rubbish. A group of families suggests a vegetable patch, to grow food and learn to look after the soil. Some neighbours are worried it will get messier.",
+   "trade_off": "A vegetable patch brings life and activity, but it needs looking after and can get messy. Clearing it and leaving it empty is quick, but it takes space away from children. Talking takes time, and it doesn't always lead to agreement.",
+   "lugar": "Plot next to the allotment path",
    "opciones": {
     "A": {
-     "texto": "Dar el solar al grupo para el huerto",
+     "texto": "Give the plot to the group for the patch",
      "reacciones": {
-      "P10": "Plantamos nosotros y aprendemos a cuidar algo.",
-      "P15": "Es un buen proyecto, aunque hay que organizarlo.",
-      "P1": "Me preocupa que se llene de cosas sin cuidar.",
-      "P16": "Un huerto cuidado es mejor que un solar sucio."
+      "P10": "We plant it ourselves and learn to look after something.",
+      "P15": "It's a good project, though it needs organising.",
+      "P1": "I'm worried it will fill up with things nobody looks after.",
+      "P16": "A well-kept vegetable patch is better than a dirty plot."
      }
     },
     "B": {
-     "texto": "Limpiar el solar y dejarlo vacío",
+     "texto": "Clear the plot and leave it empty",
      "reacciones": {
-      "P10": "Ya no tenemos sitio para plantar nada.",
-      "P15": "Pedimos algo y no nos lo dan, eso cansa.",
-      "P1": "Solar limpio y tranquilo, eso sí se agradece.",
-      "P16": "El camino queda limpio y sin basura."
+      "P10": "We don't have any space left to plant anything.",
+      "P15": "We ask for something and don't get it, and that's tiring.",
+      "P1": "A clean, quiet plot, and that's appreciated.",
+      "P16": "The path is clean and free of rubbish."
      }
     },
     "C": {
-     "texto": "Reunir a vecinos y familias para decidir el uso",
+     "texto": "Gather neighbours and families to decide what to do with it",
      "reacciones": {
-      "P10": "Decidimos juntos, y eso mola mucho.",
-      "P15": "Así hay acuerdo, aunque tarde un poco.",
-      "P1": "Hablar del solar ayuda a que nos conozcamos.",
-      "P16": "Tarda en decidir, y el solar sigue igual."
+      "P10": "We decide together, and that's really brilliant.",
+      "P15": "That way there's agreement, even if it takes a little while.",
+      "P1": "Talking about the plot helps us get to know each other.",
+      "P16": "It takes time to decide, and the plot stays just the same."
      }
     }
    }
@@ -864,22 +864,22 @@
  },
  "personajes": {
   "C1": {
-   "descripcion": "Tú: tienes 10 años. Quieres jugar, aprender y que te escuchen en tu barrio."
+   "descripcion": "You: you are 10 years old. You want to play, learn and be listened to in your neighbourhood."
   },
   "C2": {
-   "descripcion": "Abuela del segundo. Camina despacio con andador y descansa en el banco de la plaza."
+   "descripcion": "Grandma from the second floor. She walks slowly with a walker and rests on the bench in the square."
   },
   "C3": {
-   "descripcion": "Vecino del tercero. Trabaja de noche y necesita dormir de día sin ruido."
+   "descripcion": "Neighbour from the third floor. He works at night and needs to sleep during the day, without noise."
   },
   "C4": {
-   "descripcion": "Chicas y chicos del instituto. Quieren un sitio para quedar, jugar y hablar sin que los manden a otro lado."
+   "descripcion": "Girls and boys from the secondary school. They want a place to meet, play and talk without being sent somewhere else."
   },
   "C5": {
-   "descripcion": "Tendera de la esquina. Conoce a todo el barrio y necesita la calle abierta para sus clientes."
+   "descripcion": "Shopkeeper on the corner. She knows the whole neighbourhood and needs the street open for her customers."
   },
   "C6": {
-   "descripcion": "Vecina del cuarto, con su perro Tomàs. Pasea cada tarde y quiere que los dos estén a gusto."
+   "descripcion": "Neighbour from the fourth floor, with her dog Tomàs. She walks every afternoon and wants both of them to be happy."
   }
  }
 }

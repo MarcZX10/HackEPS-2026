@@ -5,30 +5,63 @@ import { useShallow } from "zustand/react/shallow";
 import {
   Ban, Bike, BookOpen, Brush, ChevronDown, CircleCheck, Construction, FolderOpen, Handshake, Heart, Landmark, Megaphone, Search, Shield, Trees, Vote, type LucideIcon,
 } from "lucide-react";
-import { DATOS, mantenimientoTotal, puedeActivar, saturacion, zonaMasTensa } from "@/motor";
+import { DATOS, mantenimientoTotal, puedeActivar, saturacion, zonaMasTensa, type Datos } from "@/motor";
+import { MANTENIMIENTO_PUNTOS } from "@/motor/datos";
 import { IconoIndicador } from "./iconos";
 import { usePartida } from "@/estado/partida";
-import { COSTE, NOMBRE_INDICADOR, colorConsell, estiloConsell, nombreCorto, subirEsBueno } from "@/lib/consells";
+import { colorConsell, estiloConsell, subirEsBueno } from "@/lib/consells";
 import { Chip, Pastilla, Tarjeta, Vacio } from "./ui";
+import { porId, useDatos } from "@/i18n/datos";
+import { useT } from "@/i18n/textos";
+import { acciones } from "@/i18n/textos/acciones";
 
-const AMBITO: Record<string, { nombre: string; icono: LucideIcon }> = {
-  educativo: { nombre: "Educativo", icono: BookOpen },
-  espacio_publico: { nombre: "Espacio público", icono: Trees },
-  buen_trato: { nombre: "Buen trato", icono: Heart },
-  mediacion: { nombre: "Mediación", icono: Handshake },
-  seguridad: { nombre: "Seguridad", icono: Shield },
-  movilidad: { nombre: "Movilidad", icono: Bike },
-  limpieza: { nombre: "Limpieza", icono: Brush },
-  participacion: { nombre: "Participación", icono: Vote },
-  comunicacion: { nombre: "Comunicación", icono: Megaphone },
-  urbanismo: { nombre: "Urbanismo", icono: Construction },
+type Textos = typeof acciones.es;
+type ClaveAmbito = keyof Textos["ambitos"];
+type ClaveEscala = keyof Textos["escala"];
+
+/** Icono de cada ámbito de políticas (el nombre sale de los textos). */
+const ICONO_AMBITO: Record<string, LucideIcon> = {
+  educativo: BookOpen,
+  espacio_publico: Trees,
+  buen_trato: Heart,
+  mediacion: Handshake,
+  seguridad: Shield,
+  movilidad: Bike,
+  limpieza: Brush,
+  participacion: Vote,
+  comunicacion: Megaphone,
+  urbanismo: Construction,
 };
-const nombre = (k: string) => NOMBRE_INDICADOR[k] ?? DATOS.perfiles.find((p) => p.id === k)?.nombre ?? k;
+
+/** Nombre de un perfil o de un indicador (efectos de una política), en el idioma de los datos. */
+const nombreDe = (d: Datos, k: string) => porId(d.indicadores, k)?.nombre ?? porId(d.perfiles, k)?.nombre ?? k;
+/** Nombre corto de un consell (sin «i entorns» ni el tramo tras la coma). */
+const cortoDe = (d: Datos, zona: string) => (porId(d.zonas, zona)?.nombre ?? zona).split(",")[0].replace(/-.*$/, "").trim();
+/** Lista de ids de políticas («A001, A002») en sus nombres. */
+const nombresAcciones = (d: Datos, ids: string) => ids.split(", ").map((id) => porId(d.acciones, id)?.nombre ?? id).join(", ");
+
+/**
+ * Motivo de no poder activar una política (puedeActivar, en castellano): se traduce por su texto.
+ * Requiere e incompatible traen ids de políticas, que se muestran con su nombre.
+ */
+function motivoAccion(motivo: string, d: Datos, t: Textos): string {
+  if (motivo === "No existe") return t.motivos.noExiste;
+  if (motivo === "Bloqueada") return t.motivos.bloqueada;
+  if (motivo === "Ya está activa") return t.motivos.yaActiva;
+  if (motivo === "No hay presupuesto suficiente") return t.motivos.sinPresupuesto;
+  const requiere = /^Requiere (.+)$/.exec(motivo);
+  if (requiere) return t.motivos.requiere(nombresAcciones(d, requiere[1]));
+  const incompatible = /^Incompatible con (.+)$/.exec(motivo);
+  if (incompatible) return t.motivos.incompatible(nombresAcciones(d, incompatible[1]));
+  return motivo;
+}
 
 export function Acciones() {
   const { estado, activar, desactivar, zona } = usePartida(useShallow((p) => ({
     estado: p.estado, activar: p.activar, desactivar: p.desactivar, zona: p.zona,
   })));
+  const t = useT(acciones);
+  const d = useDatos();
   const [ambito, setAmbito] = useState<string>("activas");
   const [busca, setBusca] = useState("");
   const [soloDisponibles, setSoloDisponibles] = useState(false);
@@ -36,6 +69,7 @@ export function Acciones() {
   const destino = useMemo(() => zona ?? zonaMasTensa(estado), [zona, estado]);
 
   // Filtro y comprobaciones de cada política (si puede activarse, cuánto rinde): solo al cambiar el estado o el filtro.
+  // La búsqueda mira el nombre y la descripción en el idioma elegido.
   const filas = useMemo(() => DATOS.acciones
     .filter((a) => {
       const activa = estado.activas.some((x) => x.id === a.id);
@@ -44,7 +78,9 @@ export function Acciones() {
       if (!["activas", "pacte", "todas"].includes(ambito) && a.ambito !== ambito) return false;
       if (soloDisponibles && !activa && !puedeActivar(estado, DATOS, a.id).ok) return false;
       const q = busca.trim().toLowerCase();
-      return !q || a.nombre.toLowerCase().includes(q) || a.descripcion.toLowerCase().includes(q);
+      if (!q) return true;
+      const aT = porId(d.acciones, a.id) ?? a;
+      return aT.nombre.toLowerCase().includes(q) || aT.descripcion.toLowerCase().includes(q);
     })
     .map((a) => {
       const activa = estado.activas.find((x) => x.id === a.id);
@@ -52,18 +88,18 @@ export function Acciones() {
       // La saturación solo hace falta si se puede activar y aún no está activa.
       const sat = !activa && ok.ok ? saturacion(estado, { accionId: a.id, zona: a.alcance === "zona" ? destino : undefined }) : 1;
       return { a, activa, ok, sat };
-    }), [estado, ambito, busca, soloDisponibles, destino]);
+    }), [estado, ambito, busca, soloDisponibles, destino, d]);
 
   const pestañas: { id: string; nombre: string; icono?: LucideIcon }[] = [
-    { id: "activas", nombre: `Activas (${estado.activas.length})`, icono: CircleCheck },
-    { id: "pacte", nombre: "Del Pacte", icono: Landmark },
-    { id: "todas", nombre: "Todas" },
-    ...ambitos.map((a) => ({ id: a, nombre: AMBITO[a]?.nombre ?? a, icono: AMBITO[a]?.icono })),
+    { id: "activas", nombre: t.pestanas.activas(estado.activas.length), icono: CircleCheck },
+    { id: "pacte", nombre: t.pestanas.pacte, icono: Landmark },
+    { id: "todas", nombre: t.pestanas.todas },
+    ...ambitos.map((a) => ({ id: a, nombre: a in t.ambitos ? t.ambitos[a as ClaveAmbito] : a, icono: ICONO_AMBITO[a] })),
   ];
 
   return (
-    <Tarjeta titulo="Políticas municipales" icono={Landmark} color={colorConsell(zona)}
-      acciones={mantenimientoTotal(estado, DATOS) > 0 ? <span className="text-xs text-suave">Mantenimiento −{mantenimientoTotal(estado, DATOS)}/sem.</span> : undefined}>
+    <Tarjeta titulo={t.titulo} icono={Landmark} color={colorConsell(zona)}
+      acciones={mantenimientoTotal(estado, DATOS) > 0 ? <span className="text-xs text-suave">{t.mantenimientoTotal(mantenimientoTotal(estado, DATOS))}</span> : undefined}>
       <div className="flex gap-1 overflow-x-auto sin-barra pb-2 -mx-1 px-1">
         {pestañas.map((p) => {
           const I = p.icono;
@@ -82,61 +118,64 @@ export function Acciones() {
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <input type="search" name="buscar-politica" autoComplete="off" value={busca} onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar política…" aria-label="Buscar política"
+          placeholder={t.buscar} aria-label={t.buscarAria}
           className="min-w-36 flex-1 rounded-lg border border-borde-control bg-papel px-3 py-1.5 text-base sm:text-sm focus-visible:border-acento" />
         <label className="flex items-center gap-1.5 text-xs">
           <input type="checkbox" name="solo-disponibles" checked={soloDisponibles} onChange={(e) => setSoloDisponibles(e.target.checked)} className="accent-[var(--acento)]" />
-          Solo disponibles
+          {t.soloDisponibles}
         </label>
       </div>
       {filas.length === 0 ? (
-        <Vacio icono={ambito === "activas" ? FolderOpen : Search}>{ambito === "activas" ? "Aún no has activado ninguna política. Mira en «Del Pacte» o en «Todas»." : "No hay políticas con ese filtro."}</Vacio>
+        <Vacio icono={ambito === "activas" ? FolderOpen : Search}>{ambito === "activas" ? t.vacioActivas : t.vacioFiltro}</Vacio>
       ) : (
         <ul className="space-y-2 lg:max-h-[520px] lg:overflow-auto pr-1">
           {filas.map(({ a, activa, ok, sat }) => {
+            // Textos de la política en el idioma elegido, por id.
+            const aT = porId(d.acciones, a.id) ?? a;
             // Consell de destino (solo para las de barrio) y, si no puede activarse, el motivo: los lee el botón.
-            const donde = a.alcance === "zona" ? `Se aplica en ${nombreCorto(destino)}${zona ? "" : " (el consell con menos convivencia; elige otro en el mapa)"}` : "";
+            const donde = a.alcance === "zona" ? t.aplicaEn(cortoDe(d, destino), !zona) : "";
+            const motivo = ok.ok ? "" : motivoAccion(ok.motivo ?? "", d, t);
             const idAyuda = `politica-${a.id}-ayuda`;
-            const ayuda = [donde, !ok.ok ? ok.motivo : undefined].filter(Boolean).join(". ");
+            const ayuda = [donde, motivo].filter(Boolean).join(". ");
             return (
               <li key={a.id} className={`rounded-xl border p-3 text-sm ${activa ? "border-bien bg-bien-suave/40" : "border-borde"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-semibold leading-snug">{a.nombre}</div>
+                    <div className="font-semibold leading-snug">{aT.nombre}</div>
                     {a.real && (
-                      <div className="mt-1"><Chip tono="info" title="Acción real del Pacte per la Convivència i el Civisme 2026">Pacte 2026</Chip></div>
+                      <div className="mt-1"><Chip tono="info" title={t.pacteAyuda}>{t.pacte2026}</Chip></div>
                     )}
                     <div className="text-xs text-suave mt-0.5">
-                      {a.alcance === "zona" ? "Barrio" : "Ciudad"} · Coste: {COSTE[a.coste]} · Mantenimiento: −{a.coste_mantenimiento}/sem. · {a.duracion}
+                      {a.alcance === "zona" ? t.alcance.zona : t.alcance.ciudad} · {t.costeMantenimiento(t.escala[a.coste as ClaveEscala] ?? a.coste, MANTENIMIENTO_PUNTOS[a.coste_mantenimiento] ?? 0)} · {aT.duracion}
                     </div>
                   </div>
                   {activa ? (
-                    <button onClick={() => desactivar(a.id)} aria-label={`Retirar ${a.nombre}`} className="boton boton-secundario text-xs py-1 shrink-0">Retirar</button>
+                    <button onClick={() => desactivar(a.id)} aria-label={t.retirarDe(aT.nombre)} className="boton boton-secundario text-xs py-1 shrink-0">{t.retirar}</button>
                   ) : (
-                    <button onClick={() => activar(a.id)} disabled={!ok.ok} aria-label={`Activar ${a.nombre}`}
-                      aria-describedby={ayuda ? idAyuda : undefined} className="boton boton-primario text-xs py-1 shrink-0">Activar</button>
+                    <button onClick={() => activar(a.id)} disabled={!ok.ok} aria-label={t.activarDe(aT.nombre)}
+                      aria-describedby={ayuda ? idAyuda : undefined} className="boton boton-primario text-xs py-1 shrink-0">{t.activar}</button>
                   )}
                 </div>
                 {!activa && ayuda && <span id={idAyuda} className="sr-only">{ayuda}</span>}
-                <p className="text-xs text-suave mt-2 line-clamp-2" title={a.descripcion}>{a.descripcion}</p>
+                <p className="text-xs text-suave mt-2 line-clamp-2" title={aT.descripcion}>{aT.descripcion}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
-                  {Object.entries(a.efectos).map(([k, d]) => {
-                    const bueno = /^P\d+$/.test(k) ? d > 0 : subirEsBueno(k) ? d > 0 : d < 0;
-                    return <Chip key={k} tono={bueno ? "bien" : "mal"}><IconoIndicador clave={k} />{nombre(k)} {d > 0 ? "+" : ""}{d}</Chip>;
+                  {Object.entries(a.efectos).map(([k, v]) => {
+                    const bueno = /^P\d+$/.test(k) ? v > 0 : subirEsBueno(k) ? v > 0 : v < 0;
+                    return <Chip key={k} tono={bueno ? "bien" : "mal"}><IconoIndicador clave={k} />{nombreDe(d, k)} {v > 0 ? "+" : ""}{v}</Chip>;
                   })}
                 </div>
                 {activa?.zona && (
                   <p className="texto-consell text-xs mt-1" style={estiloConsell(activa.zona)}>
-                    Activa en {nombreCorto(activa.zona)} desde la semana {activa.desde + 1}{activa.hasta ? ` hasta la ${activa.hasta}` : ""}
+                    {t.activaEn(cortoDe(d, activa.zona), activa.desde + 1, activa.hasta)}
                   </p>
                 )}
                 {!activa && !ok.ok && (
-                  <p className="flex items-center gap-1 text-xs text-mal-texto mt-1"><Ban className="size-3.5 shrink-0" aria-hidden />{ok.motivo}</p>
+                  <p className="flex items-center gap-1 text-xs text-mal-texto mt-1"><Ban className="size-3.5 shrink-0" aria-hidden />{motivo}</p>
                 )}
                 {!activa && ok.ok && sat < 0.99 && (
-                  <p className="flex items-center gap-1 text-xs text-info-texto mt-1"><ChevronDown className="size-3.5 shrink-0" aria-hidden />Ya la usaste hace poco: rinde un {Math.round(sat * 100)} %</p>
+                  <p className="flex items-center gap-1 text-xs text-info-texto mt-1"><ChevronDown className="size-3.5 shrink-0" aria-hidden />{t.yaUsada(Math.round(sat * 100))}</p>
                 )}
-                <details className="text-xs mt-1"><summary className="cursor-pointer text-suave">Qué puede salir mal</summary><p className="mt-1">{a.efectos_secundarios}</p></details>
+                <details className="text-xs mt-1"><summary className="cursor-pointer text-suave">{t.quePuedeSalirMal}</summary><p className="mt-1">{aT.efectos_secundarios}</p></details>
               </li>
             );
           })}

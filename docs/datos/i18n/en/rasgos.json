@@ -1,44 +1,44 @@
 {
  "rasgos": {
   "tolerancia_ruido": {
-   "nombre": "Tolerancia al ruido",
-   "bajo": "se despierta con cualquier cosa",
-   "alto": "duerme con la plaza llena"
+   "nombre": "Tolerance of noise",
+   "bajo": "wakes at anything",
+   "alto": "sleeps with the square full"
   },
   "sociabilidad": {
-   "nombre": "Sociabilidad",
-   "bajo": "prefiere estar en casa",
-   "alto": "necesita la calle y la gente"
+   "nombre": "Sociability",
+   "bajo": "prefers to stay in",
+   "alto": "needs the street and other people"
   },
   "miedo_noche": {
-   "nombre": "Inquietud nocturna",
-   "bajo": "camina tranquila de noche",
-   "alto": "evita salir de noche"
+   "nombre": "Night-time unease",
+   "bajo": "walks calmly at night",
+   "alto": "avoids going out at night"
   },
   "arraigo": {
-   "nombre": "Arraigo al barrio",
-   "bajo": "está de paso",
-   "alto": "toda la vida aquí"
+   "nombre": "Roots in the neighbourhood",
+   "bajo": "just passing through",
+   "alto": "has lived here all their life"
   },
   "paciencia": {
-   "nombre": "Paciencia",
-   "bajo": "se harta enseguida",
-   "alto": "aguanta mucho antes de quejarse"
+   "nombre": "Patience",
+   "bajo": "gets fed up quickly",
+   "alto": "puts up with a lot before complaining"
   },
   "civismo": {
-   "nombre": "Cuidado de lo común",
-   "bajo": "no le preocupa dejar rastro",
-   "alto": "recoge hasta lo de otros"
+   "nombre": "Care for shared spaces",
+   "bajo": "doesn't mind leaving a trace",
+   "alto": "clears up even other people's mess"
   },
   "confianza_institucional": {
-   "nombre": "Confianza en la Paeria",
-   "bajo": "cree que nadie escucha",
-   "alto": "cree que las cosas se arreglan"
+   "nombre": "Trust in the Paeria",
+   "bajo": "thinks nobody listens",
+   "alto": "thinks things get sorted"
   },
   "apertura": {
-   "nombre": "Apertura a lo diferente",
-   "bajo": "le cuesta lo nuevo",
-   "alto": "le gusta la mezcla"
+   "nombre": "Openness to difference",
+   "bajo": "finds the new hard to take",
+   "alto": "likes a mix"
   }
  }
 }

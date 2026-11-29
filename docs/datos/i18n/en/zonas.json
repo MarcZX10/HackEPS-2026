@@ -1,7 +1,7 @@
 {
  "zonas": {
   "Z01": {
-   "nombre": "Centre Historic",
+   "nombre": "Centre Històric",
    "espacios": [
     {
      "nombre": "Palau de la Paeria"
@@ -10,30 +10,30 @@
      "nombre": "Carrer Major"
     },
     {
-     "nombre": "Placa de Sant Joan"
+     "nombre": "Plaça de Sant Joan"
     },
     {
-     "nombre": "Placa de l'Ereta (Centre Civic Ereta)"
+     "nombre": "Plaça de l'Ereta (Centre Cívic Ereta)"
     },
     {
      "nombre": "Pont Vell"
     },
     {
-     "nombre": "Mercat de Sant Lluis"
+     "nombre": "Mercat de Sant Lluís"
     },
     {
-     "nombre": "Turo de la Seu Vella"
+     "nombre": "Turó de la Seu Vella"
     }
    ]
   },
   "Z02": {
-   "nombre": "Noguerola, Rambla Ferran, Estacio-Segre",
+   "nombre": "Noguerola, Rambla de Ferran, Estació-Segre",
    "espacios": [
     {
      "nombre": "Rambla de Ferran"
     },
     {
-     "nombre": "Estacio de tren"
+     "nombre": "Estació de tren"
     },
     {
      "nombre": "Ribera del Segre"
@@ -52,10 +52,10 @@
    "nombre": "Seca de Sant Pere"
   },
   "Z05": {
-   "nombre": "Balafia"
+   "nombre": "Balàfia"
   },
   "Z06": {
-   "nombre": "Ciutat Jardi, Camp d'Esports, Joc de la Bola"
+   "nombre": "Ciutat Jardí, Camp d'Esports, Joc de la Bola"
   },
   "Z07": {
    "nombre": "Instituts-Sant Ignasi, Templers-Escorxador",
@@ -66,21 +66,21 @@
    ]
   },
   "Z08": {
-   "nombre": "Pius XII, Universitat, Zona Alta-Ricard Vinyes",
+   "nombre": "Pius XII, Universitat, Zona Alta-Ricard Viñes",
    "espacios": [
     {
-     "nombre": "Placa Ricard Vinyes"
+     "nombre": "Plaça Ricard Viñes"
     },
     {
      "nombre": "Universitat de Lleida (Rectorat)"
     },
     {
-     "nombre": "Avinguda Blondel y aparcamiento"
+     "nombre": "Avinguda Blondel i aparcament"
     }
    ]
   },
   "Z09": {
-   "nombre": "La Mariola, Turo de Gardeny",
+   "nombre": "La Mariola, Turó de Gardeny",
    "espacios": [
     {
      "nombre": "Castell de Gardeny"
@@ -92,7 +92,7 @@
    "espacios": [
     {
      "nombre": "Parc dels Camps Elisis",
-     "nota": "Ubicacion en Cappont sin confirmar; Palau de Vidre en Av. President Tarradellas, 20"
+     "nota": "Location in Cappont not confirmed; Palau de Vidre on Av. President Tarradellas, 20"
     },
     {
      "nombre": "La Banqueta"
@@ -109,12 +109,12 @@
    "nombre": "L'Horta",
    "espacios": [
     {
-     "nombre": "Caminos de l'Horta"
+     "nombre": "Camins de l'Horta"
     }
    ]
   },
   "Z14": {
-   "nombre": "Llivia"
+   "nombre": "Llívia"
   },
   "Z15": {
    "nombre": "Clot"

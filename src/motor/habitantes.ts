@@ -10,10 +10,16 @@
 // - Qué necesidades le importan: la media de los vecinos modelados de su mismo perfil, con variación.
 // - Qué le preocupa y qué valora: una de las frases de su perfil (perfiles.json).
 // - Rutina: su barrio en las cuatro franjas; de día, a veces un barrio vecino.
+//
+// Idiomas: los números (rasgos, edad, pesos, rutina por zona) salen del azar con semilla y NO dependen del idioma.
+// Solo cambian las palabras: `datos` debe ser datosEn(idioma) (ver poblacion.ts) y las frases salen de `idioma`.
 
 import type { Datos, Estado, Franja, Vecino, VecinoEstado } from "./tipos";
 import { animoBase, factorMemoriaNegativa, factorMemoriaPositiva, necesidadesObjetivo } from "./vecinos";
 import nombresJson from "../../docs/datos/nombres.json";
+import { idiomaActual, type Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { motor } from "@/i18n/textos/motor";
 
 type GrupoNombres = { id: string; peso: number; mujer: string[]; hombre: string[]; apellidos: string[] };
 const GRUPOS = (nombresJson as { grupos: GrupoNombres[] }).grupos;
@@ -26,26 +32,6 @@ const EDAD: Record<string, [number, number]> = {
   P17: [25, 72],
 };
 
-/** Qué hace en cada franja, según su perfil (frases cortas y genéricas; el barrio lo pone la rutina). */
-const ACTIVIDAD: Record<string, Partial<Record<Franja, string>>> = {
-  P1: { manana: "baja a comprar", tarde: "pasea por el barrio", noche: "cena en casa", madrugada: "duerme" },
-  P2: { manana: "va a clase", tarde: "queda con su grupo", noche: "sale con amistades", madrugada: "vuelve a casa" },
-  P3: { manana: "abre su local", tarde: "atiende a la clientela", noche: "cierra y hace caja", madrugada: "duerme" },
-  P4: { manana: "duerme tras el turno", tarde: "hace recados", noche: "va a trabajar", madrugada: "vuelve del trabajo" },
-  P5: { manana: "camina despacio hasta la plaza", tarde: "se sienta en un banco", noche: "está en casa", madrugada: "duerme" },
-  P6: { manana: "lleva a las criaturas al cole", tarde: "va al parque con las criaturas", noche: "baña y acuesta a las criaturas", madrugada: "duerme" },
-  P7: { manana: "va en bici al trabajo", tarde: "hace recados en bici", noche: "vuelve a casa", madrugada: "duerme" },
-  P8: { manana: "busca un sitio tranquilo", tarde: "pasa la tarde en la calle", noche: "busca dónde dormir", madrugada: "intenta descansar" },
-  P9: { manana: "hace trámites", tarde: "busca trabajo", noche: "llama a su familia", madrugada: "duerme" },
-  P10: { manana: "va al cole", tarde: "juega en la plaza", noche: "cena en casa", madrugada: "duerme" },
-  P11: { manana: "saca al perro", tarde: "pasea al perro por el parque", noche: "da la última vuelta con el perro", madrugada: "duerme" },
-  P12: { manana: "reparte paquetes", tarde: "reparte comida", noche: "hace el último reparto", madrugada: "duerme" },
-  P13: { manana: "va a la UdL", tarde: "estudia en la biblioteca", noche: "sale a tomar algo", madrugada: "vuelve al piso" },
-  P14: { manana: "visita el centro", tarde: "pasea por el Eix Comercial", noche: "cena fuera", madrugada: "duerme en el hotel" },
-  P15: { manana: "prepara actividades de la entidad", tarde: "va al local de la asociación", noche: "tiene reunión vecinal", madrugada: "duerme" },
-  P16: { manana: "trabaja en el campo", tarde: "baja a la ciudad", noche: "vuelve a l'Horta", madrugada: "duerme" },
-  P17: { manana: "va en coche al trabajo", tarde: "busca aparcamiento", noche: "vuelve en coche", madrugada: "duerme" },
-};
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
 
 /** Generador determinista (mulberry32) a partir de una semilla. */
@@ -80,9 +66,20 @@ function pesosDePerfil(datos: Datos, perfil: string): Record<string, number> {
 
 /**
  * Crea un habitante con su ficha completa. `id` es único (p. ej. "H-tarde-123"); `zona` es su barrio de casa;
- * `vecinas` son los consells vecinos (para que de día a veces salga de su barrio).
+ * `vecinas` son los consells vecinos (para que de día a veces salga de su barrio). `datos` y `idioma` han de
+ * corresponderse (datos = datosEn(idioma)): los textos salen de ambos; los números, no.
  */
-export function generarHabitante(datos: Datos, id: string, semilla: number, perfil: string, zona: string, vecinas: string[] = []): Vecino {
+export function generarHabitante(
+  datos: Datos,
+  id: string,
+  semilla: number,
+  perfil: string,
+  zona: string,
+  vecinas: string[] = [],
+  idioma: Idioma = idiomaActual(),
+): Vecino {
+  const t = tx(motor, idioma).habitantes;
+  const actividades = t.actividad as Record<string, Partial<Record<Franja, string>> | undefined>;
   const azar = generador(semilla);
   const elegir = <T,>(xs: T[]): T => xs[Math.floor(azar() * xs.length) % xs.length];
   const mujer = azar() < 0.5;
@@ -104,15 +101,15 @@ export function generarHabitante(datos: Datos, id: string, semilla: number, perf
   const pesos_necesidades = Object.fromEntries(Object.entries(crudos).map(([k, w]) => [k, Math.round((w / totalPesos) * 100) / 100]));
 
   const p = datos.perfiles.find((x) => x.id === perfil) as (Datos["perfiles"][number] & { valora?: string[]; le_molesta?: string[] }) | undefined;
-  // Dos cosas distintas de una lista (o una, si solo hay una), unidas con «y».
+  // Dos cosas distintas de una lista (o una, si solo hay una), unidas con «y» (en cada idioma).
   const dos = (xs: string[] = []) => {
     if (!xs.length) return "";
     const a = elegir(xs);
     const resto = xs.filter((x) => x !== a);
-    return resto.length ? `${a} y ${elegir(resto)}` : a;
+    return resto.length ? `${a}${t.y}${elegir(resto)}` : a;
   };
   const molesta = dos(p?.le_molesta);
-  const preocupacion = molesta ? `${molesta.charAt(0).toUpperCase()}${molesta.slice(1)}.` : "Que el barrio siga siendo un buen sitio para vivir.";
+  const preocupacion = molesta ? `${molesta.charAt(0).toUpperCase()}${molesta.slice(1)}.` : t.preocupacionVacia;
   const valora = dos(p?.valora);
 
   const rutina = FRANJAS.map((franja) => {
@@ -120,8 +117,8 @@ export function generarHabitante(datos: Datos, id: string, semilla: number, perf
     return {
       franja,
       zona: fuera ? elegir(vecinas) : zona,
-      lugar: fuera ? "un barrio vecino" : franja === "madrugada" ? "su casa" : "su barrio",
-      actividad: ACTIVIDAD[perfil]?.[franja] ?? "hace su vida",
+      lugar: fuera ? t.lugarFuera : franja === "madrugada" ? t.lugarCasa : t.lugarBarrio,
+      actividad: actividades[perfil]?.[franja] ?? t.actividadVacia,
     };
   });
 
@@ -129,10 +126,16 @@ export function generarHabitante(datos: Datos, id: string, semilla: number, perf
   const marcados = [...datos.rasgos].sort((a, b) => Math.abs(rasgos[b.id] - 50) - Math.abs(rasgos[a.id] - 50)).slice(0, 2);
   const personalidad = marcados.map((r) => (rasgos[r.id] >= 50 ? r.alto : r.bajo)).join("; ");
   const barrio = datos.zonas.find((z) => z.id === zona)?.nombre ?? "Lleida";
-  const historia = `${nombre.split(" ")[0]} tiene ${edad} años y vive en ${barrio}. ${personalidad.charAt(0).toUpperCase()}${personalidad.slice(1)}.${valora ? ` Lo que más valora: ${valora}.` : ""}`;
+  const historia = t.historia(
+    nombre.split(" ")[0],
+    edad,
+    barrio,
+    `${personalidad.charAt(0).toUpperCase()}${personalidad.slice(1)}`,
+    valora,
+  );
 
   return {
-    id, nombre, edad, pronombres: mujer ? "ella" : "él", perfil, zona_casa: zona, rasgos, pesos_necesidades,
+    id, nombre, edad, pronombres: t.pronombres[mujer ? "ella" : "el"], perfil, zona_casa: zona, rasgos, pesos_necesidades,
     necesidades: {}, animo: 50, rutina, relaciones: [], historia, voz: "", preocupacion, demo: false,
   };
 }

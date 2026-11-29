@@ -3,8 +3,13 @@
 // Gráfica de líneas en SVG puro (sin librerías). Ocupa el ancho del contenedor (ResizeObserver),
 // dibuja una polilínea por serie y muestra un tooltip con la semana más cercana al puntero o al dedo.
 // Los colores de ejes y texto salen de los tokens de globals.css, así que funciona en modo oscuro.
+// Textos y números en el idioma elegido (src/i18n/textos/graficos.ts).
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useIdioma } from "@/i18n/estado";
+import { numero } from "@/i18n/formato";
+import { useT } from "@/i18n/textos";
+import { graficos } from "@/i18n/textos/graficos";
 
 export interface SerieGrafica {
   id: string;
@@ -24,12 +29,13 @@ const MARGEN = { izq: 34, der: 12, arr: 10, aba: 22 };
 const PASO_REJILLA = 25;
 const MAX_ETIQUETAS_X = 8;
 
-const fmt = (v: number) => (Number.isFinite(v) ? String(Math.round(v)) : "—");
-
 export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }: GraficaLineasProps) {
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   const [activo, setActivo] = useState<number | null>(null);
+  const t = useT(graficos);
+  const idioma = useIdioma((s) => s.idioma);
+  const fmt = (v: number) => (Number.isFinite(v) ? numero(v, idioma) : "—");
 
   useEffect(() => {
     const el = caja.current;
@@ -86,7 +92,7 @@ export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }:
     setActivo(mejor);
   };
 
-  const resumen = `Evolución de ${series.length} ${series.length === 1 ? "indicador" : "indicadores"} durante ${datos.length} ${datos.length === 1 ? "semana" : "semanas"}`;
+  const resumen = t.resumen(series.length, datos.length);
   const punto = activo !== null ? geo.xs[activo] : undefined;
   const fila = activo !== null ? datos[activo] : undefined;
   const aDerecha = punto !== undefined && punto > ancho / 2;
@@ -106,14 +112,14 @@ export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }:
           onPointerLeave={() => setActivo(null)}
           onPointerCancel={() => setActivo(null)}
         >
-          {geo.ticksY.map((t) => (
-            <g key={t.v}>
-              <line x1={MARGEN.izq} x2={MARGEN.izq + geo.w} y1={t.y} y2={t.y} strokeDasharray="3 3" strokeWidth={1} style={{ stroke: "var(--borde)" }} />
-              <text x={MARGEN.izq - 6} y={t.y + 4} textAnchor="end" fontSize={12} style={{ fill: "var(--suave)" }}>{t.v}</text>
+          {geo.ticksY.map((tk) => (
+            <g key={tk.v}>
+              <line x1={MARGEN.izq} x2={MARGEN.izq + geo.w} y1={tk.y} y2={tk.y} strokeDasharray="3 3" strokeWidth={1} style={{ stroke: "var(--borde)" }} />
+              <text x={MARGEN.izq - 6} y={tk.y + 4} textAnchor="end" fontSize={12} style={{ fill: "var(--suave)" }}>{numero(tk.v, idioma)}</text>
             </g>
           ))}
           {geo.etiquetasX.map((e) => (
-            <text key={e.i} x={e.x} y={alto - 6} textAnchor={e.ancla} fontSize={12} style={{ fill: "var(--suave)" }}>{e.texto}</text>
+            <text key={e.i} x={e.x} y={alto - 6} textAnchor={e.ancla} fontSize={12} style={{ fill: "var(--suave)" }}>{numero(e.texto, idioma)}</text>
           ))}
           {geo.rutas.map((r) => (
             // El color va en style: los tokens (var(--bien)…) no siempre se resuelven en un atributo SVG.
@@ -135,7 +141,7 @@ export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }:
           className="tarjeta pointer-events-none absolute z-10 px-3 py-2 text-xs min-w-36"
           style={{ top: MARGEN.arr, ...(aDerecha ? { right: ancho - punto + 10 } : { left: punto + 10 }) }}
         >
-          <div className="font-semibold mb-1">Semana {fila.semana}</div>
+          <div className="font-semibold mb-1">{t.semana(fila.semana)}</div>
           <ul className="space-y-0.5">
             {series.map((s) => (
               <li key={s.id} className="flex items-center gap-1.5">
@@ -149,17 +155,17 @@ export function GraficaLineas({ datos, series, min = 0, max = 100, alto = 240 }:
       )}
 
       <table className="sr-only">
-        <caption>{resumen}. Valores por semana.</caption>
+        <caption>{resumen}. {t.valoresSemana}.</caption>
         <thead>
           <tr>
-            <th scope="col">Semana</th>
+            <th scope="col">{t.columnaSemana}</th>
             {series.map((s) => <th key={s.id} scope="col">{s.nombre}</th>)}
           </tr>
         </thead>
         <tbody>
           {datos.map((d) => (
             <tr key={d.semana}>
-              <th scope="row">{d.semana}</th>
+              <th scope="row">{numero(d.semana, idioma)}</th>
               {series.map((s) => <td key={s.id}>{fmt(d[s.id])}</td>)}
             </tr>
           ))}

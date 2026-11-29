@@ -49,12 +49,27 @@ describe("POST /api/ia: entrada", () => {
     const r = await POST(peticion({ tarea: "conversacion", estado: estadoJson("infantil"), id: v, pregunta: "Hola" }));
     expect(r.status).toBe(400);
   });
+
+  it("acepta el idioma en ca, es y en", async () => {
+    for (const idioma of ["ca", "es", "en"]) {
+      const r = await POST(peticion({ tarea: "cronica", idioma, estado: estadoJson() }));
+      expect(r.status).toBe(200);
+    }
+  });
+
+  it("rechaza un idioma que no es ca, es ni en, y lo dice", async () => {
+    for (const idioma of ["fr", "CA", "", 3, null]) {
+      const r = await POST(peticion({ tarea: "cronica", idioma, estado: estadoJson() }));
+      expect(r.status).toBe(400);
+      expect((await r.json()).error).toContain("idioma");
+    }
+  });
 });
 
 describe("POST /api/ia: respuestas sin conexión", () => {
   it("pensamientos devuelve solo los ids pedidos, con su traza", async () => {
     const ids = DATOS.vecinos.slice(0, 3).map((v) => v.id);
-    const r = await POST(peticion({ tarea: "pensamientos", estado: estadoJson(), ids }));
+    const r = await POST(peticion({ tarea: "pensamientos", idioma: "es", estado: estadoJson(), ids }));
     expect(r.status).toBe(200);
     const cuerpo = await r.json();
     expect(cuerpo.datos.pensamientos.map((p: { id: string }) => p.id)).toEqual(ids);
@@ -64,7 +79,7 @@ describe("POST /api/ia: respuestas sin conexión", () => {
   it("reacciones devuelve una postura coherente con el signo del cambio", async () => {
     const [a, b] = DATOS.vecinos.slice(0, 2).map((v) => v.id);
     const r = await POST(peticion({
-      tarea: "reacciones", estado: estadoJson(), ids: [a, b], decision: "Prueba: opción", cambios: { [a]: -4, [b]: 4 },
+      tarea: "reacciones", idioma: "es", estado: estadoJson(), ids: [a, b], decision: "Prueba: opción", cambios: { [a]: -4, [b]: 4 },
     }));
     const { datos } = await r.json();
     const pos = Object.fromEntries(datos.reacciones.map((x: { id: string; postura: string }) => [x.id, x.postura]));
@@ -73,10 +88,22 @@ describe("POST /api/ia: respuestas sin conexión", () => {
   });
 
   it("crónica e informe responden con datos y traza", async () => {
-    const c = await (await POST(peticion({ tarea: "cronica", estado: estadoJson() }))).json();
+    const c = await (await POST(peticion({ tarea: "cronica", idioma: "es", estado: estadoJson() }))).json();
     expect(c.datos.titular).toMatch(/^Semana 1:/);
     expect(c.traza.sin_conexion).toBe(true);
-    const i = await (await POST(peticion({ tarea: "informe", estado: estadoJson("infantil") }))).json();
+    const i = await (await POST(peticion({ tarea: "informe", idioma: "es", estado: estadoJson("infantil") }))).json();
     expect(i.datos.titulo).toBe("Lo que ha pasado en tu barrio");
+  });
+
+  it("sin idioma responde en catalán (el idioma por defecto)", async () => {
+    const c = await (await POST(peticion({ tarea: "cronica", estado: estadoJson() }))).json();
+    expect(c.datos.titular).toMatch(/^Setmana 1: preocupa /);
+    expect(c.datos.pista).toMatch(/^La convivència està en /);
+  });
+
+  it("con idioma en responde en inglés", async () => {
+    const c = await (await POST(peticion({ tarea: "cronica", idioma: "en", estado: estadoJson() }))).json();
+    expect(c.datos.titular).toMatch(/^Week 1: concern over /);
+    expect(c.datos.pista).toMatch(/^Coexistence stands at /);
   });
 });

@@ -7,26 +7,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 import { salidaOfensiva } from "./filtro";
+import { MODELOS, type Peticion, type Traza } from "./tipos";
 
-/** Modelos por tarea: Opus para textos largos con criterio, Haiku para muchos textos cortos. */
-export const MODELOS = {
-  largo: "claude-opus-5-5",
-  corto: "claude-haiku-5-5",
-} as const;
-
-export interface Traza {
-  tarea: string;
-  modelo: string;
-  ms: number;
-  tokens_entrada?: number;
-  tokens_salida?: number;
-  /** Tokens leídos de la caché del prompt de sistema. */
-  cache_leida?: number;
-  /** Tokens escritos en la caché del prompt de sistema. */
-  cache_escrita?: number;
-  sin_conexion: boolean;
-  error?: string;
-}
+export { MODELOS };
+export type { Peticion, Traza };
 
 /** Uso de tokens que devuelve la API (los campos de caché pueden venir a null). */
 interface Uso {
@@ -42,16 +26,6 @@ function obtenerCliente(): Anthropic | null {
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) return null;
   cliente ??= new Anthropic();
   return cliente;
-}
-
-interface Peticion<T extends z.ZodType> {
-  tarea: string;
-  tipo: keyof typeof MODELOS;
-  sistema: string;
-  contexto: unknown;
-  esquema: T;
-  respaldo: () => z.infer<T>;
-  maxTokens?: number;
 }
 
 /** Tokens de una llamada real, para la traza (también cuando la salida se descarta después). */

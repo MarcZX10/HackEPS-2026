@@ -9,6 +9,8 @@
 
 import type { Datos, Vecino } from "./tipos";
 import { generarHabitante } from "./habitantes";
+import { idiomaActual, type Idioma } from "@/i18n/idioma";
+import { datosEn } from "@/i18n/datos";
 import poblacionJson from "../../docs/datos/mapa/poblacion.json";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 
@@ -39,18 +41,25 @@ function sortear(azar: () => number, pesos: Record<string, number>): string {
   return lista[0][0];
 }
 
-const porDatos = new WeakMap<Datos, Vecino[]>();
-/** Los residentes (se generan una vez por Datos; unos 20 ms). */
-export function poblacion(datos: Datos): Vecino[] {
-  const previa = porDatos.get(datos);
+const porDatos = new WeakMap<Datos, Map<Idioma, Vecino[]>>();
+/**
+ * Los residentes (se generan una vez por Datos e idioma; unos 20 ms). Los textos (historia, preocupación,
+ * actividad) salen en `idioma`, desde datosEn(idioma). Los números, la edad, el barrio y los rasgos vienen de la
+ * misma semilla: son iguales en todos los idiomas, así que el índice de un residente vale en cualquiera.
+ */
+export function poblacion(datos: Datos, idioma: Idioma = idiomaActual()): Vecino[] {
+  let porIdioma = porDatos.get(datos);
+  if (!porIdioma) porDatos.set(datos, (porIdioma = new Map()));
+  const previa = porIdioma.get(idioma);
   if (previa) return previa;
+  const datosIdioma = datosEn(idioma);
   const azar = generador(SEMILLA);
   const lista: Vecino[] = [];
   for (let i = 0; i < RESIDENTES; i++) {
     const zona = sortear(azar, PESOS);
     const perfil = sortear(azar, MEZCLA_RESIDENTES);
-    lista.push(generarHabitante(datos, `R${String(i + 1).padStart(4, "0")}`, Math.floor(azar() * 2 ** 31), perfil, zona, VECINDAD[zona] ?? []));
+    lista.push(generarHabitante(datosIdioma, `R${String(i + 1).padStart(4, "0")}`, Math.floor(azar() * 2 ** 31), perfil, zona, VECINDAD[zona] ?? [], idioma));
   }
-  porDatos.set(datos, lista);
+  porIdioma.set(idioma, lista);
   return lista;
 }

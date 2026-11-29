@@ -4,12 +4,19 @@
 
 import { create } from "zustand";
 import {
-  AVISO_SALDO_NEGATIVO, DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
+  DATOS, activarAccion, avanzarTurno, buscarSituacion, crearPartida, decidir, desactivarAccion,
   elegirSituacion, indicadoresGlobales, partidaTerminada, type Estado, type Modo, type Valores, type Vecino,
 } from "@/motor";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "@/ia/esquemas";
 import type { Traza } from "@/ia/cliente";
 import { nombreCorto } from "@/lib/consells";
+import { datosEn } from "@/i18n/datos";
+import { idiomaActual } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { estado as textosEstado } from "@/i18n/textos/estado";
+
+/** Textos de este módulo en el idioma actual. */
+const txE = () => tx(textosEstado);
 
 export type Capa = "convivencia" | "ruido" | "seguridad_noche" | "seguridad_dia" | "inclusion" | "limpieza" | "confianza" | "actividad" | "uso_espacio";
 /** Pestañas de la sección «Explora» (una visible cada vez para que la página sea sencilla). */
@@ -185,13 +192,45 @@ const instantanea = (s: Estado): Instantanea => ({
 /** «Semana N: título en consell» para la situación abierta; vacío si no hay ninguna. */
 function anuncioSituacion(s: Estado): string {
   if (!s.situacion) return "";
-  const sit = buscarSituacion(DATOS, s.situacion.id);
-  return sit ? `Semana ${s.turno + 1}: ${sit.titulo} en ${nombreCorto(s.situacion.zona)}` : "";
+  const sit = buscarSituacion(datosEn(), s.situacion.id);
+  return sit ? txE().anuncio.situacion(s.turno + 1, sit.titulo, nombreCorto(s.situacion.zona)) : "";
 }
 
+/** Rehace el anuncio accesible con el idioma actual al restaurar o cambiar el idioma. */
+export function actualizarAnuncioIdioma() {
+  const p = usePartida.getState();
+  const anuncio = p.estado.situacion
+    ? anuncioSituacion(p.estado)
+    : p.resultado
+      ? txE().anuncio.decision
+      : p.cronica
+        ? txE().anuncio.cronica
+        : p.anuncio;
+  usePartida.setState({ anuncio });
+}
+
+/** Respuesta local de la IA (src/ia/local.ts): sin servidor (GitHub Pages) o si el servidor no responde. */
+async function respuestaLocal<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T; traza: Traza }> {
+  const { responderLocal } = await import("@/ia/local");
+  return (await responderLocal(cuerpo)) as { datos: T; traza: Traza };
+}
+
+/**
+ * Llamada a la IA. El cuerpo lleva siempre el idioma actual. Con `NEXT_PUBLIC_SIN_SERVIDOR=1` (GitHub Pages, sin
+ * servidor) no hay fetch: responde la IA local. Con servidor, si la red falla o el servidor responde 404/405
+ * (ruta que no existe aquí), también se usa la IA local como respaldo.
+ */
 async function ia<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T; traza: Traza }> {
-  const r = await fetch("/api/ia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
-  if (!r.ok) throw new Error(`La IA no ha respondido (${r.status})`);
+  const completo = { ...cuerpo, idioma: idiomaActual() };
+  if (process.env.NEXT_PUBLIC_SIN_SERVIDOR === "1") return respuestaLocal<T>(completo);
+  let r: Response;
+  try {
+    r = await fetch("/api/ia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(completo) });
+  } catch {
+    return respuestaLocal<T>(completo);
+  }
+  if (r.status === 404 || r.status === 405) return respuestaLocal<T>(completo);
+  if (!r.ok) throw new Error(txE().errores.ia(r.status));
   return r.json();
 }
 
@@ -296,6 +335,9 @@ export const usePartida = create<Partida>((set, get) => ({
     const op = sit?.opciones.find((o) => o.id === opcionId);
     if (!sit || !op || !antes.situacion) return;
     const zona = antes.situacion.zona;
+    // Títulos y textos para mostrar, en el idioma actual (la lógica sigue con los datos en castellano).
+    const sitT = buscarSituacion(datosEn(), sit.id);
+    const opT = sitT?.opciones.find((o) => o.id === op.id);
     let despues: Estado;
     try {
       despues = decidir(antes, DATOS, opcionId);
@@ -311,8 +353,8 @@ export const usePartida = create<Partida>((set, get) => ({
     const resultado: Resultado = {
       situacionId: sit.id,
       opcionId: op.id,
-      titulo: sit.titulo,
-      opcion: op.texto,
+      titulo: sitT?.titulo ?? sit.titulo,
+      opcion: opT?.texto ?? op.texto,
       zona,
       antes: { ...antes.zonas[zona] },
       despues: { ...despues.zonas[zona] },
@@ -321,12 +363,12 @@ export const usePartida = create<Partida>((set, get) => ({
     };
     const ids = Object.entries(cambios).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([id]) => id);
     // En modo infantil la pantalla usa las frases de la opción (datos): no se pide reacción a la IA.
-    if (antes.modo === "infantil" || !ids.length) return set({ estado: despues, resultado, reacciones: [], anuncio: "Decisión aplicada" });
+    if (antes.modo === "infantil" || !ids.length) return set({ estado: despues, resultado, reacciones: [], anuncio: txE().anuncio.decision });
     const g = generacion;
     EN_CURSO.add("reacciones");
-    set({ estado: despues, resultado, reacciones: [], anuncio: "Decisión aplicada", cargando: cargandoDe(EN_CURSO) });
+    set({ estado: despues, resultado, reacciones: [], anuncio: txE().anuncio.decision, cargando: cargandoDe(EN_CURSO) });
     try {
-      const r = await ia<Reacciones>({ tarea: "reacciones", estado: despues, ids, decision: `${sit.titulo}: ${op.texto}`, cambios });
+      const r = await ia<Reacciones>({ tarea: "reacciones", estado: despues, ids, decision: `${resultado.titulo}: ${resultado.opcion}`, cambios });
       if (g !== generacion) return; // llegó tarde: otra semana o partida
       const pedidos = new Set(ids);
       EN_CURSO.delete("reacciones");
@@ -353,9 +395,12 @@ export const usePartida = create<Partida>((set, get) => ({
       anuncio: anuncioSituacion(s), cargando: cargandoDe(EN_CURSO),
     }));
     // El saldo en negativo va siempre el primero y no se pierde entre los demás mensajes del registro.
-    if (s.registro.includes(AVISO_SALDO_NEGATIVO)) get().avisar(AVISO_SALDO_NEGATIVO, "error");
-    for (const r of s.registro.filter((x) => x !== AVISO_SALDO_NEGATIVO).slice(0, 4)) {
-      get().avisar(r.replace(/^Evento: /, ""), r.startsWith("Evento:") ? "evento" : r.startsWith("Termina:") ? "info" : "regla");
+    // Se decide por la clase del mensaje, no por su texto (que cambia con el idioma).
+    const saldo = s.mensajes.find((m) => m.clase === "saldo");
+    if (saldo) get().avisar(saldo.texto, "error");
+    for (const m of s.mensajes.filter((x) => x.clase !== "saldo").slice(0, 4)) {
+      const tipo = m.clase === "evento" ? "evento" : m.clase === "termina" ? "info" : "regla";
+      get().avisar(m.clase === "evento" ? m.nombre ?? m.texto : m.texto, tipo);
     }
     try {
       const z = get().zona;
@@ -374,7 +419,7 @@ export const usePartida = create<Partida>((set, get) => ({
       EN_CURSO.delete("cronica");
       set((p) => ({
         cronica: c.datos, pensamientos, trazas: [c.traza, pz.traza, ...p.trazas].slice(0, 40),
-        cargando: cargandoDe(EN_CURSO), anuncio: "Crónica publicada",
+        cargando: cargandoDe(EN_CURSO), anuncio: txE().anuncio.cronica,
       }));
       if (partidaTerminada(s)) await get().pedirInforme();
     } catch (e) {

@@ -80,4 +80,24 @@ describe("validarCuerpo", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect((r.cuerpo.estado as Record<string, unknown>).semilla_extra).toBe(7);
   });
+
+  it("el idioma es ca, es o en; por defecto ca", () => {
+    for (const idioma of ["ca", "es", "en"] as const) {
+      const r = validarCuerpo({ tarea: "cronica", idioma, estado: estadoJson() });
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.cuerpo.idioma).toBe(idioma);
+    }
+    const sinIdioma = validarCuerpo({ tarea: "cronica", estado: estadoJson() });
+    expect(sinIdioma.ok).toBe(true);
+    if (sinIdioma.ok) expect(sinIdioma.cuerpo.idioma).toBe("ca");
+  });
+
+  it("un idioma no válido da un error que nombra el campo y los valores admitidos", () => {
+    const r = validarCuerpo({ tarea: "cronica", idioma: "fr", estado: estadoJson() });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain("«idioma»");
+      expect(r.error).toContain("ca, es, en");
+    }
+  });
 });

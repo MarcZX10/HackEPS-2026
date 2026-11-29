@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CAPAS, COLOR_CONSELL, COLOR_OVERVIEW, COSTE, NOMBRE_INDICADOR, aclarar, colorCalidad, colorCalidadTexto,
-  contraste, destinoSancion, estiloConsell, nombreZona, nombresZonas, oscurecer, textoSobre,
+  contraste, costeTexto, destinoSancion, estiloConsell, nombreIndicador, nombreZona, nombresZonas, oscurecer, textoSobre,
 } from "./consells";
 
 const PAPEL_CLARO = "#fffdf9";
@@ -115,5 +115,21 @@ describe("CAPAS, NOMBRE_INDICADOR y COSTE", () => {
     expect(COSTE.cero).toBe("Gratis");
     expect(COSTE.medio).toBe("€€");
     expect(COSTE.alto).toBe("€€€€");
+  });
+
+  it("nombres de indicadores y costes en catalán e inglés; en castellano, los de siempre", () => {
+    expect(nombreIndicador("ruido", "es")).toBe("Ruido");
+    expect(nombreIndicador("ruido", "ca")).toBe("Soroll");
+    expect(nombreIndicador("ruido", "en")).toBe("Noise");
+    for (const capa of CAPAS) expect(nombreIndicador(capa, "es"), capa).toBe(NOMBRE_INDICADOR[capa]);
+    expect(costeTexto("cero", "ca")).toBe("Gratuït");
+    expect(costeTexto("ahorro", "en")).toBe("Saves money");
+    expect(costeTexto("medio", "en")).toBe(COSTE.medio);
+  });
+
+  it("nombreZona(null) dice Lleida en cada idioma", () => {
+    expect(nombreZona(null, "es")).toBe("Lleida (media)");
+    expect(nombreZona(null, "ca")).toBe("Lleida (mitjana)");
+    expect(nombreZona(null, "en")).toBe("Lleida (average)");
   });
 });

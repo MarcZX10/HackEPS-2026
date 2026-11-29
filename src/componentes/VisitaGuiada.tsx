@@ -2,12 +2,18 @@
 // Visita guiada paso a paso: maneja el juego real paso a paso (situaciones del guion
 // docs/datos/demo.json) y resalta cada pieza con <Recorrido>. Se abre desde la cabecera o con
 // ?demo=1 en la dirección. Siempre hay «Hazlo por mí» para no atascarse.
+// Los textos salen de visita.ts; los nombres de situaciones, opciones y zonas que citan los pasos, de useDatos().
+// El motor sigue recibiendo DATOS (en castellano): lo que calcula no depende del idioma.
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS, buscarSituacion, forzarDesplazamiento, forzarSituacion } from "@/motor";
 import { usePartida } from "@/estado/partida";
-import { nombreZona } from "@/lib/consells";
+import { porId, useDatos } from "@/i18n/datos";
+import { useIdioma } from "@/i18n/estado";
+import { numero } from "@/i18n/formato";
+import { useT } from "@/i18n/textos";
+import { visita as textosVisita } from "@/i18n/textos/visita";
 import {
   ArrowUpRight, CircleAlert, ClipboardList, Handshake, Hand, Map as MapaIcono, MessageCircle, PartyPopper,
   PersonStanding, Scale, Siren, Smile, Users,
@@ -22,16 +28,25 @@ function conEstado(f: (s: Partida["estado"]) => Partida["estado"], extra: Partia
   usePartida.setState((p) => ({ ...extra, estado: f(p.estado) }));
 }
 
+/** Un texto con [ca]…[/ca] alrededor de lo que es catalán en otro idioma: se marca con lang="ca" para los lectores de pantalla. */
+function conCatalan(texto: string): ReactNode {
+  return texto.split(/\[ca\]([\s\S]*?)\[\/ca\]/).map((parte, i) => (i % 2 ? <span key={i} lang="ca">{parte}</span> : parte));
+}
+
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function VisitaGuiada() {
   // Sin el estado del juego: la visita solo necesita el paso, el resultado y su acción (no se re-renderiza en cada semana).
   const { demo, irDemo, resultado } = usePartida(useShallow((p) => ({ demo: p.demo, irDemo: p.irDemo, resultado: p.resultado })));
   const entrado = useRef<number | null>(null);
+  const t = useT(textosVisita);
+  const P = t.pasos;
+  const idioma = useIdioma((s) => s.idioma);
+  const datos = useDatos();
 
-  const sitBotellon = buscarSituacion(DATOS, G.botellon.situacion);
-  const sitSegunda = buscarSituacion(DATOS, G.segunda.situacion);
-  const sitInfantil = buscarSituacion(DATOS, G.infantil.situacion);
+  const sitBotellon = buscarSituacion(datos, G.botellon.situacion);
+  const sitSegunda = buscarSituacion(datos, G.segunda.situacion);
+  const sitInfantil = buscarSituacion(datos, G.infantil.situacion);
   const opSancion = sitBotellon?.opciones.find((o) => o.id === G.botellon.opcionSancion);
   const opMediacion = sitSegunda?.opciones.find((o) => o.id === G.segunda.opcionMediacion);
   const opInfantil = sitInfantil?.opciones.find((o) => o.id === G.infantil.opcion);
@@ -57,98 +72,97 @@ export function VisitaGuiada() {
     await usePartida.getState().decidir(G.infantil.opcion);
   }, []);
 
-  const pasos = useMemo<(PasoRecorrido & { alEntrar?: () => void | Promise<void>; esperaResultado?: string })[]>(() => [
-    {
-      id: "bienvenida", icono: Hand, titulo: "Lleida Viva, paso a paso",
-      texto: <>Decides en la <span lang="ca">Paeria</span> y 1.240 vecinos de los 15 <span lang="ca">consells de barri</span> lo viven, cada uno a su manera. Te enseñamos cómo funciona con una partida real.</>,
-      pista: "Usa «Siguiente», las flechas del teclado o pulsa Esc para salir cuando quieras.",
-      alEntrar: preparar,
-    },
-    {
-      id: "mapa", objetivo: "mapa", icono: MapaIcono, titulo: "Esta es Lleida, en vivo",
-      texto: "Calles reales y vecinos caminando según su rutina. El color de cada punto es su ánimo: verde a gusto, ámbar regular, rojo mal. Los barrios se colorean según el indicador elegido.",
-      pista: "Puedes acercarte con la rueda o pellizcando.",
-      alEntrar: () => usePartida.getState().elegirZona(null),
-    },
-    {
-      id: "situacion", objetivo: "situacion", icono: CircleAlert, titulo: "Algo pasa en un barrio",
-      texto: `${sitBotellon?.titulo ?? "Una situación"} en ${nombreZona(G.botellon.zona)}. Fíjate en el mapa: los vecinos implicados se juntan en una plaza.`,
-      alEntrar: () => conEstado((s) => forzarSituacion(s, DATOS, G.botellon.situacion, G.botellon.zona), { zona: G.botellon.zona }),
-    },
-    {
-      id: "opciones", objetivo: "opciones", icono: Scale, titulo: "No hay respuesta correcta",
-      texto: "Cada opción dice quién gana, quién pierde y qué cambia en el barrio. Siempre hay alguien que sale perdiendo.",
-    },
-    {
-      id: "sancion", objetivo: `opcion-${G.botellon.opcionSancion}`, icono: Siren, titulo: "Probemos a sancionar",
-      texto: `Elige «${opSancion?.texto ?? "la sanción"}». Tiene efecto inmediato. Mira qué pasa después.`,
-      pista: "Pulsa la opción resaltada o «Hazlo por mí».",
-      accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirSancion(), principal: true },
-      bloqueaSiguiente: true, esperaResultado: G.botellon.situacion,
-    },
-    {
-      id: "dispersion", objetivo: "mapa", icono: ArrowUpRight, titulo: "El problema se mueve",
-      texto: "La gente perjudicada se va al consell vecino más tranquilo (la flecha roja). Sancionar no resuelve el problema: lo cambia de sitio.",
-      alEntrar: () => {
-        const st = usePartida.getState();
-        const ya = st.estado.desplazamientos?.some((d) => d.turno === st.estado.turno && d.desde === G.botellon.zona);
-        if (!ya) conEstado((s) => forzarDesplazamiento(s, DATOS, G.botellon.zona, `Sanción: ${sitBotellon?.titulo ?? ""}`), { zona: null });
-        else st.elegirZona(null);
+  const pasos = useMemo<(PasoRecorrido & { alEntrar?: () => void | Promise<void>; esperaResultado?: string })[]>(() => {
+    const zona = (id: string) => porId(datos.zonas, id)?.nombre ?? id;
+    return [
+      {
+        id: "bienvenida", icono: Hand, titulo: P.bienvenida.titulo,
+        texto: conCatalan(P.bienvenida.texto(numero(1240, idioma))), pista: P.bienvenida.pista,
+        alEntrar: preparar,
       },
-    },
-    {
-      id: "resultado", objetivo: "resultado", icono: MessageCircle, titulo: "Cada vecino lo vive distinto",
-      texto: "Aquí ves cómo cambia el barrio y qué dice cada vecino afectado. Pulsa a cualquiera para ver su ficha y hablar con él o ella.",
-    },
-    {
-      id: "mediacion", objetivo: `opcion-${G.segunda.opcionMediacion}`, icono: Handshake, titulo: "Segunda semana: prueba a mediar",
-      texto: `Ahora en ${nombreZona(G.segunda.zona)}: ${sitSegunda?.titulo ?? "una nueva situación"}. Esta vez prueba a «${opMediacion?.texto ?? "mediar"}».`,
-      pista: "Pulsa la opción resaltada o «Hazlo por mí».",
-      accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirMediacion(), principal: true },
-      bloqueaSiguiente: true, esperaResultado: G.segunda.situacion,
-      alEntrar: async () => {
-        const st = usePartida.getState();
-        if (st.estado.situacion) return; // ya preparado
-        await st.avanzar();
-        await esperar(150);
-        conEstado((s) => forzarSituacion(s, DATOS, G.segunda.situacion, G.segunda.zona), { zona: G.segunda.zona });
+      {
+        id: "mapa", objetivo: "mapa", icono: MapaIcono, titulo: P.mapa.titulo,
+        texto: conCatalan(P.mapa.texto), pista: P.mapa.pista,
+        alEntrar: () => usePartida.getState().elegirZona(null),
       },
-    },
-    {
-      id: "calle", objetivo: "calle", icono: Users, titulo: "La calle responde",
-      texto: "Con la mediación se forma un grupo mixto: vecinos y jóvenes hablan en la plaza. Este panel cuenta en tiempo real lo que pasa en la calle.",
-    },
-    {
-      id: "informe", objetivo: "informe", icono: ClipboardList, titulo: "El balance de tus decisiones",
-      texto: "Al final, el informe cuenta quién ha ganado y quién ha perdido con tus decisiones, qué problemas se han movido de sitio y una pregunta para pensar.",
-      alEntrar: () => {
-        const st = usePartida.getState();
-        st.elegirPestana("cronica");
-        if (!st.informe) void st.pedirInforme();
+      {
+        id: "situacion", objetivo: "situacion", icono: CircleAlert, titulo: P.situacion.titulo,
+        texto: conCatalan(P.situacion.texto(sitBotellon?.titulo ?? t.unaSituacion, zona(G.botellon.zona))),
+        alEntrar: () => conEstado((s) => forzarSituacion(s, DATOS, G.botellon.situacion, G.botellon.zona), { zona: G.botellon.zona }),
       },
-    },
-    {
-      id: "infantil", objetivo: "infantil-opciones", icono: PersonStanding, titulo: "Y visto por niñas y niños",
-      texto: `El modo infantil cuenta el barrio con personajes y palabras sencillas. ${sitInfantil?.pregunta ?? sitInfantil?.titulo ?? ""}`,
-      pista: "Elige una opción o pulsa «Hazlo por mí».",
-      accion: { etiqueta: "Hazlo por mí", alPulsar: () => void decidirInfantil(), principal: true },
-      bloqueaSiguiente: true, esperaResultado: G.infantil.situacion,
-      alEntrar: async () => {
-        const st = usePartida.getState();
-        if (st.modo !== "infantil") st.cambiarModo("infantil");
-        await esperar(100);
-        conEstado((s) => forzarSituacion(s, DATOS, G.infantil.situacion));
+      {
+        id: "opciones", objetivo: "opciones", icono: Scale, titulo: P.opciones.titulo,
+        texto: conCatalan(P.opciones.texto),
       },
-    },
-    {
-      id: "sienten", objetivo: "infantil-sienten", icono: Smile, titulo: "¿Cómo se sienten?",
-      texto: `Has elegido «${opInfantil?.texto ?? "una opción"}». Cada personaje dice cómo le afecta: casi nunca todo el mundo está contento. Sirve para debatir en clase.`,
-    },
-    {
-      id: "fin", icono: PartyPopper, titulo: "¡Ya lo tienes!",
-      texto: <>Ahora juega tú: 52 semanas en los 15 <span lang="ca">consells de barri</span>. Puedes cambiar de modo arriba y volver a ver esta visita cuando quieras.</>,
-    },
-  ], [preparar, decidirSancion, decidirMediacion, decidirInfantil, sitBotellon, sitSegunda, sitInfantil, opSancion, opMediacion, opInfantil]);
+      {
+        id: "sancion", objetivo: `opcion-${G.botellon.opcionSancion}`, icono: Siren, titulo: P.sancion.titulo,
+        texto: conCatalan(P.sancion.texto(opSancion?.texto ?? t.laSancion)), pista: t.pistaElegir,
+        accion: { etiqueta: t.hazloPorMi, alPulsar: () => void decidirSancion(), principal: true },
+        bloqueaSiguiente: true, esperaResultado: G.botellon.situacion,
+      },
+      {
+        id: "dispersion", objetivo: "mapa", icono: ArrowUpRight, titulo: P.dispersion.titulo,
+        texto: conCatalan(P.dispersion.texto),
+        alEntrar: () => {
+          const st = usePartida.getState();
+          const ya = st.estado.desplazamientos?.some((d) => d.turno === st.estado.turno && d.desde === G.botellon.zona);
+          if (!ya) conEstado((s) => forzarDesplazamiento(s, DATOS, G.botellon.zona, `${t.motivoSancion} ${sitBotellon?.titulo ?? ""}`), { zona: null });
+          else st.elegirZona(null);
+        },
+      },
+      {
+        id: "resultado", objetivo: "resultado", icono: MessageCircle, titulo: P.resultado.titulo,
+        texto: conCatalan(P.resultado.texto),
+      },
+      {
+        id: "mediacion", objetivo: `opcion-${G.segunda.opcionMediacion}`, icono: Handshake, titulo: P.mediacion.titulo,
+        texto: conCatalan(P.mediacion.texto(zona(G.segunda.zona), sitSegunda?.titulo ?? t.unaSituacionNueva, opMediacion?.texto ?? t.mediar)),
+        pista: t.pistaElegir,
+        accion: { etiqueta: t.hazloPorMi, alPulsar: () => void decidirMediacion(), principal: true },
+        bloqueaSiguiente: true, esperaResultado: G.segunda.situacion,
+        alEntrar: async () => {
+          const st = usePartida.getState();
+          if (st.estado.situacion) return; // ya preparado
+          await st.avanzar();
+          await esperar(150);
+          conEstado((s) => forzarSituacion(s, DATOS, G.segunda.situacion, G.segunda.zona), { zona: G.segunda.zona });
+        },
+      },
+      {
+        id: "calle", objetivo: "calle", icono: Users, titulo: P.calle.titulo,
+        texto: conCatalan(P.calle.texto),
+      },
+      {
+        id: "informe", objetivo: "informe", icono: ClipboardList, titulo: P.informe.titulo,
+        texto: conCatalan(P.informe.texto),
+        alEntrar: () => {
+          const st = usePartida.getState();
+          st.elegirPestana("cronica");
+          if (!st.informe) void st.pedirInforme();
+        },
+      },
+      {
+        id: "infantil", objetivo: "infantil-opciones", icono: PersonStanding, titulo: P.infantil.titulo,
+        texto: conCatalan(P.infantil.texto(sitInfantil?.pregunta ?? sitInfantil?.titulo ?? "")), pista: P.infantil.pista,
+        accion: { etiqueta: t.hazloPorMi, alPulsar: () => void decidirInfantil(), principal: true },
+        bloqueaSiguiente: true, esperaResultado: G.infantil.situacion,
+        alEntrar: async () => {
+          const st = usePartida.getState();
+          if (st.modo !== "infantil") st.cambiarModo("infantil");
+          await esperar(100);
+          conEstado((s) => forzarSituacion(s, DATOS, G.infantil.situacion));
+        },
+      },
+      {
+        id: "sienten", objetivo: "infantil-sienten", icono: Smile, titulo: P.sienten.titulo,
+        texto: conCatalan(P.sienten.texto(opInfantil?.texto ?? t.unaOpcion)),
+      },
+      {
+        id: "fin", icono: PartyPopper, titulo: P.fin.titulo,
+        texto: conCatalan(P.fin.texto),
+      },
+    ];
+  }, [t, P, datos, idioma, preparar, decidirSancion, decidirMediacion, decidirInfantil, sitBotellon, sitSegunda, sitInfantil, opSancion, opMediacion, opInfantil]);
 
   // Abrir con ?demo=1.
   useEffect(() => {
@@ -185,7 +199,7 @@ export function VisitaGuiada() {
     const st = usePartida.getState();
     if (st.modo !== "adulto") st.cambiarModo("adulto");
     else st.nueva(G.semilla);
-    st.avisar("¡A jugar! Partida nueva en modo adulto", "info");
+    st.avisar(t.aJugar, "info");
   };
 
 
@@ -196,7 +210,7 @@ export function VisitaGuiada() {
       onSiguiente={() => (demo >= pasos.length - 1 ? terminar() : irDemo(demo + 1))}
       onAtras={() => irDemo(Math.max(0, demo - 1))}
       onSalir={salir}
-      etiquetaFinal="Jugar libremente"
+      etiquetaFinal={t.jugarLibremente}
     />
   );
 }

@@ -1,45 +1,45 @@
 {
  "indicadores": {
   "convivencia": {
-   "nombre": "Convivencia"
+   "nombre": "Coexistence"
   },
   "satisfaccion": {
-   "nombre": "Satisfaccion (por perfil)"
+   "nombre": "Satisfaction (by profile)"
   },
   "seguridad_dia": {
-   "nombre": "Seguridad percibida (dia)"
+   "nombre": "Perceived safety (by day)"
   },
   "seguridad_noche": {
-   "nombre": "Seguridad percibida (noche)"
+   "nombre": "Perceived safety (by night)"
   },
   "inclusion": {
-   "nombre": "Inclusion y accesibilidad"
+   "nombre": "Inclusion and accessibility"
   },
   "actividad": {
-   "nombre": "Actividad"
+   "nombre": "Activity"
   },
   "ruido": {
-   "nombre": "Ruido"
+   "nombre": "Noise"
   },
   "limpieza": {
-   "nombre": "Limpieza"
+   "nombre": "Cleanliness"
   },
   "coste": {
-   "nombre": "Coste",
+   "nombre": "Cost",
    "escala_cualitativa": [
-    "cero",
-    "bajo",
-    "medio",
-    "medio-alto",
-    "alto"
+    "zero",
+    "low",
+    "medium",
+    "medium-high",
+    "high"
    ],
-   "unidad": "EUR ficticios"
+   "unidad": "fictional EUR"
   },
   "uso_espacio": {
-   "nombre": "Uso equilibrado del espacio"
+   "nombre": "Balanced use of space"
   },
   "confianza": {
-   "nombre": "Confianza del vecindario"
+   "nombre": "Residents' trust"
   }
  }
 }

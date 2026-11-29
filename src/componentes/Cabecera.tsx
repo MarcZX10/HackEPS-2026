@@ -2,15 +2,18 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
+import { MESES, TURNOS_POR_PARTIDA, mes, type Estado } from "@/motor";
 import { usePartida, type Instantanea } from "@/estado/partida";
+import { useIdioma } from "@/i18n/estado";
+import { euros } from "@/i18n/formato";
+import { useT } from "@/i18n/textos";
+import { cabecera } from "@/i18n/textos/cabecera";
+import { comun } from "@/i18n/textos/comun";
 import { Clapperboard, Download, Ellipsis, Play, Shuffle } from "lucide-react";
 import { BotonAjustes } from "./Ajustes";
 import { Logo } from "./Logo";
 import { SelectorModo } from "./SelectorModo";
 import { exportacionPartida } from "./ayudas";
-
-const EUROS = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 /** Descarga la partida como JSON: estado, historia y decisiones. Enlace temporal (object URL) que se libera enseguida. */
 function descargarPartida(estado: Estado, historia: Instantanea[]) {
@@ -32,6 +35,7 @@ const OPCION = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left te
  * al botón que lo abre. Al abrir, el foco va al primer botón.
  */
 function MenuPartida() {
+  const t = useT(cabecera);
   const { nueva } = usePartida(useShallow((p) => ({
     nueva: p.nueva,
   })));
@@ -70,19 +74,19 @@ function MenuPartida() {
   return (
     <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setAbierto(false); }}>
       <button ref={disparador} type="button" onClick={() => (abierto ? cerrar(true) : setAbierto(true))}
-        className="boton boton-secundario px-2.5" aria-expanded={abierto} aria-controls={abierto ? id : undefined} aria-label="Menú de partida">
+        className="boton boton-secundario px-2.5" aria-expanded={abierto} aria-controls={abierto ? id : undefined} aria-label={t.menu}>
         <Ellipsis aria-hidden className="size-4" />
       </button>
       {abierto && (
         <div id={id} ref={panel} className="absolute right-0 z-40 mt-2 w-64 tarjeta p-1 entrar">
           <button type="button" className={OPCION} onClick={() => { nueva(2026); cerrar(true); }}>
-            <Clapperboard aria-hidden className="size-4 shrink-0" />Partida de ejemplo (siempre la misma)
+            <Clapperboard aria-hidden className="size-4 shrink-0" />{t.ejemplo}
           </button>
           <button type="button" className={OPCION} onClick={() => { nueva(); cerrar(true); }}>
-            <Shuffle aria-hidden className="size-4 shrink-0" />Nueva partida aleatoria
+            <Shuffle aria-hidden className="size-4 shrink-0" />{t.aleatoria}
           </button>
           <button type="button" className={OPCION} onClick={() => { const { estado, historia } = usePartida.getState(); descargarPartida(estado, historia); cerrar(true); }}>
-            <Download aria-hidden className="size-4 shrink-0" />Descargar la partida (JSON)
+            <Download aria-hidden className="size-4 shrink-0" />{t.descargar}
           </button>
         </div>
       )}
@@ -96,6 +100,11 @@ export function Cabecera() {
     turno: p.estado.turno, presupuesto: p.estado.presupuesto, mesActual: mes(p.estado), modo: p.modo, irDemo: p.irDemo, demo: p.demo,
   })));
   const nino = modo === "infantil";
+  const t = useT(cabecera);
+  const tc = useT(comun);
+  const idioma = useIdioma((s) => s.idioma);
+  // mes() devuelve el nombre del mes en castellano (MESES); su posición da el nombre en el idioma elegido.
+  const mesTexto = tc.meses[MESES.indexOf(mesActual)] ?? mesActual;
 
   return (
     <header className="sticky top-0 z-30 border-b border-borde bg-[color-mix(in_srgb,var(--fondo)_88%,transparent)] backdrop-blur">
@@ -106,7 +115,7 @@ export function Cabecera() {
           <div className="min-w-[7rem]">
             <h1 className="font-bold leading-tight truncate">Lleida Viva</h1>
             <p className="text-xs text-suave leading-tight truncate">
-              Semana {Math.min(turno + 1, TURNOS_POR_PARTIDA)} de {TURNOS_POR_PARTIDA} · <span className="capitalize">{mesActual}</span>
+              {t.semana(Math.min(turno + 1, TURNOS_POR_PARTIDA), TURNOS_POR_PARTIDA)} · <span className="capitalize">{mesTexto}</span>
             </p>
           </div>
         </div>
@@ -116,13 +125,13 @@ export function Cabecera() {
         <div className="ml-auto flex items-center gap-2">
           {demo === null && (
             <button type="button" onClick={() => irDemo(0)} className="boton boton-secundario px-2.5 sm:px-3"
-              title="Visita guiada paso a paso" aria-label="Visita guiada">
-              <Play aria-hidden className="size-4 shrink-0" /><span className="hidden md:inline">Visita guiada</span>
+              title={t.visitaAyuda} aria-label={t.visita}>
+              <Play aria-hidden className="size-4 shrink-0" /><span className="hidden md:inline">{t.visita}</span>
             </button>
           )}
           {!nino && (
             <span className="whitespace-nowrap text-sm font-semibold tabular-nums">
-              <span className="sr-only">Presupuesto: </span>{EUROS.format(Math.round(presupuesto))}
+              <span className="sr-only">{t.presupuesto}</span>{euros(Math.round(presupuesto), idioma)}
             </span>
           )}
           <BotonAjustes />

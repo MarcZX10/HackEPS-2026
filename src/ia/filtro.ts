@@ -9,16 +9,22 @@ export function normalizar(texto: string): string {
 
 /**
  * Expresiones en forma normalizada (sin tildes), en regex sin límites de palabra. Los espacios valen por
- * cualquier cantidad de espacios. Castellano y catalán.
+ * cualquier cantidad de espacios. Castellano, catalán e inglés. Las palabras que en inglés también son
+ * cosas neutras («fag» como cigarrillo, «chink» como rendija) no se incluyen.
  */
 const EXPRESIONES = [
-  // Insultos
-  "hijos? de puta", "hijoputas?", "gilipollas", "subnormales?", "imbeciles?", "idiotas?",
-  // Insultos y expresiones discriminatorias (orientación sexual, origen, discapacidad)
+  // Castellano: insultos
+  "hij(?:os?|as) de puta", "hijoputas?", "gilipoll[aoe]s?", "subnormal(?:es)?", "imbec(?:il|iles)", "idiotas?",
+  // Castellano: expresiones discriminatorias (orientación sexual, origen, discapacidad)
   "maricon(?:es)?", "sudacas?", "negratas?", "mongolos?", "retrasado mental",
   "(?:moros?|gitanos?|negros?|chinos?|panchitos?|judios?) de mierda",
   // Catalán
-  "fills? de puta", "cabrons?", "cabro", "maricons?", "(?:moros?|gitanos?|negres?|xinos?|jueus?) de merda",
+  "fills? de (?:la )?puta", "cabr(?:o|on|ona)s?", "maricons?", "(?:moros?|gitanos?|negres?|xinos?|jueus?) de merda",
+  "gilipoll[aoe]s?", "imbecils?",
+  // Inglés
+  "motherfuckers?", "fuck(?:s|ing|er|ers|ed)?", "shit(?:s|ty|heads?)?", "bitch(?:es)?", "bastards?",
+  "(?:ass|arse)holes?", "cunts?", "twats?", "wankers?", "retard(?:s|ed)?", "faggots?", "dykes?", "spics?", "kikes?",
+  "niggers?", "niggas?", "wetbacks?", "morons?", "idiots?",
 ].map((e) => e.replace(/ /g, "\\s+"));
 
 const PATRON = new RegExp(`\\b(?:${EXPRESIONES.join("|")})\\b`);

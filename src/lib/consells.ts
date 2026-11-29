@@ -5,6 +5,10 @@
 
 import type { CSSProperties } from "react";
 import { DATOS } from "@/motor";
+import { datosEn } from "@/i18n/datos";
+import { idiomaActual, type Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { mapa } from "@/i18n/textos/mapa";
 
 export const COLOR_CONSELL: Record<string, string> = {
   Z01: "#d64545", // Centre Històric
@@ -36,15 +40,16 @@ export function estiloConsell(zona: string | null): CSSProperties {
 }
 
 /** Nombre corto para pestañas: primer tramo antes de la coma, sin "i entorns". */
-export function nombreCorto(zona: string): string {
-  const z = DATOS.zonas.find((x) => x.id === zona);
+export function nombreCorto(zona: string, idioma: Idioma = idiomaActual()): string {
+  const z = datosEn(idioma).zonas.find((x) => x.id === zona);
   if (!z) return zona;
   return z.nombre.split(",")[0].replace(/-.*$/, "").trim();
 }
 
-export function nombreZona(zona: string | null): string {
-  if (!zona) return "Lleida (media)";
-  return DATOS.zonas.find((x) => x.id === zona)?.nombre ?? zona;
+/** Nombre de un consell en el idioma pedido (por defecto, el actual). Sin consell, «Lleida (media)». */
+export function nombreZona(zona: string | null, idioma: Idioma = idiomaActual()): string {
+  if (!zona) return tx(mapa, idioma).lleidaMedia;
+  return datosEn(idioma).zonas.find((x) => x.id === zona)?.nombre ?? zona;
 }
 
 export const NOMBRE_INDICADOR: Record<string, string> = {
@@ -58,6 +63,11 @@ export const NOMBRE_INDICADOR: Record<string, string> = {
   uso_espacio: "Uso del espacio",
   confianza: "Confianza",
 };
+
+/** Nombre de un indicador en el idioma pedido. NOMBRE_INDICADOR es el castellano de siempre. */
+export function nombreIndicador(ind: string, idioma: Idioma = idiomaActual()): string {
+  return (tx(mapa, idioma).capas as Record<string, string>)[ind] ?? NOMBRE_INDICADOR[ind] ?? ind;
+}
 
 /** Indicadores que el mapa puede pintar, en el orden del desplegable. Los usan MapaVivo e Indicadores. */
 export const CAPAS = [
@@ -82,6 +92,11 @@ export const COSTE: Record<string, string> = {
   alto: "€€€€",
   ahorro: "Ahorra",
 };
+
+/** Texto de un coste en el idioma pedido. COSTE es el castellano de siempre. */
+export function costeTexto(coste: string, idioma: Idioma = idiomaActual()): string {
+  return (tx(mapa, idioma).costes as Record<string, string>)[coste] ?? COSTE[coste] ?? coste;
+}
 
 /** ¿Subir este indicador es bueno? (el ruido, al revés). */
 export const subirEsBueno = (ind: string) => ind !== "ruido";
@@ -165,6 +180,6 @@ export function destinoSancion(
 }
 
 /** Nombre de cada consell (id → nombre que se muestra), para las frases de la calle. */
-export function nombresZonas(): Record<string, string> {
-  return Object.fromEntries(DATOS.zonas.map((z) => [z.id, nombreZona(z.id)]));
+export function nombresZonas(idioma: Idioma = idiomaActual()): Record<string, string> {
+  return Object.fromEntries(DATOS.zonas.map((z) => [z.id, nombreZona(z.id, idioma)]));
 }

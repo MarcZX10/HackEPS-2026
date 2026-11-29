@@ -3,6 +3,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowDown, ArrowUp, Bot, Check, WifiOff, X, type LucideIcon } from "lucide-react";
+import { useT } from "@/i18n/textos";
+import { ui } from "@/i18n/textos/ui";
 
 export function Tarjeta({
   titulo, icono: IconoTitulo, acciones, children, className = "", id, color,
@@ -34,8 +36,9 @@ export function Chip({ children, tono = "neutro", title }: { children: ReactNode
     neutro: "bg-hundido text-suave",
     info: "bg-info-suave text-info-texto",
   };
+  const t = useT(ui);
   const Icono = tono === "bien" ? Check : tono === "mal" ? X : null;
-  const favorable = tono === "bien" ? " (favorable)" : tono === "mal" ? " (desfavorable)" : "";
+  const favorable = tono === "bien" ? t.favorable : tono === "mal" ? t.desfavorable : "";
   return (
     <span title={title} className={`inline-flex items-center gap-1 rounded-full px-2 text-xs leading-5 ${estilos[tono]}`}>
       {Icono && <Icono aria-hidden className="size-3 shrink-0" />}
@@ -102,12 +105,13 @@ export function Sparkline({ datos, color, alto = 28, ancho = 96 }: { datos: numb
 
 /** Variación con flecha y color; para los lectores de pantalla, la frase completa («sube 3, mejora»). */
 export function Delta({ valor, invertido = false, sufijo = "" }: { valor: number; invertido?: boolean; sufijo?: string }) {
+  const t = useT(ui);
   const v = Math.round(valor);
   if (v === 0) {
     return (
       <span className="text-xs text-suave">
         <span aria-hidden>= {sufijo}</span>
-        <span className="sr-only">sin cambio</span>
+        <span className="sr-only">{t.sinCambio}</span>
       </span>
     );
   }
@@ -118,18 +122,19 @@ export function Delta({ valor, invertido = false, sufijo = "" }: { valor: number
     <span className={`text-xs font-semibold ${bueno ? "text-bien-texto" : "text-mal-texto"}`}>
       {sube ? <ArrowUp aria-hidden className="-mt-0.5 inline size-3" /> : <ArrowDown aria-hidden className="-mt-0.5 inline size-3" />}{" "}
       <span aria-hidden>{cantidad}</span>
-      <span className="sr-only">{` ${sube ? "sube" : "baja"} ${cantidad}, ${bueno ? "mejora" : "empeora"}`}</span>
+      <span className="sr-only">{` ${sube ? t.sube : t.baja} ${cantidad}, ${bueno ? t.mejora : t.empeora}`}</span>
     </span>
   );
 }
 
 /** Etiqueta pequeña de origen de un texto: si lo escribió la IA real o es el texto automático sin conexión. Sin dato, no pinta nada. */
 export function OrigenTexto({ sinConexion }: { sinConexion?: boolean }) {
+  const t = useT(ui);
   if (sinConexion === undefined) return null;
   const Icono = sinConexion ? WifiOff : Bot;
   return (
-    <Chip tono="neutro" title={sinConexion ? "Este texto no lo ha escrito la IA: es el modo sin conexión" : "Texto escrito por Claude, a partir del estado de la partida"}>
-      <Icono aria-hidden className="size-3 shrink-0" />{sinConexion ? "Texto automático sin conexión" : "Escrito por IA (Claude)"}
+    <Chip tono="neutro" title={sinConexion ? t.avisoSinConexion : t.avisoConIa}>
+      <Icono aria-hidden className="size-3 shrink-0" />{sinConexion ? t.sinConexion : t.conIa}
     </Chip>
   );
 }

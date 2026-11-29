@@ -1,862 +1,862 @@
 {
  "situaciones": {
   "K01": {
-   "titulo": "Pelota en la plaza",
-   "pregunta": "¿Podemos jugar a la pelota en la plaza sin molestar a nadie?",
-   "descripcion": "Unos niños juegan a la pelota en la plaza. Una pelota ha tirado una maceta y una vecina mayor se ha llevado un buen susto. La ordenanza regula la pelota cuando molesta o estropea el mobiliario.",
-   "trade_off": "Prohibir es rápido, pero lo paga la infancia; la portería da sitio y hace ruido; hablar tarda y nadie queda del todo contento.",
-   "lugar": "Placa de Sant Joan",
+   "titulo": "Pilota a la plaça",
+   "pregunta": "Podem jugar a la pilota a la plaça sense molestar ningú?",
+   "descripcion": "Uns nens juguen a la pilota a la plaça. Una pilota ha tombat una test i una veïna gran s'ha endut un bon ensurt. L'ordenança regula la pilota quan molesta o fa malbé el mobiliari.",
+   "trade_off": "Prohibir és ràpid, però ho paga la infància; la porteria dona espai i fa soroll; parlar triga i ningú queda del tot content.",
+   "lugar": "Plaça de Sant Joan",
    "opciones": {
     "A": {
-     "texto": "Prohibir la pelota en la plaza",
+     "texto": "Prohibir la pilota a la plaça",
      "reacciones": {
-      "P10": "Nos quitan la pelota y no sabemos dónde jugar.",
-      "P1": "Por fin puedo descansar por la tarde sin pelotazos.",
-      "P5": "Ya no tengo miedo de que me den con una pelota.",
-      "P3": "Hay menos jaleo en la plaza, y lo noto en la tienda."
+      "P10": "Ens treuen la pilota i no sabem on jugar.",
+      "P1": "Per fi puc descansar a la tarda sense cops de pilota.",
+      "P5": "Ja no tinc por que em donin amb una pilota.",
+      "P3": "Hi ha menys xivarri a la plaça, i ho noto a la botiga."
      }
     },
     "B": {
-     "texto": "Un rincón de juego con portería",
+     "texto": "Un racó de joc amb porteria",
      "reacciones": {
-      "P10": "Por fin tenemos portería y un sitio para jugar.",
-      "P1": "Hay algo más de ruido, pero concentrado en un sitio.",
-      "P5": "Me gusta verles jugar, aunque el ruido me cansa.",
-      "P3": "Más niños en la plaza, más gente en la tienda."
+      "P10": "Per fi tenim porteria i un lloc per jugar.",
+      "P1": "Hi ha una mica més de soroll, però concentrat en un lloc.",
+      "P5": "M'agrada veure'ls jugar, encara que el soroll em cansa.",
+      "P3": "Més nens a la plaça, més gent a la botiga."
      }
     },
     "C": {
-     "texto": "Reunir a vecinos y niños para acordar horarios",
+     "texto": "Reunir veïns i nens per acordar horaris",
      "reacciones": {
-      "P10": "Nos preguntan a nosotros, y eso nos gusta mucho.",
-      "P1": "Hablar antes de enfadarnos ayuda a todo el bloque.",
-      "P5": "Me escuchan y encontramos horas para cada uno.",
-      "P3": "Me quita tiempo, pero la gente se conoce más."
+      "P10": "Ens pregunten a nosaltres, i això ens agrada molt.",
+      "P1": "Parlar abans d'enfadar-nos ajuda a tot el bloc.",
+      "P5": "M'escolten i trobem hores per a cadascú.",
+      "P3": "Em treu temps, però la gent es coneix més."
      }
     }
    }
   },
   "K02": {
-   "titulo": "Parque con basura",
-   "pregunta": "¿Quién recoge los cristales y los papeles para que podamos jugar?",
-   "descripcion": "El parque tiene papeles, cristales y restos de comida. Hay zonas donde no se puede jugar ni sentarse. Las familias piden que alguien lo limpie antes de que alguien se haga daño.",
-   "trade_off": "Más limpieza cuesta dinero; limpiar juntos da trabajo a las familias; multar deja el suelo limpio, pero da miedo y quita confianza.",
-   "lugar": "Parque del barrio",
+   "titulo": "Parc ple de brossa",
+   "pregunta": "Qui recull els vidres i els papers perquè puguem jugar?",
+   "descripcion": "El parc té papers, vidres i restes de menjar. Hi ha zones on no es pot jugar ni seure. Les famílies demanen que algú ho netegi abans que algú es faci mal.",
+   "trade_off": "Més neteja costa diners; netejar junts dona feina a les famílies; multar deixa el terra net, però fa por i treu confiança.",
+   "lugar": "Parc del barri",
    "opciones": {
     "A": {
-     "texto": "Más limpieza y papeleras nuevas",
+     "texto": "Més neteja i papereres noves",
      "reacciones": {
-      "P10": "¡Por fin podemos jugar sin pisar cristales!",
-      "P6": "Mis hijos pueden jugar en la arena tranquilos.",
-      "P1": "Se nota el parque más cuidado desde la mañana.",
-      "P11": "Me piden recoger más, y ahora me vigilan más."
+      "P10": "Per fi podem jugar sense trepitjar vidres!",
+      "P6": "Els meus fills poden jugar a la sorra tranquils.",
+      "P1": "Es nota el parc més cuidat des del matí.",
+      "P11": "Em demanen recollir més, i ara em vigilen més."
      }
     },
     "B": {
-     "texto": "Limpieza de tarde con niños y vecinos",
+     "texto": "Neteja de tarda amb nens i veïns",
      "reacciones": {
-      "P10": "Limpiamos nosotros, y el parque es también nuestro.",
-      "P6": "Me gusta que los niños ayuden a cuidar su parque.",
-      "P1": "Me gusta, pero las voces por la tarde se oyen en casa.",
-      "P11": "Ayudo a recoger lo que tire mi perro, sin problema."
+      "P10": "Netegem nosaltres, i el parc també és nostre.",
+      "P6": "M'agrada que els nens ajudin a cuidar el seu parc.",
+      "P1": "M'agrada, però les veus de la tarda se senten a casa.",
+      "P11": "Recullo el que deixi el meu gos, sense problema."
      }
     },
     "C": {
-     "texto": "Multar a quien ensucie el parque",
+     "texto": "Multar qui embruti el parc",
      "reacciones": {
-      "P10": "Nos da corte que nos miren como si fuéramos culpables.",
-      "P6": "Mejor así: que quien ensucie pague.",
-      "P1": "Menos basura en el suelo, y eso se agradece.",
-      "P11": "Una multa por cualquier papel es demasiado."
+      "P10": "Ens fa vergonya que ens mirin com si fóssim culpables.",
+      "P6": "Millor així: que qui embruti pagui.",
+      "P1": "Menys brossa al terra, i això s'agraeix.",
+      "P11": "Una multa per qualsevol paper és massa."
      }
     }
    }
   },
   "K03": {
-   "titulo": "Camino al colegio",
-   "pregunta": "¿Cómo podemos llegar al cole sin que los coches pasen tan cerca?",
-   "descripcion": "Para ir al cole hay que cruzar una calle con mucho tráfico. A la hora de entrada, los coches aparcan en la acera y no se ve bien. Las familias se ponen nerviosas cada mañana.",
-   "trade_off": "Cortar la calle es lo más seguro, pero molesta a quien conduce; el paso de cebra es barato, pero ayuda menos; los grupos necesitan adultos que se apunten.",
-   "lugar": "Camino al colegio del barrio",
+   "titulo": "Camí a l'escola",
+   "pregunta": "Com podem arribar a l'escola sense que els cotxes passin tan a prop?",
+   "descripcion": "Per anar a l'escola cal creuar un carrer amb molt trànsit. A l'hora d'entrada, els cotxes aparquen a la vorera i no es veu bé. Les famílies s'hi posen nervioses cada matí.",
+   "trade_off": "Tallar el carrer és el més segur, però molesta qui condueix; el pas de zebra és barat, però ajuda menys; els grups necessiten adults que s'hi apuntin.",
+   "lugar": "Camí de l'escola del barri",
    "opciones": {
     "A": {
-     "texto": "Cortar el tráfico a la hora de entrada",
+     "texto": "Tallar el trànsit a l'hora d'entrada",
      "reacciones": {
-      "P10": "Llegamos andando, sin miedo a los coches.",
-      "P6": "Puedo dejarles ir con menos nervios cada mañana.",
-      "P7": "Tengo que dar un rodeo cada mañana, y cuesta.",
-      "P17": "Tardo más en llegar al trabajo cada mañana."
+      "P10": "Hi arribem caminant, sense por als cotxes.",
+      "P6": "Puc deixar-los anar amb menys nervis cada matí.",
+      "P7": "He de fer un volt cada matí, i costa.",
+      "P17": "Trigo més a arribar a la feina cada matí."
      }
     },
     "B": {
-     "texto": "Pintar un paso de cebra y bajar la velocidad",
+     "texto": "Pintar un pas de zebra i baixar la velocitat",
      "reacciones": {
-      "P10": "Un cruce bien pintado, y los coches frenan un poco.",
-      "P6": "Se ve el paso, y eso da tranquilidad.",
-      "P17": "Hay que frenar más en esa curva, pero es lógico.",
-      "P7": "Con el paso claro, puedo ir más seguro en patinete."
+      "P10": "Un creuament ben pintat, i els cotxes frenen una mica.",
+      "P6": "Es veu el pas, i això dona tranquil·litat.",
+      "P17": "Cal frenar més en aquella corba, però és lògic.",
+      "P7": "Amb el pas clar, puc anar més segur en patinet."
      }
     },
     "C": {
-     "texto": "Grupos de familias que van juntos al cole",
+     "texto": "Grups de famílies que van junts a l'escola",
      "reacciones": {
-      "P10": "Vamos en grupo y nos lo pasamos genial.",
-      "P6": "Hay adultos en la ruta, y eso me tranquiliza.",
-      "P17": "Hay menos coches en la puerta del cole.",
-      "P7": "Tengo que ir al paso del grupo, y voy más lento."
+      "P10": "Hi anem en grup i ho passem genial.",
+      "P6": "Hi ha adults a la ruta, i això em tranquil·litza.",
+      "P17": "Hi ha menys cotxes a la porta de l'escola.",
+      "P7": "He d'anar al pas del grup, i vaig més a poc a poc."
      }
     }
    }
   },
   "K04": {
-   "titulo": "Patio del cole por la tarde",
-   "pregunta": "¿Podemos jugar en el patio del cole cuando salimos de clase?",
-   "descripcion": "Por la tarde el patio del cole está cerrado. Los niños no tienen sitio para jugar y algunos jóvenes se quedan en la calle. Algunas familias piden abrirlo con personas adultas presentes.",
-   "trade_off": "Abrirlo da sitio y actividad, pero cuesta vigilancia y ruido; dejarlo cerrado no cuesta nada, pero lo pagan los niños y los jóvenes; decidir con ellos tarda más.",
-   "lugar": "Patio del colegio",
+   "titulo": "Pati de l'escola a la tarda",
+   "pregunta": "Podem jugar al pati de l'escola quan sortim de classe?",
+   "descripcion": "A la tarda el pati de l'escola està tancat. Els nens no tenen lloc per jugar i alguns joves es queden al carrer. Algunes famílies demanen obrir-lo amb persones adultes presents.",
+   "trade_off": "Obrir-lo dona lloc i activitat, però costa vigilància i soroll; deixar-lo tancat no costa res, però ho paguen els nens i els joves; decidir-ho amb ells triga més.",
+   "lugar": "Pati de l'escola",
    "opciones": {
     "A": {
-     "texto": "Abrirlo por la tarde con personas adultas",
+     "texto": "Obrir-lo a la tarda amb persones adultes",
      "reacciones": {
-      "P10": "¡Por fin un sitio para jugar después de clase!",
-      "P6": "Hay personas adultas, y eso me da tranquilidad.",
-      "P2": "Mejor que la calle, aunque haya normas.",
-      "P1": "Más voces por la tarde, cerca de casa."
+      "P10": "Per fi un lloc per jugar després de classe!",
+      "P6": "Hi ha persones adultes, i això em dona tranquil·litat.",
+      "P2": "Millor que el carrer, encara que hi hagi normes.",
+      "P1": "Més veus a la tarda, a prop de casa."
      }
     },
     "B": {
-     "texto": "Dejarlo cerrado como siempre",
+     "texto": "Deixar-lo tancat com sempre",
      "reacciones": {
-      "P10": "Nos quedamos sin sitio y jugamos en la calle.",
-      "P6": "Mis hijos no tienen patio, y me preocupa dónde están.",
-      "P2": "Sin sitio, acabamos en cualquier esquina.",
-      "P1": "Silencio por la tarde, y eso se nota en casa."
+      "P10": "Ens quedem sense lloc i juguem al carrer.",
+      "P6": "Els meus fills no tenen pati, i em preocupa on són.",
+      "P2": "Sense lloc, acabem en qualsevol cantonada.",
+      "P1": "Silenci a la tarda, i això es nota a casa."
      }
     },
     "C": {
-     "texto": "Horario fijo con normas que decidan los niños",
+     "texto": "Horari fix amb normes que decideixin els nens",
      "reacciones": {
-      "P10": "Votamos las normas nosotros, y eso mola.",
-      "P6": "Me gusta que los niños decidan algo de su patio.",
-      "P2": "Tenemos voz, aunque sea con horario.",
-      "P1": "Bien, si se respetan las horas de descanso."
+      "P10": "Votem les normes nosaltres, i això mola.",
+      "P6": "M'agrada que els nens decideixin alguna cosa del seu pati.",
+      "P2": "Tenim veu, encara que sigui amb horari.",
+      "P1": "Bé, si es respecten les hores de descans."
      }
     }
    }
   },
   "K05": {
-   "titulo": "Bancos o pelota",
-   "pregunta": "¿Dónde podemos jugar si los bancos ocupan casi toda la plaza?",
-   "descripcion": "La plaza tiene bancos donde descansan las personas mayores y un espacio pequeño para jugar. Las pelotas pasan cerca de los bancos. Nadie quiere quitar lo que usa el otro.",
-   "trade_off": "Separar la plaza cuesta dinero y obras; cambiar horarios deja a la infancia sin tarde; hablar tarda, pero reparte mejor el espacio.",
-   "lugar": "Plaza con bancos",
+   "titulo": "Bancs o pilota",
+   "pregunta": "On podem jugar si els bancs ocupen gairebé tota la plaça?",
+   "descripcion": "La plaça té bancs on descansen les persones grans i un espai petit per jugar. Les pilotes passen a prop dels bancs. Ningú vol treure el que fa servir l'altre.",
+   "trade_off": "Separar la plaça costa diners i obres; canviar els horaris deixa la infància sense tarda; parlar triga, però reparteix millor l'espai.",
+   "lugar": "Plaça amb bancs",
    "opciones": {
     "A": {
-     "texto": "Separar bancos y juegos en dos zonas",
+     "texto": "Separar bancs i jocs en dues zones",
      "reacciones": {
-      "P10": "Tenemos nuestro sitio, y los mayores su banco.",
-      "P5": "Puedo sentarme sin que me den con una pelota.",
-      "P6": "Mis hijos tienen un espacio que es suyo.",
-      "P1": "Las obras molestan un tiempo, pero queda mejor."
+      "P10": "Tenim el nostre espai, i la gent gran el seu banc.",
+      "P5": "Puc seure sense que em donin amb una pilota.",
+      "P6": "Els meus fills tenen un espai que és seu.",
+      "P1": "Les obres molesten un temps, però queda millor."
      }
     },
     "B": {
-     "texto": "Juegos por la mañana, bancos por la tarde",
+     "texto": "Jocs al matí, bancs a la tarda",
      "reacciones": {
-      "P10": "Por la tarde no podemos jugar, y no me gusta.",
-      "P5": "Por la tarde descanso en mi banco, sin prisas.",
-      "P6": "Mis hijos se quedan sin tarde de juegos.",
-      "P1": "Silencio por la tarde, mejor para todos."
+      "P10": "A la tarda no podem jugar, i no m'agrada.",
+      "P5": "A la tarda descanso al meu banc, sense presses.",
+      "P6": "Els meus fills es queden sense tarda de jocs.",
+      "P1": "Silenci a la tarda, millor per a tothom."
      }
     },
     "C": {
-     "texto": "Preguntar a vecinos y abuelos cómo repartir la plaza",
+     "texto": "Preguntar als veïns i als avis com repartir la plaça",
      "reacciones": {
-      "P10": "Nos preguntan a nosotros, y eso nos hace sentir importantes.",
-      "P5": "Me preguntan qué necesito, y se agradece mucho.",
-      "P6": "Hablar entre todos da buenos resultados.",
-      "P1": "Reuniones largas, pero quizá lleguemos a un acuerdo."
+      "P10": "Ens pregunten a nosaltres, i això ens fa sentir importants.",
+      "P5": "Em pregunten què necessito, i s'agraeix molt.",
+      "P6": "Parlar entre tots dona bons resultats.",
+      "P1": "Reunions llargues, però potser arribem a un acord."
      }
     }
    }
   },
   "K06": {
-   "titulo": "Perros sin correa",
-   "pregunta": "¿Podemos jugar en el parque sin que un perro grande se nos acerque corriendo?",
-   "descripcion": "Algunos perros corren sin correa por el parque. Los niños más pequeños tienen miedo y una vecina mayor tropezó al esquivarlos. Otros dueños dicen que sus perros necesitan correr.",
-   "trade_off": "Prohibir da calma, pero deja sin correr a los perros; la zona de suelta cuesta y obliga a obras; hablar tarda y no obliga a nadie.",
-   "lugar": "Parque",
+   "titulo": "Gossos sense corretja",
+   "pregunta": "Podem jugar al parc sense que un gos gran s'ens acosti corrent?",
+   "descripcion": "Alguns gossos corren sense corretja pel parc. Els nens més petits tenen por i una veïna gran va ensopegar en esquivar-los. Altres amos diuen que els seus gossos necessiten córrer.",
+   "trade_off": "Prohibir dona calma, però deixa els gossos sense córrer; la zona de sol·ta costa i obliga a obres; parlar triga i no obliga ningú.",
+   "lugar": "Parc",
    "opciones": {
     "A": {
-     "texto": "Prohibir perros sin correa en todo el parque",
+     "texto": "Prohibir els gossos sense corretja a tot el parc",
      "reacciones": {
-      "P10": "Ya no me acerco con miedo a los perros.",
-      "P5": "Puedo pasear por el parque sin sustos.",
-      "P6": "Mis hijos juegan más tranquilos ahora.",
-      "P11": "Mi perro no puede correr, y esto no me gusta."
+      "P10": "Ja no m'acosto amb por als gossos.",
+      "P5": "Puc passejar pel parc sense ensurts.",
+      "P6": "Els meus fills juguen més tranquils ara.",
+      "P11": "El meu gos no pot córrer, i això no m'agrada."
      }
     },
     "B": {
-     "texto": "Zona de suelta con valla y horario",
+     "texto": "Zona de sol·ta amb tanca i horari",
      "reacciones": {
-      "P10": "Perros en su zona y yo en la mía, genial.",
-      "P5": "La obra de la valla me obliga a dar un rodeo.",
-      "P6": "Un espacio para perros y otro para niños, perfecto.",
-      "P11": "Por fin mi perro tiene sitio para correr."
+      "P10": "Gossos a la seva zona i jo a la meva, genial.",
+      "P5": "L'obra de la tanca m'obliga a fer un volt.",
+      "P6": "Un espai per a gossos i un altre per a nens, perfecte.",
+      "P11": "Per fi el meu gos té lloc per córrer."
      }
     },
     "C": {
-     "texto": "Charla con dueños de perros y normas claras",
+     "texto": "Xerrada amb amos de gossos i normes clares",
      "reacciones": {
-      "P10": "Hablamos con los dueños y los perros se portan mejor.",
-      "P5": "Me escuchan y me siento parte del barrio.",
-      "P6": "Hablar con los dueños funciona mejor que castigar.",
-      "P11": "Está bien, pero también tengo que cumplir normas."
+      "P10": "Parlem amb els amos i els gossos es porten millor.",
+      "P5": "M'escolten i em sento part del barri.",
+      "P6": "Parlar amb els amos funciona millor que castigar.",
+      "P11": "Està bé, però també he de complir normes."
      }
     }
    }
   },
   "K07": {
-   "titulo": "Patinetes en la acera",
-   "pregunta": "¿Dónde podemos andar en patinete sin asustar a nadie?",
-   "descripcion": "Los patinetes van por la acera y pasan muy cerca de la gente. Una persona mayor con andador tiene que apartarse. Algunos niños y jóvenes quieren usar sus patinetes, pero no tienen dónde.",
-   "trade_off": "Prohibir libera la acera, pero deja sin sitio a quien va en patinete; el carril cuesta más y quita espacio; hablar tarda y depende de que todos cumplan.",
-   "lugar": "Acera de la calle",
+   "titulo": "Patinets a la vorera",
+   "pregunta": "On podem anar en patinet sense espantar ningú?",
+   "descripcion": "Els patinets van per la vorera i passen molt a prop de la gent. Una persona gran amb andador ha de fer-se a un costat. Alguns nens i joves volen fer servir els seus patinets, però no tenen on.",
+   "trade_off": "Prohibir allibera la vorera, però deixa sense lloc qui va en patinet; el carril costa més i treu espai; parlar triga i depèn que tothom ho compleixi.",
+   "lugar": "Vorera del carrer",
    "opciones": {
     "A": {
-     "texto": "Prohibir los patinetes en las aceras",
+     "texto": "Prohibir els patinets a les voreres",
      "reacciones": {
-      "P10": "Sin patinete en la acera, y sin sitio donde usarlo.",
-      "P5": "Por fin puedo pasear sin esquivar a nadie.",
-      "P7": "Me toca ir por la calzada, y da miedo.",
-      "P2": "Prohibir sin dar alternativa siempre molesta."
+      "P10": "Sense patinet a la vorera, i sense lloc on fer-lo servir.",
+      "P5": "Per fi puc passejar sense esquivar ningú.",
+      "P7": "Em toca anar per la calçada, i fa por.",
+      "P2": "Prohibir sense donar alternativa sempre molesta."
      }
     },
     "B": {
-     "texto": "Carril para patinetes separado de la acera",
+     "texto": "Carril per a patinets separat de la vorera",
      "reacciones": {
-      "P10": "Tenemos carril propio y podemos ir sin prisas.",
-      "P5": "Aceras libres: puedo pasear sin prisas.",
-      "P7": "Carril propio: por fin voy tranquilo.",
-      "P2": "El carril es estrecho y no hay sitio para parar."
+      "P10": "Tenim carril propi i podem anar sense presses.",
+      "P5": "Voreres lliures: puc passejar sense presses.",
+      "P7": "Carril propi: per fi vaig tranquil.",
+      "P2": "El carril és estret i no hi ha lloc per aturar-se."
      }
     },
     "C": {
-     "texto": "Normas hechas juntos con quienes van en patinete",
+     "texto": "Normes fetes junts amb qui va en patinet",
      "reacciones": {
-      "P10": "Tengo que ir más despacio, aunque lo entiendo.",
-      "P5": "Si hablamos, se respeta más a los mayores.",
-      "P7": "Normas que ayudé a decidir: eso sí me gusta.",
-      "P2": "Nos escuchan, y eso cambia mucho las cosas."
+      "P10": "He d'anar més a poc a poc, encara que ho entenc.",
+      "P5": "Si parlem, es respecta més els grans.",
+      "P7": "Normes que vaig ajudar a decidir: això sí que m'agrada.",
+      "P2": "Ens escolten, i això canvia molt les coses."
      }
     }
    }
   },
   "K08": {
-   "titulo": "Fiesta con música",
-   "pregunta": "¿Cómo puedo dormir si la música de la fiesta suena hasta muy tarde?",
-   "descripcion": "Hay una fiesta en la plaza con música y mucha gente. Algunos niños se quedan despiertos y los vecinos no pueden dormir. Los comercios venden más, pero hay mucho jaleo.",
-   "trade_off": "Cortar la música a tiempo da calma, pero deja sin fiesta a la gente joven; la zona con horario da fiesta, pero cuesta y hace algo de ruido; hablar tarda y no lo arregla todo.",
-   "lugar": "Plaza de la fiesta",
+   "titulo": "Festa amb música",
+   "pregunta": "Com puc dormir si la música de la festa sona fins molt tard?",
+   "descripcion": "Hi ha una festa a la plaça amb música i molta gent. Alguns nens es queden despert i els veïns no poden dormir. Els comerços venen més, però hi ha molt xivarri.",
+   "trade_off": "Tallar la música a temps dona calma, però deixa sense festa la gent jove; la zona amb horari dona festa, però costa i fa una mica de soroll; parlar triga i no ho arregla tot.",
+   "lugar": "Plaça de la festa",
    "opciones": {
     "A": {
-     "texto": "Acabar la música a las 22 h",
+     "texto": "Acabar la música a les 22 h",
      "reacciones": {
-      "P10": "Nos vamos a casa antes y nos perdemos la fiesta.",
-      "P1": "Por fin puedo dormir, gracias.",
-      "P2": "Se acaba la fiesta demasiado pronto.",
-      "P3": "Menos clientes por la noche, y se nota."
+      "P10": "Marxem a casa abans i ens perdem la festa.",
+      "P1": "Per fi puc dormir, gràcies.",
+      "P2": "La festa s'acaba massa aviat.",
+      "P3": "Menys clients a la nit, i es nota."
      }
     },
     "B": {
-     "texto": "Música más baja y zona de fiesta con horario",
+     "texto": "Música més baixa i zona de festa amb horari",
      "reacciones": {
-      "P10": "Hay música y podemos quedarnos un rato.",
-      "P1": "Se oye algo de música, y eso cansa.",
-      "P2": "Tenemos sitio para bailar, con horario.",
-      "P3": "Más gente comprando, y el ruido se controla."
+      "P10": "Hi ha música i podem quedar-nos una estona.",
+      "P1": "Se sent una mica de música, i això cansa.",
+      "P2": "Tenim lloc per ballar, amb horari.",
+      "P3": "Més gent comprant, i el soroll es controla."
      }
     },
     "C": {
-     "texto": "Mesa de diálogo entre vecinos y organizadores",
+     "texto": "Taula de diàleg entre veïns i organitzadors",
      "reacciones": {
-      "P10": "Preguntan a los niños qué queremos en la fiesta.",
-      "P1": "Hablamos antes y descansamos mejor toda la semana.",
-      "P2": "Nos dejan decidir algo, y eso mola.",
-      "P3": "Pierdo tiempo en reuniones, pero me escuchan."
+      "P10": "Pregunten als nens què volem a la festa.",
+      "P1": "Parlem abans i descansem millor tota la setmana.",
+      "P2": "Ens deixen decidir alguna cosa, i això mola.",
+      "P3": "Perdo temps en reunions, però m'escolten."
      }
     }
    }
   },
   "K09": {
-   "titulo": "Cristales en la hierba",
-   "pregunta": "¿Podemos jugar en la hierba si hay cristales de botellas?",
-   "descripcion": "En la hierba del parque hay botellas rotas. Los niños se podrían cortar y los perros también. Nadie sabe quién las dejó.",
-   "trade_off": "Limpiar cada mañana cuesta dinero y hace ruido; avisar y hablar tarda y no obliga a nadie; multar limpia, pero da miedo y resta confianza.",
-   "lugar": "Parque del barrio",
+   "titulo": "Vidres a l'herba",
+   "pregunta": "Podem jugar a l'herba si hi ha vidres d'ampolles?",
+   "descripcion": "A l'herba del parc hi ha ampolles trencades. Els nens es podrien tallar i els gossos també. Ningú sap qui les ha deixat.",
+   "trade_off": "Netejar cada matí costa diners i fa soroll; avisar i parlar triga i no obliga ningú; multar neteja, però fa por i resta confiança.",
+   "lugar": "Parc del barri",
    "opciones": {
     "A": {
-     "texto": "Limpiar cristales cada mañana",
+     "texto": "Netejar els vidres cada matí",
      "reacciones": {
-      "P10": "Los cristales se recogen y podemos jugar tranquilos.",
-      "P6": "Me quedo más tranquila al dejar a mis hijos.",
-      "P11": "Mi perro puede correr sin cortarse.",
-      "P1": "Me despierta el camión temprano, aunque se agradece."
+      "P10": "Els vidres es recullen i podem jugar tranquils.",
+      "P6": "Em quedo més tranquil·la quan deixo els meus fills.",
+      "P11": "El meu gos pot córrer sense tallar-se.",
+      "P1": "El camió em desperta de bon matí, encara que s'agraeix."
      }
     },
     "B": {
-     "texto": "Charla en el parque con familias sobre cuidarlo",
+     "texto": "Xerrada al parc amb famílies sobre cuidar-lo",
      "reacciones": {
-      "P10": "Hablan con nosotros y nos explican por qué importa.",
-      "P6": "Así sabemos todas las familias lo mismo.",
-      "P11": "Estoy de acuerdo, y ayudo a vigilar.",
-      "P1": "Buena idea, aunque las charlas hacen ruido."
+      "P10": "Parlen amb nosaltres i ens expliquen per què importa.",
+      "P6": "Així sabem totes les famílies el mateix.",
+      "P11": "Estic d'acord, i ajudo a vigilar.",
+      "P1": "Bona idea, encara que les xerrades facin soroll."
      }
     },
     "C": {
-     "texto": "Multar a quien deje botellas en el parque",
+     "texto": "Multar qui deixi ampolles al parc",
      "reacciones": {
-      "P10": "Nos da miedo que nos culpen a nosotros.",
-      "P6": "Quien ensucia, paga: me parece justo.",
-      "P11": "Una multa está bien si es solo para quien ensucia.",
-      "P1": "Menos basura en el suelo, y eso se agradece."
+      "P10": "Ens fa por que ens culpin a nosaltres.",
+      "P6": "Qui embruta, paga: em sembla just.",
+      "P11": "Una multa està bé si és només per a qui embruta.",
+      "P1": "Menys brossa al terra, i això s'agraeix."
      }
     }
    }
   },
   "K10": {
-   "titulo": "Columpios rotos",
-   "pregunta": "¿Cuándo vuelven a funcionar los columpios del parque?",
-   "descripcion": "Dos columpios del parque están rotos y tienen una cinta de peligro. Las familias quieren arreglarlos cuanto antes. El arreglo cuesta dinero y puede tardar varias semanas.",
-   "trade_off": "Arreglar cuesta dinero y hace obras; cerrar deja sin sitio a la infancia; preguntar tarda, pero los niños opinan sobre su parque.",
-   "lugar": "Parque infantil",
+   "titulo": "Gronxadors trencats",
+   "pregunta": "Quan tornen a funcionar els gronxadors del parc?",
+   "descripcion": "Dos gronxadors del parc estan trencats i tenen una cinta de perill. Les famílies volen arreglar-los com més aviat millor. L'arranjament costa diners i pot trigar diverses setmanes.",
+   "trade_off": "Arreglar costa diners i fa obres; tancar deixa sense lloc la infància; preguntar triga, però els nens opinen sobre el seu parc.",
+   "lugar": "Parc infantil",
    "opciones": {
     "A": {
-     "texto": "Arreglar los columpios cuanto antes",
+     "texto": "Arreglar els gronxadors com més aviat millor",
      "reacciones": {
-      "P10": "¡Por fin columpios para todos!",
-      "P6": "Un parque seguro: eso es lo que pedimos.",
-      "P9": "Me alegra que el barrio cuide a los niños.",
-      "P1": "Hay obras con ruido un tiempo, y se nota."
+      "P10": "Per fi gronxadors per a tothom!",
+      "P6": "Un parc segur: això és el que demanem.",
+      "P9": "M'alegra que el barri cuidi els nens.",
+      "P1": "Hi ha obres amb soroll un temps, i es nota."
      }
     },
     "B": {
-     "texto": "Cerrar el parque hasta que se arregle",
+     "texto": "Tancar el parc fins que s'arregli",
      "reacciones": {
-      "P10": "Sin parque, nos quedamos sin sitio donde jugar.",
-      "P6": "Me preocupa tener que buscar otro sitio.",
-      "P9": "Cerrado y sin fecha: es difícil saber cuándo volver.",
-      "P1": "Tranquilidad en el parque, y menos gente por la tarde."
+      "P10": "Sense parc, ens quedem sense lloc on jugar.",
+      "P6": "Em preocupa haver de buscar un altre lloc.",
+      "P9": "Tancat i sense data: és difícil saber quan tornar.",
+      "P1": "Tranquil·litat al parc, i menys gent a la tarda."
      }
     },
     "C": {
-     "texto": "Encuesta a niños del cole sobre cómo arreglarlo",
+     "texto": "Enquesta a nens de l'escola sobre com arreglar-lo",
      "reacciones": {
-      "P10": "Podemos decir qué columpio queremos de verdad.",
-      "P6": "Me gusta que los niños opinen sobre su parque.",
-      "P9": "Me siento parte del barrio desde el primer día.",
-      "P1": "Tardará más, pero quizá quede mejor."
+      "P10": "Podem dir quin gronxador volem de veritat.",
+      "P6": "M'agrada que els nens opinin sobre el seu parc.",
+      "P9": "Em sento part del barri des del primer dia.",
+      "P1": "Trigarà més, però potser quedi millor."
      }
     }
    }
   },
   "K11": {
    "titulo": "Pista compartida",
-   "pregunta": "¿Podemos jugar en la pista si un grupo de jóvenes ya está ahí?",
-   "descripcion": "Un grupo de jóvenes juega al fútbol en la pista de la plaza. Hay niños que quieren jugar también y poco espacio para todos. Un vecino dice que el balón pasa cerca de su banco.",
-   "trade_off": "Los turnos reparten el tiempo, pero no siempre gustan; reservar la pista a los jóvenes deja a la infancia sin sitio; hablar tarda, pero reparte mejor.",
-   "lugar": "Plaza Ricard Vinyes",
+   "pregunta": "Podem jugar a la pista si un grup de joves ja és allà?",
+   "descripcion": "Un grup de joves juga a futbol a la pista de la plaça. Hi ha nens que també volen jugar i poc espai per a tots. Un veí diu que la pilota passa a prop del seu banc.",
+   "trade_off": "Els torns reparteixen el temps, però no sempre agraden; reservar la pista als joves deixa la infància sense lloc; parlar triga, però reparteix millor.",
+   "lugar": "Plaça Ricard Vinyes",
    "opciones": {
     "A": {
-     "texto": "Turnos de pista: una hora para cada grupo",
+     "texto": "Torns de pista: una hora per a cada grup",
      "reacciones": {
-      "P10": "Tenemos nuestra hora y nos turnamos bien.",
-      "P2": "Una hora es poco para un buen partido.",
-      "P5": "Así hay momentos de calma en la plaza.",
-      "P1": "Con turnos hay menos jaleo a la vez."
+      "P10": "Tenim la nostra hora i ens fem els torns bé.",
+      "P2": "Una hora és poc per a un bon partit.",
+      "P5": "Així hi ha moments de calma a la plaça.",
+      "P1": "Amb torns hi ha menys xivarri alhora."
      }
     },
     "B": {
-     "texto": "La pista sólo para jóvenes",
+     "texto": "La pista només per a joves",
      "reacciones": {
-      "P10": "No puedo jugar en la pista, y me quedo sin sitio.",
-      "P2": "Por fin tenemos la pista para nosotros.",
-      "P5": "Los balones se acercan a mi banco, y no me gusta.",
-      "P1": "Menos pelotas cerca de casa; eso se agradece."
+      "P10": "No puc jugar a la pista, i em quedo sense lloc.",
+      "P2": "Per fi tenim la pista per a nosaltres.",
+      "P5": "Les pilotes s'acosten al meu banc, i no m'agrada.",
+      "P1": "Menys pilotes a prop de casa; això s'agraeix."
      }
     },
     "C": {
-     "texto": "Sentarse con los jóvenes y decidir juntos el uso",
+     "texto": "Seure amb els joves i decidir junts l'ús",
      "reacciones": {
-      "P10": "Preguntan a todos, también a nosotros.",
-      "P2": "Nos sentamos a hablar, y nos sentimos escuchados.",
-      "P5": "Lleva tiempo, y mientras, hay ruido en la plaza.",
-      "P1": "Me gusta que hablen; así nos entendemos mejor."
+      "P10": "Pregunten a tothom, també a nosaltres.",
+      "P2": "Ens asseiem a parlar, i ens sentim escoltats.",
+      "P5": "Porta temps, i mentrestant hi ha soroll a la plaça.",
+      "P1": "M'agrada que parlin; així ens entenem millor."
      }
     }
    }
   },
   "K12": {
-   "titulo": "Recreo con alguien nuevo",
-   "pregunta": "¿Cómo puedo jugar con alguien que acaba de llegar y habla otro idioma en casa?",
-   "descripcion": "Un niño acaba de llegar al barrio y al colegio. En casa se habla otro idioma y todavía no conoce a nadie. En el recreo se queda solo, y algunos le miran raro.",
-   "trade_off": "No hacer nada no cuesta, pero deja solo al recién llegado; los compañeros de recreo dan trabajo al colegio; hablar en clase tarda y puede incomodar a alguien.",
-   "lugar": "Patio del colegio",
+   "titulo": "Pati amb algú nou",
+   "pregunta": "Com puc jugar amb algú que acaba d'arribar i parla un altre idioma a casa?",
+   "descripcion": "Un nen acaba d'arribar al barri i a l'escola. A casa es parla un altre idioma i encara no coneix ningú. Al pati es queda sol, i alguns el miren estrany.",
+   "trade_off": "No fer res no costa, però deixa sol el recent arribat; els companys de pati donen feina a l'escola; parlar a classe triga i pot incomodar algú.",
+   "lugar": "Pati de l'escola",
    "opciones": {
     "A": {
-     "texto": "Dejar que se adapte solo",
+     "texto": "Deixar que s'adapti sol",
      "reacciones": {
-      "P10": "Menos líos en el recreo, pero él está solo.",
-      "P9": "Me quedo solo en el patio y no sé con quién hablar.",
-      "P6": "No me gusta que se quede solo en el recreo."
+      "P10": "Menys embolics al pati, però ell està sol.",
+      "P9": "Em quedo sol al pati i no sé amb qui parlar.",
+      "P6": "No m'agrada que es quedi sol al pati."
      }
     },
     "B": {
-     "texto": "Compañeros de recreo durante el primer mes",
+     "texto": "Companys de pati durant el primer mes",
      "reacciones": {
-      "P10": "Juego con él, y ahora somos buenos amigos.",
-      "P9": "Tengo alguien con quien jugar desde el primer día.",
-      "P6": "Me toca organizar más cosas con el colegio."
+      "P10": "Hi jugo amb ell, i ara som bons amics.",
+      "P9": "Tinc algú amb qui jugar des del primer dia.",
+      "P6": "He d'organitzar més coses amb l'escola."
      }
     },
     "C": {
-     "texto": "Hablar en clase de cómo nos sentimos todos",
+     "texto": "Parlar a classe de com ens sentim tots",
      "reacciones": {
-      "P10": "Hablar en clase me ayuda a entender a los demás.",
-      "P9": "Me hablan y me siento parte de la clase.",
-      "P6": "Me preocupa que algunos niños se sientan señalados."
+      "P10": "Parlar a classe m'ajuda a entendre els altres.",
+      "P9": "Em parlen i em sento part de la classe.",
+      "P6": "Em preocupa que alguns nens se sentin assenyalats."
      }
     }
    }
   },
   "K13": {
-   "titulo": "Pintadas en la pared",
-   "pregunta": "¿Podemos pintar un mural bonito en lugar de borrar las pintadas?",
-   "descripcion": "Alguien ha pintado con spray la pared de un portal. Algunos vecinos quieren borrarla enseguida. Otros creen que una pared puede ser un mural bonito.",
-   "trade_off": "Borrar es rápido, pero no deja expresarse; el mural tarda y no a todos les gusta; vigilar da calma, pero rompe la confianza.",
-   "lugar": "Muro de un portal de la rambla",
+   "titulo": "Pintades a la paret",
+   "pregunta": "Podem pintar un mural bonic en lloc d'esborrar les pintades?",
+   "descripcion": "Algú ha pintat amb aerosol la paret d'un portal. Alguns veïns volen esborrar-la de seguida. Altres creuen que una paret pot ser un mural bonic.",
+   "trade_off": "Esborrar és ràpid, però no deixa expressar-se; el mural triga i no a tothom li agrada; vigilar dona calma, però trenca la confiança.",
+   "lugar": "Mur d'un portal de la rambla",
    "opciones": {
     "A": {
-     "texto": "Borrar la pintada en el acto",
+     "texto": "Esborrar la pintada a l'acte",
      "reacciones": {
-      "P10": "Me gustaría pintar algo, pero todo se borra enseguida.",
-      "P1": "La pared queda limpia, y el portal, más bonito.",
-      "P3": "Mi escaparate ya no tiene pintadas.",
-      "P15": "Borrar es rápido, pero no enseña nada a nadie."
+      "P10": "M'agradaria pintar alguna cosa, però tot s'esborra de seguida.",
+      "P1": "La paret queda neta, i el portal, més bonic.",
+      "P3": "El meu aparador ja no té pintades.",
+      "P15": "Esborrar és ràpid, però no ensenya res a ningú."
      }
     },
     "B": {
-     "texto": "Mural pactado con vecinos y niños",
+     "texto": "Mural pactat amb veïns i nens",
      "reacciones": {
-      "P10": "Podemos pintar algo que nos guste de verdad.",
-      "P1": "Si queda bonito, me gusta más que una pintada.",
-      "P3": "Espero más tiempo, y el escaparate sigue sucio.",
-      "P15": "Decidirlo juntos da trabajo, pero merece la pena."
+      "P10": "Podem pintar alguna cosa que ens agradi de veritat.",
+      "P1": "Si queda bonic, m'agrada més que una pintada.",
+      "P3": "Espero més temps, i l'aparador segueix brut.",
+      "P15": "Decidir-ho junts dona feina, però val la pena."
      }
     },
     "C": {
-     "texto": "Vigilar el portal por la noche y denunciar",
+     "texto": "Vigilar el portal de nit i denunciar",
      "reacciones": {
-      "P10": "Nos miran como si fuéramos malos.",
-      "P1": "Más tranquilidad por la noche, sin pintadas.",
-      "P3": "Vigilar ayuda a mi tienda, aunque no me gusta mucho.",
-      "P15": "Desconfiar de todos rompe el barrio."
+      "P10": "Ens miren com si fóssim dolents.",
+      "P1": "Més tranquil·litat de nit, sense pintades.",
+      "P3": "Vigilar ajuda la meva botiga, encara que no m'agrada gaire.",
+      "P15": "Desconfiar de tothom trenca el barri."
      }
     }
    }
   },
   "K14": {
-   "titulo": "Agua en verano",
-   "pregunta": "¿Dónde puedo beber agua y mojarme en verano sin gastar dinero?",
-   "descripcion": "En verano hace mucho calor. Las fuentes de la rambla están cerradas o secas. Los niños quieren mojarse, y las personas mayores necesitan beber agua.",
-   "trade_off": "Abrir todo gasta agua y deja el suelo mojado; abrir sólo a ciertas horas no sirve a todos; pedirlo juntos tarda, pero llega más lejos.",
-   "lugar": "Fuente de la rambla",
+   "titulo": "Aigua a l'estiu",
+   "pregunta": "On puc beure aigua i mullar-me a l'estiu sense gastar diners?",
+   "descripcion": "A l'estiu fa molta calor. Les fonts de la rambla estan tancades o seques. Els nens volen mullar-se, i les persones grans necessiten beure aigua.",
+   "trade_off": "Obrir-ho tot gasta aigua i deixa el terra moll; obrir només a unes hores no serveix a tothom; demanar-ho junts triga, però arriba més lluny.",
+   "lugar": "Font de la rambla",
    "opciones": {
     "A": {
-     "texto": "Abrir todas las fuentes durante el verano",
+     "texto": "Obrir totes les fonts durant l'estiu",
      "reacciones": {
-      "P10": "¡Por fin agua fresca, y podemos mojarnos!",
-      "P5": "Puedo beber agua cuando paseo, sin sufrir.",
-      "P6": "Mis hijos se refrescan sin tener que volver a casa.",
-      "P3": "El suelo mojado asusta a algunos clientes."
+      "P10": "Per fi aigua fresca, i ens podem mullar!",
+      "P5": "Puc beure aigua quan passejo, sense patir.",
+      "P6": "Els meus fills es refresquen sense haver de tornar a casa.",
+      "P3": "El terra moll espanta alguns clients."
      }
     },
     "B": {
-     "texto": "Fuentes sólo en las horas de más calor",
+     "texto": "Fonts només a les hores de més calor",
      "reacciones": {
-      "P10": "Solo a ciertas horas: por la mañana no me sirve.",
-      "P5": "Cuando hace más calor, agradezco el agua.",
-      "P6": "Algo es algo, y ya ayuda con el calor.",
-      "P3": "Más gente se para a refrescarse y compra algo."
+      "P10": "Només a unes hores: al matí no em serveix.",
+      "P5": "Quan fa més calor, agraeixo l'aigua.",
+      "P6": "Alguna cosa és alguna cosa, i ja ajuda amb la calor.",
+      "P3": "Més gent s'atura a refrescar-se i compra alguna cosa."
      }
     },
     "C": {
-     "texto": "Pedir a vecinos un punto de agua y sombra",
+     "texto": "Demanar als veïns un punt d'aigua i ombra",
      "reacciones": {
-      "P10": "Pedimos juntos algo fresco para todos.",
-      "P5": "Me gusta que se piense en quienes tienen calor.",
-      "P6": "Si lo pedimos juntos, es más fácil que llegue.",
-      "P3": "La sombra en la calle quita sitio a mis mesas."
+      "P10": "Demanem junts una cosa fresca per a tothom.",
+      "P5": "M'agrada que es pensi en qui té calor.",
+      "P6": "Si ho demanem junts, és més fàcil que arribi.",
+      "P3": "L'ombra al carrer treu lloc a les meves taules."
      }
     }
    }
   },
   "K15": {
-   "titulo": "Cruce con coches",
-   "pregunta": "¿Cómo puedo cruzar la avenida si el semáforo cambia tan rápido?",
-   "descripcion": "En una avenida con mucho aparcamiento, el semáforo cambia rápido y algunos coches giran sin mirar. Cruzan niños, personas mayores y familias con carritos a la vez.",
-   "trade_off": "Más verde cuesta más espera a los peatones; quitar plazas es lo más seguro, pero da problemas a quien conduce; hablar tarda y depende de todos.",
-   "lugar": "Avinguda Blondel, junto al aparcamiento",
+   "titulo": "Encreuament amb cotxes",
+   "pregunta": "Com puc creuar l'avinguda si el semàfor canvia tan de pressa?",
+   "descripcion": "En una avinguda amb molt aparcament, el semàfor canvia de pressa i alguns cotxes giren sense mirar. Creuen nens, persones grans i famílies amb cotxets alhora.",
+   "trade_off": "Més verd costa més espera als vianants; treure places és el més segur, però dona problemes a qui condueix; parlar triga i depèn de tothom.",
+   "lugar": "Avinguda Blondel, al costat de l'aparcament",
    "opciones": {
     "A": {
-     "texto": "Más tiempo en verde para cruzar",
+     "texto": "Més temps en verd per creuar",
      "reacciones": {
-      "P10": "Puedo cruzar sin correr, y eso es mejor.",
-      "P5": "Cruzo sin prisas, y eso lo agradezco mucho.",
-      "P6": "Mis hijos cruzan con más calma.",
-      "P17": "Espero más en cada semáforo, y pierdo tiempo."
+      "P10": "Puc creuar sense córrer, i això és millor.",
+      "P5": "Creuo sense presses, i ho agraeixo molt.",
+      "P6": "Els meus fills creuen amb més calma.",
+      "P17": "Espero més a cada semàfor, i perdo temps."
      }
     },
     "B": {
-     "texto": "Quitar plazas de aparcamiento junto al cruce",
+     "texto": "Treure places d'aparcament al costat del pas",
      "reacciones": {
-      "P10": "Veo a los coches llegar desde lejos.",
-      "P5": "Puedo cruzar viendo bien, sin sustos.",
-      "P6": "Veo a mis hijos cruzar sin que nada lo tape.",
-      "P17": "Pierdo plazas y tardo mucho en aparcar."
+      "P10": "Veig els cotxes arribar des de lluny.",
+      "P5": "Puc creuar veient bé, sense ensurts.",
+      "P6": "Veig els meus fills creuar sense que res ho tapi.",
+      "P17": "Perdo places i trigo molt a aparcar."
      }
     },
     "C": {
-     "texto": "Reunir a familias, colegio y conductores",
+     "texto": "Reunir famílies, escola i conductors",
      "reacciones": {
-      "P10": "Nos escuchan a los niños y acuerdan horarios.",
-      "P5": "Me gusta que se hable entre todos.",
-      "P6": "Acordar horarios de entrada me da tranquilidad.",
-      "P17": "Tengo que cambiar mi hora de entrada al trabajo."
+      "P10": "Ens escolten els nens i acorden horaris.",
+      "P5": "M'agrada que es parli entre tots.",
+      "P6": "Acordar horaris d'entrada em dona tranquil·litat.",
+      "P17": "He de canviar la meva hora d'entrada a la feina."
      }
     }
    }
   },
   "K16": {
-   "titulo": "Mercadillo lleno",
-   "pregunta": "¿Podemos pasar en bici por el mercadillo sin que nadie se enfade?",
-   "descripcion": "En días de mercadillo, la calle se llena de puestos, carros y gente. Los niños se pierden entre la gente y las personas mayores tardan en pasar. Los puestos quieren más espacio.",
-   "trade_off": "Un pasillo quita espacio a los puestos; quitar el mercadillo deja sin compra y sin paseo a muchos; hablar tarda y no contenta a todos.",
+   "titulo": "Mercat ple",
+   "pregunta": "Podem passar amb bici pel mercadet sense que ningú s'enfadi?",
+   "descripcion": "En dies de mercadet, el carrer s'omple de parades, carretons i gent. Els nens es perden entre la gent i les persones grans triguen a passar. Les parades volen més espai.",
+   "trade_off": "Un passadís treu espai a les parades; treure el mercadet deixa sense compra i sense passeig a molts; parlar triga i no contenta tothom.",
    "lugar": "Carrer Major",
    "opciones": {
     "A": {
-     "texto": "Un paso lateral para bicis y carros",
+     "texto": "Un pas lateral per a bicis i carretons",
      "reacciones": {
-      "P10": "Tenemos un pasillo para pasar sin empujones.",
-      "P3": "Menos sitio para mis puestos, y lo noto.",
-      "P5": "Puedo pasar sin esperar tanto entre la gente.",
-      "P1": "Menos empujones y menos gritos en la calle."
+      "P10": "Tenim un passadís per passar sense empentes.",
+      "P3": "Menys lloc per a les meves parades, i ho noto.",
+      "P5": "Puc passar sense esperar tant entre la gent.",
+      "P1": "Menys empentes i menys crits al carrer."
      }
     },
     "B": {
-     "texto": "Quitar el mercadillo de la calle",
+     "texto": "Treure el mercadet del carrer",
      "reacciones": {
-      "P10": "Ya no hay sitio para pasear entre los puestos.",
-      "P3": "Pierdo clientes que compraban cada semana.",
-      "P5": "Sin mercadillo, tengo que buscar la compra lejos.",
-      "P1": "Calle más tranquila, sin tanto jaleo."
+      "P10": "Ja no hi ha lloc per passejar entre les parades.",
+      "P3": "Perdo clients que compraven cada setmana.",
+      "P5": "Sense mercadet, he de buscar la compra lluny.",
+      "P1": "Carrer més tranquil, sense tant xivarri."
      }
     },
     "C": {
-     "texto": "Hablar con puestos y vecinos sobre horarios",
+     "texto": "Parlar amb parades i veïns sobre els horaris",
      "reacciones": {
-      "P10": "Preguntan a los niños dónde nos perdemos.",
-      "P3": "Hablar me cuesta tiempo, pero los clientes vuelven.",
-      "P5": "Me gusta que hablen con los vecinos mayores.",
-      "P1": "Tardo más en llegar a casa en horas de mercado."
+      "P10": "Pregunten als nens on ens perdem.",
+      "P3": "Parlar em costa temps, però els clients tornen.",
+      "P5": "M'agrada que parlin amb els veïns grans.",
+      "P1": "Trigo més a arribar a casa en hores de mercat."
      }
     }
    }
   },
   "K17": {
-   "titulo": "Patio sin sombra",
-   "pregunta": "¿Por qué no hay sombra en el patio si a mediodía hace tanto calor?",
-   "descripcion": "En verano, el patio del cole es muy caluroso a mediodía. Casi no hay sombra. Algunas familias piden árboles o toldos para el recreo.",
-   "trade_off": "Los toldos cuestan y dan obras; el porche no da sombra a todos; votar tarda y deja un tiempo al sol.",
-   "lugar": "Patio del colegio",
+   "titulo": "Pati sense ombra",
+   "pregunta": "Per què no hi ha ombra al pati si a migdia fa tanta calor?",
+   "descripcion": "A l'estiu, el pati de l'escola és molt calent a migdia. Gairebé no hi ha ombra. Algunes famílies demanen arbres o tendals per al pati.",
+   "trade_off": "Els tendals costen i fan obres; el porxo no dona ombra a tothom; votar triga i deixa un temps al sol.",
+   "lugar": "Pati de l'escola",
    "opciones": {
     "A": {
-     "texto": "Toldos y árboles nuevos en el patio",
+     "texto": "Tendals i arbres nous al pati",
      "reacciones": {
-      "P10": "¡Sombra para jugar, por fin!",
-      "P6": "Mis hijos saldrán al recreo sin tanto calor.",
-      "P9": "Me alegra que cuiden el patio de todos.",
-      "P5": "Hay obras y polvo un tiempo, y eso molesta."
+      "P10": "Ombra per jugar, per fi!",
+      "P6": "Els meus fills sortiran al pati sense tanta calor.",
+      "P9": "M'alegra que cuidin el pati de tots.",
+      "P5": "Hi ha obres i pols un temps, i això molesta."
      }
     },
     "B": {
-     "texto": "Jugar sólo bajo el porche cubierto",
+     "texto": "Jugar només sota el porxo cobert",
      "reacciones": {
-      "P10": "Solo tenemos un trozo pequeño para jugar.",
-      "P6": "Al menos no pasan tanto calor en el recreo.",
-      "P9": "Ayuda, aunque el patio es mucho más grande.",
-      "P5": "Me siento bajo el porche, con algo de sombra."
+      "P10": "Només tenim un tros petit per jugar.",
+      "P6": "Almenys no passen tanta calor al pati.",
+      "P9": "Ajuda, encara que el pati és molt més gran.",
+      "P5": "M'assec sota el porxo, amb una mica d'ombra."
      }
     },
     "C": {
-     "texto": "Ideas de sombra votadas por las familias",
+     "texto": "Idees d'ombra votades per les famílies",
      "reacciones": {
-      "P10": "Votamos la sombra que queremos, ¡mola!",
-      "P6": "Participar en la idea me hace sentir parte.",
-      "P9": "Me alegra que se cuente con todas las familias.",
-      "P5": "Votar lleva tiempo, y mientras sigo al sol."
+      "P10": "Votem l'ombra que volem, mola!",
+      "P6": "Participar en la idea em fa sentir part.",
+      "P9": "M'alegra que es compti amb totes les famílies.",
+      "P5": "Votar porta temps, i mentrestant segueixo al sol."
      }
     }
    }
   },
   "K18": {
-   "titulo": "Paseo del río",
-   "pregunta": "¿Dónde puedo ir en bici sin que la gente que pasea se asuste?",
-   "descripcion": "El paseo del río tiene un carril para bicis, pero no está pintado. Hay gente que pasea, perros y niños pequeños. Las bicis van rápidas y algunos se asustan.",
-   "trade_off": "El carril pintado da orden, pero necesita espacio y obras; ir despacio calma el paseo, pero molesta a quien pedalea; hablar tarda y depende de todos.",
-   "lugar": "Paseo junto al río Segre",
+   "titulo": "Passeig del riu",
+   "pregunta": "On puc anar en bici sense que la gent que passeja s'espanti?",
+   "descripcion": "El passeig del riu té un carril per a bicis, però no està pintat. Hi ha gent que passeja, gossos i nens petits. Les bicis van ràpides i alguns s'espanten.",
+   "trade_off": "El carril pintat dona ordre, però necessita espai i obres; anar a poc a poc calma el passeig, però molesta qui pedala; parlar triga i depèn de tothom.",
+   "lugar": "Passeig al costat del riu Segre",
    "opciones": {
     "A": {
-     "texto": "Pintar un carril para bicis y señalizarlo",
+     "texto": "Pintar un carril per a bicis i senyalitzar-lo",
      "reacciones": {
-      "P10": "Ya sé por dónde van las bicis y por dónde andamos.",
-      "P7": "Por fin tengo un carril claro para mi bici.",
-      "P5": "Caminar es más fácil sabiendo dónde van las bicis.",
-      "P11": "Tengo que ir con mi perro por el lado de la acera."
+      "P10": "Ja sé per on van les bicis i per on caminem nosaltres.",
+      "P7": "Per fi tinc un carril clar per a la meva bici.",
+      "P5": "Caminar és més fàcil sabent on van les bicis.",
+      "P11": "He d'anar amb el meu gos pel costat de la vorera."
      }
     },
     "B": {
-     "texto": "Bicis a paso lento en todo el paseo",
+     "texto": "Bicis a pas lent en tot el passeig",
      "reacciones": {
-      "P10": "Voy despacio, pero se puede pasear mejor.",
-      "P7": "Ir tan despacio me molesta mucho, la verdad.",
-      "P5": "Puedo pasear sin sustos cuando van despacio.",
-      "P11": "Mi perro se tranquiliza si van despacio."
+      "P10": "Vaig a poc a poc, però es pot passejar millor.",
+      "P7": "Anar tan a poc a poc em molesta molt, la veritat.",
+      "P5": "Puc passejar sense ensurts quan van a poc a poc.",
+      "P11": "El meu gos es tranquil·litza si van a poc a poc."
      }
     },
     "C": {
-     "texto": "Hablar con ciclistas y paseantes sobre el paseo",
+     "texto": "Parlar amb ciclistes i vianants sobre el passeig",
      "reacciones": {
-      "P10": "Preguntan a los niños cómo nos sentimos en el paseo.",
-      "P7": "Me dejan ir por el lado correcto, y voy tranquilo.",
-      "P5": "Hablar ayuda; yo también quiero pasear con calma.",
-      "P11": "Tengo que pensar en mi perro en cada paseo."
+      "P10": "Pregunten als nens com ens sentim al passeig.",
+      "P7": "Em deixen anar pel costat correcte, i vaig tranquil.",
+      "P5": "Parlar ajuda; jo també vull passejar amb calma.",
+      "P11": "He de pensar en el meu gos en cada passeig."
      }
     }
    }
   },
   "K19": {
-   "titulo": "Ideas para el barrio",
-   "pregunta": "¿Podemos proponer ideas para el barrio y que alguien nos escuche de verdad?",
-   "descripcion": "Un grupo de niños quiere proponer ideas: más sitios para jugar, menos basura y pasos más seguros. Saben que existe el Plenari dels Infants i Joves, pero no todos saben cómo participar.",
-   "trade_off": "Dar espacio fijo da voz a la infancia, pero cuesta tiempo a las entidades; decidir sólo los adultos es rápido, pero deja fuera a quienes viven aquí; el taller educa, pero pide tiempo a las familias.",
-   "lugar": "Centro cívico del barrio",
+   "titulo": "Idees per al barri",
+   "pregunta": "Podem proposar idees per al barri i que algú ens escolti de veritat?",
+   "descripcion": "Un grup de nens vol proposar idees: més llocs per jugar, menys brossa i passos més segurs. Saben que existeix el Plenari dels Infants i Joves, però no tots saben com participar.",
+   "trade_off": "Donar un espai fix dona veu a la infància, però costa temps a les entitats; decidir només els adults és ràpid, però deixa fora qui viu aquí; el taller educa, però demana temps a les famílies.",
+   "lugar": "Centre cívic del barri",
    "opciones": {
     "A": {
-     "texto": "Dar un espacio fijo a las ideas de la infancia",
+     "texto": "Donar un espai fix a les idees de la infància",
      "reacciones": {
-      "P10": "Por fin nos escuchan, y eso nos encanta.",
-      "P15": "Es buena idea, aunque me quita tiempo.",
-      "P9": "Una forma clara de participar: me gusta.",
-      "P6": "Mis hijos aprenden a proponer cosas con respeto."
+      "P10": "Per fi ens escolten, i això ens encanta.",
+      "P15": "És bona idea, encara que em treu temps.",
+      "P9": "Una manera clara de participar: m'agrada.",
+      "P6": "Els meus fills aprenen a proposar coses amb respecte."
      }
     },
     "B": {
-     "texto": "Que decidan sólo las personas adultas",
+     "texto": "Que decideixin només les persones adultes",
      "reacciones": {
-      "P10": "No nos preguntan, y nos quedamos sin voz.",
-      "P15": "Menos reuniones para nosotros, pero sin contar con el barrio.",
-      "P9": "No sé cómo participar, y eso me deja fuera.",
-      "P6": "Nadie pregunta a los niños, y eso no me gusta."
+      "P10": "No ens pregunten, i ens quedem sense veu.",
+      "P15": "Menys reunions per a nosaltres, però sense comptar amb el barri.",
+      "P9": "No sé com participar, i això em deixa fora.",
+      "P6": "Ningú pregunta als nens, i això no m'agrada."
      }
     },
     "C": {
-     "texto": "Taller con niños para preparar propuestas",
+     "texto": "Taller amb nens per preparar propostes",
      "reacciones": {
-      "P10": "Aprendemos a proponer cosas y a escucharnos.",
-      "P15": "Preparar propuestas juntos es buen trabajo.",
-      "P9": "Aprendo cómo funciona el barrio, paso a paso.",
-      "P6": "Me toca preparar más cosas con los niños en casa."
+      "P10": "Aprenem a proposar coses i a escoltar-nos.",
+      "P15": "Preparar propostes junts és bona feina.",
+      "P9": "Aprenc com funciona el barri, pas a pas.",
+      "P6": "Em toca preparar més coses amb els nens a casa."
      }
     }
    }
   },
   "K20": {
-   "titulo": "Bolsas fuera del contenedor",
-   "pregunta": "¿Por qué hay bolsas de basura en el suelo cada noche?",
-   "descripcion": "Las bolsas están junto al contenedor y no dentro. Huele mal, y hay gatos y perros revolviendo. Un vecino dice que vienen de un bar.",
-   "trade_off": "Un contenedor nuevo cuesta dinero y quita sitio; multar es rápido, pero pesa sobre quien no tiene la culpa; hablar tarda y no obliga a nadie.",
-   "lugar": "Calle junto al contenedor",
+   "titulo": "Bosses fora del contenidor",
+   "pregunta": "Per què hi ha bosses d'escombraries al terra cada nit?",
+   "descripcion": "Les bosses són al costat del contenidor i no a dins. Fa mala olor, i hi ha gats i gossos remenant. Un veí diu que vénen d'un bar.",
+   "trade_off": "Un contenidor nou costa diners i treu lloc; multar és ràpid, però pesa sobre qui no té la culpa; parlar triga i no obliga ningú.",
+   "lugar": "Carrer al costat del contenidor",
    "opciones": {
     "A": {
-     "texto": "Contenedor con tapa y más recogidas",
+     "texto": "Contenidor amb tapa i més recollides",
      "reacciones": {
-      "P10": "Ya no hay bolsas por el suelo al jugar.",
-      "P1": "Por fin no huele mal al salir de casa.",
-      "P6": "La calle queda más limpia, y eso tranquiliza.",
-      "P3": "El contenedor nuevo me quita sitio en la acera."
+      "P10": "Ja no hi ha bosses pel terra quan juguem.",
+      "P1": "Per fi no fa mala olor en sortir de casa.",
+      "P6": "El carrer queda més net, i això tranquil·litza.",
+      "P3": "El contenidor nou em treu lloc a la vorera."
      }
     },
     "B": {
-     "texto": "Multar a quien deje la bolsa fuera",
+     "texto": "Multar qui deixi la bossa fora",
      "reacciones": {
-      "P10": "Mejor que no tiren basura fuera del contenedor.",
-      "P1": "Una multa avisa mejor que mil quejas.",
-      "P6": "Me parece bien, mientras sea justo.",
-      "P3": "Me preocupa que me multen por la basura de otros."
+      "P10": "Millor que no tirin la brossa fora del contenidor.",
+      "P1": "Una multa avisa millor que mil queixes.",
+      "P6": "Em sembla bé, sempre que sigui just.",
+      "P3": "Em preocupa que em multin per la brossa dels altres."
      }
     },
     "C": {
-     "texto": "Hablar con bares y vecinos sobre horarios de basura",
+     "texto": "Parlar amb bars i veïns sobre els horaris de la brossa",
      "reacciones": {
-      "P10": "Hablar entre todos es mejor que castigar.",
-      "P1": "Si hablan, la basura sale a la hora buena.",
-      "P6": "Me gusta que hablen con los bares, no solo multar.",
-      "P3": "Tengo que cambiar mi hora de sacar la basura."
+      "P10": "Parlar entre tots és millor que castigar.",
+      "P1": "Si parlen, la brossa surt a l'hora bona.",
+      "P6": "M'agrada que parlin amb els bars, no només multar.",
+      "P3": "He de canviar la meva hora de treure la brossa."
      }
     }
    }
   },
   "K21": {
-   "titulo": "Horario de la pista",
-   "pregunta": "¿A qué hora podemos usar la pista si los equipos también la necesitan?",
-   "descripcion": "La pista tiene un horario: por la tarde la usan los equipos. Los niños y los jóvenes quieren jugar en otro horario. Hay que decidir si se cambia o no.",
-   "trade_off": "Abrir la pista da juego a todos, pero hace más ruido; mantener el horario calma la tarde, pero deja a la infancia sin hueco; repartir horas tarda y pide acuerdo.",
-   "lugar": "Pista del barrio",
+   "titulo": "Horari de la pista",
+   "pregunta": "A quina hora podem fer servir la pista si els equips també la necessiten?",
+   "descripcion": "La pista té un horari: a la tarda la fan servir els equips. Els nens i els joves volen jugar en un altre horari. Cal decidir si es canvia o no.",
+   "trade_off": "Obrir la pista dona joc a tothom, però fa més soroll; mantenir l'horari calma la tarda, però deixa la infància sense cap espai; repartir hores triga i demana acord.",
+   "lugar": "Pista del barri",
    "opciones": {
     "A": {
-     "texto": "Pista libre cuando no hay equipos",
+     "texto": "Pista lliure quan no hi ha equips",
      "reacciones": {
-      "P10": "Podemos jugar cuando no hay partidos.",
-      "P6": "Mis hijos tienen un hueco para jugar.",
-      "P2": "Por fin podemos usarla cuando queremos.",
-      "P1": "Más pelotas y voces, aunque sea por ratos."
+      "P10": "Podem jugar quan no hi ha partits.",
+      "P6": "Els meus fills tenen un espai per jugar.",
+      "P2": "Per fi la podem fer servir quan volem.",
+      "P1": "Més pilotes i veus, encara que sigui a ratos."
      }
     },
     "B": {
-     "texto": "Mantener el horario de siempre",
+     "texto": "Mantenir l'horari de sempre",
      "reacciones": {
-      "P10": "Seguimos sin pista, y nos quedamos sin sitio.",
-      "P6": "Mis hijos siguen sin tener hueco para jugar.",
-      "P2": "Sin cambios, no tenemos dónde quedar.",
-      "P1": "Más calma por la tarde, y se nota."
+      "P10": "Seguim sense pista, i ens quedem sense lloc.",
+      "P6": "Els meus fills segueixen sense tenir espai per jugar.",
+      "P2": "Sense canvis, no tenim on quedar.",
+      "P1": "Més calma a la tarda, i es nota."
      }
     },
     "C": {
-     "texto": "Reunión con clubes y vecinos para repartir horas",
+     "texto": "Reunió amb clubs i veïns per repartir hores",
      "reacciones": {
-      "P10": "Preguntan a los niños y nos dan un hueco.",
-      "P6": "Hablar con los clubes es buena idea.",
-      "P2": "Nos sentamos a repartir, y eso se agradece.",
-      "P1": "Reuniones largas, y no se arregla enseguida."
+      "P10": "Pregunten als nens i ens donen un espai.",
+      "P6": "Parlar amb els clubs és bona idea.",
+      "P2": "Ens asseiem a repartir, i això s'agraeix.",
+      "P1": "Reunions llargues, i no s'arregla de seguida."
      }
     }
    }
   },
   "K22": {
-   "titulo": "Cruzar con andador",
-   "pregunta": "¿Cómo podemos ayudar a la vecina a cruzar si el semáforo va tan rápido?",
-   "descripcion": "Una vecina mayor tarda más en cruzar con su andador. El semáforo se pone en verde para los coches antes de que termine. Un niño la ayuda y espera con ella.",
-   "trade_off": "Alargar el semáforo es rápido, pero retrasa a los coches; el paso elevado es lo más cómodo, pero cuesta obras; acompañar da calma, pero depende de que alguien esté ahí.",
-   "lugar": "Cruce de la calle del barrio",
+   "titulo": "Creuar amb andador",
+   "pregunta": "Com podem ajudar la veïna a creuar si el semàfor va tan de pressa?",
+   "descripcion": "Una veïna gran triga més a creuar amb el seu andador. El semàfor es posa en verd per als cotxes abans que acabi. Un nen l'ajuda i espera amb ella.",
+   "trade_off": "Allargar el semàfor és ràpid, però retarda els cotxes; el pas elevat és el més còmode, però costa obres; acompanyar dona calma, però depèn que algú hi sigui.",
+   "lugar": "Encreuament del carrer del barri",
    "opciones": {
     "A": {
-     "texto": "Alargar el tiempo del semáforo para peatones",
+     "texto": "Allargar el temps del semàfor per als vianants",
      "reacciones": {
-      "P10": "Hay tiempo de sobra para cruzar sin prisa.",
-      "P5": "Puedo cruzar sin prisas y sin miedo.",
-      "P17": "Espero más en el semáforo, y se nota en el día.",
-      "P1": "Menos frenazos y bocinazos en la esquina."
+      "P10": "Hi ha temps de sobres per creuar sense pressa.",
+      "P5": "Puc creuar sense pressa i sense por.",
+      "P17": "Espero més al semàfor, i es nota durant el dia.",
+      "P1": "Menys frenades i clàxons a la cantonada."
      }
     },
     "B": {
-     "texto": "Rebaje y paso elevado en la esquina",
+     "texto": "Rebaix i pas elevat a la cantonada",
      "reacciones": {
-      "P10": "La acera queda más plana y se ve mejor.",
-      "P5": "Puedo cruzar sin escalones ni prisas.",
-      "P17": "Tengo que frenar un poco más en esa esquina.",
-      "P1": "Obras en la esquina durante un tiempo, y molesta."
+      "P10": "La vorera queda més plana i es veu millor.",
+      "P5": "Puc creuar sense esglaons ni presses.",
+      "P17": "He de frenar una mica més en aquella cantonada.",
+      "P1": "Obres a la cantonada un temps, i molesta."
      }
     },
     "C": {
-     "texto": "Grupo de vecinos que acompaña a cruzar",
+     "texto": "Grup de veïns que acompanya a creuar",
      "reacciones": {
-      "P10": "Ayudar a cruzar nos hace sentir útiles.",
-      "P5": "Cruzar acompañado da mucha seguridad.",
-      "P17": "Tengo que frenar en cada cruce, aunque sea justo.",
-      "P1": "Me gusta ver a los vecinos ayudándose."
+      "P10": "Ajudar a creuar ens fa sentir útils.",
+      "P5": "Creuar acompanyat dona molta seguretat.",
+      "P17": "He de frenar a cada encreuament, encara que sigui just.",
+      "P1": "M'agrada veure els veïns ajudant-se."
      }
     }
    }
   },
   "K23": {
-   "titulo": "Noche de Sant Joan",
-   "pregunta": "¿Podemos ver los petardos de Sant Joan sin que se asusten los perros?",
-   "descripcion": "Por Sant Joan hay hogueras y petardos con autorización. A muchos niños les encanta, pero a los perros les dan miedo y algunos vecinos mayores se asustan. Hay que decidir dónde y a qué hora.",
-   "trade_off": "Los petardos alegran la noche, pero asustan a animales y mayores; prohibirlos calma el barrio, pero quita parte de la fiesta a la infancia; hablar tarda y no contenta a todas las familias.",
-   "lugar": "Placa de Sant Joan",
+   "titulo": "Nit de Sant Joan",
+   "pregunta": "Podem veure els petards de Sant Joan sense que s'espantin els gossos?",
+   "descripcion": "Per Sant Joan hi ha fogueres i petards amb autorització. A molts nens els encanta, però als gossos els fan por i alguns veïns grans s'espanten. Cal decidir on i a quina hora.",
+   "trade_off": "Els petards alegren la nit, però espanten animals i gent gran; prohibir-los calma el barri, però treu part de la festa a la infància; parlar triga i no contenta totes les famílies.",
+   "lugar": "Plaça de Sant Joan",
    "opciones": {
     "A": {
-     "texto": "Petardos sólo en la zona y hora autorizadas",
+     "texto": "Petards només a la zona i l'hora autoritzades",
      "reacciones": {
-      "P10": "Podemos verlos desde un sitio seguro.",
-      "P11": "Lejos de mi perro, con aviso antes, está bien.",
-      "P1": "Se oye la fiesta, pero en un sitio concreto.",
-      "P5": "Los estallidos me asustan, aunque estén lejos."
+      "P10": "Els podem veure des d'un lloc segur.",
+      "P11": "Lluny del meu gos, amb avís abans, està bé.",
+      "P1": "Se sent la festa, però en un lloc concret.",
+      "P5": "Els esclats em fan por, encara que siguin lluny."
      }
     },
     "B": {
-     "texto": "Prohibir petardos y hacer sólo hogueras pequeñas",
+     "texto": "Prohibir petards i fer només fogueres petites",
      "reacciones": {
-      "P10": "Sin petardos, pero las hogueras también molan.",
-      "P11": "Mi perro se queda tranquilo, y eso me alegra.",
-      "P1": "Noche más tranquila, sin estallidos.",
-      "P5": "Sin estruendos, la noche se vive mejor."
+      "P10": "Sense petards, però les fogueres també molen.",
+      "P11": "El meu gos es queda tranquil, i això m'alegra.",
+      "P1": "Nit més tranquil·la, sense esclats.",
+      "P5": "Sense estrèpit, la nit es viu millor."
      }
     },
     "C": {
-     "texto": "Hablar con familias y vecinos del programa",
+     "texto": "Parlar amb famílies i veïns del programa",
      "reacciones": {
-      "P10": "Opinamos sobre la fiesta y la vivimos mejor.",
-      "P11": "Tengo que dejar a mi perro en casa esa noche.",
-      "P1": "Me gusta que hablen antes de decidir.",
-      "P5": "Me avisan antes, y así me preparo."
+      "P10": "Opinem sobre la festa i la vivim millor.",
+      "P11": "He de deixar el meu gos a casa aquella nit.",
+      "P1": "M'agrada que parlin abans de decidir.",
+      "P5": "Em avisen abans, i així em preparo."
      }
     }
    }
   },
   "K24": {
-   "titulo": "Huerto en el solar",
-   "pregunta": "¿Podemos plantar tomates y lechugas en el solar que está lleno de hierbas?",
-   "descripcion": "Un solar vacío del barrio está lleno de hierbas y basura. Un grupo de familias propone un huerto para cultivar verduras y aprender a cuidar la tierra. Algunos vecinos temen que se ensucie más.",
-   "trade_off": "El huerto da vida y actividad, pero necesita cuidado y puede ensuciar; limpiar y dejarlo vacío es rápido, pero quita sitio a la infancia; hablar tarda y no siempre llega a acuerdo.",
-   "lugar": "Solar junto al camino de la huerta",
+   "titulo": "Hort al solar",
+   "pregunta": "Podem plantar tomàquets i enciams al solar que està ple d'herbes?",
+   "descripcion": "Un solar buit del barri està ple d'herbes i brossa. Un grup de famílies proposa un hort per cultivar verdures i aprendre a cuidar la terra. Alguns veïns temen que s'embruti més.",
+   "trade_off": "L'hort dona vida i activitat, però necessita cura i pot embrutar; netejar-lo i deixar-lo buit és ràpid, però treu espai a la infància; parlar triga i no sempre arriba a acord.",
+   "lugar": "Solar al costat del camí de l'horta",
    "opciones": {
     "A": {
-     "texto": "Dar el solar al grupo para el huerto",
+     "texto": "Donar el solar al grup per a l'hort",
      "reacciones": {
-      "P10": "Plantamos nosotros y aprendemos a cuidar algo.",
-      "P15": "Es un buen proyecto, aunque hay que organizarlo.",
-      "P1": "Me preocupa que se llene de cosas sin cuidar.",
-      "P16": "Un huerto cuidado es mejor que un solar sucio."
+      "P10": "Plantem nosaltres i aprenem a cuidar alguna cosa.",
+      "P15": "És un bon projecte, encara que s'ha d'organitzar.",
+      "P1": "Em preocupa que s'ompli de coses sense cuidar.",
+      "P16": "Un hort cuidat és millor que un solar brut."
      }
     },
     "B": {
-     "texto": "Limpiar el solar y dejarlo vacío",
+     "texto": "Netejar el solar i deixar-lo buit",
      "reacciones": {
-      "P10": "Ya no tenemos sitio para plantar nada.",
-      "P15": "Pedimos algo y no nos lo dan, eso cansa.",
-      "P1": "Solar limpio y tranquilo, eso sí se agradece.",
-      "P16": "El camino queda limpio y sin basura."
+      "P10": "Ja no tenim lloc per plantar res.",
+      "P15": "Demanem alguna cosa i no ens la donen, això cansa.",
+      "P1": "Solar net i tranquil, això sí que s'agraeix.",
+      "P16": "El camí queda net i sense brossa."
      }
     },
     "C": {
-     "texto": "Reunir a vecinos y familias para decidir el uso",
+     "texto": "Reunir veïns i famílies per decidir l'ús",
      "reacciones": {
-      "P10": "Decidimos juntos, y eso mola mucho.",
-      "P15": "Así hay acuerdo, aunque tarde un poco.",
-      "P1": "Hablar del solar ayuda a que nos conozcamos.",
-      "P16": "Tarda en decidir, y el solar sigue igual."
+      "P10": "Decidim junts, i això mola molt.",
+      "P15": "Així hi ha acord, encara que trigui una mica.",
+      "P1": "Parlar del solar ajuda que ens coneguem.",
+      "P16": "Triga a decidir, i el solar segueix igual."
      }
     }
    }
@@ -864,22 +864,22 @@
  },
  "personajes": {
   "C1": {
-   "descripcion": "Tú: tienes 10 años. Quieres jugar, aprender y que te escuchen en tu barrio."
+   "descripcion": "Tu: tens 10 anys. Vols jugar, aprendre i que t'escoltin al teu barri."
   },
   "C2": {
-   "descripcion": "Abuela del segundo. Camina despacio con andador y descansa en el banco de la plaza."
+   "descripcion": "Àvia del segon. Camina a poc a poc amb andador i descansa al banc de la plaça."
   },
   "C3": {
-   "descripcion": "Vecino del tercero. Trabaja de noche y necesita dormir de día sin ruido."
+   "descripcion": "Veí del tercer. Treballa de nit i necessita dormir de dia sense soroll."
   },
   "C4": {
-   "descripcion": "Chicas y chicos del instituto. Quieren un sitio para quedar, jugar y hablar sin que los manden a otro lado."
+   "descripcion": "Noies i nois de l'institut. Volen un lloc per quedar, jugar i parlar sense que els enviïn a un altre lloc."
   },
   "C5": {
-   "descripcion": "Tendera de la esquina. Conoce a todo el barrio y necesita la calle abierta para sus clientes."
+   "descripcion": "Botiguera de la cantonada. Coneix tot el barri i necessita el carrer obert per als seus clients."
   },
   "C6": {
-   "descripcion": "Vecina del cuarto, con su perro Tomàs. Pasea cada tarde y quiere que los dos estén a gusto."
+   "descripcion": "Veïna del quart, amb el seu gos Tomàs. Passeja cada tarda i vol que els dos estiguin a gust."
   }
  }
 }

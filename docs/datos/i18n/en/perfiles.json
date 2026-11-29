@@ -1,220 +1,220 @@
 {
  "perfiles": {
   "P1": {
-   "nombre": "Vecindario de bloque",
+   "nombre": "Block residents",
    "valora": [
-    "descanso",
-    "tranquilidad",
-    "limpieza de portal y calle"
+    "rest",
+    "quiet",
+    "clean entrance and street"
    ],
    "le_molesta": [
-    "ruido nocturno",
-    "basura",
-    "aglomeraciones"
+    "night-time noise",
+    "rubbish",
+    "crowds"
    ]
   },
   "P2": {
-   "nombre": "Joven (16-25)",
+   "nombre": "Young person (16-25)",
    "valora": [
-    "espacio de encuentro",
-    "actividad",
-    "ocio asequible",
-    "sentirse tenido en cuenta"
+    "meeting space",
+    "activity",
+    "affordable leisure",
+    "feeling taken into account"
    ],
    "le_molesta": [
-    "prohibiciones sin alternativa",
-    "vigilancia constante",
-    "falta de lugares"
+    "bans with no alternative",
+    "constant surveillance",
+    "lack of places"
    ]
   },
   "P3": {
-   "nombre": "Comerciante de bajos y terrazas",
+   "nombre": "Ground-floor shopkeeper or terrace owner",
    "valora": [
-    "clientela",
-    "visibilidad",
-    "trabajar sin trabas"
+    "customers",
+    "visibility",
+    "working without hindrance"
    ],
    "le_molesta": [
-    "cortes de calle",
-    "cambios sin aviso",
-    "clientela que se va"
+    "street closures",
+    "changes without notice",
+    "customers going elsewhere"
    ]
   },
   "P4": {
-   "nombre": "Persona que vuelve de noche",
+   "nombre": "Person coming home at night",
    "valora": [
-    "sentirse segura",
-    "luz",
-    "transporte",
-    "rutas despejadas"
+    "feeling safe",
+    "light",
+    "transport",
+    "clear routes"
    ],
    "le_molesta": [
-    "grupos intimidantes",
-    "calles a oscuras",
-    "sentirse sola"
+    "intimidating groups",
+    "dark streets",
+    "feeling alone"
    ]
   },
   "P5": {
-   "nombre": "Persona mayor o con movilidad reducida",
+   "nombre": "Older person or person with reduced mobility",
    "valora": [
-    "aceras libres",
-    "bancos",
-    "rebajes",
-    "cruzar sin prisa"
+    "clear pavements",
+    "benches",
+    "dropped kerbs",
+    "crossing without rushing"
    ],
    "le_molesta": [
-    "obstaculos (patinetes, bicis, terrazas)",
-    "obras",
-    "escalones"
+    "obstacles (e-scooters, bikes, terraces)",
+    "roadworks",
+    "steps"
    ]
   },
   "P6": {
-   "nombre": "Familia con criaturas",
+   "nombre": "Family with young children",
    "valora": [
-    "parques limpios y seguros"
+    "clean, safe parks"
    ],
    "le_molesta": [
-    "excrementos",
-    "coches en la acera"
+    "dog mess",
+    "cars on the pavement"
    ]
   },
   "P7": {
-   "nombre": "Persona en bici o patinete",
+   "nombre": "Cyclist or e-scooter rider",
    "valora": [
-    "carril y aparcamiento claros"
+    "clear lanes and parking"
    ],
    "le_molesta": [
-    "vias cortadas",
-    "multas sin alternativa"
+    "closed routes",
+    "fines with no alternative"
    ]
   },
   "P8": {
-   "nombre": "Persona en situacion de calle",
+   "nombre": "Person experiencing homelessness",
    "valora": [
-    "un sitio donde descansar sin que la echen",
-    "baños y fuentes accesibles",
-    "que la traten con respeto"
+    "somewhere to rest without being moved on",
+    "accessible toilets and drinking fountains",
+    "to be treated with respect"
    ],
    "le_molesta": [
-    "que la expulsen sin alternativa",
-    "el frío y el calor extremos",
-    "las miradas y los insultos"
+    "being expelled with no alternative",
+    "extreme cold and heat",
+    "stares and insults"
    ],
-   "nota": "Opcional y con mucho cuidado. Nunca se presenta como problema."
+   "nota": "Optional, and handled with great care. Never presented as a problem."
   },
   "P9": {
-   "nombre": "Persona recien llegada a la ciudad",
+   "nombre": "Newcomer to the city",
    "valora": [
-    "acogida",
-    "informacion clara",
-    "espacios donde conocer gente"
+    "a welcome",
+    "clear information",
+    "places to meet people"
    ],
    "le_molesta": [
-    "rumores",
-    "sentirse senalada",
-    "tramites opacos"
+    "rumours",
+    "feeling singled out",
+    "unclear paperwork"
    ],
-   "nota": "Conecta con la red EstimaLleida y el valor 'acollida'. Evitar estereotipos."
+   "nota": "Linked to the EstimaLleida network and to the value “acollida”. Avoid stereotypes."
   },
   "P10": {
-   "nombre": "Infancia (menor de 12)",
+   "nombre": "Children (under 12)",
    "valora": [
-    "jugar en la calle",
-    "caminos escolares seguros",
-    "pelota y patines"
+    "playing in the street",
+    "safe routes to school",
+    "ball games and skates"
    ],
    "le_molesta": [
-    "coches rapidos",
-    "parques sucios",
-    "prohibiciones de juego"
+    "fast cars",
+    "dirty parks",
+    "bans on play"
    ],
-   "nota": "La ordenanza regula la pelota si molesta y que circulen solos de 22 a 6 h."
+   "nota": "The bylaw regulates ball games if they cause a nuisance, and children travelling alone between 22:00 and 06:00."
   },
   "P11": {
-   "nombre": "Persona con perro",
+   "nombre": "Dog owner",
    "valora": [
-    "zonas de suelta",
-    "pipicanes",
-    "pasear sin conflicto"
+    "off-lead areas",
+    "dog runs",
+    "walking without conflict"
    ],
    "le_molesta": [
-    "multas generalizadas",
-    "falta de pipicanes"
+    "blanket fines",
+    "lack of dog runs"
    ]
   },
   "P12": {
-   "nombre": "Repartidor o repartidora",
+   "nombre": "Delivery rider",
    "valora": [
-    "carga y descarga",
-    "rapidez",
-    "aparcar el vehiculo"
+    "loading and unloading",
+    "speed",
+    "parking the vehicle"
    ],
    "le_molesta": [
-    "calles cortadas",
-    "multas por parar",
-    "sin sitio donde esperar"
+    "closed streets",
+    "fines for stopping",
+    "nowhere to wait"
    ]
   },
   "P13": {
-   "nombre": "Estudiante universitario (UdL)",
+   "nombre": "University student (UdL)",
    "valora": [
-    "ocio asequible",
-    "pisos compartidos",
-    "moverse en bici"
+    "affordable leisure",
+    "shared flats",
+    "getting around by bike"
    ],
    "le_molesta": [
-    "prejuicios por ser joven",
-    "precios",
-    "horarios cortos"
+    "prejudice for being young",
+    "prices",
+    "restricted opening hours"
    ]
   },
   "P14": {
-   "nombre": "Visitante o turista",
+   "nombre": "Visitor or tourist",
    "valora": [
-    "patrimonio (Seu Vella)",
-    "fiestas",
-    "calle comercial"
+    "heritage (Seu Vella)",
+    "festivities",
+    "shopping street"
    ],
    "le_molesta": [
-    "suciedad",
-    "senalizacion pobre"
+    "dirt",
+    "poor signposting"
    ]
   },
   "P15": {
-   "nombre": "Entidad o asociacion vecinal",
+   "nombre": "Residents' organisation or association",
    "valora": [
-    "ser escuchada",
-    "consells de barri",
-    "organizar actividades"
+    "being listened to",
+    "neighbourhood councils",
+    "organising activities"
    ],
    "le_molesta": [
-    "decisiones sin consulta",
-    "burocracia"
+    "decisions made without consultation",
+    "red tape"
    ],
-   "nota": "Conecta con los 15 consells de barri y las adhesiones al Pacte."
+   "nota": "Linked to the 15 neighbourhood councils and to sign-ups to the Pacte."
   },
   "P16": {
-   "nombre": "Persona de l'Horta",
+   "nombre": "Person from l'Horta",
    "valora": [
-    "caminos rurales limpios",
-    "tranquilidad",
-    "acceso a la ciudad"
+    "clean rural tracks",
+    "quiet",
+    "access to the city"
    ],
    "le_molesta": [
-    "vertidos en caminos",
-    "incendios de rastrojos ajenos",
-    "robos en fincas"
+    "dumping on the tracks",
+    "stubble fires started by others",
+    "theft from estates"
    ]
   },
   "P17": {
-   "nombre": "Conductor o conductora",
+   "nombre": "Driver",
    "valora": [
-    "aparcar",
-    "circular fluido"
+    "parking",
+    "driving smoothly"
    ],
    "le_molesta": [
-    "cortes de trafico",
-    "perder plazas"
+    "traffic closures",
+    "losing parking spaces"
    ]
   }
  }

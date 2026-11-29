@@ -4,12 +4,44 @@
 import { COSTE_PUNTOS, DATOS, ESCALA_DELTA, INDICADORES_ZONA, MANTENIMIENTO_PUNTOS, MESES } from "./datos";
 import { analizar, evaluar, separarTurnos, usaZona, type Contexto, type Nodo, type Valor } from "./reglas";
 import { elegirPonderado, siguiente } from "./rng";
-import type { Accion, Datos, Desplaza, Desplazamiento, Efectos, Estado, Modo, Opcion, Regla, Situacion, Valores } from "./tipos";
+import type { Accion, Datos, Desplaza, Desplazamiento, Efectos, Estado, Mensaje, Modo, Opcion, Regla, Situacion, Valores } from "./tipos";
 import { conflictos, factorMemoriaNegativa, factorMemoriaPositiva, recalcularVecinos, satisfaccionPerfiles, vecinoInicial } from "./vecinos";
+import { idiomaActual } from "@/i18n/idioma";
+import { datosEn } from "@/i18n/datos";
+import { tx } from "@/i18n/textos";
+import { motor as txMotor } from "@/i18n/textos/motor";
 
 const limitar = (x: number) => Math.max(0, Math.min(100, x));
 const clonar = <T>(x: T): T => structuredClone(x);
 const esPerfil = (k: string) => /^P\d+$/.test(k);
+
+/** Textos del motor en el idioma actual (src/i18n/textos/motor.ts). Fuera de React, `tx` usa el idioma actual. */
+const tm = () => tx(txMotor);
+
+/**
+ * Datos para mostrar (títulos, nombres) en el idioma actual. En castellano, los mismos que se pasan.
+ * El motor compara siempre con los datos en castellano: esto solo se usa para lo que se escribe en el registro.
+ */
+function paraMostrar(datos: Datos): Datos {
+  const idioma = idiomaActual();
+  return idioma === "es" ? datos : datosEn(idioma);
+}
+
+/** Nombres y títulos para mostrar, en el idioma actual (caen al dato que se pasa si no hay traducción). */
+const nombreAccion = (datos: Datos, id: string): string =>
+  paraMostrar(datos).acciones.find((x) => x.id === id)?.nombre ?? datos.acciones.find((x) => x.id === id)?.nombre ?? id;
+const nombreEvento = (datos: Datos, id: string): string =>
+  paraMostrar(datos).eventos.find((x) => x.id === id)?.nombre ?? datos.eventos.find((x) => x.id === id)?.nombre ?? id;
+const tituloDe = (datos: Datos, sit: Situacion): string => buscarSituacion(paraMostrar(datos), sit.id)?.titulo ?? sit.titulo;
+
+/**
+ * Añade una línea al registro del turno: su texto (`registro`) y su clase (`mensajes`), que es lo que la interfaz
+ * usa para decidir los avisos. `alInicio`: el aviso de saldo negativo va el primero.
+ */
+function anotar(s: Estado, m: Mensaje, alInicio = false): void {
+  if (alInicio) { s.mensajes.unshift(m); s.registro.unshift(m.texto); }
+  else { s.mensajes.push(m); s.registro.push(m.texto); }
+}
 
 export const PRESUPUESTO_INICIAL = 20;
 export const PRESUPUESTO_POR_TURNO = 2;
@@ -39,10 +71,11 @@ const TEMA_DESPLAZA = /\b(botellon|ruido|ocio|fiesta|grafiti|patinet)/;
  * Estimación de diseño (un punto de ruido, 5 puntos de indicador).
  */
 const PROBLEMA_DE_FONDO: Efectos = { ruido: 1 };
-/** Presupuesto del modo adulto: motivo cuando una medida cuesta más de lo que queda. */
-const MOTIVO_SALDO = "No hay presupuesto suficiente";
-/** Aviso del turno cuando el mantenimiento deja el presupuesto del modo adulto por debajo de 0. */
-export const AVISO_SALDO_NEGATIVO = "Presupuesto en negativo: no puedes activar políticas ni elegir opciones con coste hasta recuperarlo";
+/**
+ * Aviso del turno cuando el mantenimiento deja el presupuesto del modo adulto por debajo de 0. Es el texto en castellano
+ * (lo que usan los tests). Lo que se muestra sale de `tx(motor)` y la interfaz lo reconoce por la clase «saldo».
+ */
+export const AVISO_SALDO_NEGATIVO: string = txMotor.es.registro.saldoNegativo;
 /** Cuántos desplazamientos guarda el estado para la interfaz. */
 const MAX_DESPLAZAMIENTOS = 20;
 
@@ -85,6 +118,7 @@ export function crearPartida(datos: Datos, semilla = 2026, modo: Modo = "adulto"
     usadas: {},
     encadenadas: [],
     registro: [],
+    mensajes: [],
     desplazamientos: [],
   };
   // Calentamiento: las necesidades y el ánimo se asientan sobre los indicadores iniciales,
@@ -217,13 +251,13 @@ export function zonaMasTensa(s: Estado): string {
  * si la opción no existe o no está disponible (ver `opcionDisponible`). Aplica la saturación de su tipo en la zona.
  */
 export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado {
-  if (partidaTerminada(estado)) throw new Error("La partida ha terminado");
-  if (!estado.situacion) throw new Error("No hay situación abierta");
+  if (partidaTerminada(estado)) throw new Error(tm().errores.terminada);
+  if (!estado.situacion) throw new Error(tm().errores.sinSituacion);
   const sit = buscarSituacion(datos, estado.situacion!.id);
   const op = sit?.opciones.find((o) => o.id === opcionId);
-  if (!sit || !op) throw new Error(`Opción ${opcionId} no encontrada`);
+  if (!sit || !op) throw new Error(tm().errores.opcionNoEncontrada(opcionId));
   const disponible = opcionDisponible(estado, sit, op, datos);
-  if (!disponible.ok) throw new Error(disponible.motivo ?? `Opción ${opcionId} no disponible`);
+  if (!disponible.ok) throw new Error(disponible.motivo ?? tm().errores.opcionNoDisponible(opcionId));
   const s = clonar(estado);
   const zona = s.situacion!.zona;
   const factor = saturacion(s, { tipo: op.tipo, zona }); // antes de anotar esta decisión
@@ -233,10 +267,12 @@ export function decidir(estado: Estado, datos: Datos, opcionId: string): Estado 
   cobrar(s, op.coste);
   s.historial.push({ turno: s.turno, clase: "situacion", id: sit.id, opcion: op.id, tipo: op.tipo, zona });
   for (const e of sit.encadena ?? []) if (!s.encadenadas.includes(e)) s.encadenadas.push(e);
-  s.registro.push(`Decisión en ${sit.titulo}: ${op.texto}`);
+  const mostrada = buscarSituacion(paraMostrar(datos), sit.id);
+  const textoOpcion = mostrada?.opciones.find((o) => o.id === op.id)?.texto ?? op.texto;
+  anotar(s, { clase: "decision", texto: tm().registro.decision(tituloDe(datos, sit), textoOpcion) });
   if (destino && motivo) {
     programarEfectos(s, datos, se_van, op.retardo, destino, origen);
-    registrarDesplazamiento(s, datos, zona, destino, motivo);
+    registrarDesplazamiento(s, datos, zona, destino, motivo, "sancion");
   }
   s.situacion = undefined;
   return s;
@@ -265,14 +301,14 @@ function cobrar(s: Estado, coste: string): void {
 
 export function puedeActivar(estado: Estado, datos: Datos, accionId: string): { ok: boolean; motivo?: string } {
   const a = datos.acciones.find((x) => x.id === accionId);
-  if (!a) return { ok: false, motivo: "No existe" };
-  if (estado.bloqueadas.includes(a.id) && !estado.desbloqueadas.includes(a.id)) return { ok: false, motivo: "Bloqueada" };
-  if (estado.activas.some((x) => x.id === a.id)) return { ok: false, motivo: "Ya está activa" };
+  if (!a) return { ok: false, motivo: tm().motivos.noExiste };
+  if (estado.bloqueadas.includes(a.id) && !estado.desbloqueadas.includes(a.id)) return { ok: false, motivo: tm().motivos.bloqueada };
+  if (estado.activas.some((x) => x.id === a.id)) return { ok: false, motivo: tm().motivos.yaActiva };
   const falta = (a.requiere ?? []).filter((r) => !estado.activas.some((x) => x.id === r));
-  if (falta.length) return { ok: false, motivo: `Requiere ${falta.join(", ")}` };
+  if (falta.length) return { ok: false, motivo: tm().motivos.requiere(falta.join(", ")) };
   const choca = (a.incompatible ?? []).filter((r) => estado.activas.some((x) => x.id === r));
-  if (choca.length) return { ok: false, motivo: `Incompatible con ${choca.join(", ")}` };
-  if (!saldoBasta(estado, a.coste)) return { ok: false, motivo: MOTIVO_SALDO };
+  if (choca.length) return { ok: false, motivo: tm().motivos.incompatible(choca.join(", ")) };
+  if (!saldoBasta(estado, a.coste)) return { ok: false, motivo: tm().motivos.saldo };
   return { ok: true };
 }
 
@@ -294,7 +330,7 @@ export function activarAccion(estado: Estado, datos: Datos, accionId: string, zo
   cobrar(s, a.coste);
   programarEfectos(s, datos, escalar(a.efectos, factor), a.retardo, z, a.id);
   s.historial.push({ turno: s.turno, clase: "accion", id: a.id, tipo: a.tipo, zona: z });
-  s.registro.push(`Activada: ${a.nombre}${z ? ` en ${z}` : ""}`);
+  anotar(s, { clase: "accion", texto: tm().registro.activada(nombreAccion(datos, a.id), z) });
   return s;
 }
 
@@ -308,14 +344,16 @@ export function desactivarAccion(estado: Estado, datos: Datos, accionId: string)
   return s;
 }
 
+/** `causa`: nombre (ya para mostrar) de la medida que se retira y arrastra a esta. */
 function retirarAccion(s: Estado, datos: Datos, accionId: string, causa?: string): void {
   const act = s.activas.find((x) => x.id === accionId);
   const a = datos.acciones.find((x) => x.id === accionId);
   if (!act || !a) return;
   s.activas = s.activas.filter((x) => x.id !== accionId);
   aplicarEfectos(s, datos, a.efectos, act.zona, -0.5);
-  s.registro.push(causa ? `Desactivada en cascada: ${a.nombre} (requería ${causa})` : `Desactivada: ${a.nombre}`);
-  retirarDependientes(s, datos, accionId, a.nombre);
+  const nombre = nombreAccion(datos, a.id);
+  anotar(s, { clase: "accion", texto: causa ? tm().registro.cascada(nombre, causa) : tm().registro.desactivada(nombre) });
+  retirarDependientes(s, datos, accionId, nombre);
 }
 
 /** Cascada: retira las medidas activas que requieren `accionId` (y, recursivamente, las que requieran esas). */
@@ -358,7 +396,7 @@ function normalizar(t: string): string {
  * Requisito de texto de la opción: si un patrón casa con su condición y ninguna de sus acciones
  * está activa (en la zona de la situación o en toda la ciudad), no se cumple.
  */
-function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos): { ok: boolean; motivo?: string } {
+function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos): Disponibilidad {
   if (!opcion.condicion) return { ok: true };
   const texto = normalizar(opcion.condicion);
   const enCurso = estado.situacion && estado.situacion.id === situacion.id ? estado.situacion.zona : undefined;
@@ -366,9 +404,19 @@ function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion,
   for (const p of datos.condiciones) {
     if (!texto.includes(normalizar(p.contiene))) continue;
     const activa = estado.activas.some((a) => p.requiere_accion_alguna.includes(a.id) && (!a.zona || !zona || a.zona === zona));
-    if (!activa) return { ok: false, motivo: `No disponible: hace falta ${p.descripcion.toLowerCase()}` };
+    if (!activa) {
+      const descripcion = paraMostrar(datos).condiciones.find((c) => c.contiene === p.contiene)?.descripcion ?? p.descripcion;
+      return { ok: false, motivo: tm().motivos.noDisponible(descripcion.toLowerCase()), contiene: p.contiene };
+    }
   }
   return { ok: true };
+}
+
+/** Si una opción se puede elegir. `motivo` va en el idioma actual; `contiene` es el patrón de condiciones.json que casó. */
+export interface Disponibilidad {
+  ok: boolean;
+  motivo?: string;
+  contiene?: string;
 }
 
 /**
@@ -377,13 +425,13 @@ function condicionCumplida(estado: Estado, situacion: Situacion, opcion: Opcion,
  * Si ninguna opción de la situación queda disponible, la de no intervenir (o la primera) sigue disponible,
  * para que la partida no se quede atascada. Ejemplo de motivo: «No disponible: hace falta educadores de calle activos».
  */
-export function opcionDisponible(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos = DATOS): { ok: boolean; motivo?: string } {
+export function opcionDisponible(estado: Estado, situacion: Situacion, opcion: Opcion, datos: Datos = DATOS): Disponibilidad {
   const libre = (o: Opcion) => condicionCumplida(estado, situacion, o, datos).ok && saldoBasta(estado, o.coste, o.tipo === "no_intervenir");
   const respaldo = situacion.opciones.find((o) => o.tipo === "no_intervenir") ?? situacion.opciones[0];
   if (respaldo?.id === opcion.id && !situacion.opciones.some(libre)) return { ok: true };
   const chequeo = condicionCumplida(estado, situacion, opcion, datos);
   if (!chequeo.ok) return chequeo;
-  if (!saldoBasta(estado, opcion.coste, opcion.tipo === "no_intervenir")) return { ok: false, motivo: MOTIVO_SALDO };
+  if (!saldoBasta(estado, opcion.coste, opcion.tipo === "no_intervenir")) return { ok: false, motivo: tm().motivos.saldo };
   return { ok: true };
 }
 
@@ -421,14 +469,14 @@ export function vecinaDestino(estado: Estado, datos: Datos, zona: string): strin
 }
 
 function nombreZona(datos: Datos, id: string): string {
-  return datos.zonas.find((z) => z.id === id)?.nombre ?? id;
+  return paraMostrar(datos).zonas.find((z) => z.id === id)?.nombre ?? id;
 }
 
 /** Anota el desplazamiento (lista de la interfaz, últimos 20) y el mensaje del turno. */
-function registrarDesplazamiento(s: Estado, datos: Datos, desde: string, a: string, motivo: string): void {
-  const d: Desplazamiento = { turno: s.turno, desde, a, motivo };
+function registrarDesplazamiento(s: Estado, datos: Datos, desde: string, a: string, motivo: string, clase: Desplazamiento["clase"]): void {
+  const d: Desplazamiento = { turno: s.turno, desde, a, motivo, clase };
   s.desplazamientos = [...s.desplazamientos, d].slice(-MAX_DESPLAZAMIENTOS);
-  s.registro.push(`El problema se desplaza de ${nombreZona(datos, desde)} a ${nombreZona(datos, a)}`);
+  anotar(s, { clase: "desplaza", texto: tm().registro.desplaza(nombreZona(datos, desde), nombreZona(datos, a)) });
 }
 
 /** Zona de la última decisión de tipo sanción del historial. */
@@ -445,7 +493,7 @@ function desplazarRegla(s: Estado, datos: Datos, nombre: string, d: Desplaza, zo
   if (!origen) return;
   for (const destino of destinosDesplazamiento(s, datos, origen, d.a)) {
     aplicarEfectos(s, datos, d.efectos, destino);
-    registrarDesplazamiento(s, datos, origen, destino, nombre);
+    registrarDesplazamiento(s, datos, origen, destino, nombre, "regla");
   }
 }
 
@@ -483,7 +531,7 @@ function partirSancion(s: Estado, datos: Datos, sit: Situacion, op: Opcion, efec
   if (r >= PROB_DESPLAZAMIENTO_SANCION) return sinMover;
   const destino = vecinaDestino(s, datos, zona);
   if (!destino) return sinMover;
-  return { quedan, se_van: seVan, destino, motivo: `Sanción: ${sit.titulo}` };
+  return { quedan, se_van: seVan, destino, motivo: tm().registro.sancion(tituloDe(datos, sit)) };
 }
 
 // ---------- Reglas ----------
@@ -559,6 +607,9 @@ export function evaluarReglas(estado: Estado, datos: Datos): Estado {
       // Dispara
       // Regla de zona: solo afecta a los vecinos que viven o pasan por ella.
       if (r.efectos) aplicarEfectos(s, datos, r.efectos, z, 1, z ? 0 : 0.5);
+      // Nombre y texto de la regla en el idioma actual (la lógica usa los campos en castellano de `datos`).
+      const mostrada = paraMostrar(datos).reglas.find((x) => x.id === r.id);
+      const nombre = mostrada?.nombre ?? r.nombre;
       for (const d of r.desbloquea ?? []) {
         if (d.startsWith("FIN_")) { if (!s.finales.includes(d)) s.finales.push(d); }
         else if (!s.desbloqueadas.includes(d)) s.desbloqueadas.push(d);
@@ -566,8 +617,8 @@ export function evaluarReglas(estado: Estado, datos: Datos): Estado {
       for (const b of r.bloquea ?? []) if (!s.bloqueadas.includes(b)) s.bloqueadas.push(b);
       s.enfriamiento[clave] = s.turno + ENFRIAMIENTO_REGLA;
       s.historial.push({ turno: s.turno, clase: "regla", id: r.id, zona: z });
-      s.registro.push(`${r.nombre}${z ? ` (${z})` : ""}: ${r.entonces}`);
-      if (r.desplaza) desplazarRegla(s, datos, r.nombre, r.desplaza, z);
+      anotar(s, { clase: "regla", texto: tm().registro.regla(nombre, z, mostrada?.entonces ?? r.entonces) });
+      if (r.desplaza) desplazarRegla(s, datos, nombre, r.desplaza, z);
       if (r.una_vez) { s.reglasUnaVez.push(r.id); break; }
     }
   }
@@ -603,7 +654,8 @@ function lanzarEventos(s: Estado, datos: Datos): void {
     s.eventosActivos.push(e.id);
     aplicarEfectos(s, datos, e.efectos, e.zona === "ciudad" ? undefined : e.zona);
     s.historial.push({ turno: s.turno, clase: "evento", id: e.id, zona: e.zona });
-    s.registro.push(`Evento: ${e.nombre}`);
+    const nombre = nombreEvento(datos, e.id);
+    anotar(s, { clase: "evento", texto: tm().registro.evento(nombre), nombre });
   }
 }
 
@@ -619,6 +671,7 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   let s = clonar(estado);
   s.turno += 1;
   s.registro = [];
+  s.mensajes = [];
 
   // 1. Efectos retardados que vencen y acciones que caducan.
   const vencen = s.pendientes.filter((p) => p.turno <= s.turno);
@@ -627,8 +680,8 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   const caducan = s.activas.filter((x) => x.hasta !== undefined && x.hasta <= s.turno);
   s.activas = s.activas.filter((x) => x.hasta === undefined || x.hasta > s.turno);
   for (const a of caducan) {
-    const nombre = datos.acciones.find((x) => x.id === a.id)?.nombre ?? a.id;
-    s.registro.push(`Termina: ${nombre}`);
+    const nombre = nombreAccion(datos, a.id);
+    anotar(s, { clase: "termina", texto: tm().registro.termina(nombre) });
     // Las medidas que requerían la que caduca se retiran en cascada, igual que al desactivarla a mano.
     retirarDependientes(s, datos, a.id, nombre);
   }
@@ -651,7 +704,7 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   // (partida.ts muestra solo los 4 primeros mensajes como avisos).
   if (s.modo === "adulto") {
     s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
-    if (s.presupuesto < 0) s.registro.unshift(AVISO_SALDO_NEGATIVO);
+    if (s.presupuesto < 0) anotar(s, { clase: "saldo", texto: tm().registro.saldoNegativo }, true);
   }
 
   // 7. Acabada la partida (semana 52 o un final), no se abre otra situación.
@@ -673,12 +726,12 @@ const EFECTOS_DESPLAZAMIENTO_FORZADO: Efectos = { ruido: 1, convivencia: -1 };
  * situación o, si no tiene, la más tensa. Marca la situación como usada. Lanza si el id o la zona no existen.
  */
 export function forzarSituacion(estado: Estado, datos: Datos, id: string, zona?: string): Estado {
-  if (partidaTerminada(estado)) throw new Error("La partida ha terminado");
+  if (partidaTerminada(estado)) throw new Error(tm().errores.terminada);
   const sit = buscarSituacion(datos, id);
-  if (!sit) throw new Error(`Situación ${id} no encontrada`);
+  if (!sit) throw new Error(tm().errores.situacionNoEncontrada(id));
   const s = clonar(estado);
   const z = zona ?? sit.zona ?? zonaMasTensa(s);
-  if (!s.zonas[z]) throw new Error(`Zona ${z} no encontrada`);
+  if (!s.zonas[z]) throw new Error(tm().errores.zonaNoEncontrada(z));
   s.situacion = { id: sit.id, zona: z };
   s.usadas[sit.id] = s.turno;
   return s;
@@ -698,8 +751,8 @@ export function forzarDesplazamiento(
 ): Estado {
   const s = clonar(estado);
   const destino = vecinaDestino(s, datos, desde);
-  if (!destino) throw new Error(`Sin vecina con datos para ${desde}`);
+  if (!destino) throw new Error(tm().errores.sinVecina(desde));
   aplicarEfectos(s, datos, efectos, destino);
-  registrarDesplazamiento(s, datos, desde, destino, motivo);
+  registrarDesplazamiento(s, datos, desde, destino, motivo, "visita");
   return s;
 }

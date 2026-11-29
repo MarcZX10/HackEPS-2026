@@ -2,14 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
 import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
-import { NOMBRE_INDICADOR, colorCalidad, colorCalidadTexto, colorConsell } from "@/lib/consells";
+import { colorCalidad, colorCalidadTexto, colorConsell } from "@/lib/consells";
 import { Barra, Delta, Pastilla, Tarjeta, Vacio } from "./ui";
 import { GraficaLineas } from "./GraficaLineas";
 import { ICONO_INDICADOR } from "./iconos";
 import { ChartColumn, CircleHelp, Hourglass, TrendingUp, UserX } from "lucide-react";
+import { porId, useDatos } from "@/i18n/datos";
+import { useIdioma } from "@/i18n/estado";
+import { numero } from "@/i18n/formato";
+import { useT } from "@/i18n/textos";
+import { graficos as textosGraficos } from "@/i18n/textos/graficos";
 
 // Colores de estado con los tokens de globals.css (cambian en modo oscuro); el resto, tonos fijos de cada serie.
 const LINEAS = [
@@ -22,11 +26,16 @@ const LINEAS = [
   { id: "actividad", color: "#e0699a" },
 ];
 
+const MAX_PERFILES = 6;
+
 /** Ánimo medio por perfil, de los vecinos de la selección. HTML puro: legible en cualquier ancho. */
 export function SatisfaccionPerfiles() {
   const { estado, zona, historia } = usePartida(useShallow((p) => ({ estado: p.estado, zona: p.zona, historia: p.historia })));
   const { residentes, estados } = usePoblacion();
   const [todos, setTodos] = useState(false);
+  const t = useT(textosGraficos);
+  const d = useDatos();
+  const idioma = useIdioma((s) => s.idioma);
   // Medias por perfil: solo se recalculan cuando cambian el estado, la zona o el historial.
   const filas = useMemo(() => {
     const previo = historia.at(-2);
@@ -35,7 +44,7 @@ export function SatisfaccionPerfiles() {
       ...vecinosDeZona(zona).map((v) => ({ perfil: v.perfil, animo: estado.vecinos[v.id].animo, antes: previo?.animo[v.id] ?? estado.vecinos[v.id].animo })),
       ...(estados ? residentesDeZona(zona).map((i) => ({ perfil: residentes[i].perfil, animo: estados[i].animo, antes: estados[i].animo - estados[i].ultimoCambio })) : []),
     ];
-    return DATOS.perfiles
+    return d.perfiles
       .map((p) => {
         const suyos = gente.filter((g) => g.perfil === p.id);
         if (!suyos.length) return null;
@@ -45,23 +54,23 @@ export function SatisfaccionPerfiles() {
       })
       .filter((x): x is NonNullable<typeof x> => x !== null)
       .sort((a, b) => a.media - b.media);
-  }, [estado, historia, zona, estados, residentes]);
+  }, [estado, historia, zona, estados, residentes, d]);
 
   return (
-    <Tarjeta titulo="Ánimo por perfil" icono={ChartColumn} color={colorConsell(zona)}>
-      {filas.length === 0 ? <Vacio icono={UserX}>No hay vecinos en esta zona.</Vacio> : (
+    <Tarjeta titulo={t.animoPorPerfil} icono={ChartColumn} color={colorConsell(zona)}>
+      {filas.length === 0 ? <Vacio icono={UserX}>{t.sinVecinos}</Vacio> : (
         <ul className="space-y-2">
-          {(todos ? filas : filas.slice(0, 6)).map((f) => (
+          {(todos ? filas : filas.slice(0, MAX_PERFILES)).map((f) => (
             <li key={f.id}>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate">{f.nombre} <span className="text-xs text-suave">({f.n})</span></span>
-                <span className="flex items-center gap-2 shrink-0"><Delta valor={f.cambio} /><strong className="tabular-nums w-7 text-right" style={{ color: colorCalidadTexto(f.media) }}>{f.media}</strong></span>
+                <span className="truncate">{f.nombre} <span className="text-xs text-suave">({numero(f.n, idioma)})</span></span>
+                <span className="flex items-center gap-2 shrink-0"><Delta valor={f.cambio} /><strong className="tabular-nums w-7 text-right" style={{ color: colorCalidadTexto(f.media) }}>{numero(f.media, idioma)}</strong></span>
               </div>
-              <Barra valor={f.media} color={colorCalidad(f.media)} etiqueta={`Ánimo de ${f.nombre}`} />
+              <Barra valor={f.media} color={colorCalidad(f.media)} etiqueta={t.animoDe(f.nombre)} />
             </li>
           ))}
-          {filas.length > 6 && (
-            <li><button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? "Ver solo los 6 con menos ánimo" : `Ver los ${filas.length} perfiles`}</button></li>
+          {filas.length > MAX_PERFILES && (
+            <li><button onClick={() => setTodos(!todos)} className="text-xs underline decoration-dotted text-suave">{todos ? t.verMenos(MAX_PERFILES) : t.verTodos(filas.length)}</button></li>
           )}
         </ul>
       )}
@@ -72,15 +81,18 @@ export function SatisfaccionPerfiles() {
 export function Evolucion() {
   const { historia, zona } = usePartida(useShallow((p) => ({ historia: p.historia, zona: p.zona })));
   const [activas, setActivas] = useState<string[]>(["convivencia", "ruido", "seguridad_noche", "confianza"]);
+  const t = useT(textosGraficos);
+  const d = useDatos();
+  const nombreInd = (k: string) => porId(d.indicadores, k)?.nombre ?? k;
   const datos = useMemo(() => historia.map((h) => ({ semana: h.semana, ...(zona ? h.zonas[zona] : h.global) })), [historia, zona]);
   const series = useMemo(
-    () => LINEAS.filter((l) => activas.includes(l.id)).map((l) => ({ id: l.id, nombre: NOMBRE_INDICADOR[l.id], color: l.color })),
-    [activas],
+    () => LINEAS.filter((l) => activas.includes(l.id)).map((l) => ({ id: l.id, nombre: porId(d.indicadores, l.id)?.nombre ?? l.id, color: l.color })),
+    [activas, d],
   );
   const alternar = (id: string) => setActivas((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
 
   return (
-    <Tarjeta titulo="Evolución" icono={TrendingUp} color={colorConsell(zona)}>
+    <Tarjeta titulo={t.evolucion} icono={TrendingUp} color={colorConsell(zona)}>
       <div className="flex flex-wrap gap-1 mb-2">
         {LINEAS.map((l) => {
           const IconoLinea = ICONO_INDICADOR[l.id] ?? CircleHelp;
@@ -91,13 +103,13 @@ export function Evolucion() {
               className="inline-flex min-h-9 items-center rounded-full sm:min-h-6">
               <Pastilla color={activa ? l.color : undefined} className={activa ? "" : "border-2! text-suave! hover:bg-hundido"}>
                 <IconoLinea aria-hidden className="size-3.5 shrink-0" />
-                {NOMBRE_INDICADOR[l.id]}
+                {nombreInd(l.id)}
               </Pastilla>
             </button>
           );
         })}
       </div>
-      {datos.length < 2 ? <Vacio icono={Hourglass}>La gráfica aparece al pasar la primera semana.</Vacio> : (
+      {datos.length < 2 ? <Vacio icono={Hourglass}>{t.sinGrafica}</Vacio> : (
         <GraficaLineas datos={datos} series={series} min={0} max={100} alto={240} />
       )}
     </Tarjeta>

@@ -1,220 +1,220 @@
 {
  "perfiles": {
   "P1": {
-   "nombre": "Vecindario de bloque",
+   "nombre": "Veïnat de bloc",
    "valora": [
-    "descanso",
-    "tranquilidad",
-    "limpieza de portal y calle"
+    "descans",
+    "tranquil·litat",
+    "neteja de portal i carrer"
    ],
    "le_molesta": [
-    "ruido nocturno",
-    "basura",
-    "aglomeraciones"
+    "soroll nocturn",
+    "escombraries",
+    "aglomeracions"
    ]
   },
   "P2": {
-   "nombre": "Joven (16-25)",
+   "nombre": "Jove (16-25)",
    "valora": [
-    "espacio de encuentro",
-    "actividad",
-    "ocio asequible",
-    "sentirse tenido en cuenta"
+    "espai de trobada",
+    "activitat",
+    "oci assequible",
+    "sentir que es té en compte"
    ],
    "le_molesta": [
-    "prohibiciones sin alternativa",
-    "vigilancia constante",
-    "falta de lugares"
+    "prohibicions sense alternativa",
+    "vigilància constant",
+    "manca de llocs"
    ]
   },
   "P3": {
-   "nombre": "Comerciante de bajos y terrazas",
+   "nombre": "Comerciant de baixos i terrasses",
    "valora": [
     "clientela",
-    "visibilidad",
-    "trabajar sin trabas"
+    "visibilitat",
+    "treballar sense traves"
    ],
    "le_molesta": [
-    "cortes de calle",
-    "cambios sin aviso",
-    "clientela que se va"
+    "talls de carrer",
+    "canvis sense avís",
+    "clients que se'n van"
    ]
   },
   "P4": {
-   "nombre": "Persona que vuelve de noche",
+   "nombre": "Persona que torna de nit",
    "valora": [
-    "sentirse segura",
-    "luz",
-    "transporte",
-    "rutas despejadas"
+    "sentir-se a salvo",
+    "llum",
+    "transport",
+    "rutes despejades"
    ],
    "le_molesta": [
-    "grupos intimidantes",
-    "calles a oscuras",
-    "sentirse sola"
+    "grups intimidants",
+    "carrers a les fosques",
+    "sentir solitud"
    ]
   },
   "P5": {
-   "nombre": "Persona mayor o con movilidad reducida",
+   "nombre": "Persona gran o amb mobilitat reduïda",
    "valora": [
-    "aceras libres",
-    "bancos",
-    "rebajes",
-    "cruzar sin prisa"
+    "voreres lliures",
+    "bancs",
+    "rebaixos",
+    "creuar sense pressa"
    ],
    "le_molesta": [
-    "obstaculos (patinetes, bicis, terrazas)",
-    "obras",
-    "escalones"
+    "obstacles (patinets, bicis, terrasses)",
+    "obres",
+    "esglaons"
    ]
   },
   "P6": {
-   "nombre": "Familia con criaturas",
+   "nombre": "Família amb criatures",
    "valora": [
-    "parques limpios y seguros"
+    "parcs nets i segurs"
    ],
    "le_molesta": [
-    "excrementos",
-    "coches en la acera"
+    "excrements",
+    "cotxes a la vorera"
    ]
   },
   "P7": {
-   "nombre": "Persona en bici o patinete",
+   "nombre": "Persona en bici o patinet",
    "valora": [
-    "carril y aparcamiento claros"
+    "carril i aparcament clars"
    ],
    "le_molesta": [
-    "vias cortadas",
-    "multas sin alternativa"
+    "vies tallades",
+    "multes sense alternativa"
    ]
   },
   "P8": {
-   "nombre": "Persona en situacion de calle",
+   "nombre": "Persona en situació de carrer",
    "valora": [
-    "un sitio donde descansar sin que la echen",
-    "baños y fuentes accesibles",
-    "que la traten con respeto"
+    "un lloc on descansar sense que la facin fora",
+    "banys i fonts accessibles",
+    "que la tractin amb respecte"
    ],
    "le_molesta": [
-    "que la expulsen sin alternativa",
-    "el frío y el calor extremos",
-    "las miradas y los insultos"
+    "que la expulsin sense alternativa",
+    "el fred i la calor extrems",
+    "les mirades i els insults"
    ],
-   "nota": "Opcional y con mucho cuidado. Nunca se presenta como problema."
+   "nota": "Opcional i amb molta cura. Mai es presenta com a problema."
   },
   "P9": {
-   "nombre": "Persona recien llegada a la ciudad",
+   "nombre": "Persona recent arribada a la ciutat",
    "valora": [
-    "acogida",
-    "informacion clara",
-    "espacios donde conocer gente"
+    "acollida",
+    "informació clara",
+    "espais on conèixer gent"
    ],
    "le_molesta": [
-    "rumores",
-    "sentirse senalada",
-    "tramites opacos"
+    "rumors",
+    "sentir que la senyalen",
+    "tràmits opacs"
    ],
-   "nota": "Conecta con la red EstimaLleida y el valor 'acollida'. Evitar estereotipos."
+   "nota": "Connecta amb la xarxa EstimaLleida i el valor «acollida». Evitar estereotips."
   },
   "P10": {
-   "nombre": "Infancia (menor de 12)",
+   "nombre": "Infància (menor de 12 anys)",
    "valora": [
-    "jugar en la calle",
-    "caminos escolares seguros",
-    "pelota y patines"
+    "jugar al carrer",
+    "camins escolars segurs",
+    "pilota i patins"
    ],
    "le_molesta": [
-    "coches rapidos",
-    "parques sucios",
-    "prohibiciones de juego"
+    "cotxes ràpids",
+    "parcs bruts",
+    "prohibicions de jugar"
    ],
-   "nota": "La ordenanza regula la pelota si molesta y que circulen solos de 22 a 6 h."
+   "nota": "L'ordenança regula la pilota si molesta i que els infants circulin sols de 22 a 6 h."
   },
   "P11": {
-   "nombre": "Persona con perro",
+   "nombre": "Persona amb gos",
    "valora": [
-    "zonas de suelta",
-    "pipicanes",
-    "pasear sin conflicto"
+    "zones per deixar anar el gos",
+    "pipicans",
+    "passejar sense conflicte"
    ],
    "le_molesta": [
-    "multas generalizadas",
-    "falta de pipicanes"
+    "multes generalitzades",
+    "manca de pipicans"
    ]
   },
   "P12": {
    "nombre": "Repartidor o repartidora",
    "valora": [
-    "carga y descarga",
-    "rapidez",
-    "aparcar el vehiculo"
+    "càrrega i descàrrega",
+    "rapidesa",
+    "aparcar el vehicle"
    ],
    "le_molesta": [
-    "calles cortadas",
-    "multas por parar",
-    "sin sitio donde esperar"
+    "carrers tallats",
+    "multes per aturar-se",
+    "sense lloc on esperar"
    ]
   },
   "P13": {
-   "nombre": "Estudiante universitario (UdL)",
+   "nombre": "Estudiant universitari (UdL)",
    "valora": [
-    "ocio asequible",
-    "pisos compartidos",
-    "moverse en bici"
+    "oci assequible",
+    "pisos compartits",
+    "moure's en bici"
    ],
    "le_molesta": [
-    "prejuicios por ser joven",
-    "precios",
-    "horarios cortos"
+    "prejudicis per ser jove",
+    "preus",
+    "horaris restringits"
    ]
   },
   "P14": {
-   "nombre": "Visitante o turista",
+   "nombre": "Visitant o turista",
    "valora": [
-    "patrimonio (Seu Vella)",
-    "fiestas",
-    "calle comercial"
+    "patrimoni (Seu Vella)",
+    "festes",
+    "carrer comercial"
    ],
    "le_molesta": [
-    "suciedad",
-    "senalizacion pobre"
+    "brutícia",
+    "senyalització deficient"
    ]
   },
   "P15": {
-   "nombre": "Entidad o asociacion vecinal",
+   "nombre": "Entitat o associació veïnal",
    "valora": [
-    "ser escuchada",
+    "ser escoltada",
     "consells de barri",
-    "organizar actividades"
+    "organitzar activitats"
    ],
    "le_molesta": [
-    "decisiones sin consulta",
-    "burocracia"
+    "decisions preses sense consulta",
+    "burocràcia"
    ],
-   "nota": "Conecta con los 15 consells de barri y las adhesiones al Pacte."
+   "nota": "Connecta amb els 15 consells de barri i les adhesions al Pacte."
   },
   "P16": {
    "nombre": "Persona de l'Horta",
    "valora": [
-    "caminos rurales limpios",
-    "tranquilidad",
-    "acceso a la ciudad"
+    "camins rurals nets",
+    "tranquil·litat",
+    "accés a la ciutat"
    ],
    "le_molesta": [
-    "vertidos en caminos",
-    "incendios de rastrojos ajenos",
-    "robos en fincas"
+    "abocaments als camins",
+    "incendis de rostolls d'altri",
+    "robatoris a les finques"
    ]
   },
   "P17": {
    "nombre": "Conductor o conductora",
    "valora": [
     "aparcar",
-    "circular fluido"
+    "circular amb fluïdesa"
    ],
    "le_molesta": [
-    "cortes de trafico",
-    "perder plazas"
+    "talls de trànsit",
+    "perdre places"
    ]
   }
  }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DATOS, conflictos, crearPartida, avanzarTurno, type Estado } from "@/motor";
 import {
-  animoMedioPorSemana, choquesDe, exportacionPartida, formatoTokens, listaNombres, totalesTrazas, ultimaTraza,
+  animoMedioPorSemana, choquesDe, exportacionPartida, formatoTokens, listaNombres, nombreFranja, totalesTrazas, ultimaTraza,
 } from "./ayudas";
 import type { Traza } from "@/ia/cliente";
 
@@ -18,6 +18,20 @@ describe("formatoTokens", () => {
   });
   it("no se rompe con valores no numéricos", () => {
     expect(formatoTokens(Number.NaN)).toBe("0");
+  });
+  it("en catalán usa coma y en inglés punto, con la unidad de cada idioma", () => {
+    expect(formatoTokens(1200, "ca")).toBe("1,2 k");
+    expect(formatoTokens(1200, "en")).toBe("1.2k");
+    expect(formatoTokens(812, "en")).toBe("812");
+  });
+});
+
+describe("nombreFranja", () => {
+  it("da la franja en cada idioma y deja pasar lo que no conoce", () => {
+    expect(nombreFranja("manana")).toBe("Mañana");
+    expect(nombreFranja("madrugada", "ca")).toBe("Matinada");
+    expect(nombreFranja("tarde", "en")).toBe("Afternoon");
+    expect(nombreFranja("otra")).toBe("otra");
   });
 });
 
@@ -71,6 +85,10 @@ describe("listaNombres", () => {
     expect(listaNombres(["Ana", "Luis"])).toBe("Ana, Luis");
     expect(listaNombres(["Ana", "Luis", "Eva"])).toBe("Ana, Luis, Eva");
     expect(listaNombres(["Ana", "Luis", "Eva", "Pau", "Mar"], 3)).toBe("Ana, Luis, Eva y 2 más");
+  });
+  it("traduce el enlace y el resumen al idioma pedido", () => {
+    expect(listaNombres(["Ana", "Luis", "Eva", "Pau"], 3, "ca")).toBe("Ana, Luis, Eva i 1 més");
+    expect(listaNombres(["Ana", "Luis", "Eva", "Pau", "Mar"], 3, "en")).toBe("Ana, Luis, Eva and 2 more");
   });
 });
 

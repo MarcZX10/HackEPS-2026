@@ -1,45 +1,45 @@
 {
  "indicadores": {
   "convivencia": {
-   "nombre": "Convivencia"
+   "nombre": "Convivència"
   },
   "satisfaccion": {
-   "nombre": "Satisfaccion (por perfil)"
+   "nombre": "Satisfacció (per perfil)"
   },
   "seguridad_dia": {
-   "nombre": "Seguridad percibida (dia)"
+   "nombre": "Seguretat percebuda (de dia)"
   },
   "seguridad_noche": {
-   "nombre": "Seguridad percibida (noche)"
+   "nombre": "Seguretat percebuda (de nit)"
   },
   "inclusion": {
-   "nombre": "Inclusion y accesibilidad"
+   "nombre": "Inclusió i accessibilitat"
   },
   "actividad": {
-   "nombre": "Actividad"
+   "nombre": "Activitat"
   },
   "ruido": {
-   "nombre": "Ruido"
+   "nombre": "Soroll"
   },
   "limpieza": {
-   "nombre": "Limpieza"
+   "nombre": "Neteja"
   },
   "coste": {
-   "nombre": "Coste",
+   "nombre": "Cost",
    "escala_cualitativa": [
-    "cero",
-    "bajo",
-    "medio",
-    "medio-alto",
-    "alto"
+    "zero",
+    "baix",
+    "mitjà",
+    "mitjà-alt",
+    "alt"
    ],
-   "unidad": "EUR ficticios"
+   "unidad": "EUR fictícies"
   },
   "uso_espacio": {
-   "nombre": "Uso equilibrado del espacio"
+   "nombre": "Ús equilibrat de l'espai"
   },
   "confianza": {
-   "nombre": "Confianza del vecindario"
+   "nombre": "Confiança del veïnat"
   }
  }
 }

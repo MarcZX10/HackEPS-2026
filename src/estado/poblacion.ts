@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from "react";
 import { DATOS, estadoHabitante, poblacion, type Estado, type Vecino, type VecinoEstado } from "@/motor";
+import { useIdioma } from "@/i18n/estado";
 import { usePartida } from "./partida";
 
 const TROZO = 150;
@@ -23,9 +24,12 @@ function avisar() {
   for (const f of oyentes) f();
 }
 
+/** Los números de los residentes no dependen del idioma: el cálculo usa la lista en castellano. */
+const LISTA_NUMEROS = () => poblacion(DATOS, "es");
+
 function calcular(estado: Estado) {
   clearTimeout(tarea);
-  const lista = poblacion(DATOS);
+  const lista = LISTA_NUMEROS();
   const nuevos: VecinoEstado[] = new Array(lista.length);
   const nuevosAnimos = new Float32Array(lista.length);
   let i = 0;
@@ -72,7 +76,9 @@ function suscribir(f: () => void) {
 /** Residentes y su estado actual (null mientras se calcula la primera vez). Re-renderiza al terminar cada cálculo. */
 export function usePoblacion(): { residentes: Vecino[]; estados: VecinoEstado[] | null } {
   useSyncExternalStore(suscribir, () => version, () => 0);
-  return { residentes: poblacion(DATOS), estados };
+  // Las palabras de cada residente (historia, preocupación, actividad) están en el idioma elegido.
+  const idioma = useIdioma((s) => s.idioma);
+  return { residentes: poblacion(DATOS, idioma), estados };
 }
 
 /** Ánimo de cada residente (para el mapa, que lo lee en cada fotograma sin re-renderizar). */
@@ -86,7 +92,7 @@ const porZona = new Map<string | null, number[]>();
 export function residentesDeZona(zona: string | null): number[] {
   let lista = porZona.get(zona);
   if (!lista) {
-    const todos = poblacion(DATOS);
+    const todos = LISTA_NUMEROS();
     lista = [];
     todos.forEach((v, i) => { if (!zona || v.zona_casa === zona || v.rutina.some((r) => r.zona === zona)) lista!.push(i); });
     porZona.set(zona, lista);

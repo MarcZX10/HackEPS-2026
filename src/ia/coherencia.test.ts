@@ -33,4 +33,11 @@ describe("ajustarReacciones", () => {
     const salida = ajustarReacciones([r("V01", "a favor"), r("V77", "en contra")], ["V01"], { V01: 1, V77: 1 });
     expect(salida).toEqual([r("V01", "a favor")]);
   });
+
+  it("con frases en catalán e inglés, la postura se corrige igual (las claves son las del esquema)", () => {
+    const ca = { id: "V01", frase: "Ja veurem, tinc els meus dubtes.", postura: "a favor" as const };
+    const en = { id: "V02", frase: "What worries me is the noise…", postura: "en contra" as const };
+    expect(ajustarReacciones([ca], ["V01"], { V01: -3 })).toEqual([{ ...ca, postura: "en contra" }]);
+    expect(ajustarReacciones([en], ["V02"], { V02: 2 })).toEqual([{ ...en, postura: "a favor" }]);
+  });
 });

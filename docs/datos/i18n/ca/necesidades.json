@@ -1,22 +1,22 @@
 {
  "necesidades": {
   "descanso": {
-   "nombre": "Descanso"
+   "nombre": "Descans"
   },
   "seguridad": {
-   "nombre": "Seguridad"
+   "nombre": "Seguretat"
   },
   "social": {
    "nombre": "Vida social"
   },
   "movilidad": {
-   "nombre": "Moverse bien"
+   "nombre": "Moure's bé"
   },
   "entorno": {
-   "nombre": "Entorno cuidado"
+   "nombre": "Entorn cuidat"
   },
   "pertenencia": {
-   "nombre": "Sentirse parte"
+   "nombre": "Sentir-se part"
   }
  }
 }

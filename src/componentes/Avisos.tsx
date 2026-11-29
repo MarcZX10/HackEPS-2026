@@ -5,6 +5,8 @@
 import { useShallow } from "zustand/react/shallow";
 import { CalendarDays, CircleCheck, Settings, TriangleAlert, X } from "lucide-react";
 import { usePartida } from "@/estado/partida";
+import { useT } from "@/i18n/textos";
+import { cabecera } from "@/i18n/textos/cabecera";
 
 const ESTILO = {
   evento: { icono: CalendarDays, borde: "var(--info-texto)" },
@@ -19,6 +21,7 @@ function IconoAviso({ tipo }: { tipo: keyof typeof ESTILO }) {
 }
 
 export function Avisos() {
+  const t = useT(cabecera);
   const { avisos, quitarAviso, pausarAviso, reanudarAviso } = usePartida(useShallow((p) => ({
     avisos: p.avisos, quitarAviso: p.quitarAviso, pausarAviso: p.pausarAviso, reanudarAviso: p.reanudarAviso,
   })));
@@ -36,7 +39,7 @@ export function Avisos() {
           style={{ borderLeft: `5px solid ${ESTILO[a.tipo].borde}` }}>
           <IconoAviso tipo={a.tipo} />
           <p className="flex-1 min-w-0">{a.texto}</p>
-          <button type="button" onClick={() => quitarAviso(a.id)} aria-label="Cerrar aviso"
+          <button type="button" onClick={() => quitarAviso(a.id)} aria-label={t.cerrarAviso}
             className="grid size-7 shrink-0 place-items-center rounded-md text-suave hover:bg-hundido hover:text-tinta">
             <X aria-hidden className="size-4" />
           </button>

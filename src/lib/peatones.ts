@@ -21,6 +21,12 @@ import {
   type XY,
 } from "./red-calles";
 import { elegirPonderado, siguiente } from "../motor/rng";
+import { DATOS } from "@/motor";
+import { datosEn, porId } from "@/i18n/datos";
+import { idiomaActual, type Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { calle } from "@/i18n/textos/calle";
+import { nombreZona as nombreZonaIdioma } from "@/lib/consells";
 
 export type Franja = "manana" | "tarde" | "noche" | "madrugada";
 
@@ -246,25 +252,6 @@ const ACTIVIDAD_ALTA = 65;
 const CONVIVENCIA_ALTA = 60;
 const MAX_EVITADAS_RUTA = 2; // nodos de una zona evitada que tolera una ruta (los del punto de salida)
 const PERFILES_JOVENES = new Set(["P2", "P13"]);
-const PLURAL_PERFIL: Record<string, string> = {
-  P1: "vecinos",
-  P2: "jóvenes",
-  P3: "comerciantes",
-  P4: "personas que vuelven de noche",
-  P5: "personas mayores",
-  P6: "familias",
-  P7: "personas en bici",
-  P8: "personas en situación de calle",
-  P9: "personas recién llegadas",
-  P10: "niños y niñas",
-  P11: "personas con perro",
-  P12: "repartidores",
-  P13: "estudiantes",
-  P14: "turistas",
-  P15: "entidades vecinales",
-  P16: "vecinos de l'Horta",
-  P17: "conductores",
-};
 
 // ---------- Índices por grafo y por mundo (cacheados; no cambian la forma de Grafo ni de Mundo) ----------
 
@@ -1407,26 +1394,22 @@ export function actualizarContexto(
 export type TipoFrase = "reune" | "dispersa" | "evita" | "usa" | "tranquilo";
 export type FraseCalle = { texto: string; zona: string; tipo: TipoFrase };
 
-/** Une nombres en castellano: «A, B y C». */
-function unirNombres(xs: string[]): string {
-  if (xs.length <= 1) return xs[0] ?? "";
-  return `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`;
-}
-
 /** Sustantivo del grupo en plural («jóvenes»), o «personas» si mezcla perfiles. */
-function nombreGrupo(grupo: Agente[]): string {
+function nombreGrupo(grupo: Agente[], t: (typeof calle)["es"]): string {
   const perfiles = new Set(grupo.map((a) => a.perfil ?? ""));
-  if (perfiles.size !== 1) return "personas";
-  return PLURAL_PERFIL[grupo[0].perfil ?? ""] ?? "personas";
+  if (perfiles.size !== 1) return t.personas;
+  return (t.perfiles as Record<string, string>)[grupo[0].perfil ?? ""] ?? t.personas;
 }
 
 /**
  * Lo que pasa en la calle, en frases concretas (hasta 6): corrillos, dispersiones, evitación de zonas y uso de
  * la mejora. Con pocos vecinos se dicen sus nombres (primer nombre); con más, cuántos y de qué perfil.
+ * Las frases salen en el idioma pedido (por defecto, el actual).
  */
-export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
+export function resumenCalle(m: Mundo, ctx: ContextoCalle, idioma: Idioma = idiomaActual()): FraseCalle[] {
+  const t = tx(calle, idioma);
   const foco = focoPorMundo.get(m);
-  const lugar = foco?.nombre ?? "la calle";
+  const lugar = foco?.nombre; // sin foco, t.enLugar y t.sinLugar dicen «la calle»
   const personas = m.agentes.filter((a) => a.tipo === "persona" && !a.enCoche);
   const salida: FraseCalle[] = [];
 
@@ -1434,20 +1417,20 @@ export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
   const sujeto = (grupo: Agente[]): string => {
     const nombres = grupo.map(primerNombre).filter((x): x is string => x !== undefined);
     const n = grupo.length;
-    if (nombres.length === n) return n <= 2 ? unirNombres(nombres) : `${nombres[0]} y ${n - 1} más`;
-    return `${n} ${nombreGrupo(grupo)}`;
+    if (nombres.length === n) return n <= 2 ? t.unir(nombres) : t.varios(nombres[0], n - 1);
+    return t.grupo(n, nombreGrupo(grupo, t));
   };
+  const enPlural = (grupo: Agente[]) => grupo.length > 1;
 
   // Corrillo del foco (o mezcla tras una mediación).
   const corrillo = personas.filter((a) => a.grupo === "corrillo" || a.grupo === "mixto");
   if (foco !== undefined && corrillo.length > 0) {
     const mixtos = corrillo.filter((a) => a.grupo === "mixto");
     if (mixtos.length > 0) {
-      const perfiles = [...new Set(mixtos.map((a) => PLURAL_PERFIL[a.perfil ?? ""] ?? "personas"))].slice(0, 3);
-      salida.push({ texto: `Grupo mixto en ${lugar}: ${unirNombres(perfiles)} hablan con la mediadora`, zona: foco.zona, tipo: "reune" });
+      const perfiles = [...new Set(mixtos.map((a) => (t.perfiles as Record<string, string>)[a.perfil ?? ""] ?? t.personas))].slice(0, 3);
+      salida.push({ texto: t.mixto(t.enLugar(lugar), t.unir(perfiles)), zona: foco.zona, tipo: "reune" });
     } else {
-      const verbo = corrillo.length === 1 ? "se junta" : "se juntan";
-      salida.push({ texto: `${sujeto(corrillo)} ${verbo} en ${lugar}`, zona: foco.zona, tipo: "reune" });
+      salida.push({ texto: t.reune(sujeto(corrillo), enPlural(corrillo), t.enLugar(lugar)), zona: foco.zona, tipo: "reune" });
     }
   }
 
@@ -1458,7 +1441,7 @@ export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
     añadirA(porDestino, a.motivo.slice("Se van a ".length).replace(" tras la sanción", ""), a);
   }
   for (const [destino, grupo] of porDestino) {
-    salida.push({ texto: `Tras la sanción, ${sujeto(grupo)} se van a ${destino}`, zona: ctx.reaccion?.zona ?? "", tipo: "dispersa" });
+    salida.push({ texto: t.dispersa(sujeto(grupo), enPlural(grupo), destino), zona: ctx.reaccion?.zona ?? "", tipo: "dispersa" });
   }
 
   // Evitación de zonas de noche, y evitar la plaza del foco.
@@ -1469,23 +1452,61 @@ export function resumenCalle(m: Mundo, ctx: ContextoCalle): FraseCalle[] {
   }
   for (const [clave, grupo] of porEvitacion) {
     if (clave === "plaza") {
-      salida.push({ texto: `${sujeto(grupo)} evitan ${lugar}`, zona: foco?.zona ?? "", tipo: "evita" });
+      salida.push({ texto: t.evita(sujeto(grupo), enPlural(grupo), t.sinLugar(lugar)), zona: foco?.zona ?? "", tipo: "evita" });
       continue;
     }
     const zona = clave.slice("zona:".length);
     const seguridad = Math.round(ctx.zonas[zona]?.seguridad_noche ?? 50);
     const nombre = ctx.nombres?.[zona] ?? zona;
-    salida.push({ texto: `${sujeto(grupo)} evitan ${nombre} de noche: seguridad ${seguridad}`, zona, tipo: "evita" });
+    salida.push({ texto: t.evitaNoche(sujeto(grupo), enPlural(grupo), nombre, seguridad), zona, tipo: "evita" });
   }
 
   // Uso de la mejora.
   const usan = personas.filter((a) => a.grupo === "uso");
-  if (usan.length > 0) salida.push({ texto: `${sujeto(usan)} estrenan la mejora en ${lugar}`, zona: foco?.zona ?? "", tipo: "usa" });
+  if (usan.length > 0) salida.push({ texto: t.usa(sujeto(usan), enPlural(usan), t.enLugar(lugar)), zona: foco?.zona ?? "", tipo: "usa" });
 
   if (salida.length === 0) {
-    salida.push({ texto: `Calma en la calle: ${personas.length} personas andan sin novedades`, zona: "", tipo: "tranquilo" });
+    salida.push({ texto: t.calma(personas.length), zona: "", tipo: "tranquilo" });
   }
   return salida.slice(0, 6);
+}
+
+// ---------- Motivos en el idioma elegido ----------
+
+/** Título de una situación en el idioma pedido (los datos fuente están en castellano). */
+export function tituloTraducido(titulo: string, idioma: Idioma = idiomaActual()): string {
+  if (idioma === "es") return titulo;
+  const dat = datosEn(idioma);
+  const adulta = DATOS.situaciones.find((s) => s.titulo === titulo);
+  if (adulta) return porId(dat.situaciones, adulta.id)?.titulo ?? titulo;
+  const infantil = DATOS.situacionesInfantiles.find((s) => s.titulo === titulo);
+  if (infantil) return porId(dat.situacionesInfantiles, infantil.id)?.titulo ?? titulo;
+  return titulo;
+}
+
+const MOTIVOS_FIJOS = new Map<string, "mediacion" | "uso" | "evitanPlaza">([
+  ["Hablando en la mediación", "mediacion"],
+  ["Estrenan la mejora", "uso"],
+  ["Evitan la plaza", "evitanPlaza"],
+]);
+
+/**
+ * Motivo de un peatón (el que se ve en el globo del mapa), en el idioma pedido. Se guarda en castellano porque lo
+ * leen resumenCalle y los tests; aquí se traduce al mostrarlo. Lo que no reconoce sale tal cual.
+ */
+export function traducirMotivo(motivo: string, idioma: Idioma = idiomaActual()): string {
+  const t = tx(calle, idioma).motivo;
+  const fijo = MOTIVOS_FIJOS.get(motivo);
+  if (fijo !== undefined) return t[fijo];
+  const situacion = /^Por la situación: (.*)$/.exec(motivo);
+  if (situacion) return t.situacion(tituloTraducido(situacion[1], idioma));
+  const sancion = /^Se van a (.*) tras la sanción$/.exec(motivo);
+  if (sancion) return t.sancion(sancion[1]);
+  const quedan = /^Ahora quedan en (.*)$/.exec(motivo);
+  if (quedan) return t.quedanEn(quedan[1]);
+  const evita = /^Evita (.*) de noche$/.exec(motivo); // «Evita Z03 de noche»: el id del consell se cambia por su nombre
+  if (evita) return t.evitaNoche(nombreZonaIdioma(evita[1], idioma));
+  return motivo;
 }
 
 // ---------- Movimiento ----------

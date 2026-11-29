@@ -2,6 +2,9 @@
 // Fórmulas documentadas en docs/juego/vecinos.md.
 
 import type { Datos, Estado, Vecino, VecinoEstado } from "./tipos";
+import { idiomaActual, type Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { motor } from "@/i18n/textos/motor";
 
 const limitar = (x: number) => Math.max(0, Math.min(100, x));
 
@@ -126,16 +129,19 @@ export function vecinoInicial(v: Vecino): VecinoEstado {
   return { necesidades: { ...v.necesidades }, animo: v.animo, memoria: 0, ultimoCambio: 0 };
 }
 
-export const ESTADOS_ANIMO: [number, string][] = [
+/** Franjas de ánimo: hasta qué valor (exclusive) vale cada clave de `motor.animo` (src/i18n/textos/motor.ts). */
+export const ESTADOS_ANIMO: [number, keyof typeof motor.es.animo][] = [
   [20, "desbordada"],
   [40, "harta"],
-  [60, "a la expectativa"],
-  [80, "a gusto"],
+  [60, "expectativa"],
+  [80, "aGusto"],
   [101, "encantada"],
 ];
 
-export function etiquetaAnimo(animo: number): string {
-  return ESTADOS_ANIMO.find(([max]) => animo < max)?.[1] ?? "a gusto";
+/** Etiqueta del ánimo en el idioma pedido (por defecto, el actual). Los números no cambian: solo la palabra. */
+export function etiquetaAnimo(animo: number, idioma: Idioma = idiomaActual()): string {
+  const clave = ESTADOS_ANIMO.find(([max]) => animo < max)?.[1] ?? "aGusto";
+  return tx(motor, idioma).animo[clave];
 }
 
 /** Satisfacción de un perfil = media del ánimo de sus vecinos. */

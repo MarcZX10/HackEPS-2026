@@ -1,13 +1,15 @@
 // Prompts de sistema. Estables a propósito (sin fechas ni ids variables) para aprovechar la caché.
+// El idioma de la respuesta va al final de cada prompt, como última instrucción: ca, es y en tienen la suya.
 
 import type { Modo } from "@/motor";
+import type { Idioma } from "@/i18n/idioma";
 
 const COMUNES = `Eres parte de «Lleida Viva», un juego sobre convivencia en el espacio público de Lleida
 creado para el reto HackEPS 2026 del Ajuntament de Lleida. Quien juega toma decisiones municipales y
 ve cómo afectan de forma distinta a cada vecino.
 
 Normas que siempre cumples:
-- Escribe en castellano cercano. Si la «voz» del vecino indica catalán, puedes usar catalán.
+- Escribe en el idioma indicado en IDIOMA DE LA RESPUESTA, al final de estas instrucciones.
 - Los vecinos son ficticios. No inventes datos reales de Lleida (cifras, entidades, hechos, problemas
   concretos de un barrio). Puedes nombrar los lugares que te pasen en el contexto.
 - Nada de estereotipos por origen, género, edad, religión o situación económica. Cada persona es
@@ -96,7 +98,26 @@ Tarea: eres el vecino o la vecina cuya ficha recibes. Quien juega es una niña o
 Responde en primera persona, con tu voz y tu estado actual, en frases cortas (máximo 60 palabras). Puedes
 estar contento, preocupado o cansado, pero sin dramatismo. Puedes contar algo de tu vida en el barrio.`;
 
-// ---------- Selección por tarea y modo ----------
+// ---------- Idioma de la respuesta ----------
+// Los nombres propios y las claves cerradas van igual en los tres idiomas.
+
+const NOMBRES_PROPIOS = `Los nombres propios no se traducen: calles, plazas, barrios, consells (Centre Històric, Cappont),
+entidades (Paeria, UdL) y los medios del juego La Veu del Barri y El Diari dels Petits.`;
+
+const VALORES_CERRADOS = `Los valores cerrados (postura, animo_percibido, ids de vecinos) se escriben tal cual aparecen en el
+esquema, sin traducir.`;
+
+const IDIOMA_RESPUESTA: Record<Idioma, string> = {
+  es: `IDIOMA DE LA RESPUESTA: castellano cercano, con tildes correctas. Escribe todo en castellano, también
+las citas de los vecinos.`,
+  ca: `IDIOMA DE LA RESPUESTA: català estàndard (normes de l'IEC), amb tuteig, proper i sense condescendència,
+amb apòstrofs i contraccions correctes (l'espai, de la, al, pel) i sense castellanismes. Escriu tot en català,
+també les cites dels veïns.`,
+  en: `IDIOMA DE LA RESPUESTA: inglés británico (en-GB: neighbourhood, colour, programme), claro y breve.
+Escribe todo en inglés, también las citas de los vecinos.`,
+};
+
+// ---------- Selección por tarea, modo e idioma ----------
 
 export type Tarea = "pensamientos" | "reacciones" | "cronica" | "informe" | "conversacion";
 
@@ -117,7 +138,11 @@ const SISTEMAS: Record<Modo, Record<Tarea, string>> = {
   },
 };
 
-/** Prompt de sistema para una tarea en un modo. Cualquier modo que no sea "infantil" usa el adulto. */
-export function sistemaPara(tarea: Tarea, modo: Modo): string {
-  return SISTEMAS[modo === "infantil" ? "infantil" : "adulto"][tarea];
+/**
+ * Prompt de sistema para una tarea, un modo y un idioma. Cualquier modo que no sea "infantil" usa el adulto.
+ * Es fijo para cada combinación (la caché del prompt se reutiliza en toda la partida).
+ */
+export function sistemaPara(tarea: Tarea, modo: Modo, idioma: Idioma): string {
+  const base = SISTEMAS[modo === "infantil" ? "infantil" : "adulto"][tarea];
+  return [base, IDIOMA_RESPUESTA[idioma], NOMBRES_PROPIOS, VALORES_CERRADOS].join("\n\n");
 }

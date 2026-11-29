@@ -5,6 +5,11 @@
 // Pasar el ratón: nombre del consell o del vecino. Clic: elige el consell o abre la ficha del vecino.
 
 import { EVENTO_AJUSTES, movimientoReducido } from "@/lib/ajustes";
+import { useIdioma } from "@/i18n/estado";
+import { useT } from "@/i18n/textos";
+import { useDatos } from "@/i18n/datos";
+import { mapa } from "@/i18n/textos/mapa";
+import { comun } from "@/i18n/textos/comun";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geoMercator, geoPath, geoArea, type GeoPermissibleObjects } from "d3-geo";
 import { select } from "d3-selection";
@@ -17,11 +22,11 @@ import { DATOS, buscarSituacion, poblacion, type Estado, type Franja, type Vecin
 import { animosResidentes } from "@/estado/poblacion";
 import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
-import { CAPAS, CALIDAD_CRITICA, COLOR_CONSELL, NOMBRE_INDICADOR, calidad, destinoSancion, nombreZona, nombresZonas } from "@/lib/consells";
+import { CAPAS, CALIDAD_CRITICA, COLOR_CONSELL, calidad, destinoSancion, nombreIndicador, nombreZona, nombresZonas } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ZOOM_ROTULO_CALLE, ZOOM_ROTULO_PLAZA, elegirRotulos, ordenarRotulosCalle, puedeRotularCalle } from "@/lib/rotulos";
-import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
+import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, tituloTraducido, traducirMotivo, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import { MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
@@ -74,10 +79,9 @@ function baseTranseunte(p: Transeunte, nb: Float64Array, fuera: Float64Array = P
   fuera[1] = ay + dy * p.t + (dx / l) * off;
   return fuera;
 }
-const NOMBRE_PERFIL = new Map(DATOS.perfiles.map((p) => [p.id, p.nombre] as const));
-/** Qué hace un transeúnte ahora, en una frase corta. */
-const actividadTranseunte = (p: Transeunte) =>
-  p.espera > 0 ? "Se ha parado un momento" : p.tipo === "pedestrian" ? "Paseando por una calle peatonal" : "Caminando";
+/** Qué hace un transeúnte ahora, en una frase corta (con los textos del idioma elegido). */
+const actividadTranseunte = (p: Transeunte, actividad: (typeof mapa)["es"]["actividad"]) =>
+  p.espera > 0 ? actividad.parado : p.tipo === "pedestrian" ? actividad.peatonal : actividad.caminando;
 /** Zoom a partir del cual la gente anónima se puede señalar y pulsar (por debajo, el clic elige consell). */
 const ZOOM_GENTE = 2;
 /** Consell sin calles (L'Horta): su foco y su encuadre van a su centroide (docs/datos/mapa/vecindad.json), no a una caja de calles. */
@@ -153,7 +157,6 @@ const focoDe = (zona: string, titulo: string, perfiles: string[]): NonNullable<C
 const GROSOR: Record<string, number> = { trunk: 3.2, primary: 2.8, secondary: 2.2, tertiary: 1.8, unclassified: 1.2, residential: 1.1, living_street: 1.1, pedestrian: 1.4 };
 
 const FRANJAS: Franja[] = ["manana", "tarde", "noche", "madrugada"];
-const NOMBRE_FRANJA: Record<Franja, string> = { manana: "Mañana", tarde: "Tarde", noche: "Noche", madrugada: "Madrugada" };
 const ICONO_FRANJA: Record<Franja, LucideIcon> = { manana: Sunrise, tarde: Sun, noche: Moon, madrugada: MoonStar };
 /** Icono de cada tipo de frase de «Qué pasa en la calle». */
 const ICONO_FRASE: Record<string, LucideIcon> = { reune: Users, dispersa: ArrowUpRight, evita: Ban, usa: Sparkles, tranquilo: Smile };
@@ -459,6 +462,12 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   })));
   // En modo infantil (compacto) el color de los barrios es siempre la convivencia: no el último indicador elegido en adulto.
   const capa: Capa = compacto ? "convivencia" : capaElegida;
+  // Idioma y textos. Se traducen aquí, en el render de React; el bucle del canvas no llama a useT: lo que pinta va en `vivo`.
+  const idioma = useIdioma((s) => s.idioma);
+  const tm = useT(mapa);
+  const tc = useT(comun);
+  const datos = useDatos();
+  const nombrePerfil = useMemo(() => new Map(datos.perfiles.map((p) => [p.id, p.nombre] as const)), [datos]);
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const relojRef = useRef<HTMLSpanElement>(null);
@@ -539,8 +548,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const z = contexto.foco.zona;
     // Sin calles (L'Horta), el foco es su centroide y se llama por su nombre, no por su id.
     const punto = PUNTO_SIN_CALLES[z];
-    return punto ? { punto, nombre: nombreZona(z) } : puntoFoco(grafo(), CALLES.plazas, z);
-  }, [contexto.foco, listo]);
+    return punto ? { punto, nombre: nombreZona(z, idioma) } : puntoFoco(grafo(), CALLES.plazas, z);
+  }, [contexto.foco, listo, idioma]);
 
   // Geometría de flechas y foco: se calcula al cambiar el contexto, no en cada fotograma.
   const flechas = useMemo(() => (contexto.desplazamientos ?? []).flatMap((d) => {
@@ -551,7 +560,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     return [{ ax, ay, bx, by, mx, my, ang: Math.atan2(by - my, bx - mx) }];
   }), [contexto]);
   const focoPos = useMemo(() => (foco ? proyectar(foco.punto) : null), [foco]);
-  const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "" : "! "}${contexto.foco.titulo} · ${foco.nombre}` : "";
+  const focoTexto = foco && contexto.foco ? `${contexto.reaccion ? "" : "! "}${tituloTraducido(contexto.foco.titulo, idioma)} · ${foco.nombre}` : "";
   // Gente anónima: se crea al tener el grafo y al cambiar de franja (cuánta hay depende de la hora).
   useEffect(() => {
     if (!listo) return;
@@ -570,9 +579,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
 
   // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
-  const vivo = useRef({ estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
+  const vivo = useRef({ estado, zona, capa, franja, idioma, persona: tm.persona, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto });
   useEffect(() => {
-    vivo.current = { estado, zona, capa, franja, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto };
+    vivo.current = { estado, zona, capa, franja, idioma, persona: tm.persona, reaccion: !!contexto.reaccion, foco: contexto.foco, flechas, focoPos, focoTexto, animos, contexto };
   });
 
   // Crea el mundo (personas y coches) al cambiar la franja o la semana. Se guarda fuera del componente:
@@ -614,16 +623,18 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     }
   }, [contexto]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Resumen de lo que pasa en la calle, cada 2 s.
+  // Resumen de lo que pasa en la calle, en el idioma elegido: al cambiar el contexto o el idioma, y luego cada 2 s.
   useEffect(() => {
-    const id = setInterval(() => {
+    const emitir = () => {
       if (!mundo.current) return;
-      const nuevo = resumenCalle(mundo.current, contexto);
+      const nuevo = resumenCalle(mundo.current, contexto, idioma);
       // Sin re-render si la calle cuenta lo mismo.
       setResumen((prev) => (JSON.stringify(prev) === JSON.stringify(nuevo) ? prev : nuevo));
-    }, 2000);
+    };
+    emitir();
+    const id = setInterval(emitir, 2000);
     return () => clearInterval(id);
-  }, [contexto]);
+  }, [contexto, idioma]);
 
   // Movimiento reducido: se lee al empezar y se escucha su cambio (sin releer en cada fotograma).
   useEffect(() => {
@@ -762,7 +773,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const activo = () => !document.hidden && enPantalla;
 
     const dibujar = (ahora: number) => {
-      const { estado, zona, capa, franja, reaccion, foco: focoCtx, flechas, focoPos, focoTexto } = vivo.current;
+      const { estado, zona, capa, franja, reaccion, foco: focoCtx, flechas, focoPos, focoTexto, persona } = vivo.current;
       const noche = franja === "noche" || franja === "madrugada";
       const dt = Math.max(0, Math.min(0.1, (ahora - ultimo) / 1000));
       ultimo = ahora;
@@ -900,7 +911,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ctx.lineWidth = 2 * px;
           ctx.beginPath(); ctx.arc(x, y, rg * 1.7 + 4 * px, 0, Math.PI * 2); ctx.stroke();
           if (etiqueta) {
-            const texto = habitanteDe(i).nombre.split(" ")[0] ?? NOMBRE_PERFIL.get(p.perfil) ?? "Persona";
+            const texto = habitanteDe(i).nombre.split(" ")[0] ?? persona;
             ctx.font = `600 ${11 * px}px system-ui`;
             ctx.textAlign = "center";
             ctx.lineWidth = 3 * px;
@@ -1121,8 +1132,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         const p = gente.current.lista[mejor];
         const h = habitanteDe(mejor);
         return {
-          tipo: "transeunte", id: `T${mejor}`, i: mejor, nombre: `${h.nombre}, ${h.edad}`, perfil: NOMBRE_PERFIL.get(p.perfil) ?? "Persona",
-          zona: nombreZona(h.zona_casa), actividad: actividadTranseunte(p),
+          tipo: "transeunte", id: `T${mejor}`, i: mejor, nombre: `${h.nombre}, ${h.edad}`, perfil: nombrePerfil.get(p.perfil) ?? tm.persona,
+          zona: nombreZona(h.zona_casa, idioma), actividad: actividadTranseunte(p, tm.actividad),
           animo: Math.round(animoDe(mejor, animosResidentes())), x: gx, y: my,
         };
       }
@@ -1184,18 +1195,18 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     select(c).call(z.translateBy, dx * paso, dy * paso);
   };
 
-  const vecinoEncima = encima?.tipo === "vecino" ? DATOS.vecinos.find((v) => v.id === encima.id) : null;
+  const vecinoEncima = encima?.tipo === "vecino" ? datos.vecinos.find((v) => v.id === encima.id) : null;
   const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
-  const motivoEncima = encima?.tipo === "vecino" ? encima.motivo : undefined;
+  const motivoEncima = encima?.tipo === "vecino" && encima.motivo ? traducirMotivo(encima.motivo, idioma) : undefined;
   const cocheEncima = encima?.tipo === "coche" ? encima : null;
   const transeunteEncima = encima?.tipo === "transeunte" ? encima : null;
-  const conductorEncima = cocheEncima ? DATOS.vecinos.find((v) => v.id === cocheEncima.conductor) : null;
+  const conductorEncima = cocheEncima ? datos.vecinos.find((v) => v.id === cocheEncima.conductor) : null;
 
   const contenido = (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {/* En móvil, las cuatro franjas en una rejilla de ancho completo (todas a la vista); desde sm, en fila. */}
-        <div className="grid w-full min-w-0 grid-cols-4 gap-1 sm:flex sm:w-auto sm:flex-1" role="group" aria-label="Franja del día">
+        <div className="grid w-full min-w-0 grid-cols-4 gap-1 sm:flex sm:w-auto sm:flex-1" role="group" aria-label={tm.franja}>
           {FRANJAS.map((f) => {
             const I = ICONO_FRANJA[f];
             const activa = franja === f;
@@ -1204,7 +1215,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
               <button key={f} type="button" onClick={() => setFranja(f)} aria-pressed={activa}
                 className="inline-flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-full sm:min-h-0 sm:w-auto">
                 <span className={`inline-flex min-h-6 w-full flex-col items-center justify-center gap-0.5 rounded-full border px-1 py-0.5 text-xs font-medium leading-4 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-2.5 sm:leading-5 ${activa ? "border-tinta bg-tinta text-papel" : "border-borde bg-papel text-tinta hover:bg-hundido"}`}>
-                  <I aria-hidden className="size-3.5" />{NOMBRE_FRANJA[f]}
+                  <I aria-hidden className="size-3.5" />{tc.franjas[f]}
                 </span>
               </button>
             );
@@ -1212,8 +1223,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         </div>
         {/* En móvil, el reloj y la pausa van en su propia fila, a la derecha. */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
-          <span className="inline-flex items-center gap-1 font-mono tabular-nums" title="Hora simulada: el tiempo pasa 5 veces más rápido que en la realidad"><Clock aria-hidden className="size-3.5" /><span ref={relojRef} /></span>
-          <button type="button" onClick={() => setPausa((p) => !p)} aria-label={pausa ? "Reanudar la animación del mapa" : "Pausar la animación del mapa"} title={pausa ? "Reanudar la animación del mapa" : "Pausar la animación del mapa"}
+          <span className="inline-flex items-center gap-1 font-mono tabular-nums" title={tm.reloj}><Clock aria-hidden className="size-3.5" /><span ref={relojRef} /></span>
+          <button type="button" onClick={() => setPausa((p) => !p)} aria-label={pausa ? tm.reanudar : tm.pausar} title={pausa ? tm.reanudar : tm.pausar}
             className="boton boton-secundario size-9 p-0 sm:size-7">
             {pausa ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
           </button>
@@ -1224,53 +1235,53 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           onPointerMove={enMovimiento}
           onPointerLeave={() => { cancelAnimationFrame(turnoPuntero.current); turnoPuntero.current = 0; puntero.current = null; encimaRef.current = null; setEncima(null); }}
           onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida: ${DATOS.zonas.length} consells coloreados por ${NOMBRE_INDICADOR[capa]}, con calles, ${DATOS.vecinos.length} vecinos y gente caminando por las calles. ${zona ? `Ahora se ve ${nombreZona(zona)}.` : "Se ve toda la ciudad."} Para elegir un consell, usa la lista de consells del mapa con el teclado.`} />
+          role="img" aria-label={`${tm.mapaAria(datos.zonas.length, nombreIndicador(capa, idioma), datos.vecinos.length)} ${zona ? tm.verZona(nombreZona(zona, idioma)) : tm.verCiudad} ${tm.ayudaTeclado}`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-tarjeta -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
             {vecinoEncima ? (
-              <><strong>{vecinoEncima.nombre}</strong><br />{DATOS.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · ánimo {estado.vecinos[vecinoEncima.id].animo}
-                {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+              <><strong>{vecinoEncima.nombre}</strong><br />{datos.perfiles.find((p) => p.id === vecinoEncima.perfil)?.nombre} · {tm.animo(estado.vecinos[vecinoEncima.id].animo)}
+                {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">{tm.verFicha}</span></>
             ) : cocheEncima && conductorEncima ? (
-              <><strong>Coche de {conductorEncima.nombre}</strong><br />{cocheEncima.aparcado ? "Aparcado: ha seguido a pie" : "Conduciendo"}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+              <><strong>{tm.cocheDe(conductorEncima.nombre)}</strong><br />{cocheEncima.aparcado ? tm.aparcado : tm.conduciendo}<br /><span className="text-suave">{tm.verFicha}</span></>
             ) : transeunteEncima ? (
-              <><strong>{transeunteEncima.nombre}</strong><br />{transeunteEncima.perfil} · ánimo {transeunteEncima.animo}<br />
+              <><strong>{transeunteEncima.nombre}</strong><br />{transeunteEncima.perfil} · {tm.animo(transeunteEncima.animo)}<br />
                 {transeunteEncima.zona} · {transeunteEncima.actividad}<br />
-                <span className="text-suave">Pulsa para ver su ficha</span></>
+                <span className="text-suave">{tm.verFicha}</span></>
             ) : consellEncima ? (
-              <><strong>{nombreZona(consellEncima)}</strong><br />{NOMBRE_INDICADOR[capa]}: {Math.round(estado.zonas[consellEncima][capa])}{estado.situacion?.zona === consellEncima ? <><br /><span className="text-acento font-semibold">Hay una situación abierta</span></> : null}</>
+              <><strong>{nombreZona(consellEncima, idioma)}</strong><br />{nombreIndicador(capa, idioma)}: {Math.round(estado.zonas[consellEncima][capa])}{estado.situacion?.zona === consellEncima ? <><br /><span className="text-acento font-semibold">{tm.situacionAbierta}</span></> : null}</>
             ) : null}
           </div>
         )}
         {/* Zoom arriba a la derecha; desplazamiento abajo a la derecha. Todo con botón: no depende del ratón ni de arrastrar. */}
         <div className="absolute right-2 top-2 flex flex-col gap-1">
-          <button type="button" onClick={() => acercar(1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label="Acercar"><Plus aria-hidden className="size-4" /></button>
-          <button type="button" onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label="Alejar"><Minus aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => acercar(1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label={tm.acercar}><Plus aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => acercar(1 / 1.6)} className="boton boton-secundario size-10 p-0 sm:size-8" aria-label={tm.alejar}><Minus aria-hidden className="size-4" /></button>
         </div>
         <div className="absolute right-2 bottom-2 grid grid-cols-3 gap-1">
           <span aria-hidden />
-          <button type="button" onClick={() => desplazar(0, 1)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa hacia arriba"><ArrowUp aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => desplazar(0, 1)} className="boton boton-secundario size-8 p-0" aria-label={tm.arriba}><ArrowUp aria-hidden className="size-4" /></button>
           <span aria-hidden />
-          <button type="button" onClick={() => desplazar(1, 0)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa a la izquierda"><ArrowLeft aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => desplazar(1, 0)} className="boton boton-secundario size-8 p-0" aria-label={tm.izquierda}><ArrowLeft aria-hidden className="size-4" /></button>
           <span aria-hidden />
-          <button type="button" onClick={() => desplazar(-1, 0)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa a la derecha"><ArrowRight aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => desplazar(-1, 0)} className="boton boton-secundario size-8 p-0" aria-label={tm.derecha}><ArrowRight aria-hidden className="size-4" /></button>
           <span aria-hidden />
-          <button type="button" onClick={() => desplazar(0, -1)} className="boton boton-secundario size-8 p-0" aria-label="Desplazar el mapa hacia abajo"><ArrowDown aria-hidden className="size-4" /></button>
+          <button type="button" onClick={() => desplazar(0, -1)} className="boton boton-secundario size-8 p-0" aria-label={tm.abajo}><ArrowDown aria-hidden className="size-4" /></button>
           <span aria-hidden />
         </div>
         <div className="absolute left-2 bottom-2 tarjeta px-2 py-1 text-xs flex flex-wrap gap-x-3 gap-y-0.5 items-center">
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-bien inline-block" /> a gusto</span>
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-regular inline-block" /> regular</span>
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-mal inline-block" /> mal</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-bien inline-block" /> {tm.leyenda.bien}</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-regular inline-block" /> {tm.leyenda.regular}</span>
+          <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-mal inline-block" /> {tm.leyenda.mal}</span>
         </div>
         {/* Los 15 consells, cada uno como botón que lo elige. Para teclado y lectores de pantalla: va recortada hasta que un botón tiene el foco; entonces se ve encima del mapa, arriba a la izquierda. */}
         <div className="absolute left-2 top-2 bottom-2 z-10 max-w-[calc(100%-1rem)] overflow-y-auto overscroll-contain">
-          <ul className="sr-only focus-within:not-sr-only focus-within:border rounded-2xl border-borde bg-papel shadow-tarjeta" aria-label="Consells de Lleida">
-            {DATOS.zonas.map((z) => (
+          <ul className="sr-only focus-within:not-sr-only focus-within:border rounded-2xl border-borde bg-papel shadow-tarjeta" aria-label={tm.listaConsells}>
+            {datos.zonas.map((z) => (
               <li key={z.id} className="p-1.5">
                 <button type="button" aria-pressed={zona === z.id} onClick={() => elegirZona(z.id)}
                   className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-tinta hover:bg-hundido aria-pressed:bg-tinta aria-pressed:text-papel">
-                  {`${z.consell}. ${z.nombre}: ${NOMBRE_INDICADOR[capa]} ${Math.round(estado.zonas[z.id][capa])}`}
+                  {tm.consell(z.consell, z.nombre, nombreIndicador(capa, idioma), Math.round(estado.zonas[z.id][capa]))}
                 </button>
               </li>
             ))}
@@ -1279,7 +1290,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       </div>
       {resumen.length > 0 && (
         <div className="rounded-xl bg-hundido p-3" data-demo="calle">
-          {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">Qué pasa en la calle ahora</h3>}
+          {resumen.length > 1 && <h3 className="text-xs font-semibold text-suave mb-1">{tm.calleAhora}</h3>}
           <ul className="space-y-1 text-sm">
             {resumen.slice(0, 3).map((r, i) => (
               <li key={i} className="flex gap-2">
@@ -1290,16 +1301,16 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           </ul>
         </div>
       )}
-      <p className="text-2xs text-suave">© OpenStreetMap contributors · límites aproximados</p>
+      <p className="text-2xs text-suave">© OpenStreetMap contributors · {tm.limites}</p>
     </div>
   );
 
   if (compacto) return contenido;
   return (
-    <Tarjeta titulo="Lleida, en vivo"
+    <Tarjeta titulo={tm.titulo}
       acciones={
-        <select className="border border-borde rounded-lg px-2 py-1 text-base sm:text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label="Indicador que colorea los barrios">
-          {CAPAS.map((c) => <option key={c} value={c}>{NOMBRE_INDICADOR[c]}</option>)}
+        <select className="border border-borde rounded-lg px-2 py-1 text-base sm:text-sm bg-papel" value={capa} onChange={(e) => elegirCapa(e.target.value as Capa)} aria-label={tm.indicador}>
+          {CAPAS.map((c) => <option key={c} value={c}>{nombreIndicador(c, idioma)}</option>)}
         </select>
       }>
       {contenido}

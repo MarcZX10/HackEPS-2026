@@ -10,6 +10,8 @@ import {
   posicionAgente,
   puntoFoco,
   resumenCalle,
+  tituloTraducido,
+  traducirMotivo,
   type Agente,
   type ContextoCalle,
   type Franja,
@@ -578,6 +580,23 @@ describe("contexto de calle", () => {
     const reune = frases.find((f) => f.tipo === "reune");
     expect(reune?.texto).toMatch(/Aleix|Rosa|Pau/);
     expect(reune?.texto).not.toContain("Botellón en la plaza"); // el título ya está en el panel de la situación
+  });
+
+  it("resumenCalle y traducirMotivo salen en catalán e inglés, sin castellano", () => {
+    const contexto: ContextoCalle = { zonas: ZONAS, vecindad: VECINDAD, foco: FOCO };
+    const m = crear({ contexto });
+    correr(m, 1000);
+    const en = resumenCalle(m, contexto, "en").map((f) => f.texto);
+    const ca = resumenCalle(m, contexto, "ca").map((f) => f.texto);
+    expect(en.length).toBeGreaterThan(0);
+    expect(en.length).toBe(ca.length); // mismo estado, mismas frases en cada idioma
+    for (const f of en) expect(f).not.toMatch(/ se junta| evitan | en la calle|Tras la sanción|hablan/);
+    for (const f of ca) expect(f).not.toMatch(/ se junta| evitan | hablan|Calma en la calle/);
+    expect(traducirMotivo("Se van a Noguerola tras la sanción", "en")).toBe("Heading to Noguerola after the penalty");
+    expect(traducirMotivo("Evitan la plaza", "ca")).toBe("Eviten la plaça");
+    expect(traducirMotivo("Hablando en la mediación", "es")).toBe("Hablando en la mediación");
+    expect(traducirMotivo("Evita Z03 de noche", "es")).toBe("Evita Pardinyes de noche"); // el id del consell, por su nombre
+    expect(traducirMotivo("Por la situación: Botellón en la plaza", "ca")).toBe(`Per la situació: ${tituloTraducido("Botellón en la plaza", "ca")}`);
   });
 
   it("es determinista con contexto", () => {

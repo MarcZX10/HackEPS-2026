@@ -1,23 +1,36 @@
 // Funciones puras de la interfaz (sin React): formato de tokens, totales de trazas, medias del
 // historial, choques del barrio y la exportación de la partida. Se prueban en ayudas.test.ts.
+// Los textos que arman (tokens, listas de nombres, franjas) salen en el idioma pedido; por defecto, el idioma actual.
 
 import { conflictos, type Datos, type EntradaHistorial, type Estado } from "@/motor";
 import type { Conflicto } from "@/motor/vecinos";
 import type { Traza } from "@/ia/cliente";
 import type { Instantanea } from "@/estado/partida";
+import { bcp47, idiomaActual, type Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { comun } from "@/i18n/textos/comun";
+import { ui } from "@/i18n/textos/ui";
 
-export const NOMBRE_FRANJA: Record<string, string> = {
-  manana: "Mañana",
-  tarde: "Tarde",
-  noche: "Noche",
-  madrugada: "Madrugada",
-};
+/** Franja del día (mañana, tarde, noche, madrugada) en el idioma pedido. Para mostrar, usa esta función. */
+export function nombreFranja(franja: string, idioma: Idioma = idiomaActual()): string {
+  return (tx(comun, idioma).franjas as Record<string, string>)[franja] ?? franja;
+}
 
-/** Número compacto en castellano: 812, 1,2 k, 34,5 k. */
-export function formatoTokens(n: number): string {
+/** Solo castellano, para el código que todavía no pasa por nombreFranja(). */
+export const NOMBRE_FRANJA: Record<string, string> = tx(comun, "es").franjas;
+
+const formateadores = new Map<Idioma, Intl.NumberFormat>();
+
+/** Número compacto: 812, 1,2 k (ca, es) o 1.2k (en). */
+export function formatoTokens(n: number, idioma: Idioma = idiomaActual()): string {
   const redondo = Math.round(n || 0);
   if (redondo < 1000) return String(redondo);
-  return `${(Math.round(redondo / 100) / 10).toString().replace(".", ",")} k`;
+  let f = formateadores.get(idioma);
+  if (!f) {
+    f = new Intl.NumberFormat(bcp47(idioma), { maximumFractionDigits: 1, useGrouping: false });
+    formateadores.set(idioma, f);
+  }
+  return `${f.format(Math.round(redondo / 100) / 10)}${tx(ui, idioma).unidadMil}`;
 }
 
 export interface TotalesTrazas {
@@ -59,10 +72,11 @@ export function choquesDe(estado: Estado, datos: Datos, zona: string | null): Co
     .sort((a, b) => tamano(b) - tamano(a));
 }
 
-/** Nombres en una frase: «A, B, C y 4 más». */
-export function listaNombres(nombres: string[], maximo = 3): string {
+/** Nombres en una frase: «A, B, C y 4 más» (ca: «A, B, C i 4 més»; en: «A, B, C and 4 more»). */
+export function listaNombres(nombres: string[], maximo = 3, idioma: Idioma = idiomaActual()): string {
   if (nombres.length <= maximo) return nombres.join(", ");
-  return `${nombres.slice(0, maximo).join(", ")} y ${nombres.length - maximo} más`;
+  const l = tx(ui, idioma).listas;
+  return `${nombres.slice(0, maximo).join(", ")} ${l.y} ${l.mas(nombres.length - maximo)}`;
 }
 
 export interface ExportacionPartida {

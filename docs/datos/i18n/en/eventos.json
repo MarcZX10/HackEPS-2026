@@ -2,178 +2,178 @@
  "eventos": {
   "E001": {
    "nombre": "Festa Major de Sant Anastasi",
-   "descripcion": "Llegan las fiestas mayores de la ciudad: conciertos, actividades en la calle y mucha gente de paseo. La fecha concreta no está comprobada, el mes sí.",
-   "modifica": "La situación de fiestas con música hasta tarde se activa con más peso. A011 (espacio festivo) reduce el ruido; A039 (limpieza tras fiestas) compensa el efecto en limpieza."
+   "descripcion": "The city's main festivities arrive: concerts, street activities and crowds out and about. The exact date has not been confirmed; the month has.",
+   "modifica": "The situation for festivities with music late into the night is triggered with more weight. A011 (festive space) reduces the noise; A039 (cleaning after festivities) offsets the effect on cleanliness."
   },
   "E002": {
    "nombre": "Aplec del Caragol",
-   "descripcion": "Un fin de semana de comidas y actividades al aire libre con mucha afluencia. La fecha exacta y el recinto no están verificados.",
-   "modifica": "La limpieza baja de golpe en la zona del recinto. A042 (vasos reutilizables) y A039 reducen el efecto a la mitad."
+   "descripcion": "A weekend of food and outdoor activities with large crowds. The exact date and venue have not been verified.",
+   "modifica": "Cleanliness drops suddenly around the venue. A042 (reusable cups) and A039 halve the effect."
   },
   "E003": {
    "nombre": "Festes de Tardor (Sant Miquel)",
-   "descripcion": "Fiestas de otoño con programación en calles y plazas. No hay fecha exacta comprobada.",
-   "modifica": "Reabre la situación de ruido de fiestas. A011 y A024 (mediación nocturna) amortiguan el ruido."
+   "descripcion": "Autumn festivities with a programme in streets and squares. No exact date has been confirmed.",
+   "modifica": "Reopens the festivity noise situation. A011 and A024 (night-time mediation) soften the noise."
   },
   "E004": {
-   "nombre": "FEST07 en el barrio 07",
-   "descripcion": "El Institut Sant Ignasi acoge el festival del barrio: el lugar está comprobado, la fecha no.",
-   "modifica": "Si A003 o A021 están activas en Z07, la juventud participa más y la convivencia sube un punto extra. Sin ellas, el ruido pesa más."
+   "nombre": "FEST07 in neighbourhood 07",
+   "descripcion": "Institut Sant Ignasi hosts the neighbourhood festival: the venue has been confirmed, the date has not.",
+   "modifica": "If A003 or A021 are active in Z07, young people take part more and coexistence rises one extra point. Without them, noise weighs more."
   },
   "E005": {
-   "nombre": "Hogueras de Sant Joan",
-   "descripcion": "Noche de hogueras y pirotecnia. La ordenanza exige autorización; la fecha y los puntos concretos de la ciudad no están comprobados aquí.",
-   "modifica": "Sin A011 (espacio festivo), aparecen hogueras sin autorización y suben las sanciones. A031 (sanción rápida) agrava P2 -1."
+   "nombre": "Sant Joan bonfires",
+   "descripcion": "A night of bonfires and fireworks. The bylaw requires authorisation; the date and the exact spots in the city have not been checked here.",
+   "modifica": "Without A011 (festive space), unauthorised bonfires appear and penalties rise. A031 (quick penalty) adds P2 -1."
   },
   "E006": {
-   "nombre": "Inicio de curso en la UdL",
-   "descripcion": "Vuelve el estudiantado a la zona universitaria: más vida en las calles, más bicis y más demanda de aparcamiento.",
-   "modifica": "A033 (carril bici) y A048 (voluntariado juvenil) mejoran el uso. Sin oferta de ocio asequible (A057), se activan quejas de ruido."
+   "nombre": "Start of term at UdL",
+   "descripcion": "Students return to the university area: more life on the streets, more bikes and more demand for parking.",
+   "modifica": "A033 (cycle lane) and A048 (youth volunteering) improve use. Without affordable leisure (A057), noise complaints are triggered."
   },
   "E007": {
-   "nombre": "Rebajas de verano",
-   "descripcion": "El comercio del centro atrae más gente a la calle comercial.",
-   "modifica": "A053 (calendario de obras) y A036 (carga y descarga) evitan conflictos en la calle comercial. Las obras en esta época penalizan a P3 el doble."
+   "nombre": "Summer sales",
+   "descripcion": "Shops in the centre draw more people onto the shopping street.",
+   "modifica": "A053 (works calendar) and A036 (loading and unloading) prevent conflicts on the shopping street. Works at this time hit P3 twice as hard."
   },
   "E008": {
-   "nombre": "Navidad y campañas comerciales",
-   "descripcion": "Más compras, más luces y más afluencia en el centro. Las aceras se llenan.",
-   "modifica": "Las aceras llenas penalizan a P5; A056 (paso libre) lo reduce. Cualquier obra en el centro cuesta P3 -2 extra."
+   "nombre": "Christmas and retail campaigns",
+   "descripcion": "More shopping, more lights and more visitors in the centre. The pavements fill up.",
+   "modifica": "Full pavements hit P5; A056 (clear passage) reduces this. Any works in the centre cost P3 an extra -2."
   },
   "E009": {
-   "nombre": "Jornada de evaluación del Pacte",
-   "descripcion": "La Paeria y las entidades revisan lo hecho por el Pacte per la Convivència i el Civisme y señalan lo pendiente.",
-   "modifica": "Si hay más de cinco acciones del Pacte activas, la jornada refuerza la confianza (+1 extra); si hay menos de tres, se la critica por vacía (confianza -1)."
+   "nombre": "Pacte evaluation day",
+   "descripcion": "The Paeria and organisations review what has been done under the Pacte per la Convivència i el Civisme and flag what is still outstanding.",
+   "modifica": "If more than five Pacte actions are active, the day boosts trust (+1 extra); if fewer than three, it is criticised as empty (trust -1)."
   },
   "E010": {
-   "nombre": "Primer mes de la unidad de inspección y civismo",
-   "descripcion": "La unidad de la Guàrdia Urbana, en marcha desde el 1 de octubre de 2026, empieza a dejar resultados en la calle.",
-   "modifica": "Con A008 (campañas) previa a las multas, el rechazo se reduce. Sin campañas, la confianza baja un punto más."
+   "nombre": "First month of the Inspection and civic-behaviour unit",
+   "descripcion": "The Guàrdia Urbana unit, operating since 1 October 2026, is starting to show results on the street.",
+   "modifica": "With A008 (campaigns) run before fines, opposition falls. Without campaigns, trust drops one more point."
   },
   "E011": {
-   "nombre": "Vuelta al cole",
-   "descripcion": "Vuelven las entradas y salidas de los colegios: más coches, más familias y más riesgo en los entornos escolares.",
-   "modifica": "A029 (camino escolar) y A035 (zona 30) anulan el efecto negativo. Sin ellas, la seguridad de día baja en las zonas con colegios."
+   "nombre": "Back to school",
+   "descripcion": "School drop-off and pick-up return: more cars, more families and more risk around schools.",
+   "modifica": "A029 (safe route to school) and A035 (30 km/h zone) cancel out the negative effect. Without them, daytime safety falls in areas with schools."
   },
   "E012": {
-   "nombre": "Noches largas de verano",
-   "descripcion": "Con el calor, mucha gente alarga la tarde en la calle, en terrazas y plazas.",
-   "modifica": "Se reactivan las situaciones de botellón y de ruido de locales. A022 (mesa con locales) y A024 (mediación nocturna) amortiguan el efecto."
+   "nombre": "Long summer nights",
+   "descripcion": "With the heat, many people stretch the evening out on the street, on terraces and in squares.",
+   "modifica": "The street-drinking and venue-noise situations are reactivated. A022 (table with venues) and A024 (night-time mediation) soften the effect."
   },
   "E013": {
-   "nombre": "Ola de calor",
-   "descripcion": "Varios días de temperatura muy alta. Se evita el espacio público a mediodía y se busca sombra.",
-   "modifica": "A014 (bancos, sombra y agua) duplica su efecto. Las personas en situación de calle son quienes más necesitan refugio; no son un problema, necesitan sombra y agua."
+   "nombre": "Heatwave",
+   "descripcion": "Several days of very high temperatures. People avoid public space at midday and look for shade.",
+   "modifica": "A014 (benches, shade and water) doubles its effect. People experiencing homelessness are those who most need shelter; they are not a problem, they need shade and water."
   },
   "E014": {
-   "nombre": "Crecida del Segre",
-   "descripcion": "Sube el nivel del río y se cierran paseos y accesos a la ribera durante unos turnos.",
-   "modifica": "Z02 pierde uso de la ribera. Tras la crecida, A039 (limpieza reforzada) tiene el doble de efecto durante un turno."
+   "nombre": "Segre river rising",
+   "descripcion": "The river level rises and walkways and access to the riverbank are closed for several turns.",
+   "modifica": "Z02 loses use of the riverbank. After the rise, A039 (extra cleaning) has double the effect for one turn."
   },
   "E015": {
-   "nombre": "Niebla densa",
-   "descripcion": "La visibilidad baja y las calles se quedan frías y poco transitadas.",
-   "modifica": "A027 (iluminación) reduce a la mitad la caída de seguridad nocturna. Las rutas en parque y ribera se evitan."
+   "nombre": "Dense fog",
+   "descripcion": "Visibility drops and the streets become cold and quiet.",
+   "modifica": "A027 (lighting) halves the drop in night-time safety. Routes through parks and along the riverbank are avoided."
   },
   "E016": {
-   "nombre": "Lluvia fuerte",
-   "descripcion": "Chaparrones que vacían plazas y terrazas.",
-   "modifica": "Los grupos de jóvenes se resguardan en portales de comercios; sin A057 (espacios cubiertos), P3 -1 extra y P1 -1."
+   "nombre": "Heavy rain",
+   "descripcion": "Downpours that empty squares and terraces.",
+   "modifica": "Groups of young people shelter in shop doorways; without A057 (covered spaces), P3 -1 extra and P1 -1."
   },
   "E017": {
-   "nombre": "Apagón nocturno",
-   "descripcion": "Una tormenta deja varios barrios sin luz una noche.",
-   "modifica": "Si hay A030 (comercios refugio) activa, la caída de P4 se reduce en un punto. La confianza depende de lo rápido que llegue la reparación."
+   "nombre": "Night-time blackout",
+   "descripcion": "A storm leaves several neighbourhoods without power for a night.",
+   "modifica": "If A030 (night-refuge shops) is active, P4's drop is reduced by one point. Trust depends on how quickly repairs happen."
   },
   "E018": {
-   "nombre": "Helada y frío intenso",
-   "descripcion": "Suelos helados y temperaturas muy bajas. Hay riesgo de resbalones y mucha gente evita salir.",
-   "modifica": "A014 (bancos y puntos de refugio) y A055 (obras de accesibilidad) reducen el impacto en P5. Se activan más demandas de refugio."
+   "nombre": "Frost and severe cold",
+   "descripcion": "Icy ground and very low temperatures. There is a risk of slipping and many people avoid going out.",
+   "modifica": "A014 (benches and shelter points) and A055 (accessibility works) reduce the impact on P5. More demands for shelter are triggered."
   },
   "E019": {
-   "nombre": "Día de viento fuerte",
-   "descripcion": "Racha de viento que tira mobiliario, papeleras y terrazas.",
-   "modifica": "Las terrazas en calzada (A060) sufren más. Los contenedores grandes (A040) no se mueven, pero las papeleras abiertas sí."
+   "nombre": "Strong wind day",
+   "descripcion": "A gust of wind that knocks over furniture, bins and terraces.",
+   "modifica": "Terraces on the carriageway (A060) suffer more. Large bins (A040) don't move, but open litter bins do."
   },
   "E020": {
-   "nombre": "Rumor en redes sobre un barrio",
-   "descripcion": "Circula en redes un rumor sin pruebas sobre un barrio y sobre quienes viven allí. La zona afectada se escoge al azar.",
-   "modifica": "Con A050 (EstimaLleida) activa, el rumor se frena en un turno. Sin ella, dura tres turnos y se activa la regla de rumor sin respuesta."
+   "nombre": "Online rumour about a neighbourhood",
+   "descripcion": "An unproven rumour about a neighbourhood and the people who live there is circulating online. The affected area is picked at random.",
+   "modifica": "With A050 (EstimaLleida) active, the rumour is stopped within one turn. Without it, it lasts three turns and the unanswered-rumour rule kicks in."
   },
   "E021": {
-   "nombre": "Vídeo viral de un incidente",
-   "descripcion": "Un vídeo de un incidente en la calle se hace viral y pide respuestas inmediatas.",
-   "modifica": "Sube la presión para sanciones, cámaras y patrullas. Con A007 (mapa) y A050, la presión baja a la mitad. No se atribuye a ningún colectivo."
+   "nombre": "Viral video of an incident",
+   "descripcion": "A video of an incident in the street goes viral and calls for immediate answers.",
+   "modifica": "Pressure rises for penalties, cameras and patrols. With A007 (map) and A050, the pressure halves. It is not blamed on any group."
   },
   "E022": {
-   "nombre": "Protesta vecinal por ruido",
-   "descripcion": "Un grupo de vecinas y vecinos se concentra ante el Ajuntament por el ruido nocturno de su zona.",
-   "modifica": "Abre una ventana de dos turnos en que A020 y A022 rinden el doble. Si no se responde, P1 -2."
+   "nombre": "Residents' protest over noise",
+   "descripcion": "A group of residents gathers outside the Ajuntament over night-time noise in their area.",
+   "modifica": "Opens a two-turn window in which A020 and A022 work double. If there is no response, P1 -2."
   },
   "E023": {
-   "nombre": "Huelga de limpieza viaria",
-   "descripcion": "Paro en el servicio de limpieza viaria durante unos días.",
-   "modifica": "A048 (voluntariado) y A008 (campañas) amortiguan el efecto. Las acciones de limpieza no surten efecto durante la huelga."
+   "nombre": "Street-cleaning strike",
+   "descripcion": "The street-cleaning service stops for several days.",
+   "modifica": "A048 (volunteering) and A008 (campaigns) soften the effect. Cleaning actions have no effect during the strike."
   },
   "E024": {
-   "nombre": "Huelga de transporte público",
-   "descripcion": "Paro en el transporte urbano en horas punta y de noche.",
-   "modifica": "A034 y A038 (transporte nocturno) pierden efecto durante la huelga. Más coches a la calle: P17 mejora algo, P5 y P10 empeoran en las calles estrechas."
+   "nombre": "Public transport strike",
+   "descripcion": "Urban transport stops during peak hours and at night.",
+   "modifica": "A034 and A038 (night transport) lose effect during the strike. More cars on the street: P17 improves slightly; P5 and P10 get worse on narrow streets."
   },
   "E025": {
-   "nombre": "Campaña de EstimaLleida",
-   "descripcion": "La red EstimaLleida lanza una campaña de sensibilización con historias de convivencia entre personas de orígenes distintos.",
-   "modifica": "Con A050 activa el efecto se duplica; con A017 (discursos de odio) también refuerza la inclusión. Sin A050, es solo un impulso breve."
+   "nombre": "EstimaLleida campaign",
+   "descripcion": "The EstimaLleida network launches an awareness campaign with stories of coexistence between people from different backgrounds.",
+   "modifica": "With A050 active, the effect doubles; with A017 (hate speech) it also strengthens inclusion. Without A050, it is only a brief boost."
   },
   "E026": {
-   "nombre": "Nuevas adhesiones al Pacte",
-   "descripcion": "Entidades y personas se suman al Pacte per la Convivència i el Civisme. La cifra de adhesiones a 20/01/2026 fue de 102.",
-   "modifica": "Si hay A046 activa, se desbloquea A044 antes de lo previsto. Muchas adhesiones sin acciones nuevas generan expectativas y presión."
+   "nombre": "New sign-ups to the Pacte",
+   "descripcion": "Organisations and individuals join the Pacte per la Convivència i el Civisme. The number of sign-ups on 20 January 2026 was 102.",
+   "modifica": "If A046 is active, A044 is unlocked earlier than planned. Many sign-ups without new actions raise expectations and pressure."
   },
   "E027": {
-   "nombre": "Jornada de limpieza organizada por vecinas y vecinos",
-   "descripcion": "Un colectivo vecinal organiza una limpieza en su barrio y pide apoyo municipal.",
-   "modifica": "Con A015 (comunidades vecinales) activa, el efecto se duplica. Si el Ajuntament no responde, P15 -1."
+   "nombre": "Clean-up day organised by residents",
+   "descripcion": "A residents' group organises a clean-up in its neighbourhood and asks for council support.",
+   "modifica": "With A015 (residents' communities) active, the effect doubles. If the Ajuntament does not respond, P15 -1."
   },
   "E028": {
-   "nombre": "Polémica por una multa",
-   "descripcion": "Una multa vista como desproporcionada se discute en redes y en la prensa local.",
-   "modifica": "Si se han usado más de tres sanciones seguidas, P2 -1 extra. A020 y A031 se ven afectadas: las sanciones pierden credibilidad."
+   "nombre": "Controversy over a fine",
+   "descripcion": "A fine seen as disproportionate is debated online and in the local press.",
+   "modifica": "If more than three penalties have been issued in a row, P2 -1 extra. A020 and A031 are affected: penalties lose credibility."
   },
   "E029": {
-   "nombre": "Obras imprevistas en una calle comercial",
-   "descripcion": "Una obra urgente corta una calle del centro durante varios turnos.",
-   "modifica": "A053 (aviso previo) reduce a la mitad el daño a P3. P5 sufre desvíos mal señalizados."
+   "nombre": "Unplanned works on a shopping street",
+   "descripcion": "Urgent works close a street in the centre for several turns.",
+   "modifica": "A053 (advance notice) halves the damage to P3. P5 suffers poorly signposted diversions."
   },
   "E030": {
-   "nombre": "Avería de alumbrado",
-   "descripcion": "Varias farolas dejan de funcionar en una zona y tardan en repararse.",
-   "modifica": "Con A052 (avisos con respuesta en 48 h), se repara en un turno. Sin ella, cuesta tres."
+   "nombre": "Street-lighting fault",
+   "descripcion": "Several street lamps stop working in one area and take a while to be fixed.",
+   "modifica": "With A052 (alerts answered within 48 hours), it is repaired in one turn. Without it, it takes three."
   },
   "E031": {
-   "nombre": "Concierto solidario en una plaza",
-   "descripcion": "Una entidad organiza un concierto con fines solidarios con autorización municipal.",
-   "modifica": "Si hay A011 (espacio festivo) activo en la zona, el ruido queda controlado y se omite P1 -1."
+   "nombre": "Charity concert in a square",
+   "descripcion": "An organisation holds a charity concert with council authorisation.",
+   "modifica": "If A011 (festive space) is active in the area, the noise is controlled and P1 -1 is skipped."
   },
   "E032": {
-   "nombre": "Evento deportivo en el Camp d'Esports",
-   "descripcion": "Un evento deportivo concentra a mucha gente en la zona del Camp d'Esports.",
-   "modifica": "A037 (aparcamiento disuasorio) y A034 (bus) reducen el impacto. Las calles de salida se llenan de coches y aparcamientos informales."
+   "nombre": "Sports event at the Camp d'Esports",
+   "descripcion": "A sports event brings large crowds to the Camp d'Esports area.",
+   "modifica": "A037 (park-and-ride) and A034 (bus) reduce the impact. Exit streets fill with cars and informal parking."
   },
   "E033": {
-   "nombre": "Vertidos en los caminos de l'Horta",
-   "descripcion": "Se encuentran vertidos y restos de obra en caminos rurales.",
-   "modifica": "A043 (limpieza de l'Horta) se activa gratis un turno. Sin ella, se acumulan y arrastran a P16."
+   "nombre": "Dumping on l'Horta tracks",
+   "descripcion": "Dumped material and building rubble are found on rural tracks.",
+   "modifica": "A043 (l'Horta clean-up) is activated free of charge for one turn. Without it, the waste builds up and drags P16 down."
   },
   "E034": {
-   "nombre": "Acumulación de voluminosos tras mudanzas",
-   "descripcion": "Aparecen muebles y enseres junto a los contenedores de varias calles.",
-   "modifica": "Con A041 (recogida con cita), el efecto es la mitad. La unidad de civismo (A012) puede multarlo si no hay alternativa de recogida: confianza -1."
+   "nombre": "Bulky waste piling up after house moves",
+   "descripcion": "Furniture and bulky items appear next to bins in several streets.",
+   "modifica": "With A041 (collection by appointment), the effect is halved. The civic unit (A012) can fine it if there is no collection alternative: trust -1."
   },
   "E035": {
-   "nombre": "Una persona con movilidad reducida denuncia un obstáculo en redes",
-   "descripcion": "Una persona cuenta en redes que no puede pasar por una acera y su historia se difunde.",
-   "modifica": "Abre dos turnos en que las acciones de accesibilidad (A055, A056, A014) rinden un punto más. Si no se actúa, la inclusión sigue bajando."
+   "nombre": "Person with reduced mobility reports an obstacle online",
+   "descripcion": "A person posts online that they cannot get past a pavement, and their story spreads.",
+   "modifica": "Opens two turns in which the accessibility actions (A055, A056, A014) deliver one extra point. If nothing is done, inclusion keeps falling."
   }
  }
 }

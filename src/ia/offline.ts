@@ -1,44 +1,30 @@
 // Textos sin conexión: se generan a partir del estado del motor, sin IA.
-// Sirven para el plan B de la demo y para desarrollar sin clave.
+// Sirven para el plan B de la demo, para desarrollar sin clave y para la versión estática (src/ia/local.ts).
+// Las frases están en src/i18n/textos/ia.ts (ca, es y en). Cada función recibe el idioma de la petición y nunca
+// usa el idioma global: en el servidor varias peticiones pueden ir a la vez.
 // Con estado.modo === "infantil" usan lenguaje sencillo para niñas y niños de 8 a 12 años.
 
-import {
-  DATOS, buscarSituacion, etiquetaAnimo, indicadoresGlobales, satisfaccionPerfiles, type Estado, type Opcion,
-} from "@/motor";
-import { NOMBRE_INDICADOR } from "@/lib/consells";
+import { DATOS, buscarSituacion, indicadoresGlobales, satisfaccionPerfiles, type Datos, type Estado, type Opcion } from "@/motor";
+import { datosEn } from "@/i18n/datos";
+import type { Idioma } from "@/i18n/idioma";
+import { tx } from "@/i18n/textos";
+import { ia } from "@/i18n/textos/ia";
+import { estadoDeAnimo, resumenSemana } from "./contexto";
 import type { Cronica, Informe, Pensamientos, Reacciones, Respuesta } from "./esquemas";
 
-/** Títulos legibles de los finales (`FIN_*`, reglas R008 a R011). */
-const TITULO_FINAL: Record<string, string> = {
-  FIN_CONVIVIAL: "Ciudad convivial",
-  FIN_FRACTURA: "Ciudad fracturada",
-  FIN_EQUILIBRIO: "Equilibrio difícil",
-  FIN_VIGILADA: "Ciudad vigilada",
-};
+type Textos = typeof ia.es;
+type Postura = "a favor" | "en contra" | "dividida";
+type Frases = { aFavor: readonly string[]; enContra: readonly string[]; dividida: readonly string[] };
 
-/** Artículo del nombre de un indicador cuando no es femenino (los demás son femeninos: «la convivencia»). */
-const ARTICULO_INDICADOR: Record<string, string> = { uso_espacio: "el" };
-
-const NOMBRES_NEC: Record<string, string> = {
-  descanso: "dormir bien", seguridad: "sentirme a salvo", social: "ver a gente",
-  movilidad: "moverme sin obstáculos", entorno: "vivir en un barrio cuidado", pertenencia: "sentirme parte del barrio",
+/** Clave de la frase de título para cada final del motor (`FIN_*`, reglas R008 a R011). */
+const CLAVE_FINAL: Record<string, keyof Textos["titulosFinal"]> = {
+  FIN_CONVIVIAL: "convivial", FIN_FRACTURA: "fracturada", FIN_EQUILIBRIO: "equilibrio", FIN_VIGILADA: "vigilada",
 };
 
 function peorNecesidad(estado: Estado, id: string): string {
   const n = estado.vecinos[id].necesidades;
   return Object.entries(n).sort((a, b) => a[1] - b[1])[0][0];
 }
-
-
-/** Cierres de los pensamientos (sobre la necesidad más baja): variados para que no suenen a plantilla. */
-const CIERRES_NECESIDAD = [
-  (x: string) => `Lo que más echo en falta es ${x}.`,
-  (x: string) => `Necesito ${x}.`,
-  (x: string) => `Me gustaría ${x}, nada más.`,
-  (x: string) => `Ojalá pudiera ${x}.`,
-  (x: string) => `Solo pido ${x}.`,
-  (x: string) => `Lo que de verdad me falta es ${x}.`,
-];
 
 /**
  * Reparte frases de una lista entre varios vecinos sin repetir ninguna hasta agotarla: así dos vecinos de la
@@ -53,242 +39,160 @@ function repartidor<T>(salto: number) {
   };
 }
 
-export function pensamientosOffline(estado: Estado, ids: string[]): Pensamientos {
-  if (estado.modo === "infantil") return pensamientosInfantiles(estado, ids);
+const postura = (delta: number): Postura => (delta > 1 ? "a favor" : delta < -1 ? "en contra" : "dividida");
+const frasesDe = (f: Frases, p: Postura) => (p === "a favor" ? f.aFavor : p === "en contra" ? f.enContra : f.dividida);
+/** Indicador más bajo (el ruido no cuenta: es el único que mejora cuanto menos hay). */
+const indicadorPeor = (g: Record<string, number>) => Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0][0];
+/** Primera letra en minúscula y sin el punto final: para meter una frase de los datos dentro de otra. */
+const minusculas = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, "");
+
+export function pensamientosOffline(estado: Estado, ids: string[], idioma: Idioma): Pensamientos {
+  const t = tx(ia, idioma);
+  if (estado.modo === "infantil") return pensamientosInfantiles(estado, ids, t);
+  const necesidades: Record<string, string> = t.necesidades;
   const tomar = repartidor<string>(estado.turno);
-  const tomarCierre = repartidor<(x: string) => string>(estado.turno * 2);
+  const tomarCierre = repartidor<string>(estado.turno * 2);
   return {
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
-      const peor = NOMBRES_NEC[peorNecesidad(estado, id)];
-      const tendencia = tomar(ve.ultimoCambio > 2 ? TENDENCIA.mejor : ve.ultimoCambio < -2 ? TENDENCIA.peor : TENDENCIA.igual);
-      return { id, pensamiento: `${tendencia} ${tomarCierre(CIERRES_NECESIDAD)(peor)}` };
+      const peor = necesidades[peorNecesidad(estado, id)];
+      const tendencia = tomar(ve.ultimoCambio > 2 ? t.tendencia.mejor : ve.ultimoCambio < -2 ? t.tendencia.peor : t.tendencia.igual);
+      const cierre = tomarCierre(t.cierres).replace("{x}", () => peor);
+      return { id, pensamiento: `${tendencia} ${cierre}` };
     }),
   };
 }
 
-const TENDENCIA = {
-  mejor: ["Esta semana algo ha mejorado.", "Hoy se respira mejor por aquí.", "Parece que las cosas van a mejor.", "Por fin una semana tranquila.", "Algo ha cambiado, y para bien."],
-  peor: ["Esta semana ha ido a peor.", "Cada día cuesta un poco más.", "No sé cuánto más voy a aguantar así.", "Vaya semana llevo.", "Esto no mejora, la verdad."],
-  igual: ["Todo sigue igual.", "Otra semana más, sin grandes cambios.", "Ni mejor ni peor, la verdad.", "Nada nuevo por aquí.", "La rutina de siempre."],
-} as const;
-
-const FRASES = {
-  "a favor": [
-    "Por fin alguien piensa en gente como yo.",
-    "Esto sí se nota en el día a día.",
-    "Mira, no me lo esperaba, pero bien hecho.",
-    "Ya era hora. Ojalá dure.",
-    "Así da gusto bajar a la calle.",
-    "Hacía falta, y mucha.",
-    "Bien pensado. Se nota que alguien ha escuchado.",
-    "No lo arregla todo, pero ayuda.",
-  ],
-  "en contra": [
-    "Otra vez decidiendo sin contar con nosotros.",
-    "Y a mí, ¿quién me pregunta?",
-    "Esto lo pagaremos los de siempre.",
-    "No sé quién lo ha pensado, pero no vive aquí.",
-    "Pues nada, a aguantarse toca.",
-    "Siempre nos toca ceder a los mismos.",
-    "Así no se arreglan las cosas.",
-    "Me siento fuera de esta decisión.",
-  ],
-  dividida: [
-    "Ya veremos. Hay cosas buenas y cosas que no me convencen.",
-    "Ni fu ni fa. Habrá que ver cómo acaba.",
-    "Entiendo la idea, pero tengo mis dudas.",
-    "Puede salir bien o mal; depende de cómo se haga.",
-    "A mí ni me va ni me viene, pero ya veremos.",
-  ],
-} as const;
-
-
-export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
-  if (estado.modo === "infantil") return reaccionesInfantiles(estado, ids, cambios);
+export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>, idioma: Idioma): Reacciones {
+  const t = tx(ia, idioma);
+  const d = datosEn(idioma);
+  if (estado.modo === "infantil") return reaccionesInfantiles(estado, ids, cambios, t, d);
   const tomar = repartidor<string>(estado.turno);
   return {
     reacciones: ids.map((id) => {
-      const d = cambios[id] ?? 0;
-      const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
-      const v = DATOS.vecinos.find((x) => x.id === id);
-      let frase: string = tomar(FRASES[postura]);
-      if (postura === "en contra" && v) frase += ` Con lo que me preocupa ${v.preocupacion.charAt(0).toLowerCase()}${v.preocupacion.slice(1).replace(/\.$/, "")}…`;
-      return { id, frase, postura };
+      const p = postura(cambios[id] ?? 0);
+      const v = d.vecinos.find((x) => x.id === id);
+      let frase: string = tomar(frasesDe(t.frases, p));
+      if (p === "en contra" && v) frase += ` ${t.preocupacion(minusculas(v.preocupacion))}`;
+      return { id, frase, postura: p };
     }),
   };
 }
 
-export function cronicaOffline(estado: Estado): Cronica {
-  if (estado.modo === "infantil") return cronicaInfantil(estado);
+export function cronicaOffline(estado: Estado, idioma: Idioma): Cronica {
+  const t = tx(ia, idioma);
+  if (estado.modo === "infantil") return cronicaInfantil(estado, idioma, t);
   const g = indicadoresGlobales(estado);
-  const peor = Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0];
+  const indicadores: Record<string, string> = t.indicadores;
+  const peor = indicadorPeor(g);
   return {
-    titular: `Semana ${estado.turno + 1}: preocupa ${ARTICULO_INDICADOR[peor[0]] ?? "la"} ${(NOMBRE_INDICADOR[peor[0]] ?? peor[0]).toLowerCase()}`,
-    entradilla: estado.registro.slice(0, 3).join(". ") || "Una semana tranquila en Lleida.",
+    titular: t.titular(estado.turno + 1, indicadores[peor] ?? peor),
+    entradilla: resumenSemana(estado, idioma).slice(0, 3).join(". ") || t.entradillaVacia,
     voces: [],
-    pista: `La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+    pista: t.pista(g.convivencia, g.confianza),
   };
 }
 
-export function informeOffline(estado: Estado): Informe {
-  if (estado.modo === "infantil") return informeInfantil(estado);
+export function informeOffline(estado: Estado, idioma: Idioma): Informe {
+  const t = tx(ia, idioma);
+  if (estado.modo === "infantil") return informeInfantil(estado, idioma, t);
+  const d = datosEn(idioma);
   const sat = Object.entries(satisfaccionPerfiles(estado, DATOS)).sort((a, b) => b[1] - a[1]);
-  const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
+  const nombre = (id: string) => d.perfiles.find((p) => p.id === id)?.nombre ?? id;
+  const clave = CLAVE_FINAL[estado.finales[0] ?? ""];
   return {
-    titulo: TITULO_FINAL[estado.finales[0] ?? ""] ?? "Un año en Lleida",
-    retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, la convivencia media está en ${indicadoresGlobales(estado).convivencia}.`,
-    ganadores: sat.slice(0, 3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
-    perdedores: sat.slice(-3).map(([p, v]) => ({ perfil: nombre(p), por_que: `Ánimo medio de ${v}.` })),
-    desplazados: "Las flechas rojas del mapa marcan los problemas que se han movido de un consell a otro.",
-    pregunta_final: "¿A quién dejarías de lado la próxima vez, y por qué?",
+    titulo: clave ? t.titulosFinal[clave] : t.titulosFinal.sinFinal,
+    retrato: t.retrato(estado.turno, indicadoresGlobales(estado).convivencia),
+    ganadores: sat.slice(0, 3).map(([p, v]) => ({ perfil: nombre(p), por_que: t.porQue(v) })),
+    perdedores: sat.slice(-3).map(([p, v]) => ({ perfil: nombre(p), por_que: t.porQue(v) })),
+    desplazados: t.desplazados,
+    pregunta_final: t.preguntaFinal,
   };
 }
 
-export function respuestaOffline(estado: Estado, id: string): Respuesta {
+export function respuestaOffline(estado: Estado, id: string, idioma: Idioma): Respuesta {
+  const t = tx(ia, idioma);
   const ve = estado.vecinos[id];
   if (estado.modo === "infantil") {
-    return {
-      respuesta: `${animoInfantil(ve.animo)} Lo que más me gustaría es ${NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)]}.`,
-      animo_percibido: "igual",
-    };
+    const necesidades: Record<string, string> = t.necesidadesInfantiles;
+    return { respuesta: t.respuestaInfantil(animoInfantil(t, ve.animo), necesidades[peorNecesidad(estado, id)]), animo_percibido: "igual" };
   }
+  const necesidades: Record<string, string> = t.necesidades;
   return {
-    respuesta: `Ahora mismo estoy ${etiquetaAnimo(ve.animo)}. Lo que más me preocupa es ${NOMBRES_NEC[peorNecesidad(estado, id)]}.`,
+    respuesta: t.respuestaAdulto(estadoDeAnimo(ve.animo, idioma), necesidades[peorNecesidad(estado, id)]),
     animo_percibido: "igual",
   };
 }
 
 // ---------- Modo infantil ----------
-// Frases neutras en género (las etiquetas de etiquetaAnimo son adjetivos en femenino).
+// Frases neutras en género: los estados de ánimo del modo adulto son adjetivos y aquí no se usan.
 
-const NOMBRES_NEC_INFANTIL: Record<string, string> = {
-  descanso: "dormir bien",
-  seguridad: "sentir calma en la calle",
-  social: "estar con otras personas",
-  movilidad: "moverme sin obstáculos",
-  entorno: "tener un barrio limpio y bonito",
-  pertenencia: "formar parte del barrio",
-};
-
-const PENSAMIENTOS_INFANTILES = {
-  mejor: [
-    "¡Hoy he podido jugar en la plaza!",
-    "¡Qué bien, la calle está más tranquila!",
-    "Hoy el barrio se siente más alegre.",
-  ],
-  peor: [
-    "Echo de menos jugar fuera.",
-    "Hoy el barrio no se siente tan bien.",
-    "Ojalá todo vuelva a estar como antes.",
-  ],
-  igual: [
-    "Hoy todo está como siempre.",
-    "Un día más, sin cambios grandes.",
-    "Ni mejor ni peor, la verdad.",
-  ],
-} as const;
-
-const FRASES_INFANTILES = {
-  "a favor": [
-    "¡Qué bien! Esto sí me gusta.",
-    "¡Genial, por fin algo bueno en el barrio!",
-    "¡Qué alegría! Así da gusto salir a la calle.",
-    "¡Gracias! Espero que dure mucho.",
-  ],
-  "en contra": [
-    "Uy, esto no me gusta nada.",
-    "Hmm, yo no lo habría elegido.",
-    "Esto me pone un poco triste.",
-    "¿Y a mí quién me pregunta?",
-  ],
-  dividida: [
-    "Hmm, hay cosas buenas y otras no tanto.",
-    "Ya veremos cómo sale.",
-    "Me gusta una parte, pero la otra no tanto.",
-  ],
-} as const;
-
-const NOMBRE_INDICADOR_INFANTIL: Record<string, string> = {
-  convivencia: "cómo nos llevamos",
-  satisfaccion: "lo contentos que estamos",
-  seguridad_dia: "la calma de día",
-  seguridad_noche: "la calma de noche",
-  inclusion: "la participación de todos",
-  actividad: "la vida en la calle",
-  ruido: "el ruido",
-  limpieza: "la limpieza",
-  coste: "el dinero",
-  uso_espacio: "el reparto de espacios",
-  confianza: "la confianza entre vecinos",
-};
-
-const animoInfantil = (animo: number) =>
-  animo < 20 ? "Hoy todo me cuesta mucho." :
-  animo < 40 ? "Hoy no es un buen día." :
-  animo < 60 ? "Hoy es un día normal." :
-  animo < 80 ? "Hoy me siento bastante bien." :
-  "¡Hoy es un día genial!";
+const animoInfantil = (t: Textos, animo: number) =>
+  animo < 20 ? t.animoInfantil.bajo :
+  animo < 40 ? t.animoInfantil.medioBajo :
+  animo < 60 ? t.animoInfantil.normal :
+  animo < 80 ? t.animoInfantil.bien :
+  t.animoInfantil.genial;
 
 /** Opción elegida en la última decisión del historial (con sus reacciones por perfil, si las tiene). */
-function ultimaOpcion(estado: Estado): Opcion | undefined {
+function ultimaOpcion(estado: Estado, d: Datos): Opcion | undefined {
   for (let i = estado.historial.length - 1; i >= 0; i--) {
     const e = estado.historial[i];
     if (e.clase === "situacion" && e.opcion) {
-      return buscarSituacion(DATOS, e.id)?.opciones.find((o) => o.id === e.opcion);
+      return buscarSituacion(d, e.id)?.opciones.find((o) => o.id === e.opcion);
     }
   }
   return undefined;
 }
 
-function pensamientosInfantiles(estado: Estado, ids: string[]): Pensamientos {
+function pensamientosInfantiles(estado: Estado, ids: string[], t: Textos): Pensamientos {
   const tomar = repartidor<string>(estado.turno);
+  const falta: Record<string, string> = t.necesidadesInfantiles;
   return {
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
-      const falta = NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)];
-      const grupo = ve.ultimoCambio > 2 ? "mejor" : ve.ultimoCambio < -2 ? "peor" : "igual";
-      const frase = tomar(PENSAMIENTOS_INFANTILES[grupo]);
-      return { id, pensamiento: `${frase} Me gustaría ${falta}.` };
+      const grupo = ve.ultimoCambio > 2 ? t.pensamientosInfantiles.mejor : ve.ultimoCambio < -2 ? t.pensamientosInfantiles.peor : t.pensamientosInfantiles.igual;
+      return { id, pensamiento: `${tomar(grupo)} ${t.meGustaria(falta[peorNecesidad(estado, id)])}` };
     }),
   };
 }
 
-function reaccionesInfantiles(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
-  const opcion = ultimaOpcion(estado);
+function reaccionesInfantiles(estado: Estado, ids: string[], cambios: Record<string, number>, t: Textos, d: Datos): Reacciones {
+  const opcion = ultimaOpcion(estado, d);
   const tomar = repartidor<string>(estado.turno);
   return {
     reacciones: ids.map((id) => {
-      const d = cambios[id] ?? 0;
-      const postura = d > 1 ? "a favor" : d < -1 ? "en contra" : "dividida";
-      const perfil = DATOS.vecinos.find((x) => x.id === id)?.perfil;
+      const p = postura(cambios[id] ?? 0);
+      const perfil = d.vecinos.find((x) => x.id === id)?.perfil;
       const propia = perfil ? opcion?.reacciones?.[perfil] : undefined;
-      return { id, frase: propia ?? tomar(FRASES_INFANTILES[postura]), postura };
+      return { id, frase: propia ?? tomar(frasesDe(t.frasesInfantiles, p)), postura: p };
     }),
   };
 }
 
-function cronicaInfantil(estado: Estado): Cronica {
+function cronicaInfantil(estado: Estado, idioma: Idioma, t: Textos): Cronica {
   const g = indicadoresGlobales(estado);
-  const peor = Object.entries(g).filter(([k]) => k !== "ruido").sort((a, b) => a[1] - b[1])[0];
+  const indicadores: Record<string, string> = t.indicadoresInfantiles;
+  const peor = indicadorPeor(g);
   return {
-    titular: `Semana ${estado.turno + 1}: el barrio se fija en ${NOMBRE_INDICADOR_INFANTIL[peor[0]] ?? peor[0]}`,
-    entradilla: estado.registro.slice(0, 3).join(". ") || "Esta semana el barrio ha estado tranquilo.",
+    titular: t.titularInfantil(estado.turno + 1, indicadores[peor] ?? peor),
+    entradilla: resumenSemana(estado, idioma).slice(0, 3).join(". ") || t.entradillaInfantil,
     voces: [],
-    pista: `La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
+    pista: t.pista(g.convivencia, g.confianza),
   };
 }
 
-function informeInfantil(estado: Estado): Informe {
+function informeInfantil(estado: Estado, idioma: Idioma, t: Textos): Informe {
   const g = indicadoresGlobales(estado);
+  const d = datosEn(idioma);
   const sat = Object.entries(satisfaccionPerfiles(estado, DATOS)).sort((a, b) => b[1] - a[1]);
-  const nombre = (id: string) => DATOS.perfiles.find((p) => p.id === id)?.nombre ?? id;
+  const nombre = (id: string) => d.perfiles.find((p) => p.id === id)?.nombre ?? id;
   return {
-    titulo: "Lo que ha pasado en tu barrio",
-    retrato: `Después de ${estado.turno} ${estado.turno === 1 ? "semana" : "semanas"}, el barrio se ha quedado así. La convivencia está en ${g.convivencia} y la confianza en ${g.confianza}.`,
-    ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: "Su ánimo ha sido de los más altos." })),
-    perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: "Su ánimo ha sido de los más bajos." })),
-    desplazados: "Las flechas rojas del mapa enseñan qué problemas se han ido a otro barrio en vez de arreglarse.",
-    pregunta_final: "Para pensar en clase: ¿qué te gustaría cambiar en tu barrio y a quién le preguntarías primero?",
+    titulo: t.tituloInfantil,
+    retrato: t.retratoInfantil(estado.turno, g.convivencia, g.confianza),
+    ganadores: sat.slice(0, 3).map(([p]) => ({ perfil: nombre(p), por_que: t.porQueAlto })),
+    perdedores: sat.slice(-3).map(([p]) => ({ perfil: nombre(p), por_que: t.porQueBajo })),
+    desplazados: t.desplazadosInfantil,
+    pregunta_final: t.preguntaFinalInfantil,
   };
 }

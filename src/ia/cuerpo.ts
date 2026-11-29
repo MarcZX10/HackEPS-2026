@@ -1,11 +1,16 @@
-// Validación del cuerpo de POST /api/ia. Pura (sin red ni IA): la usan la ruta y los tests.
+// Validación del cuerpo de POST /api/ia. Pura (sin red ni IA): la usan la ruta, local.ts y los tests.
 // El estado de la partida se valida en su forma mínima; el resto de sus campos se acepta tal cual.
 
 import { z } from "zod";
 import { DATOS } from "@/motor";
+import type { Idioma } from "@/i18n/idioma";
 import { LIMITES } from "./esquemas";
 
 export const TAREAS = ["pensamientos", "reacciones", "cronica", "informe", "conversacion"] as const;
+
+/** Idiomas que acepta la IA. Catalán por defecto. */
+export const IDIOMAS_IA = ["ca", "es", "en"] as const satisfies readonly Idioma[];
+const IdiomaPeticion = z.enum(IDIOMAS_IA, "debe ser «ca», «es» o «en»").default("ca");
 
 /** Máximos de ids: las pantallas piden hasta 10 vecinos para pensamientos y hasta 6 para reacciones. */
 const MAX_IDS_PENSAMIENTOS = 12;
@@ -37,20 +42,23 @@ const EstadoMinimo = z.looseObject({
 const Cuerpo = z.discriminatedUnion("tarea", [
   z.object({
     tarea: z.literal("pensamientos"),
+    idioma: IdiomaPeticion,
     estado: EstadoMinimo,
     ids: z.array(idVecino).max(MAX_IDS_PENSAMIENTOS),
   }),
   z.object({
     tarea: z.literal("reacciones"),
+    idioma: IdiomaPeticion,
     estado: EstadoMinimo,
     ids: z.array(idVecino).max(MAX_IDS_REACCIONES),
     decision: z.string().min(1).max(MAX_DECISION),
     cambios: z.record(z.string(), z.number().finite()),
   }),
-  z.object({ tarea: z.literal("cronica"), estado: EstadoMinimo }),
-  z.object({ tarea: z.literal("informe"), estado: EstadoMinimo }),
+  z.object({ tarea: z.literal("cronica"), idioma: IdiomaPeticion, estado: EstadoMinimo }),
+  z.object({ tarea: z.literal("informe"), idioma: IdiomaPeticion, estado: EstadoMinimo }),
   z.object({
     tarea: z.literal("conversacion"),
+    idioma: IdiomaPeticion,
     estado: EstadoMinimo,
     id: idVecino,
     pregunta: z.string().trim().min(1).max(MAX_PREGUNTA),
@@ -68,7 +76,7 @@ function describir(i: Incidencia): string {
     case "too_big": return `demasiado largo o demasiados elementos (máximo ${String(i.maximum)})`;
     case "too_small": return `demasiado corto o con pocos elementos (mínimo ${String(i.minimum)})`;
     case "invalid_type": return "tipo de dato no válido";
-    case "invalid_value": return "valor no permitido";
+    case "invalid_value": return `valor no permitido (${i.values.map(String).join(", ")})`;
     default: return i.message;
   }
 }

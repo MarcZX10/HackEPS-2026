@@ -243,7 +243,20 @@ export interface Desplazamiento {
   turno: number;
   desde: string; // zona de origen (Zxx)
   a: string; // zona de destino (Zxx)
+  /** Texto para mostrar, en el idioma en que se produjo. Para clasificarlo usar `clase`, no el texto. */
   motivo: string;
+  /** Qué lo causó: una sanción, una regla o una visita guiada. No depende del idioma. */
+  clase: "sancion" | "regla" | "visita";
+}
+
+/** Clase de una línea del registro semanal. La interfaz decide por ella (aviso, color), nunca por el texto. */
+export type ClaseMensaje = "evento" | "termina" | "saldo" | "regla" | "accion" | "decision" | "desplaza";
+
+/** Una línea del registro: su clase y su texto para mostrar. `nombre` (solo eventos) es el nombre del evento sin prefijo. */
+export interface Mensaje {
+  clase: ClaseMensaje;
+  texto: string;
+  nombre?: string;
 }
 
 export interface Estado {
@@ -267,6 +280,7 @@ export interface Estado {
   situacion?: { id: string; zona: string };
   usadas: Record<string, number>; // situacion -> último turno en que salió
   encadenadas: string[]; // situaciones desbloqueadas por decisiones previas
-  registro: string[]; // mensajes legibles del último turno (para la UI y la IA)
+  registro: string[]; // mensajes legibles del último turno (para la UI y la IA): el texto de `mensajes`
+  mensajes: Mensaje[]; // el mismo registro con la clase de cada línea (la interfaz lo usa para los avisos)
   desplazamientos: Desplazamiento[]; // últimos 20
 }

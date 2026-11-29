@@ -1,204 +1,204 @@
 {
  "reglas": {
   "R001": {
-   "nombre": "Protesta vecinal por ruido sostenido",
-   "si": "El ruido de una zona supera 70 durante 3 turnos seguidos.",
-   "entonces": "Aparece una protesta vecinal en la zona y el vecindario pierde paciencia."
+   "nombre": "Sustained noise protest",
+   "si": "Noise in an area exceeds 70 for 3 turns in a row.",
+   "entonces": "A residents' protest appears in the area and residents lose patience."
   },
   "R002": {
-   "nombre": "Confianza baja alarga las mediaciones",
-   "si": "La confianza global baja de 30.",
-   "entonces": "Las mediaciones tardan un turno más en dar efecto: el vecindario no se sienta a la mesa."
+   "nombre": "Low trust lengthens mediation",
+   "si": "Overall trust falls below 30.",
+   "entonces": "Mediations take one more turn to take effect: residents don't sit down at the table."
   },
   "R003": {
-   "nombre": "Sanciones seguidas a la juventud",
-   "si": "Se usan 3 sanciones seguidas.",
-   "entonces": "La juventud siente que no hay alternativa a la multa: P2 baja un punto más y el botellón se desplaza a la zona vecina."
+   "nombre": "Repeated penalties for young people",
+   "si": "3 penalties are issued in a row.",
+   "entonces": "Young people feel there is no alternative to the fine: P2 drops one more point and street drinking moves to the neighbouring area."
   },
   "R004": {
-   "nombre": "La inclusión desbloquea la participación",
-   "si": "La inclusión global supera 70.",
-   "entonces": "La ciudadanía se siente parte: se desbloquean presupuestos participativos y voluntariado juvenil."
+   "nombre": "Inclusion unlocks participation",
+   "si": "Overall inclusion exceeds 70.",
+   "entonces": "Citizens feel part of things: participatory budgets and youth volunteering are unlocked."
   },
   "R005": {
-   "nombre": "Saturación de una medida",
-   "si": "Se repite la misma medida 3 veces seguidas.",
-   "entonces": "Cada vez que se repite la misma medida en el mismo consell dentro de 6 semanas, rinde menos: 2/3 la segunda vez, la mitad la tercera y 2/5 la cuarta (1 / (1 + 0,5 × n), con n los usos previos)."
+   "nombre": "Saturation of a measure",
+   "si": "The same measure is repeated 3 times in a row.",
+   "entonces": "Each time the same measure is repeated in the same council within 6 weeks, it works less: 2/3 the second time, half the third and 2/5 the fourth (1 / (1 + 0.5 × n), where n is the number of previous uses)."
   },
   "R006": {
-   "nombre": "Desplazamiento del botellón",
-   "si": "Se refuerza la seguridad nocturna en una zona y supera 70.",
-   "entonces": "La fiesta se traslada a la zona vecina: allí sube el ruido y baja la seguridad nocturna."
+   "nombre": "Street drinking moves on",
+   "si": "Night-time safety is reinforced in an area and exceeds 70.",
+   "entonces": "The party moves to the neighbouring area: noise rises there and night-time safety falls."
   },
   "R007": {
-   "nombre": "Mediación con confianza alta",
-   "si": "La confianza supera 70 con el Servei de Mediació Comunitària activo.",
-   "entonces": "Los acuerdos de mediación se firman con más facilidad y se cumplen."
+   "nombre": "Mediation with high trust",
+   "si": "Trust exceeds 70 with the Servei de Mediació Comunitària active.",
+   "entonces": "Mediation agreements are signed more easily and kept."
   },
   "R008": {
-   "nombre": "Final: ciudad convivial",
-   "si": "Convivencia superior a 80 durante 4 turnos.",
-   "entonces": "Se desbloquea el final de ciudad convivial. Aun así, alguien sigue perdiendo en cada decisión: conviene revisar a quién."
+   "nombre": "Ending: convivial city",
+   "si": "Coexistence above 80 for 4 turns.",
+   "entonces": "The convivial city ending is unlocked. Even so, someone keeps losing out on every decision: it is worth checking who."
   },
   "R009": {
-   "nombre": "Final: ciudad fracturada",
-   "si": "Convivencia inferior a 25 durante 3 turnos.",
-   "entonces": "Se desbloquea el final de ciudad fracturada: las partes dejan de hablarse."
+   "nombre": "Ending: fractured city",
+   "si": "Coexistence below 25 for 3 turns.",
+   "entonces": "The fractured city ending is unlocked: the parties stop talking to each other."
   },
   "R010": {
-   "nombre": "Final: equilibrio difícil",
-   "si": "Inclusión, ruido y confianza en rangos intermedios sostenidos.",
-   "entonces": "Se desbloquea el final de equilibrio: nadie está del todo contento, pero todas las voces se oyen."
+   "nombre": "Ending: difficult balance",
+   "si": "Inclusion, noise and trust sustained in middle ranges.",
+   "entonces": "The balance ending is unlocked: nobody is entirely happy, but every voice is heard."
   },
   "R011": {
-   "nombre": "Final: ciudad vigilada",
-   "si": "Mucha vigilancia seguida con poca confianza.",
-   "entonces": "Se desbloquea el final de ciudad vigilada: más seguridad percibida, menos vida y menos confianza."
+   "nombre": "Ending: watched city",
+   "si": "Heavy surveillance sustained alongside low trust.",
+   "entonces": "The watched city ending is unlocked: more perceived safety, less life and less trust."
   },
   "R012": {
-   "nombre": "Suciedad que espanta a la visita",
-   "si": "La limpieza de una zona baja de 30 durante 2 turnos.",
-   "entonces": "La zona se percibe descuidada: baja la actividad y la visita se va."
+   "nombre": "Dirt that scares visitors away",
+   "si": "Cleanliness in an area falls below 30 for 2 turns.",
+   "entonces": "The area looks neglected: activity drops and visitors leave."
   },
   "R013": {
-   "nombre": "Noche insegura que apaga la vida",
-   "si": "La seguridad nocturna de una zona baja de 30 durante 2 turnos.",
-   "entonces": "Menos gente vuelve a casa de noche por esa zona: P4 se encierra y baja la actividad nocturna."
+   "nombre": "Unsafe night that snuffs out life",
+   "si": "Night-time safety in an area falls below 30 for 2 turns.",
+   "entonces": "Fewer people head home through that area at night: P4 stays indoors and night-time activity drops."
   },
   "R014": {
-   "nombre": "Luz y comercios abiertos",
-   "si": "Iluminación cálida y comercios refugio activos en la misma zona.",
-   "entonces": "Las rutas con luz y paradas abiertas dan una sensación de seguridad más sólida."
+   "nombre": "Light and open shops",
+   "si": "Warm lighting and night-refuge shops active in the same area.",
+   "entonces": "Routes with light and open shops give a stronger sense of safety."
   },
   "R015": {
-   "nombre": "Educadores y mediación en equipo",
-   "si": "Educadores de calle y mediación comunitaria activos a la vez.",
-   "entonces": "La mediación y el trabajo de calle se refuerzan: los conflictos se detectan antes."
+   "nombre": "Educators and mediation working together",
+   "si": "Street educators and community mediation active at the same time.",
+   "entonces": "Mediation and street work reinforce each other: conflicts are spotted earlier."
   },
   "R016": {
-   "nombre": "EstimaLleida y formación",
-   "si": "La red EstimaLleida y la formación del personal funcionan juntas.",
-   "entonces": "La respuesta a los rumores y la atención directa se alinean: las personas recién llegadas se sienten acogidas."
+   "nombre": "EstimaLleida and training",
+   "si": "The EstimaLleida network and staff training work together.",
+   "entonces": "The response to rumours and direct service line up: newcomers feel welcomed."
   },
   "R017": {
-   "nombre": "Rumor sin respuesta",
-   "si": "Hay un rumor en redes y EstimaLleida no está activa.",
-   "entonces": "El rumor se alarga y se enquista: personas recién llegadas pagan el coste."
+   "nombre": "Unanswered rumour",
+   "si": "There is a rumour online and EstimaLleida is not active.",
+   "entonces": "The rumour drags on and festers: newcomers bear the cost."
   },
   "R018": {
-   "nombre": "Rumor frenado",
-   "si": "Hay un rumor en redes y EstimaLleida está activa.",
-   "entonces": "La red desmiente a tiempo y compensa parte del daño."
+   "nombre": "Rumour contained",
+   "si": "There is a rumour online and EstimaLleida is active.",
+   "entonces": "The network debunks it in time and offsets part of the damage."
   },
   "R019": {
-   "nombre": "Presión por un vídeo viral",
-   "si": "Un vídeo viral circula y la confianza no llega a 50.",
-   "entonces": "Se pide una respuesta contundente: se desbloquean las cámaras de videovigilancia, con su coste en confianza."
+   "nombre": "Pressure from a viral video",
+   "si": "A viral video is circulating and trust is below 50.",
+   "entonces": "A tough response is demanded: CCTV cameras are unlocked, at a cost to trust."
   },
   "R020": {
-   "nombre": "Obras en cadena",
-   "si": "Obras de accesibilidad y carril bici a la vez en una zona.",
-   "entonces": "El comercio acumula cortes y desvíos: baja la actividad y aparece malestar."
+   "nombre": "Back-to-back works",
+   "si": "Accessibility works and a cycle lane at the same time in one area.",
+   "entonces": "Shops pile up closures and diversions: activity drops and discontent grows."
   },
   "R021": {
-   "nombre": "Obras avisadas",
-   "si": "Obras de accesibilidad con calendario de avisos activo.",
-   "entonces": "El aviso previo compensa parte de la molestia al comercio."
+   "nombre": "Announced works",
+   "si": "Accessibility works with an active notice calendar.",
+   "entonces": "Advance notice offsets part of the nuisance to shops."
   },
   "R022": {
-   "nombre": "Terrazas en calzada sin paso",
-   "si": "Terrazas en calzada con inclusión baja en la zona.",
-   "entonces": "Las terrazas se extienden y el paso se estrecha: P5 queda atrapada."
+   "nombre": "Carriageway terraces with no passage",
+   "si": "Carriageway terraces with low inclusion in the area.",
+   "entonces": "The terraces spread and the passage narrows: P5 gets trapped."
   },
   "R023": {
-   "nombre": "Terrazas en calzada y ruido",
-   "si": "Terrazas en calzada con el ruido de la zona por encima de 55.",
-   "entonces": "El murmullo de las terrazas llega a las viviendas de enfrente."
+   "nombre": "Carriageway terraces and noise",
+   "si": "Carriageway terraces with area noise above 55.",
+   "entonces": "The chatter from the terraces reaches the homes opposite."
   },
   "R024": {
-   "nombre": "Sanciones sin alternativa",
-   "si": "Dos sanciones seguidas sin espacios de encuentro para la juventud.",
-   "entonces": "La juventud no tiene adónde ir y ve solo multas: baja P2 y la confianza."
+   "nombre": "Penalties with no alternative",
+   "si": "Two penalties in a row with no meeting spaces for young people.",
+   "entonces": "Young people have nowhere to go and see only fines: P2 and trust drop."
   },
   "R025": {
-   "nombre": "Educadores y espacio de encuentro",
-   "si": "Educadores de calle y espacios de encuentro activos en la misma zona.",
-   "entonces": "La juventud tiene sitio y quien la acompañe: el ocio se encauza."
+   "nombre": "Educators and a meeting space",
+   "si": "Street educators and meeting spaces active in the same area.",
+   "entonces": "Young people have a place and someone to support them: leisure gets channelled."
   },
   "R026": {
-   "nombre": "Fiestas con ruido ya alto",
-   "si": "Hay fiestas mayores con el ruido de la zona por encima de 70.",
-   "entonces": "Las fiestas se viven peor en una zona que ya estaba al límite: el vecindario lo nota."
+   "nombre": "Festivities when noise is already high",
+   "si": "There are main festivities with area noise above 70.",
+   "entonces": "Festivities are felt worse in an area already at its limit: residents notice."
   },
   "R027": {
-   "nombre": "Calor con sombra",
-   "si": "Ola de calor con bancos, sombra y agua activos.",
-   "entonces": "El mobiliario de sombra y agua compensa el calor, sobre todo para quien más lo necesita."
+   "nombre": "Heat with shade",
+   "si": "Heatwave with benches, shade and water active.",
+   "entonces": "Shade and water furniture offsets the heat, especially for those who need it most."
   },
   "R028": {
-   "nombre": "Calor sin sombra",
-   "si": "Ola de calor sin sombra ni agua en la zona.",
-   "entonces": "Sin sombra, el calor expulsa de la calle a quien lo pasa peor."
+   "nombre": "Heat with no shade",
+   "si": "Heatwave with no shade or water in the area.",
+   "entonces": "Without shade, the heat drives from the street whoever is coping worst."
   },
   "R029": {
-   "nombre": "Multas sin sitio donde aparcar",
-   "si": "Normas de patinete sin zonas de aparcamiento.",
-   "entonces": "Las multas llegan antes que las soluciones: la gente en patinete se siente castigada."
+   "nombre": "Fines with nowhere to park",
+   "si": "Scooter rules with no parking zones.",
+   "entonces": "Fines arrive before solutions: scooter riders feel punished."
   },
   "R030": {
-   "nombre": "Normas y zonas de patinete",
-   "si": "Normas de patinete con zonas de aparcamiento.",
-   "entonces": "Normas y alternativas a la vez: las aceras quedan más libres."
+   "nombre": "Scooter rules and zones",
+   "si": "Scooter rules with parking zones.",
+   "entonces": "Rules and alternatives at once: pavements are clearer."
   },
   "R031": {
-   "nombre": "Descuido de l'Horta",
-   "si": "La limpieza de L'Horta baja de 40.",
-   "entonces": "Los caminos se llenan de vertidos y aumenta la sensación de abandono en las fincas."
+   "nombre": "Neglect of l'Horta",
+   "si": "Cleanliness in L'Horta falls below 40.",
+   "entonces": "The tracks fill with dumping and the sense of abandonment grows on the estates."
   },
   "R032": {
-   "nombre": "Vertidos desplazados",
-   "si": "Se limpia L'Horta y los vertidos se mueven a una zona vecina.",
-   "entonces": "Los vertidos reaparecen en una zona vecina que no tiene control."
+   "nombre": "Dumping displaced",
+   "si": "L'Horta is cleaned and the dumping moves to a neighbouring area.",
+   "entonces": "The dumping reappears in a neighbouring area with no oversight."
   },
   "R033": {
-   "nombre": "Promesas sin respuesta",
-   "si": "Los presupuestos participativos se activan con la confianza baja.",
-   "entonces": "Se proponen cosas que no llegan: el vecindario y las entidades se desengañan."
+   "nombre": "Promises with no follow-through",
+   "si": "Participatory budgets are triggered while trust is low.",
+   "entonces": "Things are proposed that never arrive: residents and organisations become disillusioned."
   },
   "R034": {
-   "nombre": "Confianza que autorregula",
-   "si": "La confianza global supera 70.",
-   "entonces": "La gente cuida más lo común y se corrige entre sí: menos ruido y más limpieza."
+   "nombre": "Trust that self-regulates",
+   "si": "Overall trust exceeds 70.",
+   "entonces": "People look after shared spaces more and correct each other: less noise and more cleanliness."
   },
   "R035": {
-   "nombre": "Inclusión que sostiene la convivencia",
-   "si": "Inclusión y convivencia altas en la zona.",
-   "entonces": "La zona se vuelve un lugar donde cualquiera puede estar: la convivencia se refuerza sola."
+   "nombre": "Inclusion that sustains coexistence",
+   "si": "High inclusion and coexistence in the area.",
+   "entonces": "The area becomes a place where anyone can be: coexistence strengthens on its own."
   },
   "R036": {
-   "nombre": "Educadores desbordados",
-   "si": "Los educadores de calle trabajan en más de dos zonas.",
-   "entonces": "Con solo dos educadores, no se puede estar en tantas zonas: el contacto se pierde."
+   "nombre": "Overstretched educators",
+   "si": "Street educators work in more than two areas.",
+   "entonces": "With only two educators, you can't be in that many areas: contact is lost."
   },
   "R037": {
-   "nombre": "Fatiga de campañas",
-   "si": "Demasiadas campañas seguidas con la convivencia por debajo de 40.",
-   "entonces": "La campaña se percibe como maquillaje: baja la confianza."
+   "nombre": "Campaign fatigue",
+   "si": "Too many campaigns in a row with coexistence below 40.",
+   "entonces": "The campaign is seen as window dressing: trust drops."
   },
   "R038": {
-   "nombre": "Sin margen de mantenimiento",
-   "si": "El mantenimiento acumulado supera el margen disponible.",
-   "entonces": "No hay presupuesto para medidas nuevas muy caras: se bloquean las de mayor coste."
+   "nombre": "No room for upkeep",
+   "si": "Accumulated upkeep exceeds the available margin.",
+   "entonces": "There is no budget for new, very costly measures: the most expensive ones are blocked."
   },
   "R039": {
-   "nombre": "Jornada de evaluación con confianza",
-   "si": "La jornada de evaluación coincide con una confianza superior a 60.",
-   "entonces": "La jornada anima a pedir más participación: se desbloquea la consulta previa de obras."
+   "nombre": "Evaluation day with trust",
+   "si": "The evaluation day coincides with trust above 60.",
+   "entonces": "The day encourages people to ask for more participation: prior consultation on works is unlocked."
   },
   "R040": {
-   "nombre": "Vigilancia que espanta la actividad",
-   "si": "La vigilancia se mantiene tres turnos seguidos.",
-   "entonces": "La zona se siente observada: baja la actividad y la juventud se desplaza."
+   "nombre": "Surveillance that scares off activity",
+   "si": "Surveillance is maintained for three turns in a row.",
+   "entonces": "The area feels watched: activity drops and young people move away."
   }
  }
 }

@@ -2,363 +2,363 @@
  "acciones": {
   "A001": {
    "nombre": "Plenari dels Infants i Joves",
-   "descripcion": "Un plenario donde la infancia y la juventud llevan sus propuestas al Ajuntament y ven qué se hace con ellas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si las propuestas no se ven reflejadas en unos turnos, la juventud lo vive como una cita de cara a la galería y la confianza se resiente. Quien no va al plenario queda fuera."
+   "descripcion": "A plenary where children and young people take their proposals to the Ajuntament and see what happens to them.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If the proposals are not reflected in a few turns, young people see it as a photo opportunity and trust suffers. Those who don't attend are left out."
   },
   "A002": {
-   "nombre": "Aprendizaje-servicio",
-   "descripcion": "El alumnado aprende haciendo algo útil para el barrio: cuidar un parque, acompañar a personas mayores, mapear obstáculos.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Depende del calendario escolar y de que haya entidades que acojan al alumnado. Los resultados tardan y el profesorado asume más carga."
+   "nombre": "Service learning",
+   "descripcion": "Pupils learn by doing something useful for the neighbourhood: looking after a park, keeping older people company, mapping obstacles.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It depends on the school calendar and on organisations willing to take pupils on. Results take time, and teaching staff take on more work."
   },
   "A003": {
-   "nombre": "Educación no formal",
-   "descripcion": "Actividades educativas fuera del aula (ocio educativo, talleres, deporte) que ofrecen un lugar de encuentro asequible.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Llega sobre todo a quien ya participa en los circuitos de entidades; hay que salir a buscar al resto."
+   "nombre": "Non-formal education",
+   "descripcion": "Educational activities outside the classroom (educational leisure, workshops, sport) that offer an affordable place to meet.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It mainly reaches people who already take part in organisations' programmes; the rest have to be sought out."
   },
   "A004": {
    "nombre": "Plans Educatius d'Entorn",
-   "descripcion": "Escuelas, familias, entidades y servicios del barrio coordinan una misma línea educativa y de convivencia.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Exige mucha coordinación y mucho tiempo antes de notarse. Si una de las partes se desengancha, el plan se queda en papel."
+   "descripcion": "Schools, families, organisations and neighbourhood services coordinate a single educational and coexistence strategy.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It needs a great deal of coordination and time before it makes a difference. If one of the partners drops out, the plan stays on paper."
   },
   "A005": {
-   "nombre": "Catálogo educativo de convivencia",
-   "descripcion": "Un catálogo de recursos y talleres sobre convivencia que los centros pueden pedir a lo largo del curso.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Un catálogo que nadie tiene tiempo de usar no cambia nada: necesita de verdad el apoyo de los centros."
+   "nombre": "Educational coexistence catalogue",
+   "descripcion": "A catalogue of coexistence resources and workshops that schools can request over the school year.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "A catalogue nobody has time to use changes nothing: it really needs the backing of the schools."
   },
   "A006": {
-   "nombre": "Talleres de convivencia en institutos y UdL",
-   "descripcion": "Talleres cortos sobre ruido, ocio nocturno y respeto, diseñados junto con el alumnado y el estudiantado.",
-   "duracion": "6 turnos",
-   "efectos_secundarios": "Si se perciben como un sermón sin voz joven, provocan rechazo. Fuera de la época de curso, la asistencia cae."
+   "nombre": "Coexistence workshops in secondary schools and at UdL",
+   "descripcion": "Short workshops on noise, night-time leisure and respect, designed together with pupils and students.",
+   "duracion": "6 turns",
+   "efectos_secundarios": "If they are seen as a lecture with no young voice, they breed resentment. Outside term time, attendance falls."
   },
   "A007": {
-   "nombre": "Mapa permanente de problemas",
-   "descripcion": "Un mapa abierto donde cualquier persona señala problemas de convivencia, accesibilidad o limpieza y puede seguir su respuesta.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si el mapa se llena de avisos sin respuesta, la confianza baja. Además puede estigmatizar barrios con muchos avisos, que a veces son los que más participan."
+   "nombre": "Permanent problem map",
+   "descripcion": "An open map where anyone can flag coexistence, accessibility or cleanliness problems and follow the response.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If the map fills up with alerts that get no response, trust falls. It can also stigmatise neighbourhoods with many alerts, which are sometimes the most engaged."
   },
   "A008": {
-   "nombre": "Campañas en los barrios",
-   "descripcion": "Campañas de calle sobre limpieza, ruido o recogida de excrementos, adaptadas a cada barrio.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "El efecto se diluye cuando acaba la campaña y repetirla seguida rinde la mitad. Algunos vecinos lo viven como un reproche."
+   "nombre": "Neighbourhood campaigns",
+   "descripcion": "Street campaigns on cleanliness, noise or clearing up dog mess, adapted to each neighbourhood.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "The effect fades once the campaign ends, and running it back to back delivers half as much. Some residents take it as a reproach."
   },
   "A009": {
-   "nombre": "Gestión de residuos de los mercados",
-   "descripcion": "Recogida y limpieza reforzada al terminar los mercados y mercadillos, con normas claras para los puestos.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Los puestos asumen nuevas obligaciones y costes. Los camiones de recogida pueden hacer ruido temprano."
+   "nombre": "Market waste management",
+   "descripcion": "Extra collection and cleaning once markets and street fairs finish, with clear rules for stallholders.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Stallholders take on new obligations and costs. Collection lorries can be noisy early in the morning."
   },
   "A010": {
-   "nombre": "Conducción responsable de patinetes",
-   "descripcion": "Normas y avisos para circular y aparcar patinetes sin molestar, con sanciones por aparcar mal o ir por la acera.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Quienes usan patinete se sienten señalados, sobre todo si no hay sitio donde aparcar. Sin zonas marcadas funciona como multa sin alternativa."
+   "nombre": "Responsible e-scooter riding",
+   "descripcion": "Rules and reminders for riding and parking e-scooters without causing nuisance, with penalties for parking badly or riding on the pavement.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "E-scooter users feel singled out, especially if there is nowhere to park. Without marked zones it works as a fine with no alternative."
   },
   "A011": {
-   "nombre": "Espacio festivo y nocturno",
-   "descripcion": "Un espacio con licencia, vasos reutilizables y servicios (baños, agua, seguridad) donde la fiesta puede ocurrir.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Concentra la fiesta, de modo que el vecindario de al lado la nota más. La hostelería de otras calles puede perder clientela."
+   "nombre": "Festive and night-time space",
+   "descripcion": "A licensed space with reusable cups and services (toilets, water, security) where partying can happen.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It concentrates the partying, so the neighbours next door feel it more. Bars and restaurants on other streets may lose customers."
   },
   "A012": {
-   "nombre": "Unidad de inspección y civismo",
-   "descripcion": "Patrullas de la Guàrdia Urbana en horarios aleatorios centradas en residuos fuera del contenedor, voluminosos y excrementos.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Cuatro agentes no llegan a todo. Las multas por sorpresa generan resentimiento en la gente con perro y en el comercio si no hay aviso previo."
+   "nombre": "Inspection and civic-behaviour unit",
+   "descripcion": "Guàrdia Urbana patrols at random times, focused on waste left outside bins, bulky items and dog mess.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Four officers cannot cover everything. Surprise fines breed resentment among dog owners and among shopkeepers if there is no prior warning."
   },
   "A013": {
-   "nombre": "Pipicanes y recogida de excrementos",
-   "descripcion": "Zonas de suelta para perros, dispensadores de bolsas y señalización en parques y plazas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Ocupa un espacio que antes usaban otras personas, como la infancia o quien jugaba a la pelota."
+   "nombre": "Dog runs and dog-mess clean-up",
+   "descripcion": "Off-lead areas for dogs, bag dispensers and signs in parks and squares.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It takes up space that other people used before, such as children or people playing ball."
   },
   "A014": {
-   "nombre": "Bancos accesibles, sombra y puntos de agua",
-   "descripcion": "Mobiliario con respaldo, sombra y agua para que cualquiera pueda sentarse y descansar sin sentirse vigilado.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Parte del vecindario del entorno teme más tránsito y más conversación por la noche. Requiere mantenimiento para que dure."
+   "nombre": "Accessible benches, shade and water points",
+   "descripcion": "Benches with backrests, shade and water so anyone can sit down and rest without feeling watched.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Some of the nearby residents fear more foot traffic and chatter at night. It needs upkeep to last."
   },
   "A015": {
-   "nombre": "Comunidades vecinales",
-   "descripcion": "Grupos de vecinas y vecinos que organizan la convivencia de su bloque o calle con apoyo municipal.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Se apuntan quienes ya participan y quien llegó hace poco puede quedar fuera si nadie le invita. Es lento."
+   "nombre": "Residents' communities",
+   "descripcion": "Groups of neighbours who organise coexistence in their block or street with council support.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "People who already take part join in, and newcomers can be left out if nobody invites them. It is slow."
   },
   "A016": {
-   "nombre": "Formación del personal de atención ciudadana",
-   "descripcion": "Formación en trato, diversidad y gestión de conflictos para quien atiende en ventanilla, teléfono y calle.",
-   "duracion": "permanente",
-   "efectos_secundarios": "No se nota a corto plazo y consume horas de plantilla, que dejan de dedicarse a la atención directa."
+   "nombre": "Training for citizen-service staff",
+   "descripcion": "Training in customer care, diversity and conflict management for staff at counters, on the phone and on the street.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It doesn't show in the short term, and it uses up staff hours that would otherwise go to direct service."
   },
   "A017": {
-   "nombre": "Procedimiento ante discursos de odio",
-   "descripcion": "Un procedimiento claro para registrar, derivar y responder a discursos discriminatorios en el espacio público y en las redes.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Abre debate sobre dónde está el límite de la libertad de expresión. Si los casos se resuelven despacio, las entidades lo ven insuficiente."
+   "nombre": "Procedure for hate speech",
+   "descripcion": "A clear procedure for recording, referring and responding to discriminatory speech in public spaces and online.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It opens debate about where the limit of free speech lies. If cases are resolved slowly, organisations see it as inadequate."
   },
   "A018": {
-   "nombre": "Programa de acogida a personas recién llegadas",
-   "descripcion": "Información clara, acompañamiento y espacios para conocer gente al llegar a un barrio.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si se percibe como trato preferente, alimenta rumores. Necesita explicarse bien al vecindario."
+   "nombre": "Welcome programme for newcomers",
+   "descripcion": "Clear information, support and spaces to meet people when arriving in a neighbourhood.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If it is seen as preferential treatment, it fuels rumours. It needs to be explained well to residents."
   },
   "A019": {
-   "nombre": "Protocolo contra el acoso callejero",
-   "descripcion": "Protocolo de actuación y formación para detectar y responder al acoso sexual en la calle, previsto en la ordenanza.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si se aplica sin criterio, puede acabar en sanciones desproporcionadas a quien no corresponde. Requiere gente formada."
+   "nombre": "Protocol against street harassment",
+   "descripcion": "A response protocol and training to spot and respond to sexual harassment in the street, as set out in the bylaw.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If applied without judgement, it can lead to disproportionate penalties for the wrong people. It needs trained staff."
   },
   "A020": {
    "nombre": "Servei de Mediació Comunitària",
-   "descripcion": "Un servicio de mediación para conflictos entre vecinos, comercios y usos del espacio, antes de llegar a la multa.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si hay muchos conflictos a la vez se forman colas. No funciona si una de las partes no quiere sentarse."
+   "descripcion": "A mediation service for conflicts between residents, shops and uses of space, before a fine becomes necessary.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If many conflicts arise at once, queues form. It doesn't work if one of the parties refuses to sit down."
   },
   "A021": {
-   "nombre": "Dos educadores de calle",
-   "descripcion": "Dos educadores y educadoras de calle que acompañan a jóvenes y mantienen el contacto con el barrio.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Son solo dos personas: cubren una o dos zonas a la vez. El vecindario puede esperar resultados inmediatos que no llegan."
+   "nombre": "Two street educators",
+   "descripcion": "Two street educators who support young people and keep in touch with the neighbourhood.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "They are only two people, covering one or two areas at a time. Residents may expect immediate results that don't come."
   },
   "A022": {
-   "nombre": "Mesa de mediación con locales de ocio",
-   "descripcion": "Mesa entre vecindario, propietarios de locales y Ajuntament para acordar horarios y medidas de ruido.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "Con poca confianza, los acuerdos se incumplen. Si hay mucha tensión, una de las partes se levanta de la mesa."
+   "nombre": "Mediation table with leisure venues",
+   "descripcion": "A table with residents, venue owners and the Ajuntament to agree opening hours and noise measures.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "When trust is low, agreements are broken. If tension runs high, one of the parties walks away from the table."
   },
   "A023": {
-   "nombre": "Mediación vecinal en bloques",
-   "descripcion": "Mediación entre vecinos de un mismo edificio por ruido, humedades, perros o limpieza de portales.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Quien pide mediación puede sentirse expuesto. No sustituye a las decisiones que corresponden a la comunidad de propietarios."
+   "nombre": "Neighbour mediation in blocks",
+   "descripcion": "Mediation between neighbours in the same building over noise, damp, dogs or cleaning of the stairwells.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Someone who asks for mediation may feel exposed. It does not replace decisions that belong to the owners' association."
   },
   "A024": {
-   "nombre": "Equipo de mediación nocturna en fiestas",
-   "descripcion": "Mediadores y mediadoras en zonas de fiesta para rebajar tensiones y orientar a los grupos.",
-   "duracion": "3 turnos",
-   "efectos_secundarios": "Agota a los equipos de calle y solo cubre un punto cada noche. Si hay otro refuerzo policial a la vez, se pisan."
+   "nombre": "Night-time mediation team at festivities",
+   "descripcion": "Mediators in party zones to ease tension and guide groups.",
+   "duracion": "3 turns",
+   "efectos_secundarios": "It wears out street teams and only covers one spot each night. If there is another police reinforcement at the same time, they get in each other's way."
   },
   "A025": {
-   "nombre": "Patrulla de proximidad a pie",
-   "descripcion": "Agentes que caminan por las calles, conocen a comercios y vecinos y están a la vista.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si se vive como vigilancia constante, la juventud se aparta. Con el tiempo, la presencia se normaliza y rinde menos."
+   "nombre": "Community foot patrol",
+   "descripcion": "Officers who walk the streets, know shopkeepers and residents, and are visible.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If it feels like constant surveillance, young people keep away. Over time the presence becomes normal and less effective."
   },
   "A026": {
-   "nombre": "Refuerzo nocturno de la Guàrdia Urbana en zonas de ocio",
-   "descripcion": "Más patrullas los fines de semana en las zonas donde sale gente de noche.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "Desplaza el botellón a la zona de al lado. La hostelería nota menos clientela. Si se repite cada noche, rinde la mitad."
+   "nombre": "Night-time Guàrdia Urbana reinforcement in leisure areas",
+   "descripcion": "More patrols at weekends in the areas where people go out at night.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "It moves street drinking to the next area. Bars and restaurants lose customers. If repeated every night, it delivers half as much."
   },
   "A027": {
-   "nombre": "Iluminación cálida en rutas peatonales",
-   "descripcion": "Luz baja y continua en los caminos habituales a pie, sobre todo en parques y accesos a paradas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "La luz entra en algunas ventanas y molesta a quien duerme enfrente. Aumenta el consumo eléctrico."
+   "nombre": "Warm lighting on pedestrian routes",
+   "descripcion": "Low, continuous light along the routes people usually walk, especially in parks and at stop access points.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "The light gets into some windows and bothers people sleeping opposite. It increases electricity use."
   },
   "A028": {
-   "nombre": "Cámaras de videovigilancia",
-   "descripcion": "Cámaras en puntos conflictivos de una zona para disuadir y documentar incidentes.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Desplaza el problema a la calle de al lado y despierta dudas sobre privacidad. Genera rechazo entre los jóvenes."
+   "nombre": "CCTV cameras",
+   "descripcion": "Cameras at problem points in an area to deter and document incidents.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It moves the problem to the next street, raises privacy concerns and meets resistance from young people."
   },
   "A029": {
-   "nombre": "Camino escolar seguro",
-   "descripcion": "Itinerarios señalizados, calles con menos coches y personas voluntarias en la entrada de los colegios.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Se pierden plazas de aparcar en horas de entrada y salida. El comercio de la zona puede notar menos paso en coche."
+   "nombre": "Safe route to school",
+   "descripcion": "Signposted routes, streets with fewer cars and volunteers at school gates.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Parking spaces are lost at pick-up and drop-off times. Shops in the area may see fewer passing cars."
   },
   "A030": {
-   "nombre": "Comercios refugio nocturno",
-   "descripcion": "Comercios abiertos adheridos donde cualquiera puede entrar si se siente incómodo o incómoda al volver a casa.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Carga trabajo y responsabilidad sobre el comercio. Solo cubre las horas en que el local está abierto."
+   "nombre": "Night-time refuge shops",
+   "descripcion": "Participating open shops where anyone can go in if they don't feel safe on the way home.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It places extra work and responsibility on the shop. It only covers the hours the shop is open."
   },
   "A031": {
-   "nombre": "Sanción rápida por ordenanza",
-   "descripcion": "Aplicar la ordenanza con multas ágiles en ruido nocturno, alcohol en la calle y daños al mobiliario.",
-   "duracion": "permanente",
-   "efectos_secundarios": "La propia ordenanza prioriza la mediación y la medida educativa. Multar sin dar alternativa daña la confianza y, repetido, rinde cada vez menos."
+   "nombre": "Quick penalty under the bylaw",
+   "descripcion": "Applying the bylaw with swift fines for night-time noise, alcohol in the street and damage to street furniture.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "The bylaw itself prioritises mediation and educational measures. Fining without offering an alternative damages trust and, if repeated, works less and less."
   },
   "A032": {
-   "nombre": "Zonas de aparcamiento de patinetes",
-   "descripcion": "Zonas marcadas en la calzada para dejar patinetes y bicis sin invadir la acera.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Hay que pintar y señalizar, y ocupa plazas de coche. Sin vigilancia, algunos patinetes siguen en la acera."
+   "nombre": "E-scooter parking zones",
+   "descripcion": "Marked areas on the carriageway to leave e-scooters and bikes without blocking the pavement.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "They have to be painted and signposted, and they take up car spaces. Without supervision, some e-scooters still end up on the pavement."
   },
   "A033": {
-   "nombre": "Carril bici conectado",
-   "descripcion": "Prolongar el carril bici hasta que las rutas queden unidas, con separación física del tráfico.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Las obras molestan al comercio y se pierden plazas. Sin separación física, el tramo sigue siendo incómodo para peatones mayores."
+   "nombre": "Connected cycle lane",
+   "descripcion": "Extend the cycle lane until routes are joined up, with physical separation from traffic.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Works disrupt shops and parking spaces are lost. Without physical separation, the stretch remains uncomfortable for older pedestrians."
   },
   "A034": {
-   "nombre": "Bus nocturno ampliado",
-   "descripcion": "Más frecuencia y más recorrido del autobús nocturno los fines de semana.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Es lo más caro y se paga cada turno. Si se retira, el efecto desaparece de golpe."
+   "nombre": "Expanded night bus",
+   "descripcion": "More frequent and longer-running night buses at weekends.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It is the most expensive option and is paid for every turn. If withdrawn, the effect disappears at once."
   },
   "A035": {
-   "nombre": "Zona 30 y calles pacificadas",
-   "descripcion": "Limitar la velocidad y reordenar calles para que peatones, bicis y coches convivan con menos riesgo.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Gente que conduce y que reparte lo nota como pérdida de tiempo. Las calles comerciales pueden tener menos acceso en coche."
+   "nombre": "30 km/h zone and calmed streets",
+   "descripcion": "Limit speed and reorganise streets so pedestrians, cyclists and cars share space with less risk.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Drivers and delivery riders feel it as lost time. Shopping streets may be harder to reach by car."
   },
   "A036": {
-   "nombre": "Carga y descarga con ventanas horarias",
-   "descripcion": "Zonas de carga y descarga con franjas claras, también para repartidores, para que no bloqueen aceras.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Es difícil de hacer cumplir. Las franjas cortas generan colas y aparcar fuera de ventana sigue ocurriendo."
+   "nombre": "Loading bays with time windows",
+   "descripcion": "Loading and unloading zones with clear time slots, also for delivery riders, so they don't block pavements.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It is hard to enforce. Short time slots create queues, and parking outside the window still happens."
   },
   "A037": {
-   "nombre": "Aparcamiento disuasorio y lanzaderas",
-   "descripcion": "Aparcamientos en la periferia con lanzadera al centro, para reducir la entrada de coches.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Es caro y tarda en usarse. Parte del comercio teme perder clientela que antes llegaba en coche."
+   "nombre": "Park-and-ride and shuttles",
+   "descripcion": "Peripheral car parks with a shuttle into the centre, to reduce the number of cars coming in.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It is expensive and takes time to catch on. Some shops fear losing customers who used to arrive by car."
   },
   "A038": {
-   "nombre": "Taxi compartido nocturno con descuento",
-   "descripcion": "Acuerdo con operadores para que volver de noche en taxi compartido cueste menos.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Depende de que los operadores acepten el acuerdo (a confirmar). Cuesta más por persona que el autobús."
+   "nombre": "Discounted night-time shared taxi",
+   "descripcion": "An agreement with operators so that a shared taxi home at night costs less.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It depends on operators accepting the agreement (to be confirmed). It costs more per person than the bus."
   },
   "A039": {
-   "nombre": "Refuerzo de limpieza tras las fiestas",
-   "descripcion": "Brigadas extra de limpieza justo después de fiestas, mercados y noches de ocio.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "Recoge pero no previene. El trabajo de madrugada añade ruido de camiones y maquinaria."
+   "nombre": "Extra cleaning after festivities",
+   "descripcion": "Extra cleaning crews straight after festivals, markets and nights out.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "It clears up but doesn't prevent. Early-morning work adds the noise of lorries and machinery."
   },
   "A040": {
-   "nombre": "Contenedores más grandes y papeleras",
-   "descripcion": "Más papeleras y contenedores de mayor capacidad en zonas de paso, parques y plazas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Ocupan acera y quitan espacio a quien pasa con silla o bastón. Pueden dar olor en verano."
+   "nombre": "Larger bins and litter bins",
+   "descripcion": "More litter bins and higher-capacity bins in busy areas, parks and squares.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "They take up pavement and leave less room for people using a wheelchair or walking stick. They can smell in summer."
   },
   "A041": {
-   "nombre": "Recogida de voluminosos con cita",
-   "descripcion": "Un servicio para pedir la recogida de muebles y enseres con cita previa, sin tener que dejarlos en la calle.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Quien tiene dificultad para pedir cita por internet o por teléfono queda peor atendido. Sin comunicación, siguen apareciendo en la calle."
+   "nombre": "Bulky waste collection by appointment",
+   "descripcion": "A service to request collection of furniture and bulky items by appointment, so they don't have to be left on the street.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "People who struggle to book online or by phone get a worse service. Without better communication, items keep appearing in the street."
   },
   "A042": {
-   "nombre": "Vasos reutilizables en fiestas",
-   "descripcion": "Vasos reutilizables con fianza en fiestas y eventos con licencia, como contempla la ordenanza.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Aumenta la logística y la fila en las barras. La hostelería y las entidades de fiesta se quejan del trabajo extra."
+   "nombre": "Reusable cups at festivities",
+   "descripcion": "Reusable cups with a deposit at festivals and licensed events, as the bylaw provides.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It adds logistics and queues at the bars. Hospitality businesses and festival organisations complain about the extra work."
   },
   "A043": {
-   "nombre": "Limpieza de caminos de l'Horta y control de vertidos",
-   "descripcion": "Retirada de vertidos y control en los caminos rurales de l'Horta, con aviso al vecindario.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Los vertidos pueden desplazarse a caminos de zonas vecinas. Reaparecen si no hay presencia continua."
+   "nombre": "Clearing l'Horta tracks and controlling dumping",
+   "descripcion": "Removal of dumped waste and checks on the rural tracks of l'Horta, with notice to residents.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Dumping can move to tracks in neighbouring areas. It reappears unless there is a continuous presence."
   },
   "A044": {
-   "nombre": "Presupuestos participativos de barrio",
-   "descripcion": "Cada barrio decide en qué gasta una parte del presupuesto con propuestas y votación abiertas.",
-   "duracion": "6 turnos",
-   "efectos_secundarios": "Gana quien mejor se organiza. Las propuestas que no salen generan frustración, y la juventud suele quedar menos representada."
+   "nombre": "Neighbourhood participatory budgets",
+   "descripcion": "Each neighbourhood decides how to spend part of the budget, through open proposals and voting.",
+   "duracion": "6 turns",
+   "efectos_secundarios": "Those who organise best win. Proposals that don't make it cause frustration, and young people tend to be less represented."
   },
   "A045": {
-   "nombre": "Refuerzo de los consells de barri",
-   "descripcion": "Más recursos, formatos más ágiles y respuesta por escrito para los 15 consells de barri.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Pesan más las voces ya organizadas. Quien no puede ir a las reuniones se queda sin influencia."
+   "nombre": "Stronger neighbourhood councils",
+   "descripcion": "More resources, more agile formats and written responses for the 15 neighbourhood councils.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Already-organised voices carry more weight. Those who can't attend meetings lose influence."
   },
   "A046": {
-   "nombre": "Campaña de adhesiones al Pacte",
-   "descripcion": "Invitar a entidades y personas a adherirse al Pacte per la Convivència i el Civisme y comprometerse con alguna acción.",
-   "duracion": "3 turnos",
-   "efectos_secundarios": "Una adhesión sin acción detrás se vuelve papel mojado. Pedir demasiado seguido cansa a las entidades."
+   "nombre": "Campaign to join the Pacte per la Convivència i el Civisme",
+   "descripcion": "Invite organisations and individuals to join the Pacte per la Convivència i el Civisme and commit to some action.",
+   "duracion": "3 turns",
+   "efectos_secundarios": "A sign-up with no action behind it becomes empty paper. Asking too often wears organisations out."
   },
   "A047": {
-   "nombre": "Fiesta vecinal de calle",
-   "descripcion": "Una fiesta organizada por vecinas y vecinos con permiso municipal, comida compartida y actividades.",
-   "duracion": "2 turnos",
-   "efectos_secundarios": "Hay un pico de ruido y vasos. Algunos vecinos preferirían silencio esa tarde."
+   "nombre": "Street residents' party",
+   "descripcion": "A party organised by residents with council permission, with shared food and activities.",
+   "duracion": "2 turns",
+   "efectos_secundarios": "There is a peak in noise and cups. Some residents would prefer quiet that afternoon."
   },
   "A048": {
-   "nombre": "Voluntariado juvenil de convivencia",
-   "descripcion": "Jóvenes y estudiantes colaboran en limpieza, acompañamiento y acogida, con reconocimiento.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Sin reconocimiento, el voluntariado se agota. Depende del calendario académico de la UdL."
+   "nombre": "Youth coexistence volunteering",
+   "descripcion": "Young people and students help with cleaning, support and welcome, and are recognised for it.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Without recognition, volunteers burn out. It depends on the UdL academic calendar."
   },
   "A049": {
-   "nombre": "Consulta previa antes de las obras",
-   "descripcion": "Consultar a comercios, vecindario y entidades antes de empezar una obra en el espacio público.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Ralentiza las obras, incluidas las de accesibilidad, que quien las necesita querría ya."
+   "nombre": "Prior consultation before works",
+   "descripcion": "Consult shops, residents and organisations before starting work in public space.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It slows down works, including accessibility works that those who need them would like to have already."
   },
   "A050": {
-   "nombre": "Red EstimaLleida contra los rumores",
-   "descripcion": "Red ciudadana que detecta rumores, los desmiente con datos y acompaña a quien los sufre.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Desmentir tarde un rumor puede amplificarlo. La red depende de voluntariado y de entidades, que también se cansan."
+   "nombre": "EstimaLleida network against rumours",
+   "descripcion": "A citizen network that spots rumours, rebuts them with data and supports those affected by them.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Debunking a rumour late can amplify it. The network depends on volunteers and organisations, which also get tired."
   },
   "A051": {
-   "nombre": "Campaña de relato positivo",
-   "descripcion": "Visibilizar buenas prácticas de convivencia: vecinos, comercios y entidades que cuidan su barrio.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "Si la realidad del barrio no acompaña, se percibe como maquillaje. Repetida seguida, se satura."
+   "nombre": "Positive-story campaign",
+   "descripcion": "Showcase good coexistence practice: residents, shops and organisations that look after their neighbourhood.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "If the reality of the neighbourhood doesn't match, it is seen as window dressing. Repeated back to back, it saturates."
   },
   "A052": {
-   "nombre": "Avisos con respuesta en 48 horas",
-   "descripcion": "Canal de avisos ciudadanos (web, teléfono, app) con compromiso de respuesta en 48 horas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Si la respuesta no llega en 48 h, el efecto se invierte. Quien tiene menos acceso digital queda al margen."
+   "nombre": "Alerts answered within 48 hours",
+   "descripcion": "A citizen alert channel (website, phone, app) with a commitment to reply within 48 hours.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "If no reply comes within 48 hours, the effect reverses. People with less digital access are left out."
   },
   "A053": {
-   "nombre": "Calendario de obras y cortes con aviso previo",
-   "descripcion": "Calendario público con aviso anticipado de obras, mercados y cortes de calle para comercio, reparto y vecindario.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Avisar no elimina la molestia, solo la hace más llevadera. Obliga a planificar con antelación y quita flexibilidad."
+   "nombre": "Works and road-closure calendar with advance notice",
+   "descripcion": "A public calendar with advance notice of works, markets and road closures for shops, deliveries and residents.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Giving notice doesn't remove the nuisance, it only makes it easier to bear. It forces planning ahead and removes flexibility."
   },
   "A054": {
-   "nombre": "Campaña «vuelve con cuidado» y puntos de encuentro",
-   "descripcion": "Campaña nocturna con puntos de encuentro y mensajes para volver acompañado o acompañada.",
-   "duracion": "4 turnos",
-   "efectos_secundarios": "Si no hay transporte ni luz, puede leerse como trasladar la responsabilidad a quien vuelve. Sin cambios reales, la campaña suena hueca."
+   "nombre": "“Take care going home” campaign and meeting points",
+   "descripcion": "Night-time campaign with meeting points and messages encouraging people to head home in company.",
+   "duracion": "4 turns",
+   "efectos_secundarios": "If there is no transport and no light, it can be read as putting the responsibility on the person coming home. Without real changes, the campaign sounds hollow."
   },
   "A055": {
-   "nombre": "Rebajes de aceras y obras de accesibilidad",
-   "descripcion": "Rebajar pasos de peatones, ensanchar aceras y quitar escalones en los recorridos más usados.",
-   "duracion": "3 turnos",
-   "efectos_secundarios": "Mientras duran las obras se cortan calles: comercio y gente que conduce lo notan. La mejora llega después."
+   "nombre": "Dropped kerbs and accessibility works",
+   "descripcion": "Lower pedestrian crossings, widen pavements and remove steps on the most-used routes.",
+   "duracion": "3 turns",
+   "efectos_secundarios": "While the works last, streets are closed and shops and drivers feel it. The improvement comes later."
   },
   "A056": {
-   "nombre": "Terrazas con paso libre obligatorio",
-   "descripcion": "Obligar a dejar un paso libre mínimo en aceras con terrazas y revisarlo con inspecciones.",
-   "duracion": "permanente",
-   "efectos_secundarios": "La hostelería pierde mesas y facturación. Hacerlo cumplir exige controles."
+   "nombre": "Terraces with mandatory clear passage",
+   "descripcion": "Require a minimum clear passage on pavements with terraces, and check it with inspections.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Hospitality loses tables and turnover. Enforcing it requires checks."
   },
   "A057": {
-   "nombre": "Espacios de encuentro y deporte para jóvenes",
-   "descripcion": "Pistas, mesas y zonas techadas donde la juventud puede encontrarse y hacer deporte gratis.",
-   "duracion": "permanente",
-   "efectos_secundarios": "El vecindario cercano notará el ruido. Requiere suelo y mantenimiento, y puede ocupar un espacio que ya tenía otros usos."
+   "nombre": "Meeting and sport spaces for young people",
+   "descripcion": "Courts, tables and covered areas where young people can meet and play sport for free.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Nearby residents will notice the noise. It needs land and upkeep, and may take up space that already had other uses."
   },
   "A058": {
-   "nombre": "Mural legal y espacio de skate",
-   "descripcion": "Muros y espacio de patinaje autorizados para expresarse sin dañar fachadas privadas.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Necesita permisos. Si el mural queda en fachada privada, el comercio no lo ve igual. El skate genera ruido."
+   "nombre": "Legal mural and skate space",
+   "descripcion": "Authorised walls and skating space for self-expression without damaging private façades.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "It needs permits. If the mural ends up on a private façade, the shop doesn't see it the same way. Skating makes noise."
   },
   "A059": {
-   "nombre": "Subvención de insonorización a locales",
-   "descripcion": "Ayudas para que locales de ocio instalen aislamiento acústico.",
-   "duracion": "3 turnos",
-   "efectos_secundarios": "Es cara y lenta: la mejora llega pasados varios turnos. Solo la piden los locales que ya tienen margen para tramitarla."
+   "nombre": "Soundproofing grant for venues",
+   "descripcion": "Grants so leisure venues can install soundproofing.",
+   "duracion": "3 turns",
+   "efectos_secundarios": "It is expensive and slow: the improvement arrives after several turns. Only venues with spare capacity to process it apply."
   },
   "A060": {
-   "nombre": "Terrazas en calzada con horario",
-   "descripcion": "Trasladar terrazas de la acera a la calzada o la plaza, con horario cerrado.",
-   "duracion": "permanente",
-   "efectos_secundarios": "Se pierden plazas de aparcar y el ruido de las terrazas llega más al vecindario. Es cara y lenta de montar."
+   "nombre": "Carriageway terraces with set hours",
+   "descripcion": "Move terraces from the pavement to the carriageway or square, with fixed opening hours.",
+   "duracion": "ongoing",
+   "efectos_secundarios": "Parking spaces are lost and the noise from the terraces reaches residents more. It is expensive and slow to set up."
   }
  }
 }
