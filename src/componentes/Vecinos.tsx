@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS, estadoHabitante, etiquetaAnimo } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
+import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
+import type { Vecino, VecinoEstado } from "@/motor";
 import { COLOR_CONSELL, colorCalidad, nombreZona } from "@/lib/consells";
 import { Barra, Chip, Delta, Esqueleto, Sparkline, Tarjeta, Vacio } from "./ui";
 import { CaraAnimo } from "./iconos";
@@ -28,42 +30,54 @@ const FRANJA: Record<string, { nombre: string; icono: LucideIcon }> = {
 };
 const RELACION: Record<string, LucideIcon> = { familia: Users, amistad: Heart, vecindad: Building2, trabajo: Briefcase, tension: Zap };
 
+/** Lo que se ve de cada persona de la lista: los 40 protagonistas y los 1.200 residentes. */
+type Fila = { v: Vecino; ve: VecinoEstado; protagonista: boolean };
+const PAGINA = 60;
+const NOMBRE_PERFIL_LISTA = new Map(DATOS.perfiles.map((p) => [p.id, p.nombre] as const));
+
 export function ListaVecinos() {
-  const { estado, zona, vecino, elegirVecino } = usePartida(useShallow((p) => ({
-    estado: p.estado, zona: p.zona, vecino: p.vecino, elegirVecino: p.elegirVecino,
+  const { estado, zona, vecino, habitante, elegirVecino, elegirHabitante } = usePartida(useShallow((p) => ({
+    estado: p.estado, zona: p.zona, vecino: p.vecino, habitante: p.habitante, elegirVecino: p.elegirVecino, elegirHabitante: p.elegirHabitante,
   })));
+  const { residentes, estados } = usePoblacion();
   const [busca, setBusca] = useState("");
   const [perfil, setPerfil] = useState("");
+  const [mostrar, setMostrar] = useState(PAGINA);
+
+  // Toda la gente de la selección: protagonistas y residentes (estos, en cuanto su estado está calculado).
+  const todas = useMemo<Fila[]>(() => [
+    ...vecinosDeZona(zona).map((v) => ({ v, ve: estado.vecinos[v.id], protagonista: true })),
+    ...(estados ? residentesDeZona(zona).map((i) => ({ v: residentes[i], ve: estados[i], protagonista: false })) : []),
+  ], [zona, estado, estados, residentes]);
 
   // Orden fijo: peor ánimo primero.
   const lista = useMemo(() => {
     const q = busca.trim().toLowerCase();
-    return vecinosDeZona(zona)
-      .filter((v) => !perfil || v.perfil === perfil)
-      .filter((v) => !q || v.nombre.toLowerCase().includes(q) || (DATOS.perfiles.find((p) => p.id === v.perfil)?.nombre ?? "").toLowerCase().includes(q))
-      .sort((a, b) => estado.vecinos[a.id].animo - estado.vecinos[b.id].animo);
-  }, [zona, busca, perfil, estado]);
+    return todas
+      .filter((f) => !perfil || f.v.perfil === perfil)
+      .filter((f) => !q || f.v.nombre.toLowerCase().includes(q) || (NOMBRE_PERFIL_LISTA.get(f.v.perfil) ?? "").toLowerCase().includes(q))
+      .sort((a, b) => a.ve.animo - b.ve.animo);
+  }, [todas, busca, perfil]);
 
-  const perfilesZona = useMemo(() => [...new Set(vecinosDeZona(zona).map((v) => v.perfil))], [zona]);
+  const perfilesZona = useMemo(() => [...new Set(todas.map((f) => f.v.perfil))], [todas]);
 
   return (
-    <Tarjeta titulo="Vecinos" icono={Users} acciones={<span className="text-xs text-suave">{lista.length} de {vecinosDeZona(zona).length}</span>}>
+    <Tarjeta titulo="Vecinos" icono={Users} acciones={<span className="text-xs text-suave">{lista.length.toLocaleString("es")} de {todas.length.toLocaleString("es")}</span>}>
       <div className="flex flex-wrap gap-2 mb-2">
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre o perfil…" aria-label="Buscar vecino"
+        <input value={busca} onChange={(e) => { setBusca(e.target.value); setMostrar(PAGINA); }} placeholder="Buscar por nombre o perfil…" aria-label="Buscar vecino"
           className="flex-1 min-w-40 border border-borde rounded-lg px-3 py-1.5 text-sm bg-papel" />
-        <select value={perfil} onChange={(e) => setPerfil(e.target.value)} aria-label="Filtrar por perfil" className="border border-borde rounded-lg px-2 py-1.5 text-sm bg-papel max-w-44">
+        <select value={perfil} onChange={(e) => { setPerfil(e.target.value); setMostrar(PAGINA); }} aria-label="Filtrar por perfil" className="border border-borde rounded-lg px-2 py-1.5 text-sm bg-papel max-w-44">
           <option value="">Todos los perfiles</option>
           {perfilesZona.map((p) => <option key={p} value={p}>{DATOS.perfiles.find((x) => x.id === p)?.nombre}</option>)}
         </select>
       </div>
       {lista.length === 0 ? <Vacio icono={Search}>Nadie coincide con la búsqueda.</Vacio> : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-auto pr-1">
-          {lista.map((v) => {
-            const ve = estado.vecinos[v.id];
-            const sel = vecino === v.id;
+          {lista.slice(0, mostrar).map(({ v, ve, protagonista }) => {
+            const sel = vecino === v.id || habitante?.id === v.id;
             return (
               <li key={v.id}>
-                <button onClick={() => elegirVecino(sel ? null : v.id)} aria-pressed={sel}
+                <button onClick={() => (sel ? elegirVecino(null) : protagonista ? elegirVecino(v.id) : elegirHabitante(v))} aria-pressed={sel}
                   className={`w-full text-left rounded-xl px-2.5 py-2 border flex items-center gap-2.5 transition ${sel ? "border-tinta bg-[var(--hundido)]" : "border-borde hover:bg-[var(--hundido)]"}`}>
                   <span className="relative shrink-0 grid place-items-center size-10 rounded-full text-white font-bold" style={{ background: COLOR_CONSELL[v.zona_casa] }}>
                     {v.nombre[0]}
@@ -83,6 +97,13 @@ export function ListaVecinos() {
               </li>
             );
           })}
+          {lista.length > mostrar && (
+            <li className="sm:col-span-2">
+              <button onClick={() => setMostrar(mostrar + PAGINA)} className="w-full rounded-xl border border-dashed border-borde py-2 text-sm text-suave hover:bg-[var(--hundido)]">
+                Ver {Math.min(PAGINA, lista.length - mostrar)} más ({(lista.length - mostrar).toLocaleString("es")} por ver)
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </Tarjeta>

@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { INDICADORES_ZONA, indicadoresGlobales } from "@/motor";
 import { ICONO_INDICADOR } from "./iconos";
 import { usePartida, valoresSeleccion, vecinosDeZona, type Capa } from "@/estado/partida";
+import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
 import { NOMBRE_INDICADOR, calidad, colorCalidad, colorConsell, subirEsBueno } from "@/lib/consells";
 import { Delta, Sparkline, Tarjeta } from "./ui";
 import { ArrowDown, ArrowUp, Building2, MapPin, Minus, Smile, CircleHelp } from "lucide-react";
@@ -21,9 +22,16 @@ export function Indicadores() {
   const serie = (ind: string) => historia.map((h) => (zona ? h.zonas[zona]?.[ind] : h.global[ind]) ?? 0);
   const previo = historia.at(-2);
 
+  // Ánimo medio de toda la gente de la selección: los 40 protagonistas y los residentes.
+  const { estados } = usePoblacion();
   const vecinos = vecinosDeZona(zona);
-  const animo = Math.round(vecinos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) / Math.max(1, vecinos.length));
-  const animoPrevio = previo ? Math.round(vecinos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / Math.max(1, vecinos.length)) : animo;
+  const residentes = estados ? residentesDeZona(zona) : [];
+  const total = vecinos.length + residentes.length;
+  const suma = vecinos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) + residentes.reduce((a, i) => a + estados![i].animo, 0);
+  const sumaPrevia = vecinos.reduce((a, v) => a + (previo?.animo[v.id] ?? estado.vecinos[v.id].animo), 0)
+    + residentes.reduce((a, i) => a + estados![i].animo - estados![i].ultimoCambio, 0);
+  const animo = Math.round(suma / Math.max(1, total));
+  const animoPrevio = previo ? Math.round(sumaPrevia / Math.max(1, total)) : animo;
   const cambioAnimo = animo - animoPrevio;
   const FlechaAnimo = cambioAnimo > 0 ? ArrowUp : cambioAnimo < 0 ? ArrowDown : Minus;
   const color = colorConsell(zona);
@@ -40,7 +48,7 @@ export function Indicadores() {
             <span className="text-3xl font-bold leading-none">{animo}</span>
             <span className="inline-flex items-center gap-0.5 text-xs font-semibold"><FlechaAnimo aria-hidden className="size-3.5" />{Math.abs(cambioAnimo) || ""}</span>
           </div>
-          <div className="text-[11px] opacity-80 mt-1">de {vecinos.length} vecinos</div>
+          <div className="text-[11px] opacity-80 mt-1">de {total.toLocaleString("es")} vecinos</div>
         </div>
         {visibles.map((ind) => {
           const v = Math.round(valores[ind]);

@@ -1,0 +1,19 @@
+{
+  "_fuente": "Metros de calle de vivienda por consell en calles.json (OpenStreetMap), ponderados por tipo de calle. No es el padrón: no hay cifras públicas por consell. Generado con scripts/mapa/poblacion.mjs.",
+  "pesos": {
+    "Z01": 18233,
+    "Z02": 14337,
+    "Z03": 22141,
+    "Z04": 10524,
+    "Z05": 17227,
+    "Z06": 40112,
+    "Z07": 11456,
+    "Z08": 15575,
+    "Z09": 8816,
+    "Z10": 25413,
+    "Z11": 28544,
+    "Z12": 29154,
+    "Z14": 6170,
+    "Z15": 15649
+  }
+}

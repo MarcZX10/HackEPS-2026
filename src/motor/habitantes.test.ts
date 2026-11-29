@@ -53,3 +53,19 @@ describe("aversión a la pérdida", () => {
     expect(estadoHabitante(h, s, DATOS).animo).toBeLessThanOrEqual(antes - 15);
   });
 });
+
+describe("población residente", () => {
+  it("tiene 1.200 residentes con id único, siempre los mismos, repartidos por los consells con calles", async () => {
+    const { poblacion, RESIDENTES, MEZCLA_RESIDENTES } = await import("./poblacion");
+    const a = poblacion(DATOS);
+    expect(a).toHaveLength(RESIDENTES);
+    expect(new Set(a.map((v) => v.id)).size).toBe(RESIDENTES);
+    expect(poblacion(DATOS)).toBe(a); // se genera una sola vez
+    const zonas = new Set(a.map((v) => v.zona_casa));
+    expect(zonas.size).toBeGreaterThanOrEqual(12);
+    expect(zonas.has("Z13")).toBe(false); // l'Horta no tiene calles en los datos
+    for (const v of a) expect(MEZCLA_RESIDENTES[v.perfil]).toBeGreaterThan(0);
+    const porZona = (z: string) => a.filter((v) => v.zona_casa === z).length;
+    expect(porZona("Z06")).toBeGreaterThan(porZona("Z14")); // más calle de vivienda, más gente
+  });
+});

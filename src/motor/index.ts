@@ -4,3 +4,4 @@ export * from "./simulacion";
 export { etiquetaAnimo, satisfaccionPerfiles, conflictos, necesidadesObjetivo } from "./vecinos";
 export { analizar, evaluar } from "./reglas";
 export { generarHabitante, estadoHabitante } from "./habitantes";
+export { poblacion, RESIDENTES, MEZCLA_RESIDENTES } from "./poblacion";

@@ -12,14 +12,15 @@ import type { Feature, FeatureCollection, Geometry } from "geojson";
 import consellsJson from "../../docs/datos/mapa/consells.json";
 import segreJson from "../../docs/datos/mapa/segre.json";
 import callesJson from "../../docs/datos/mapa/calles.json";
-import { DATOS, buscarSituacion, estadoHabitante, generarHabitante, type Estado, type Franja, type Vecino } from "@/motor";
+import { DATOS, buscarSituacion, poblacion, type Estado, type Franja, type Vecino } from "@/motor";
+import { animosResidentes } from "@/estado/poblacion";
 import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
-import { crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
+import { MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
 import { ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
@@ -78,7 +79,32 @@ const actividadTranseunte = (p: Transeunte) =>
 /** Zoom a partir del cual la gente anónima se puede señalar y pulsar (por debajo, el clic elige consell). */
 const ZOOM_GENTE = 2;
 /** Gente anónima de la última franja: sobrevive a que el mapa se desmonte al cambiar de modo. */
-let GENTE_GUARDADA: { franja: Franja; gente: Gente; habitantes?: (Vecino | null)[] } | null = null;
+let GENTE_GUARDADA: { franja: Franja; gente: Gente; asignacion: Int32Array } | null = null;
+
+/**
+ * Quién es cada persona que camina: un residente de la población (motor/poblacion.ts) del consell por el que
+ * pasa, con un perfil propio de la franja (de madrugada, no salen niños). Cada residente camina una sola vez.
+ */
+function asignarResidentes(gente: Gente, franja: Franja): Int32Array {
+  const res = poblacion(DATOS);
+  const g = grafo();
+  const mezcla = MEZCLA_PERFILES[franja];
+  const porZona = new Map<string, number[]>();
+  res.forEach((v, i) => { const l = porZona.get(v.zona_casa); if (l) l.push(i); else porZona.set(v.zona_casa, [i]); });
+  const usado = new Uint8Array(res.length);
+  const out = new Int32Array(gente.lista.length);
+  gente.lista.forEach((p, k) => {
+    const z = g.nodos[p.a]?.zona ?? g.nodos[p.b]?.zona;
+    const pool = (z && porZona.get(z)) || [];
+    let elegido = pool.find((i) => !usado[i] && (mezcla[res[i].perfil] ?? 0) > 0) ?? pool.find((i) => !usado[i]) ?? -1;
+    if (elegido < 0) elegido = res.findIndex((v, i) => !usado[i] && (mezcla[v.perfil] ?? 0) > 0);
+    if (elegido < 0) elegido = k % res.length;
+    usado[elegido] = 1;
+    out[k] = elegido;
+    p.perfil = res[elegido].perfil;
+  });
+  return out;
+}
 
 const proyectar = (p: Punto): [number, number] => PROY(p) as [number, number];
 const CALLES_XY = CALLES.calles.map((c) => ({ t: c.t, n: c.n, xy: c.c.map(proyectar) }));
@@ -182,6 +208,8 @@ function colorIndicador(q: number, alfa: number, luz = 48) {
 interface Paleta {
   fondo: string; parque: string; borde: string; calle: string; calleMayor: string; rio: string;
   texto: string; halo: string; plaza: string; nombreCalle: string; focoBien: string; focoMal: string;
+  /** Borde de los puntos de la gente: fino y que contraste con el fondo sin brillar. */
+  bordePersona: string;
   /** Opacidad del color del indicador: consell atenuado, normal y elegido. */
   alfa: [number, number, number];
   luz: number;
@@ -190,17 +218,17 @@ const PALETAS: Record<"claro" | "oscuro" | "noche", Paleta> = {
   claro: {
     fondo: "#efe6d6", parque: "rgba(108,160,90,.55)", borde: "rgba(120,104,84,.55)", calle: "#fffdf8", calleMayor: "#fffdf8",
     rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22",
-    alfa: [0.08, 0.22, 0.32], luz: 48,
+    alfa: [0.08, 0.22, 0.32], luz: 48, bordePersona: "rgba(255,253,248,.9)",
   },
   oscuro: {
     fondo: "#1c1a18", parque: "rgba(86,140,84,.42)", borde: "#0d0c0b", calle: "#57514b", calleMayor: "#80776d",
     rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f",
-    alfa: [0.05, 0.16, 0.3], luz: 60,
+    alfa: [0.05, 0.16, 0.3], luz: 60, bordePersona: "rgba(20,18,16,.75)",
   },
   noche: {
     fondo: "#1d2333", parque: "rgba(70,120,70,.45)", borde: "#0f131d", calle: "#566078", calleMayor: "#717c9c",
     rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f",
-    alfa: [0.05, 0.17, 0.3], luz: 60,
+    alfa: [0.05, 0.17, 0.3], luz: 60, bordePersona: "rgba(15,19,29,.75)",
   },
 };
 const paletaDe = (noche: boolean, oscuro: boolean) => PALETAS[noche ? "noche" : oscuro ? "oscuro" : "claro"];
@@ -357,8 +385,6 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     estado: p.estado, zona: p.zona, capa: p.capa, elegirZona: p.elegirZona, elegirCapa: p.elegirCapa, elegirVecino: p.elegirVecino,
     elegirHabitante: p.elegirHabitante, habitante: p.habitante, resultado: p.resultado,
   })));
-  // Al cerrar la ficha de una persona anónima, el mapa deja de seguirla.
-  useEffect(() => { if (!habitante) seguido.current = null; }, [habitante]);
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const relojRef = useRef<HTMLSpanElement>(null);
@@ -374,8 +400,10 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   /** Transeúnte al que se sigue (índice en la lista), tras pulsarlo. */
   const seguido = useRef<number | null>(null);
   /** Ficha (habitante generado) y ánimo de cada persona anónima, por índice. */
-  const habitantes = useRef<(Vecino | null)[]>([]);
-  const animosGente = useRef<Float32Array | null>(null);
+  /** Residente (índice en la población) de cada persona que camina. */
+  const asignacion = useRef<Int32Array | null>(null);
+  // Al cerrar la ficha de una persona anónima, el mapa deja de seguirla.
+  useEffect(() => { if (!habitante) seguido.current = null; }, [habitante]);
   const minutoMostrado = useRef(-1);
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
@@ -435,49 +463,18 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   // Gente anónima: se crea al tener el grafo y al cambiar de franja (cuánta hay depende de la hora).
   useEffect(() => {
     if (!listo) return;
-    if (GENTE_GUARDADA?.franja === franja) { gente.current = GENTE_GUARDADA.gente; habitantes.current = GENTE_GUARDADA.habitantes ?? []; return; }
+    if (GENTE_GUARDADA?.franja === franja) { gente.current = GENTE_GUARDADA.gente; asignacion.current = GENTE_GUARDADA.asignacion; return; }
     nodosBase();
     gente.current = crearGente(grafo(), franja, 11);
-    habitantes.current = new Array(gente.current.lista.length).fill(null);
+    asignacion.current = asignarResidentes(gente.current, franja);
     seguido.current = null;
-    GENTE_GUARDADA = { franja, gente: gente.current, habitantes: habitantes.current };
+    GENTE_GUARDADA = { franja, gente: gente.current, asignacion: asignacion.current };
   }, [franja, listo]);
 
-  // Cada persona anónima es un habitante con ficha propia (motor/habitantes.ts) y sus estadísticas salen de las
-  // mismas fórmulas que las de los 40 vecinos. Se generan y se recalculan en trozos pequeños (unos 4 ms cada
-  // uno) para no dar tirones: hasta que llega su turno, el punto se pinta en ámbar.
-  useEffect(() => {
-    if (!listo || !gente.current) return;
-    const lista = gente.current.lista;
-    if (habitantes.current.length !== lista.length) {
-      habitantes.current = GENTE_GUARDADA?.habitantes ?? new Array(lista.length).fill(null);
-      if (GENTE_GUARDADA) GENTE_GUARDADA.habitantes = habitantes.current;
-    }
-    if (!animosGente.current || animosGente.current.length !== lista.length) animosGente.current = new Float32Array(lista.length).fill(50);
-    const animos = animosGente.current;
-    const est = estado;
-    let i = 0;
-    let id = 0;
-    const trozo = () => {
-      const fin = Math.min(lista.length, i + 120);
-      for (; i < fin; i++) animos[i] = estadoHabitante(habitanteDe(i), est, DATOS).animo;
-      if (i < lista.length) id = window.setTimeout(trozo, 0);
-    };
-    id = window.setTimeout(trozo, 0);
-    return () => clearTimeout(id);
-  }, [estado.zonas, estado.vecinos, franja, listo]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  /** Habitante (ficha) de la persona i de la lista: se genera la primera vez que se necesita. */
-  const habitanteDe = (i: number): Vecino => {
-    const h = habitantes.current[i];
-    if (h) return h;
-    const p = gente.current!.lista[i];
-    const g = grafo();
-    const zonaCasa = g.nodos[p.a]?.zona ?? g.nodos[p.b]?.zona ?? "Z13";
-    const nuevo = generarHabitante(DATOS, `H-${franja}-${i}`, (FRANJAS.indexOf(franja) + 1) * 100003 + i * 7919, p.perfil, zonaCasa, VECINDAD[zonaCasa] ?? []);
-    habitantes.current[i] = nuevo;
-    return nuevo;
-  };
+  /** Ficha (residente) de la persona i que camina. */
+  const habitanteDe = (i: number): Vecino => poblacion(DATOS)[asignacion.current?.[i] ?? 0];
+  /** Ánimo actual de la persona i que camina (el de su residente; 50 mientras se calcula la primera vez). */
+  const animoDe = (i: number, animos: Float32Array | null) => (animos && asignacion.current ? animos[asignacion.current[i]] : 50);
 
   // Lo último que ha pintado React, para el bucle de dibujo (que no se reinicia con cada cambio).
   const animos = useMemo(() => Object.fromEntries(Object.entries(estado.vecinos).map(([id, v]) => [id, v.animo])), [estado.vecinos]);
@@ -789,19 +786,19 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         // Algo más pequeños que los 40 vecinos al ver la ciudad entera (si no, taparían el mapa); al acercarse, iguales.
         const escala = Math.min(1.8, 0.45 + k / 4.5) * px;
         const rg = 4 * escala;
-        const animosT = animosGente.current;
+        const animosT = animosResidentes();
         // Lo que se ve, en coordenadas base, para no trazar a quien está fuera de pantalla.
         const vx0 = -t.x / (k * s) - 5 * rg, vy0 = -t.y / (k * s) - 5 * rg;
         const vx1 = (r.width - t.x) / (k * s) + 5 * rg, vy1 = (r.height - t.y) / (k * s) + 5 * rg;
         // Tres trazados (uno por color de ánimo), con el mismo aspecto que los vecinos modelados.
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.2 * px;
+        ctx.strokeStyle = pal.bordePersona;
+        ctx.lineWidth = 0.6 * px;
         const lista = gente.current.lista;
         for (let tramo = 0; tramo < 3; tramo++) {
           ctx.fillStyle = tramo === 0 ? "#c8463d" : tramo === 1 ? "#d29a22" : "#4f9a3a";
           ctx.beginPath();
           for (let i = 0; i < lista.length; i++) {
-            const a = animosT ? animosT[i] : 55;
+            const a = animoDe(i, animosT);
             if ((a < 35 ? 0 : a < 55 ? 1 : 2) !== tramo) continue;
             const p = lista[i];
             const pt = baseTranseunte(p, nb); const x = pt[0], y = pt[1];
@@ -818,15 +815,15 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           const p = gente.current!.lista[i];
           if (!p) return;
           const pt = baseTranseunte(p, nb); const x = pt[0], y = pt[1];
-          ctx.fillStyle = colorAnimo(animosT ? animosT[i] : 55);
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 1.5 * px;
+          ctx.fillStyle = colorAnimo(animoDe(i, animosT));
+          ctx.strokeStyle = pal.bordePersona;
+          ctx.lineWidth = 0.8 * px;
           ctx.beginPath(); ctx.arc(x, y, rg * 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = "#b3261e";
           ctx.lineWidth = 2 * px;
           ctx.beginPath(); ctx.arc(x, y, rg * 1.7 + 4 * px, 0, Math.PI * 2); ctx.stroke();
           if (etiqueta) {
-            const texto = habitantes.current[i]?.nombre.split(" ")[0] ?? NOMBRE_PERFIL.get(p.perfil) ?? "Persona";
+            const texto = habitanteDe(i).nombre.split(" ")[0] ?? NOMBRE_PERFIL.get(p.perfil) ?? "Persona";
             ctx.font = `600 ${11 * px}px system-ui`;
             ctx.textAlign = "center";
             ctx.lineWidth = 3 * px;
@@ -894,8 +891,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         const color = colorAnimo(estado.vecinos[a.id]?.animo ?? 50);
         const rad = (hov ? 6 : pos.parado ? 3.4 : 4) * Math.min(1.8, 0.8 + k / 5) * px;
         ctx.fillStyle = color;
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.2 * px;
+        ctx.strokeStyle = pal.bordePersona;
+        ctx.lineWidth = 0.8 * px;
         ctx.beginPath();
         ctx.arc(x, y, rad, 0, Math.PI * 2);
         ctx.fill();
@@ -989,7 +986,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         return {
           tipo: "transeunte", id: `T${mejor}`, i: mejor, nombre: `${h.nombre}, ${h.edad}`, perfil: NOMBRE_PERFIL.get(p.perfil) ?? "Persona",
           zona: nombreZona(h.zona_casa), actividad: actividadTranseunte(p),
-          animo: Math.round(animosGente.current?.[mejor] ?? 50), x: gx, y: my,
+          animo: Math.round(animoDe(mejor, animosResidentes())), x: gx, y: my,
         };
       }
     }

@@ -1,0 +1,55 @@
+// Población del juego: además de los 40 vecinos protagonistas, 1.200 residentes con ficha propia
+// (habitantes.ts). Siempre la misma (semilla fija): es la gente que vive en Lleida en esta partida.
+// La gente que camina por el mapa en cada franja es una parte de ella (src/componentes/MapaVivo.tsx).
+//
+// Reparto por consell: docs/datos/mapa/poblacion.json (metros de calle de vivienda en OpenStreetMap; no hay
+// cifras públicas de población por consell). Mezcla de perfiles: MEZCLA_RESIDENTES, estimación de diseño
+// (sin visitantes, que no viven aquí, ni gente de l'Horta, que no tiene calles en los datos).
+
+import type { Datos, Vecino } from "./tipos";
+import { generarHabitante } from "./habitantes";
+import poblacionJson from "../../docs/datos/mapa/poblacion.json";
+import vecindadJson from "../../docs/datos/mapa/vecindad.json";
+
+export const RESIDENTES = 1200;
+const SEMILLA = 2026;
+
+/** Qué perfiles tiene la población residente (estimación de diseño, no un dato medido). */
+export const MEZCLA_RESIDENTES: Record<string, number> = {
+  P1: 30, P5: 15, P6: 13, P10: 9, P2: 8, P13: 6, P11: 6, P3: 4, P9: 3, P4: 2, P12: 2, P7: 1.5, P17: 1.5, P15: 0.5, P8: 0.5,
+};
+
+const PESOS = (poblacionJson as { pesos: Record<string, number> }).pesos;
+const VECINDAD = (vecindadJson as { vecindad: Record<string, string[]> }).vecindad;
+
+function generador(semilla: number) {
+  let s = semilla | 0;
+  return () => {
+    let t = (s = (s + 0x6d2b79f5) | 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function sortear(azar: () => number, pesos: Record<string, number>): string {
+  const lista = Object.entries(pesos);
+  let x = azar() * lista.reduce((s, [, w]) => s + w, 0);
+  for (const [k, w] of lista) if ((x -= w) <= 0) return k;
+  return lista[0][0];
+}
+
+const porDatos = new WeakMap<Datos, Vecino[]>();
+/** Los residentes (se generan una vez por Datos; unos 20 ms). */
+export function poblacion(datos: Datos): Vecino[] {
+  const previa = porDatos.get(datos);
+  if (previa) return previa;
+  const azar = generador(SEMILLA);
+  const lista: Vecino[] = [];
+  for (let i = 0; i < RESIDENTES; i++) {
+    const zona = sortear(azar, PESOS);
+    const perfil = sortear(azar, MEZCLA_RESIDENTES);
+    lista.push(generarHabitante(datos, `R${String(i + 1).padStart(4, "0")}`, Math.floor(azar() * 2 ** 31), perfil, zona, VECINDAD[zona] ?? []));
+  }
+  porDatos.set(datos, lista);
+  return lista;
+}

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { DATOS } from "@/motor";
 import { usePartida, vecinosDeZona } from "@/estado/partida";
+import { residentesDeZona, usePoblacion } from "@/estado/poblacion";
 import { NOMBRE_INDICADOR, colorCalidad, colorConsell } from "@/lib/consells";
 import { Barra, Delta, Tarjeta, Vacio } from "./ui";
 import { GraficaLineas } from "./GraficaLineas";
@@ -23,22 +24,27 @@ const LINEAS = [
 /** Ánimo medio por perfil, de los vecinos de la selección. HTML puro: legible en cualquier ancho. */
 export function SatisfaccionPerfiles() {
   const { estado, zona, historia } = usePartida(useShallow((p) => ({ estado: p.estado, zona: p.zona, historia: p.historia })));
+  const { residentes, estados } = usePoblacion();
   const [todos, setTodos] = useState(false);
   // Medias por perfil: solo se recalculan cuando cambian el estado, la zona o el historial.
   const filas = useMemo(() => {
     const previo = historia.at(-2);
-    const vecinos = vecinosDeZona(zona);
+    // Ánimo actual y de la semana pasada de toda la gente de la selección (protagonistas y residentes).
+    const gente = [
+      ...vecinosDeZona(zona).map((v) => ({ perfil: v.perfil, animo: estado.vecinos[v.id].animo, antes: previo?.animo[v.id] ?? estado.vecinos[v.id].animo })),
+      ...(estados ? residentesDeZona(zona).map((i) => ({ perfil: residentes[i].perfil, animo: estados[i].animo, antes: estados[i].animo - estados[i].ultimoCambio })) : []),
+    ];
     return DATOS.perfiles
       .map((p) => {
-        const suyos = vecinos.filter((v) => v.perfil === p.id);
+        const suyos = gente.filter((g) => g.perfil === p.id);
         if (!suyos.length) return null;
-        const media = suyos.reduce((a, v) => a + estado.vecinos[v.id].animo, 0) / suyos.length;
-        const antes = previo ? suyos.reduce((a, v) => a + (previo.animo[v.id] ?? 0), 0) / suyos.length : media;
+        const media = suyos.reduce((a, g) => a + g.animo, 0) / suyos.length;
+        const antes = previo ? suyos.reduce((a, g) => a + g.antes, 0) / suyos.length : media;
         return { id: p.id, nombre: p.nombre, media: Math.round(media), cambio: Math.round(media - antes), n: suyos.length };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null)
       .sort((a, b) => a.media - b.media);
-  }, [estado, historia, zona]);
+  }, [estado, historia, zona, estados, residentes]);
 
   return (
     <Tarjeta titulo="Ánimo por perfil" icono={ChartColumn} color={colorConsell(zona)}>
