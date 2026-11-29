@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada } from "@/motor";
 import { usePartida } from "@/estado/partida";
 import { Cabecera } from "@/componentes/Cabecera";
-import { PestanasConsell } from "@/componentes/PestanasConsell";
+import { ConsellActual } from "@/componentes/ConsellActual";
 import { MapaPrincipal } from "@/componentes/MapaPrincipal";
 import { PanelSituacion } from "@/componentes/PanelSituacion";
 import { FichaVecino } from "@/componentes/Vecinos";
@@ -59,7 +59,7 @@ export default function Inicio() {
                 <div data-demo="situacion"><PanelSituacion /></div>
               </div>
               <div className="space-y-2 min-w-0">
-                <div data-demo="consells"><PestanasConsell /></div>
+                <div data-demo="consells"><ConsellActual /></div>
                 <div data-demo="mapa"><MapaPrincipal /></div>
               </div>
             </div>

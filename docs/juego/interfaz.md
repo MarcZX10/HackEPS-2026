@@ -24,7 +24,7 @@ Una sola ruta (`/`, `src/app/page.tsx`). La portada enseña lo que hay que decid
 - **Esta semana** (`PanelSituacion.tsx`): con situación abierta, muestra las opciones con quién gana, quién pierde y qué cambia en el barrio. Sin situación, dice que la semana no tiene nada abierto y ofrece pasar. Tras decidir, muestra el resultado.
   - **Opciones no disponibles:** la opción aparece deshabilitada, con una etiqueta «⛔» y el motivo (por ejemplo, «No disponible: hace falta educadores de calle activos»). El motivo también sale al pasar el ratón. Viene de `docs/datos/condiciones.json` (ver [motor.md](motor.md), 6.2).
   - **Aviso de saturación:** si la opción está disponible y su medida ya se ha usado en ese consell, aparece «↓ Ya lo has hecho aquí: rinde un X %». Solo aparece cuando la cifra baja del 99 %.
-- **Tu ciudad**: `PestanasConsell.tsx` (Overview y una pestaña de color por consell, con el valor del indicador elegido y un punto si hay situación abierta; ← → cambia de consell cuando el foco está en las pestañas) y `MapaPrincipal.tsx`, que muestra «Lleida, en vivo» (sección 3).
+- **Tu ciudad**: `ConsellActual.tsx` (tarjeta con lo que se ve, toda Lleida o un consell, y su valor en el indicador elegido; el consell se elige pulsando en el mapa, y con el teclado ← → lo cambia y Esc vuelve a toda Lleida) y `MapaPrincipal.tsx`, que muestra «Lleida, en vivo» (sección 3).
 - **Explora** (`Explora.tsx`): cinco pestañas, una visible cada vez.
   - **El barrio:** indicadores (`Indicadores.tsx`) y ánimo por perfil (`Graficos.tsx`).
   - **Vecinos:** lista de vecinos (`Vecinos.tsx`), a todo el ancho. Las personas caminan por el mapa de arriba (sección 3), que sustituye a la antigua plaza 2D.
@@ -102,7 +102,7 @@ Datos (`docs/datos/mapa/`, ver el [README del mapa](../datos/mapa/README.md)):
 
 ### Toda la gente del mapa (habitantes)
 
-Además de los 40 vecinos protagonistas, el mapa muestra hasta 1.200 personas más, con el mismo aspecto (color según su ánimo, borde blanco; algo más pequeñas al ver la ciudad entera). Cada una es un **habitante con ficha propia** (`src/motor/habitantes.ts`): nombre ficticio (`docs/datos/nombres.json`, nombre y apellido del mismo grupo de origen), edad según su perfil, pronombres, los ocho rasgos de personalidad (individuales), qué necesidades le importan (la media de los vecinos protagonistas de su perfil, con variación), qué le preocupa y qué valora (frases de su perfil en `perfiles.json`) y una rutina por franjas. Sus **necesidades y su ánimo** se calculan con las mismas fórmulas que los de los protagonistas (`necesidadesObjetivo`, `animoBase`), así que cambian con tus decisiones. Al pasar el ratón se ve nombre, perfil, ánimo, consell y qué hace; al pulsar se abre su ficha (como la de los vecinos, sin conversación con la IA) y el mapa la sigue.
+Además de los 40 vecinos protagonistas, el mapa muestra hasta 1.200 personas más, con el mismo aspecto (color según su ánimo, borde blanco; algo más pequeñas al ver la ciudad entera). Cada una es un **habitante con ficha propia** (`src/motor/habitantes.ts`): nombre ficticio (`docs/datos/nombres.json`, nombre y apellido del mismo grupo de origen), edad según su perfil, pronombres, los ocho rasgos de personalidad (individuales), qué necesidades le importan (la media de los vecinos protagonistas de su perfil, con variación), qué le preocupa y qué valora (frases de su perfil en `perfiles.json`) y una rutina por franjas. Sus **necesidades y su ánimo** se calculan con las mismas fórmulas que los de los protagonistas (`necesidadesObjetivo`, `animoBase`), así que cambian con tus decisiones. Al pasar el ratón se ve nombre, perfil, ánimo, consell y qué hace; al pulsar se abre su ficha (como la de los vecinos, sin conversación con la IA) y el mapa la sigue. Con la ciudad entera a la vista (zoom < 2, `ZOOM_GENTE`) el clic elige consell, para que la multitud no lo tape; al acercarse ya se puede pulsar a cualquiera.
 
 - **Cómo caminan** (`src/lib/transeuntes.ts`): sin rutas A* para que quepan tantas; van de esquina en esquina por la acera, prefieren calles peatonales y residenciales, nunca autovías, con el mismo paso irregular que los protagonistas y alguna parada.
 - **Dónde aparecen.** No hay cifras públicas de población por consell de barri (el padrón da el total: 149.524 habitantes en septiembre de 2024), así que no se inventan: aparecen en proporción a los metros de calle de vivienda de cada consell según OpenStreetMap (`PESO_APARICION`); fuera de los consells, nadie.
@@ -185,7 +185,7 @@ Tres paletas (`PALETAS` en `MapaVivo.tsx`): **día con tema claro**, **día con 
 | Selector de modo | `src/componentes/SelectorModo.tsx` | Adulto / Infantil. Se recuerda en `localStorage` |
 | Visita guiada | `src/componentes/VisitaGuiada.tsx`, `Recorrido.tsx` | Sustituye a la introducción y a la guía de 3 pasos (retiradas para quitar ruido) |
 | Esta semana | `src/componentes/PanelSituacion.tsx` | Situación con opciones (ganan, pierden, barrio, coste y tipo), opciones no disponibles con su motivo, aviso de saturación, y tras decidir, el resultado y la reacción de cada vecino afectado |
-| Pestañas de consell | `src/componentes/PestanasConsell.tsx` | Overview (media de la ciudad) y una pestaña de color por consell, con su valor y un punto si hay situación abierta |
+| Consell actual | `src/componentes/ConsellActual.tsx` | Toda Lleida o el consell elegido en el mapa, con su valor; pulsar vuelve a toda Lleida |
 | Mapa | `src/componentes/MapaPrincipal.tsx` → `MapaVivo.tsx` | Punto único del mapa. «Lleida, en vivo»: consells, calles, gente y coches (sección 3) |
 | Motor de la calle | `src/lib/peatones.ts`, `src/lib/red-calles.ts` | Personas, coches, foco, reacciones y desplazamientos; red de calles (grafo, A*) |
 | Explora | `src/componentes/Explora.tsx` | Las cinco pestañas: El barrio, Vecinos, Políticas, Evolución y Crónica |
@@ -205,14 +205,14 @@ Se quitaron la plaza 2D de PixiJS (`Plaza.tsx`) y los mapas sin uso `MapaReal.ts
 
 Cada dato se dice una vez: pasar de semana solo desde el panel de la situación (o la tecla N), el presupuesto solo en la cabecera, el barrio de Explora solo en su título (las tarjetas de dentro no lo repiten), el tipo de una opción no se muestra si se llama igual que la opción, la frase de la calle no repite el título de la situación, y las reacciones y pensamientos de una misma tanda nunca repiten frase (`repartidor` en `src/ia/offline.ts`).
 
-Las pestañas de consell se recorren en ordenador con la rueda del ratón (desplaza la fila en horizontal) o con las flechas que aparecen a los lados cuando quedan pestañas ocultas.
+No hay fila de pestañas de consell: el consell se elige en el mapa.
 
 ## 5. Accesibilidad y uso
 
 - **Atajos** (en `page.tsx`; no actúan mientras se escribe):
   - **1–9** elige una opción de la situación abierta (en infantil, 1–3). Las opciones no disponibles no se eligen.
   - **N** pasa de semana cuando no hay situación abierta.
-  - **← →** cambia de consell cuando el foco está en las pestañas de consell.
+  - **← →** cambia de consell con el foco en la tarjeta de encima del mapa; **Esc** vuelve a toda Lleida.
   - **Esc** cierra la ficha de vecino.
 - **Teclado y lectores de pantalla:** foco visible; `aria-pressed` y `aria-selected` en pestañas y filtros; `role="meter"` en las barras; `aria-live` en la situación, el resultado, la crónica, los avisos y la lista de la calle. Cada consell del mapa es un botón con nombre, valor y situación abierta.
 - **Mapa:** el canvas tiene `role="img"` y un `aria-label` con el indicador y el número de vecinos en la calle. No se navega con el teclado y no hay una alternativa en lista (pendiente).

@@ -75,6 +75,8 @@ const NOMBRE_PERFIL = new Map(DATOS.perfiles.map((p) => [p.id, p.nombre] as cons
 /** Qué hace un transeúnte ahora, en una frase corta. */
 const actividadTranseunte = (p: Transeunte) =>
   p.espera > 0 ? "Se ha parado un momento" : p.tipo === "pedestrian" ? "Paseando por una calle peatonal" : "Caminando";
+/** Zoom a partir del cual la gente anónima se puede señalar y pulsar (por debajo, el clic elige consell). */
+const ZOOM_GENTE = 2;
 /** Gente anónima de la última franja: sobrevive a que el mapa se desmonte al cambiar de modo. */
 let GENTE_GUARDADA: { franja: Franja; gente: Gente; habitantes?: (Vecino | null)[] } | null = null;
 
@@ -972,7 +974,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: gx, y: my };
     }
     const nb = NODOS_BASE;
-    if (gente.current && nb) {
+    // Con la ciudad entera a la vista, un clic elige consell (si no, la multitud lo taparía); al acercarse, se puede
+    // elegir a cualquier persona. Los 40 vecinos protagonistas se pueden elegir siempre (arriba).
+    if (gente.current && nb && t.k >= ZOOM_GENTE) {
       let mejor = -1, mejorD = radio * radio;
       gente.current.lista.forEach((p, i) => {
         const pt = baseTranseunte(p, nb); const x = pt[0], y = pt[1];
@@ -1050,7 +1054,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       <div ref={caja} className="relative rounded-xl overflow-hidden border border-borde" style={{ aspectRatio: `${W}/${H}` }}>
         <canvas ref={lienzo} className={`block w-full h-full touch-none ${encima ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
           onPointerMove={enMovimiento} onPointerLeave={() => { encimaRef.current = null; setEncima(null); }} onClick={alPulsar}
-          role="img" aria-label={`Mapa de Lleida con calles, ${DATOS.vecinos.length} vecinos y mucha más gente caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Usa las pestañas de consell para elegir con el teclado.`} />
+          role="img" aria-label={`Mapa de Lleida con calles, ${DATOS.vecinos.length} vecinos y mucha más gente caminando. Indicador: ${NOMBRE_INDICADOR[capa]}. Pulsa un consell para verlo; con el teclado, usa las flechas sobre la tarjeta de encima del mapa.`} />
         {/* Tooltip */}
         {encima && (
           <div ref={globoRef} className="pointer-events-none absolute z-10 tarjeta px-2.5 py-1.5 text-xs shadow-lg -translate-x-1/2 -translate-y-full" style={{ left: encima.x, top: encima.y - 12 }}>
