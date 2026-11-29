@@ -5,8 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lleida Viva",
     short_name: "Lleida Viva",
-    description: "Juego de convivencia en el espacio público de Lleida",
-    lang: "es",
+    description: "Joc de convivència a l'espai públic de Lleida",
+    lang: "ca",
     start_url: "/",
     display: "standalone",
     background_color: "#f4efe6",

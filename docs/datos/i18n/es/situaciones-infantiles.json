@@ -1,0 +1,885 @@
+{
+ "situaciones": {
+  "K01": {
+   "titulo": "Pelota en la plaza",
+   "pregunta": "¿Podemos jugar a la pelota en la plaza sin molestar a nadie?",
+   "descripcion": "Unos niños juegan a la pelota en la plaza. Una pelota ha tirado una maceta y una vecina mayor se ha llevado un buen susto. La ordenanza regula la pelota cuando molesta o estropea el mobiliario.",
+   "trade_off": "Prohibir es rápido, pero lo paga la infancia; la portería da sitio y hace ruido; hablar tarda y nadie queda del todo contento.",
+   "lugar": "Placa de Sant Joan",
+   "opciones": {
+    "A": {
+     "texto": "Prohibir la pelota en la plaza",
+     "reacciones": {
+      "P10": "Nos quitan la pelota y no sabemos dónde jugar.",
+      "P1": "Por fin puedo descansar por la tarde sin pelotazos.",
+      "P5": "Ya no tengo miedo de que me den con una pelota.",
+      "P3": "Hay menos jaleo en la plaza, y lo noto en la tienda."
+     }
+    },
+    "B": {
+     "texto": "Un rincón de juego con portería",
+     "reacciones": {
+      "P10": "Por fin tenemos portería y un sitio para jugar.",
+      "P1": "Hay algo más de ruido, pero concentrado en un sitio.",
+      "P5": "Me gusta verles jugar, aunque el ruido me cansa.",
+      "P3": "Más niños en la plaza, más gente en la tienda."
+     }
+    },
+    "C": {
+     "texto": "Reunir a vecinos y niños para acordar horarios",
+     "reacciones": {
+      "P10": "Nos preguntan a nosotros, y eso nos gusta mucho.",
+      "P1": "Hablar antes de enfadarnos ayuda a todo el bloque.",
+      "P5": "Me escuchan y encontramos horas para cada uno.",
+      "P3": "Me quita tiempo, pero la gente se conoce más."
+     }
+    }
+   }
+  },
+  "K02": {
+   "titulo": "Parque con basura",
+   "pregunta": "¿Quién recoge los cristales y los papeles para que podamos jugar?",
+   "descripcion": "El parque tiene papeles, cristales y restos de comida. Hay zonas donde no se puede jugar ni sentarse. Las familias piden que alguien lo limpie antes de que alguien se haga daño.",
+   "trade_off": "Más limpieza cuesta dinero; limpiar juntos da trabajo a las familias; multar deja el suelo limpio, pero da miedo y quita confianza.",
+   "lugar": "Parque del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Más limpieza y papeleras nuevas",
+     "reacciones": {
+      "P10": "¡Por fin podemos jugar sin pisar cristales!",
+      "P6": "Mis hijos pueden jugar en la arena tranquilos.",
+      "P1": "Se nota el parque más cuidado desde la mañana.",
+      "P11": "Me piden recoger más, y ahora me vigilan más."
+     }
+    },
+    "B": {
+     "texto": "Limpieza de tarde con niños y vecinos",
+     "reacciones": {
+      "P10": "Limpiamos nosotros, y el parque es también nuestro.",
+      "P6": "Me gusta que los niños ayuden a cuidar su parque.",
+      "P1": "Me gusta, pero las voces por la tarde se oyen en casa.",
+      "P11": "Ayudo a recoger lo que tire mi perro, sin problema."
+     }
+    },
+    "C": {
+     "texto": "Multar a quien ensucie el parque",
+     "reacciones": {
+      "P10": "Nos da corte que nos miren como si fuéramos culpables.",
+      "P6": "Mejor así: que quien ensucie pague.",
+      "P1": "Menos basura en el suelo, y eso se agradece.",
+      "P11": "Una multa por cualquier papel es demasiado."
+     }
+    }
+   }
+  },
+  "K03": {
+   "titulo": "Camino al colegio",
+   "pregunta": "¿Cómo podemos llegar al cole sin que los coches pasen tan cerca?",
+   "descripcion": "Para ir al cole hay que cruzar una calle con mucho tráfico. A la hora de entrada, los coches aparcan en la acera y no se ve bien. Las familias se ponen nerviosas cada mañana.",
+   "trade_off": "Cortar la calle es lo más seguro, pero molesta a quien conduce; el paso de cebra es barato, pero ayuda menos; los grupos necesitan adultos que se apunten.",
+   "lugar": "Camino al colegio del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Cortar el tráfico a la hora de entrada",
+     "reacciones": {
+      "P10": "Llegamos andando, sin miedo a los coches.",
+      "P6": "Puedo dejarles ir con menos nervios cada mañana.",
+      "P7": "Tengo que dar un rodeo cada mañana, y cuesta.",
+      "P17": "Tardo más en llegar al trabajo cada mañana."
+     }
+    },
+    "B": {
+     "texto": "Pintar un paso de cebra y bajar la velocidad",
+     "reacciones": {
+      "P10": "Un cruce bien pintado, y los coches frenan un poco.",
+      "P6": "Se ve el paso, y eso da tranquilidad.",
+      "P17": "Hay que frenar más en esa curva, pero es lógico.",
+      "P7": "Con el paso claro, puedo ir más seguro en patinete."
+     }
+    },
+    "C": {
+     "texto": "Grupos de familias que van juntos al cole",
+     "reacciones": {
+      "P10": "Vamos en grupo y nos lo pasamos genial.",
+      "P6": "Hay adultos en la ruta, y eso me tranquiliza.",
+      "P17": "Hay menos coches en la puerta del cole.",
+      "P7": "Tengo que ir al paso del grupo, y voy más lento."
+     }
+    }
+   }
+  },
+  "K04": {
+   "titulo": "Patio del cole por la tarde",
+   "pregunta": "¿Podemos jugar en el patio del cole cuando salimos de clase?",
+   "descripcion": "Por la tarde el patio del cole está cerrado. Los niños no tienen sitio para jugar y algunos jóvenes se quedan en la calle. Algunas familias piden abrirlo con personas adultas presentes.",
+   "trade_off": "Abrirlo da sitio y actividad, pero cuesta vigilancia y ruido; dejarlo cerrado no cuesta nada, pero lo pagan los niños y los jóvenes; decidir con ellos tarda más.",
+   "lugar": "Patio del colegio",
+   "opciones": {
+    "A": {
+     "texto": "Abrirlo por la tarde con personas adultas",
+     "reacciones": {
+      "P10": "¡Por fin un sitio para jugar después de clase!",
+      "P6": "Hay personas adultas, y eso me da tranquilidad.",
+      "P2": "Mejor que la calle, aunque haya normas.",
+      "P1": "Más voces por la tarde, cerca de casa."
+     }
+    },
+    "B": {
+     "texto": "Dejarlo cerrado como siempre",
+     "reacciones": {
+      "P10": "Nos quedamos sin sitio y jugamos en la calle.",
+      "P6": "Mis hijos no tienen patio, y me preocupa dónde están.",
+      "P2": "Sin sitio, acabamos en cualquier esquina.",
+      "P1": "Silencio por la tarde, y eso se nota en casa."
+     }
+    },
+    "C": {
+     "texto": "Horario fijo con normas que decidan los niños",
+     "reacciones": {
+      "P10": "Votamos las normas nosotros, y eso mola.",
+      "P6": "Me gusta que los niños decidan algo de su patio.",
+      "P2": "Tenemos voz, aunque sea con horario.",
+      "P1": "Bien, si se respetan las horas de descanso."
+     }
+    }
+   }
+  },
+  "K05": {
+   "titulo": "Bancos o pelota",
+   "pregunta": "¿Dónde podemos jugar si los bancos ocupan casi toda la plaza?",
+   "descripcion": "La plaza tiene bancos donde descansan las personas mayores y un espacio pequeño para jugar. Las pelotas pasan cerca de los bancos. Nadie quiere quitar lo que usa el otro.",
+   "trade_off": "Separar la plaza cuesta dinero y obras; cambiar horarios deja a la infancia sin tarde; hablar tarda, pero reparte mejor el espacio.",
+   "lugar": "Plaza con bancos",
+   "opciones": {
+    "A": {
+     "texto": "Separar bancos y juegos en dos zonas",
+     "reacciones": {
+      "P10": "Tenemos nuestro sitio, y los mayores su banco.",
+      "P5": "Puedo sentarme sin que me den con una pelota.",
+      "P6": "Mis hijos tienen un espacio que es suyo.",
+      "P1": "Las obras molestan un tiempo, pero queda mejor."
+     }
+    },
+    "B": {
+     "texto": "Juegos por la mañana, bancos por la tarde",
+     "reacciones": {
+      "P10": "Por la tarde no podemos jugar, y no me gusta.",
+      "P5": "Por la tarde descanso en mi banco, sin prisas.",
+      "P6": "Mis hijos se quedan sin tarde de juegos.",
+      "P1": "Silencio por la tarde, mejor para todos."
+     }
+    },
+    "C": {
+     "texto": "Preguntar a vecinos y abuelos cómo repartir la plaza",
+     "reacciones": {
+      "P10": "Nos preguntan a nosotros, y eso nos hace sentir importantes.",
+      "P5": "Me preguntan qué necesito, y se agradece mucho.",
+      "P6": "Hablar entre todos da buenos resultados.",
+      "P1": "Reuniones largas, pero quizá lleguemos a un acuerdo."
+     }
+    }
+   }
+  },
+  "K06": {
+   "titulo": "Perros sin correa",
+   "pregunta": "¿Podemos jugar en el parque sin que un perro grande se nos acerque corriendo?",
+   "descripcion": "Algunos perros corren sin correa por el parque. Los niños más pequeños tienen miedo y una vecina mayor tropezó al esquivarlos. Otros dueños dicen que sus perros necesitan correr.",
+   "trade_off": "Prohibir da calma, pero deja sin correr a los perros; la zona de suelta cuesta y obliga a obras; hablar tarda y no obliga a nadie.",
+   "lugar": "Parque",
+   "opciones": {
+    "A": {
+     "texto": "Prohibir perros sin correa en todo el parque",
+     "reacciones": {
+      "P10": "Ya no me acerco con miedo a los perros.",
+      "P5": "Puedo pasear por el parque sin sustos.",
+      "P6": "Mis hijos juegan más tranquilos ahora.",
+      "P11": "Mi perro no puede correr, y esto no me gusta."
+     }
+    },
+    "B": {
+     "texto": "Zona de suelta con valla y horario",
+     "reacciones": {
+      "P10": "Perros en su zona y yo en la mía, genial.",
+      "P5": "La obra de la valla me obliga a dar un rodeo.",
+      "P6": "Un espacio para perros y otro para niños, perfecto.",
+      "P11": "Por fin mi perro tiene sitio para correr."
+     }
+    },
+    "C": {
+     "texto": "Charla con dueños de perros y normas claras",
+     "reacciones": {
+      "P10": "Hablamos con los dueños y los perros se portan mejor.",
+      "P5": "Me escuchan y me siento parte del barrio.",
+      "P6": "Hablar con los dueños funciona mejor que castigar.",
+      "P11": "Está bien, pero también tengo que cumplir normas."
+     }
+    }
+   }
+  },
+  "K07": {
+   "titulo": "Patinetes en la acera",
+   "pregunta": "¿Dónde podemos andar en patinete sin asustar a nadie?",
+   "descripcion": "Los patinetes van por la acera y pasan muy cerca de la gente. Una persona mayor con andador tiene que apartarse. Algunos niños y jóvenes quieren usar sus patinetes, pero no tienen dónde.",
+   "trade_off": "Prohibir libera la acera, pero deja sin sitio a quien va en patinete; el carril cuesta más y quita espacio; hablar tarda y depende de que todos cumplan.",
+   "lugar": "Acera de la calle",
+   "opciones": {
+    "A": {
+     "texto": "Prohibir los patinetes en las aceras",
+     "reacciones": {
+      "P10": "Sin patinete en la acera, y sin sitio donde usarlo.",
+      "P5": "Por fin puedo pasear sin esquivar a nadie.",
+      "P7": "Me toca ir por la calzada, y da miedo.",
+      "P2": "Prohibir sin dar alternativa siempre molesta."
+     }
+    },
+    "B": {
+     "texto": "Carril para patinetes separado de la acera",
+     "reacciones": {
+      "P10": "Tenemos carril propio y podemos ir sin prisas.",
+      "P5": "Aceras libres: puedo pasear sin prisas.",
+      "P7": "Carril propio: por fin voy tranquilo.",
+      "P2": "El carril es estrecho y no hay sitio para parar."
+     }
+    },
+    "C": {
+     "texto": "Normas hechas juntos con quienes van en patinete",
+     "reacciones": {
+      "P10": "Tengo que ir más despacio, aunque lo entiendo.",
+      "P5": "Si hablamos, se respeta más a los mayores.",
+      "P7": "Normas que ayudé a decidir: eso sí me gusta.",
+      "P2": "Nos escuchan, y eso cambia mucho las cosas."
+     }
+    }
+   }
+  },
+  "K08": {
+   "titulo": "Fiesta con música",
+   "pregunta": "¿Cómo puedo dormir si la música de la fiesta suena hasta muy tarde?",
+   "descripcion": "Hay una fiesta en la plaza con música y mucha gente. Algunos niños se quedan despiertos y los vecinos no pueden dormir. Los comercios venden más, pero hay mucho jaleo.",
+   "trade_off": "Cortar la música a tiempo da calma, pero deja sin fiesta a la gente joven; la zona con horario da fiesta, pero cuesta y hace algo de ruido; hablar tarda y no lo arregla todo.",
+   "lugar": "Plaza de la fiesta",
+   "opciones": {
+    "A": {
+     "texto": "Acabar la música a las 22 h",
+     "reacciones": {
+      "P10": "Nos vamos a casa antes y nos perdemos la fiesta.",
+      "P1": "Por fin puedo dormir, gracias.",
+      "P2": "Se acaba la fiesta demasiado pronto.",
+      "P3": "Menos clientes por la noche, y se nota."
+     }
+    },
+    "B": {
+     "texto": "Música más baja y zona de fiesta con horario",
+     "reacciones": {
+      "P10": "Hay música y podemos quedarnos un rato.",
+      "P1": "Se oye algo de música, y eso cansa.",
+      "P2": "Tenemos sitio para bailar, con horario.",
+      "P3": "Más gente comprando, y el ruido se controla."
+     }
+    },
+    "C": {
+     "texto": "Mesa de diálogo entre vecinos y organizadores",
+     "reacciones": {
+      "P10": "Preguntan a los niños qué queremos en la fiesta.",
+      "P1": "Hablamos antes y descansamos mejor toda la semana.",
+      "P2": "Nos dejan decidir algo, y eso mola.",
+      "P3": "Pierdo tiempo en reuniones, pero me escuchan."
+     }
+    }
+   }
+  },
+  "K09": {
+   "titulo": "Cristales en la hierba",
+   "pregunta": "¿Podemos jugar en la hierba si hay cristales de botellas?",
+   "descripcion": "En la hierba del parque hay botellas rotas. Los niños se podrían cortar y los perros también. Nadie sabe quién las dejó.",
+   "trade_off": "Limpiar cada mañana cuesta dinero y hace ruido; avisar y hablar tarda y no obliga a nadie; multar limpia, pero da miedo y resta confianza.",
+   "lugar": "Parque del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Limpiar cristales cada mañana",
+     "reacciones": {
+      "P10": "Los cristales se recogen y podemos jugar tranquilos.",
+      "P6": "Me quedo más tranquila al dejar a mis hijos.",
+      "P11": "Mi perro puede correr sin cortarse.",
+      "P1": "Me despierta el camión temprano, aunque se agradece."
+     }
+    },
+    "B": {
+     "texto": "Charla en el parque con familias sobre cuidarlo",
+     "reacciones": {
+      "P10": "Hablan con nosotros y nos explican por qué importa.",
+      "P6": "Así sabemos todas las familias lo mismo.",
+      "P11": "Estoy de acuerdo, y ayudo a vigilar.",
+      "P1": "Buena idea, aunque las charlas hacen ruido."
+     }
+    },
+    "C": {
+     "texto": "Multar a quien deje botellas en el parque",
+     "reacciones": {
+      "P10": "Nos da miedo que nos culpen a nosotros.",
+      "P6": "Quien ensucia, paga: me parece justo.",
+      "P11": "Una multa está bien si es solo para quien ensucia.",
+      "P1": "Menos basura en el suelo, y eso se agradece."
+     }
+    }
+   }
+  },
+  "K10": {
+   "titulo": "Columpios rotos",
+   "pregunta": "¿Cuándo vuelven a funcionar los columpios del parque?",
+   "descripcion": "Dos columpios del parque están rotos y tienen una cinta de peligro. Las familias quieren arreglarlos cuanto antes. El arreglo cuesta dinero y puede tardar varias semanas.",
+   "trade_off": "Arreglar cuesta dinero y hace obras; cerrar deja sin sitio a la infancia; preguntar tarda, pero los niños opinan sobre su parque.",
+   "lugar": "Parque infantil",
+   "opciones": {
+    "A": {
+     "texto": "Arreglar los columpios cuanto antes",
+     "reacciones": {
+      "P10": "¡Por fin columpios para todos!",
+      "P6": "Un parque seguro: eso es lo que pedimos.",
+      "P9": "Me alegra que el barrio cuide a los niños.",
+      "P1": "Hay obras con ruido un tiempo, y se nota."
+     }
+    },
+    "B": {
+     "texto": "Cerrar el parque hasta que se arregle",
+     "reacciones": {
+      "P10": "Sin parque, nos quedamos sin sitio donde jugar.",
+      "P6": "Me preocupa tener que buscar otro sitio.",
+      "P9": "Cerrado y sin fecha: es difícil saber cuándo volver.",
+      "P1": "Tranquilidad en el parque, y menos gente por la tarde."
+     }
+    },
+    "C": {
+     "texto": "Encuesta a niños del cole sobre cómo arreglarlo",
+     "reacciones": {
+      "P10": "Podemos decir qué columpio queremos de verdad.",
+      "P6": "Me gusta que los niños opinen sobre su parque.",
+      "P9": "Me siento parte del barrio desde el primer día.",
+      "P1": "Tardará más, pero quizá quede mejor."
+     }
+    }
+   }
+  },
+  "K11": {
+   "titulo": "Pista compartida",
+   "pregunta": "¿Podemos jugar en la pista si un grupo de jóvenes ya está ahí?",
+   "descripcion": "Un grupo de jóvenes juega al fútbol en la pista de la plaza. Hay niños que quieren jugar también y poco espacio para todos. Un vecino dice que el balón pasa cerca de su banco.",
+   "trade_off": "Los turnos reparten el tiempo, pero no siempre gustan; reservar la pista a los jóvenes deja a la infancia sin sitio; hablar tarda, pero reparte mejor.",
+   "lugar": "Plaza Ricard Vinyes",
+   "opciones": {
+    "A": {
+     "texto": "Turnos de pista: una hora para cada grupo",
+     "reacciones": {
+      "P10": "Tenemos nuestra hora y nos turnamos bien.",
+      "P2": "Una hora es poco para un buen partido.",
+      "P5": "Así hay momentos de calma en la plaza.",
+      "P1": "Con turnos hay menos jaleo a la vez."
+     }
+    },
+    "B": {
+     "texto": "La pista sólo para jóvenes",
+     "reacciones": {
+      "P10": "No puedo jugar en la pista, y me quedo sin sitio.",
+      "P2": "Por fin tenemos la pista para nosotros.",
+      "P5": "Los balones se acercan a mi banco, y no me gusta.",
+      "P1": "Menos pelotas cerca de casa; eso se agradece."
+     }
+    },
+    "C": {
+     "texto": "Sentarse con los jóvenes y decidir juntos el uso",
+     "reacciones": {
+      "P10": "Preguntan a todos, también a nosotros.",
+      "P2": "Nos sentamos a hablar, y nos sentimos escuchados.",
+      "P5": "Lleva tiempo, y mientras, hay ruido en la plaza.",
+      "P1": "Me gusta que hablen; así nos entendemos mejor."
+     }
+    }
+   }
+  },
+  "K12": {
+   "titulo": "Recreo con alguien nuevo",
+   "pregunta": "¿Cómo puedo jugar con alguien que acaba de llegar y habla otro idioma en casa?",
+   "descripcion": "Un niño acaba de llegar al barrio y al colegio. En casa se habla otro idioma y todavía no conoce a nadie. En el recreo se queda solo, y algunos le miran raro.",
+   "trade_off": "No hacer nada no cuesta, pero deja solo al recién llegado; los compañeros de recreo dan trabajo al colegio; hablar en clase tarda y puede incomodar a alguien.",
+   "lugar": "Patio del colegio",
+   "opciones": {
+    "A": {
+     "texto": "Dejar que se adapte solo",
+     "reacciones": {
+      "P10": "Menos líos en el recreo, pero él está solo.",
+      "P9": "Me quedo solo en el patio y no sé con quién hablar.",
+      "P6": "No me gusta que se quede solo en el recreo."
+     }
+    },
+    "B": {
+     "texto": "Compañeros de recreo durante el primer mes",
+     "reacciones": {
+      "P10": "Juego con él, y ahora somos buenos amigos.",
+      "P9": "Tengo alguien con quien jugar desde el primer día.",
+      "P6": "Me toca organizar más cosas con el colegio."
+     }
+    },
+    "C": {
+     "texto": "Hablar en clase de cómo nos sentimos todos",
+     "reacciones": {
+      "P10": "Hablar en clase me ayuda a entender a los demás.",
+      "P9": "Me hablan y me siento parte de la clase.",
+      "P6": "Me preocupa que algunos niños se sientan señalados."
+     }
+    }
+   }
+  },
+  "K13": {
+   "titulo": "Pintadas en la pared",
+   "pregunta": "¿Podemos pintar un mural bonito en lugar de borrar las pintadas?",
+   "descripcion": "Alguien ha pintado con spray la pared de un portal. Algunos vecinos quieren borrarla enseguida. Otros creen que una pared puede ser un mural bonito.",
+   "trade_off": "Borrar es rápido, pero no deja expresarse; el mural tarda y no a todos les gusta; vigilar da calma, pero rompe la confianza.",
+   "lugar": "Muro de un portal de la rambla",
+   "opciones": {
+    "A": {
+     "texto": "Borrar la pintada en el acto",
+     "reacciones": {
+      "P10": "Me gustaría pintar algo, pero todo se borra enseguida.",
+      "P1": "La pared queda limpia, y el portal, más bonito.",
+      "P3": "Mi escaparate ya no tiene pintadas.",
+      "P15": "Borrar es rápido, pero no enseña nada a nadie."
+     }
+    },
+    "B": {
+     "texto": "Mural pactado con vecinos y niños",
+     "reacciones": {
+      "P10": "Podemos pintar algo que nos guste de verdad.",
+      "P1": "Si queda bonito, me gusta más que una pintada.",
+      "P3": "Espero más tiempo, y el escaparate sigue sucio.",
+      "P15": "Decidirlo juntos da trabajo, pero merece la pena."
+     }
+    },
+    "C": {
+     "texto": "Vigilar el portal por la noche y denunciar",
+     "reacciones": {
+      "P10": "Nos miran como si fuéramos malos.",
+      "P1": "Más tranquilidad por la noche, sin pintadas.",
+      "P3": "Vigilar ayuda a mi tienda, aunque no me gusta mucho.",
+      "P15": "Desconfiar de todos rompe el barrio."
+     }
+    }
+   }
+  },
+  "K14": {
+   "titulo": "Agua en verano",
+   "pregunta": "¿Dónde puedo beber agua y mojarme en verano sin gastar dinero?",
+   "descripcion": "En verano hace mucho calor. Las fuentes de la rambla están cerradas o secas. Los niños quieren mojarse, y las personas mayores necesitan beber agua.",
+   "trade_off": "Abrir todo gasta agua y deja el suelo mojado; abrir sólo a ciertas horas no sirve a todos; pedirlo juntos tarda, pero llega más lejos.",
+   "lugar": "Fuente de la rambla",
+   "opciones": {
+    "A": {
+     "texto": "Abrir todas las fuentes durante el verano",
+     "reacciones": {
+      "P10": "¡Por fin agua fresca, y podemos mojarnos!",
+      "P5": "Puedo beber agua cuando paseo, sin sufrir.",
+      "P6": "Mis hijos se refrescan sin tener que volver a casa.",
+      "P3": "El suelo mojado asusta a algunos clientes."
+     }
+    },
+    "B": {
+     "texto": "Fuentes sólo en las horas de más calor",
+     "reacciones": {
+      "P10": "Solo a ciertas horas: por la mañana no me sirve.",
+      "P5": "Cuando hace más calor, agradezco el agua.",
+      "P6": "Algo es algo, y ya ayuda con el calor.",
+      "P3": "Más gente se para a refrescarse y compra algo."
+     }
+    },
+    "C": {
+     "texto": "Pedir a vecinos un punto de agua y sombra",
+     "reacciones": {
+      "P10": "Pedimos juntos algo fresco para todos.",
+      "P5": "Me gusta que se piense en quienes tienen calor.",
+      "P6": "Si lo pedimos juntos, es más fácil que llegue.",
+      "P3": "La sombra en la calle quita sitio a mis mesas."
+     }
+    }
+   }
+  },
+  "K15": {
+   "titulo": "Cruce con coches",
+   "pregunta": "¿Cómo puedo cruzar la avenida si el semáforo cambia tan rápido?",
+   "descripcion": "En una avenida con mucho aparcamiento, el semáforo cambia rápido y algunos coches giran sin mirar. Cruzan niños, personas mayores y familias con carritos a la vez.",
+   "trade_off": "Más verde cuesta más espera a los peatones; quitar plazas es lo más seguro, pero da problemas a quien conduce; hablar tarda y depende de todos.",
+   "lugar": "Avinguda Blondel, junto al aparcamiento",
+   "opciones": {
+    "A": {
+     "texto": "Más tiempo en verde para cruzar",
+     "reacciones": {
+      "P10": "Puedo cruzar sin correr, y eso es mejor.",
+      "P5": "Cruzo sin prisas, y eso lo agradezco mucho.",
+      "P6": "Mis hijos cruzan con más calma.",
+      "P17": "Espero más en cada semáforo, y pierdo tiempo."
+     }
+    },
+    "B": {
+     "texto": "Quitar plazas de aparcamiento junto al cruce",
+     "reacciones": {
+      "P10": "Veo a los coches llegar desde lejos.",
+      "P5": "Puedo cruzar viendo bien, sin sustos.",
+      "P6": "Veo a mis hijos cruzar sin que nada lo tape.",
+      "P17": "Pierdo plazas y tardo mucho en aparcar."
+     }
+    },
+    "C": {
+     "texto": "Reunir a familias, colegio y conductores",
+     "reacciones": {
+      "P10": "Nos escuchan a los niños y acuerdan horarios.",
+      "P5": "Me gusta que se hable entre todos.",
+      "P6": "Acordar horarios de entrada me da tranquilidad.",
+      "P17": "Tengo que cambiar mi hora de entrada al trabajo."
+     }
+    }
+   }
+  },
+  "K16": {
+   "titulo": "Mercadillo lleno",
+   "pregunta": "¿Podemos pasar en bici por el mercadillo sin que nadie se enfade?",
+   "descripcion": "En días de mercadillo, la calle se llena de puestos, carros y gente. Los niños se pierden entre la gente y las personas mayores tardan en pasar. Los puestos quieren más espacio.",
+   "trade_off": "Un pasillo quita espacio a los puestos; quitar el mercadillo deja sin compra y sin paseo a muchos; hablar tarda y no contenta a todos.",
+   "lugar": "Carrer Major",
+   "opciones": {
+    "A": {
+     "texto": "Un paso lateral para bicis y carros",
+     "reacciones": {
+      "P10": "Tenemos un pasillo para pasar sin empujones.",
+      "P3": "Menos sitio para mis puestos, y lo noto.",
+      "P5": "Puedo pasar sin esperar tanto entre la gente.",
+      "P1": "Menos empujones y menos gritos en la calle."
+     }
+    },
+    "B": {
+     "texto": "Quitar el mercadillo de la calle",
+     "reacciones": {
+      "P10": "Ya no hay sitio para pasear entre los puestos.",
+      "P3": "Pierdo clientes que compraban cada semana.",
+      "P5": "Sin mercadillo, tengo que buscar la compra lejos.",
+      "P1": "Calle más tranquila, sin tanto jaleo."
+     }
+    },
+    "C": {
+     "texto": "Hablar con puestos y vecinos sobre horarios",
+     "reacciones": {
+      "P10": "Preguntan a los niños dónde nos perdemos.",
+      "P3": "Hablar me cuesta tiempo, pero los clientes vuelven.",
+      "P5": "Me gusta que hablen con los vecinos mayores.",
+      "P1": "Tardo más en llegar a casa en horas de mercado."
+     }
+    }
+   }
+  },
+  "K17": {
+   "titulo": "Patio sin sombra",
+   "pregunta": "¿Por qué no hay sombra en el patio si a mediodía hace tanto calor?",
+   "descripcion": "En verano, el patio del cole es muy caluroso a mediodía. Casi no hay sombra. Algunas familias piden árboles o toldos para el recreo.",
+   "trade_off": "Los toldos cuestan y dan obras; el porche no da sombra a todos; votar tarda y deja un tiempo al sol.",
+   "lugar": "Patio del colegio",
+   "opciones": {
+    "A": {
+     "texto": "Toldos y árboles nuevos en el patio",
+     "reacciones": {
+      "P10": "¡Sombra para jugar, por fin!",
+      "P6": "Mis hijos saldrán al recreo sin tanto calor.",
+      "P9": "Me alegra que cuiden el patio de todos.",
+      "P5": "Hay obras y polvo un tiempo, y eso molesta."
+     }
+    },
+    "B": {
+     "texto": "Jugar sólo bajo el porche cubierto",
+     "reacciones": {
+      "P10": "Solo tenemos un trozo pequeño para jugar.",
+      "P6": "Al menos no pasan tanto calor en el recreo.",
+      "P9": "Ayuda, aunque el patio es mucho más grande.",
+      "P5": "Me siento bajo el porche, con algo de sombra."
+     }
+    },
+    "C": {
+     "texto": "Ideas de sombra votadas por las familias",
+     "reacciones": {
+      "P10": "Votamos la sombra que queremos, ¡mola!",
+      "P6": "Participar en la idea me hace sentir parte.",
+      "P9": "Me alegra que se cuente con todas las familias.",
+      "P5": "Votar lleva tiempo, y mientras sigo al sol."
+     }
+    }
+   }
+  },
+  "K18": {
+   "titulo": "Paseo del río",
+   "pregunta": "¿Dónde puedo ir en bici sin que la gente que pasea se asuste?",
+   "descripcion": "El paseo del río tiene un carril para bicis, pero no está pintado. Hay gente que pasea, perros y niños pequeños. Las bicis van rápidas y algunos se asustan.",
+   "trade_off": "El carril pintado da orden, pero necesita espacio y obras; ir despacio calma el paseo, pero molesta a quien pedalea; hablar tarda y depende de todos.",
+   "lugar": "Paseo junto al río Segre",
+   "opciones": {
+    "A": {
+     "texto": "Pintar un carril para bicis y señalizarlo",
+     "reacciones": {
+      "P10": "Ya sé por dónde van las bicis y por dónde andamos.",
+      "P7": "Por fin tengo un carril claro para mi bici.",
+      "P5": "Caminar es más fácil sabiendo dónde van las bicis.",
+      "P11": "Tengo que ir con mi perro por el lado de la acera."
+     }
+    },
+    "B": {
+     "texto": "Bicis a paso lento en todo el paseo",
+     "reacciones": {
+      "P10": "Voy despacio, pero se puede pasear mejor.",
+      "P7": "Ir tan despacio me molesta mucho, la verdad.",
+      "P5": "Puedo pasear sin sustos cuando van despacio.",
+      "P11": "Mi perro se tranquiliza si van despacio."
+     }
+    },
+    "C": {
+     "texto": "Hablar con ciclistas y paseantes sobre el paseo",
+     "reacciones": {
+      "P10": "Preguntan a los niños cómo nos sentimos en el paseo.",
+      "P7": "Me dejan ir por el lado correcto, y voy tranquilo.",
+      "P5": "Hablar ayuda; yo también quiero pasear con calma.",
+      "P11": "Tengo que pensar en mi perro en cada paseo."
+     }
+    }
+   }
+  },
+  "K19": {
+   "titulo": "Ideas para el barrio",
+   "pregunta": "¿Podemos proponer ideas para el barrio y que alguien nos escuche de verdad?",
+   "descripcion": "Un grupo de niños quiere proponer ideas: más sitios para jugar, menos basura y pasos más seguros. Saben que existe el Plenari dels Infants i Joves, pero no todos saben cómo participar.",
+   "trade_off": "Dar espacio fijo da voz a la infancia, pero cuesta tiempo a las entidades; decidir sólo los adultos es rápido, pero deja fuera a quienes viven aquí; el taller educa, pero pide tiempo a las familias.",
+   "lugar": "Centro cívico del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Dar un espacio fijo a las ideas de la infancia",
+     "reacciones": {
+      "P10": "Por fin nos escuchan, y eso nos encanta.",
+      "P15": "Es buena idea, aunque me quita tiempo.",
+      "P9": "Una forma clara de participar: me gusta.",
+      "P6": "Mis hijos aprenden a proponer cosas con respeto."
+     }
+    },
+    "B": {
+     "texto": "Que decidan sólo las personas adultas",
+     "reacciones": {
+      "P10": "No nos preguntan, y nos quedamos sin voz.",
+      "P15": "Menos reuniones para nosotros, pero sin contar con el barrio.",
+      "P9": "No sé cómo participar, y eso me deja fuera.",
+      "P6": "Nadie pregunta a los niños, y eso no me gusta."
+     }
+    },
+    "C": {
+     "texto": "Taller con niños para preparar propuestas",
+     "reacciones": {
+      "P10": "Aprendemos a proponer cosas y a escucharnos.",
+      "P15": "Preparar propuestas juntos es buen trabajo.",
+      "P9": "Aprendo cómo funciona el barrio, paso a paso.",
+      "P6": "Me toca preparar más cosas con los niños en casa."
+     }
+    }
+   }
+  },
+  "K20": {
+   "titulo": "Bolsas fuera del contenedor",
+   "pregunta": "¿Por qué hay bolsas de basura en el suelo cada noche?",
+   "descripcion": "Las bolsas están junto al contenedor y no dentro. Huele mal, y hay gatos y perros revolviendo. Un vecino dice que vienen de un bar.",
+   "trade_off": "Un contenedor nuevo cuesta dinero y quita sitio; multar es rápido, pero pesa sobre quien no tiene la culpa; hablar tarda y no obliga a nadie.",
+   "lugar": "Calle junto al contenedor",
+   "opciones": {
+    "A": {
+     "texto": "Contenedor con tapa y más recogidas",
+     "reacciones": {
+      "P10": "Ya no hay bolsas por el suelo al jugar.",
+      "P1": "Por fin no huele mal al salir de casa.",
+      "P6": "La calle queda más limpia, y eso tranquiliza.",
+      "P3": "El contenedor nuevo me quita sitio en la acera."
+     }
+    },
+    "B": {
+     "texto": "Multar a quien deje la bolsa fuera",
+     "reacciones": {
+      "P10": "Mejor que no tiren basura fuera del contenedor.",
+      "P1": "Una multa avisa mejor que mil quejas.",
+      "P6": "Me parece bien, mientras sea justo.",
+      "P3": "Me preocupa que me multen por la basura de otros."
+     }
+    },
+    "C": {
+     "texto": "Hablar con bares y vecinos sobre horarios de basura",
+     "reacciones": {
+      "P10": "Hablar entre todos es mejor que castigar.",
+      "P1": "Si hablan, la basura sale a la hora buena.",
+      "P6": "Me gusta que hablen con los bares, no solo multar.",
+      "P3": "Tengo que cambiar mi hora de sacar la basura."
+     }
+    }
+   }
+  },
+  "K21": {
+   "titulo": "Horario de la pista",
+   "pregunta": "¿A qué hora podemos usar la pista si los equipos también la necesitan?",
+   "descripcion": "La pista tiene un horario: por la tarde la usan los equipos. Los niños y los jóvenes quieren jugar en otro horario. Hay que decidir si se cambia o no.",
+   "trade_off": "Abrir la pista da juego a todos, pero hace más ruido; mantener el horario calma la tarde, pero deja a la infancia sin hueco; repartir horas tarda y pide acuerdo.",
+   "lugar": "Pista del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Pista libre cuando no hay equipos",
+     "reacciones": {
+      "P10": "Podemos jugar cuando no hay partidos.",
+      "P6": "Mis hijos tienen un hueco para jugar.",
+      "P2": "Por fin podemos usarla cuando queremos.",
+      "P1": "Más pelotas y voces, aunque sea por ratos."
+     }
+    },
+    "B": {
+     "texto": "Mantener el horario de siempre",
+     "reacciones": {
+      "P10": "Seguimos sin pista, y nos quedamos sin sitio.",
+      "P6": "Mis hijos siguen sin tener hueco para jugar.",
+      "P2": "Sin cambios, no tenemos dónde quedar.",
+      "P1": "Más calma por la tarde, y se nota."
+     }
+    },
+    "C": {
+     "texto": "Reunión con clubes y vecinos para repartir horas",
+     "reacciones": {
+      "P10": "Preguntan a los niños y nos dan un hueco.",
+      "P6": "Hablar con los clubes es buena idea.",
+      "P2": "Nos sentamos a repartir, y eso se agradece.",
+      "P1": "Reuniones largas, y no se arregla enseguida."
+     }
+    }
+   }
+  },
+  "K22": {
+   "titulo": "Cruzar con andador",
+   "pregunta": "¿Cómo podemos ayudar a la vecina a cruzar si el semáforo va tan rápido?",
+   "descripcion": "Una vecina mayor tarda más en cruzar con su andador. El semáforo se pone en verde para los coches antes de que termine. Un niño la ayuda y espera con ella.",
+   "trade_off": "Alargar el semáforo es rápido, pero retrasa a los coches; el paso elevado es lo más cómodo, pero cuesta obras; acompañar da calma, pero depende de que alguien esté ahí.",
+   "lugar": "Cruce de la calle del barrio",
+   "opciones": {
+    "A": {
+     "texto": "Alargar el tiempo del semáforo para peatones",
+     "reacciones": {
+      "P10": "Hay tiempo de sobra para cruzar sin prisa.",
+      "P5": "Puedo cruzar sin prisas y sin miedo.",
+      "P17": "Espero más en el semáforo, y se nota en el día.",
+      "P1": "Menos frenazos y bocinazos en la esquina."
+     }
+    },
+    "B": {
+     "texto": "Rebaje y paso elevado en la esquina",
+     "reacciones": {
+      "P10": "La acera queda más plana y se ve mejor.",
+      "P5": "Puedo cruzar sin escalones ni prisas.",
+      "P17": "Tengo que frenar un poco más en esa esquina.",
+      "P1": "Obras en la esquina durante un tiempo, y molesta."
+     }
+    },
+    "C": {
+     "texto": "Grupo de vecinos que acompaña a cruzar",
+     "reacciones": {
+      "P10": "Ayudar a cruzar nos hace sentir útiles.",
+      "P5": "Cruzar acompañado da mucha seguridad.",
+      "P17": "Tengo que frenar en cada cruce, aunque sea justo.",
+      "P1": "Me gusta ver a los vecinos ayudándose."
+     }
+    }
+   }
+  },
+  "K23": {
+   "titulo": "Noche de Sant Joan",
+   "pregunta": "¿Podemos ver los petardos de Sant Joan sin que se asusten los perros?",
+   "descripcion": "Por Sant Joan hay hogueras y petardos con autorización. A muchos niños les encanta, pero a los perros les dan miedo y algunos vecinos mayores se asustan. Hay que decidir dónde y a qué hora.",
+   "trade_off": "Los petardos alegran la noche, pero asustan a animales y mayores; prohibirlos calma el barrio, pero quita parte de la fiesta a la infancia; hablar tarda y no contenta a todas las familias.",
+   "lugar": "Placa de Sant Joan",
+   "opciones": {
+    "A": {
+     "texto": "Petardos sólo en la zona y hora autorizadas",
+     "reacciones": {
+      "P10": "Podemos verlos desde un sitio seguro.",
+      "P11": "Lejos de mi perro, con aviso antes, está bien.",
+      "P1": "Se oye la fiesta, pero en un sitio concreto.",
+      "P5": "Los estallidos me asustan, aunque estén lejos."
+     }
+    },
+    "B": {
+     "texto": "Prohibir petardos y hacer sólo hogueras pequeñas",
+     "reacciones": {
+      "P10": "Sin petardos, pero las hogueras también molan.",
+      "P11": "Mi perro se queda tranquilo, y eso me alegra.",
+      "P1": "Noche más tranquila, sin estallidos.",
+      "P5": "Sin estruendos, la noche se vive mejor."
+     }
+    },
+    "C": {
+     "texto": "Hablar con familias y vecinos del programa",
+     "reacciones": {
+      "P10": "Opinamos sobre la fiesta y la vivimos mejor.",
+      "P11": "Tengo que dejar a mi perro en casa esa noche.",
+      "P1": "Me gusta que hablen antes de decidir.",
+      "P5": "Me avisan antes, y así me preparo."
+     }
+    }
+   }
+  },
+  "K24": {
+   "titulo": "Huerto en el solar",
+   "pregunta": "¿Podemos plantar tomates y lechugas en el solar que está lleno de hierbas?",
+   "descripcion": "Un solar vacío del barrio está lleno de hierbas y basura. Un grupo de familias propone un huerto para cultivar verduras y aprender a cuidar la tierra. Algunos vecinos temen que se ensucie más.",
+   "trade_off": "El huerto da vida y actividad, pero necesita cuidado y puede ensuciar; limpiar y dejarlo vacío es rápido, pero quita sitio a la infancia; hablar tarda y no siempre llega a acuerdo.",
+   "lugar": "Solar junto al camino de la huerta",
+   "opciones": {
+    "A": {
+     "texto": "Dar el solar al grupo para el huerto",
+     "reacciones": {
+      "P10": "Plantamos nosotros y aprendemos a cuidar algo.",
+      "P15": "Es un buen proyecto, aunque hay que organizarlo.",
+      "P1": "Me preocupa que se llene de cosas sin cuidar.",
+      "P16": "Un huerto cuidado es mejor que un solar sucio."
+     }
+    },
+    "B": {
+     "texto": "Limpiar el solar y dejarlo vacío",
+     "reacciones": {
+      "P10": "Ya no tenemos sitio para plantar nada.",
+      "P15": "Pedimos algo y no nos lo dan, eso cansa.",
+      "P1": "Solar limpio y tranquilo, eso sí se agradece.",
+      "P16": "El camino queda limpio y sin basura."
+     }
+    },
+    "C": {
+     "texto": "Reunir a vecinos y familias para decidir el uso",
+     "reacciones": {
+      "P10": "Decidimos juntos, y eso mola mucho.",
+      "P15": "Así hay acuerdo, aunque tarde un poco.",
+      "P1": "Hablar del solar ayuda a que nos conozcamos.",
+      "P16": "Tarda en decidir, y el solar sigue igual."
+     }
+    }
+   }
+  }
+ },
+ "personajes": {
+  "C1": {
+   "descripcion": "Tú: tienes 10 años. Quieres jugar, aprender y que te escuchen en tu barrio."
+  },
+  "C2": {
+   "descripcion": "Abuela del segundo. Camina despacio con andador y descansa en el banco de la plaza."
+  },
+  "C3": {
+   "descripcion": "Vecino del tercero. Trabaja de noche y necesita dormir de día sin ruido."
+  },
+  "C4": {
+   "descripcion": "Chicas y chicos del instituto. Quieren un sitio para quedar, jugar y hablar sin que los manden a otro lado."
+  },
+  "C5": {
+   "descripcion": "Tendera de la esquina. Conoce a todo el barrio y necesita la calle abierta para sus clientes."
+  },
+  "C6": {
+   "descripcion": "Vecina del cuarto, con su perro Tomàs. Pasea cada tarde y quiere que los dos estén a gusto."
+  }
+ }
+}

@@ -1,0 +1,964 @@
+{
+ "vecinos": {
+  "V01": {
+   "pronombres": "ella",
+   "historia": "Vive desde hace treinta años en un bloque del Carrer Major y conoce a medio vecindario. Le importa dormir, que el portal esté limpio y que la calle siga siendo un sitio para saludarse, no solo de paso.",
+   "voz": "Castellano con palabras en catalán («mira», «és que»); educada, pero tajante cuando se cansa.",
+   "preocupacion": "El ruido de la plaza que la despierta a las dos de la madrugada.",
+   "rutina": [
+    {
+     "lugar": "Carrer Major",
+     "actividad": "baja a comprar y saluda a los porteros"
+    },
+    {
+     "lugar": "Mercat de Sant Lluís",
+     "actividad": "compra y charla con las vendedoras"
+    },
+    {
+     "lugar": "su piso en un bloque del Carrer Major",
+     "actividad": "cena y ve la tele con la ventana cerrada"
+    },
+    {
+     "lugar": "su piso en un bloque del Carrer Major",
+     "actividad": "duerme a ratos; el ruido de la calle la despierta"
+    }
+   ]
+  },
+  "V02": {
+   "pronombres": "él",
+   "historia": "Jubilado de oficina, vive en un bloque cercano a la Rambla. Duerme con ruido y no le molesta la gente; lo que le importa es que la calle tenga vida y que los mayores no se queden sin conversación.",
+   "voz": "Castellano campechano, con «oye» y «fíjate»; habla despacio y pregunta mucho.",
+   "preocupacion": "Que los jóvenes ya no se paren a hablar con los mayores.",
+   "rutina": [
+    {
+     "lugar": "Rambla de Ferran",
+     "actividad": "paseo y café con conocidos"
+    },
+    {
+     "lugar": "Ribera del Segre",
+     "actividad": "se sienta en un banco a charlar"
+    },
+    {
+     "lugar": "portal de su bloque",
+     "actividad": "toma el fresco con los vecinos"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme sin problema"
+    }
+   ]
+  },
+  "V03": {
+   "pronombres": "ella",
+   "historia": "Diseñadora que trabaja desde casa en un bloque de Pardinyes. Necesita silencio de día y de noche, y recoge del portal lo que otros dejan. Cree que casi todo se arregla hablando, pero se le acaba la paciencia pronto.",
+   "voz": "Castellano rápido y directo; «vale», «o sea». Se corrige y pide perdón después.",
+   "preocupacion": "El ruido de los fines de semana bajo su ventana.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "teletrabaja con las ventanas cerradas"
+    },
+    {
+     "lugar": "Pont de Pardinyes",
+     "actividad": "sale a despejarse un rato"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y se acuesta pronto"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "se despierta con cualquier ruido de la calle"
+    }
+   ]
+  },
+  "V04": {
+   "pronombres": "él",
+   "historia": "Trabaja por turnos y duerme a horas raras, así que el silencio de día le importa tanto como a cualquiera de noche. Vive con su pareja y su hija en un bloque de la Zona Alta y le gusta que el barrio sea mezcla.",
+   "voz": "Castellano pausado, con «a ver» y «tranquilos»; alguna frase en catalán con los vecinos.",
+   "preocupacion": "Dormir lo suficiente sin que las obras o la fiesta de abajo se lo impidan.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "duerme después del turno de noche"
+    },
+    {
+     "lugar": "Plaça Ricard Vinyes",
+     "actividad": "lleva a su hija a jugar"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena en familia y sale a trabajar"
+    },
+    {
+     "lugar": "Avinguda Blondel",
+     "actividad": "vuelve del trabajo en silencio"
+    }
+   ]
+  },
+  "V05": {
+   "pronombres": "ella",
+   "historia": "Duerme con la plaza llena, pero no soporta ver bolsas fuera del contenedor. Barre ella misma el trozo de acera de su portal y recoge papeles ajenos, aunque cree que en el ayuntamiento nadie mira.",
+   "voz": "Castellano con catalán suelto; «mira que…», «això no pot ser».",
+   "preocupacion": "Bolsas de basura fuera del contenedor y que nadie venga a verlo.",
+   "rutina": [
+    {
+     "lugar": "acera frente a su portal",
+     "actividad": "barre su trozo de calle"
+    },
+    {
+     "lugar": "portal de su bloque",
+     "actividad": "charla con las vecinas"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y ve la tele"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme de un tirón"
+    }
+   ]
+  },
+  "V06": {
+   "pronombres": "él",
+   "historia": "Se ha criado en el centro y la plaza es su salón. Es muy sociable y se lleva bien con casi todo el mundo, pero está harto de que cada grupo de jóvenes parezca sospechoso.",
+   "voz": "Mezcla catalán y castellano; «tio», «o sigui», «bro».",
+   "preocupacion": "Que le echen de la plaza sin decirle adónde puede ir.",
+   "rutina": [
+    {
+     "lugar": "Plaça de l'Ereta (Centre Cívic Ereta)",
+     "actividad": "taller y clases en el centro cívico"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "queda con la pandilla"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "charla y música baja con los amigos"
+    },
+    {
+     "lugar": "Pont Vell",
+     "actividad": "vuelve a casa a pie"
+    }
+   ]
+  },
+  "V07": {
+   "pronombres": "ella",
+   "historia": "Va al instituto y prefiere estar a su aire. La plaza llena le agobia, pero necesita un sitio suyo fuera de su cuarto, y le gustaría que alguien le preguntara antes de decidir por ella.",
+   "voz": "Castellano de frases cortas, algo seca; «bueno», «supongo».",
+   "preocupacion": "No tener un sitio suyo que no sea su habitación.",
+   "rutina": [
+    {
+     "lugar": "Institut Sant Ignasi",
+     "actividad": "va a clase"
+    },
+    {
+     "lugar": "un rincón tranquilo del barrio",
+     "actividad": "busca un sitio donde estar sin que la miren"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "videollamadas con amigas de otros barrios"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V08": {
+   "pronombres": "él",
+   "historia": "Participa en el consell de barri y cree que, si se pregunta a la gente joven, las cosas cambian. Le molesta que la juventud solo salga en las noticias cuando hay un problema.",
+   "voz": "Casi todo en catalán; «doncs», «ho veus?».",
+   "preocupacion": "Que le consulten y luego no cambie nada.",
+   "rutina": [
+    {
+     "lugar": "su trabajo",
+     "actividad": "media jornada"
+    },
+    {
+     "lugar": "reunión del consell de barri",
+     "actividad": "participa como voz joven"
+    },
+    {
+     "lugar": "parque del barrio",
+     "actividad": "entrena con amigos"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V09": {
+   "pronombres": "elle",
+   "historia": "Elle vive en Balafia y baja al centro porque allí hay más ambiente. Le gusta la gente distinta y se lleva con casi todos, pero le cansa que la miren mal solo por ir en grupo.",
+   "voz": "Castellano ágil con alguna palabra en inglés y catalán; «literal», «o sea».",
+   "preocupacion": "Que la miren con sospecha solo por ir en grupo.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "estudia y manda currículums"
+    },
+    {
+     "lugar": "Carrer Major",
+     "actividad": "pasea con amistades y mira tiendas"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "se junta con la pandilla"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "vuelve y duerme"
+    }
+   ]
+  },
+  "V10": {
+   "pronombres": "él",
+   "historia": "Se queda en el barrio de toda la vida y no se ve en ningún otro. Poca paciencia y poca fe en la Paeria; si hay un sitio donde juntarse, lo cuida, y si solo hay prohibiciones, se enfada.",
+   "voz": "Castellano directo; «tío», «flipas», «mira».",
+   "preocupacion": "Que la nueva ordenanza solo sirva para multar.",
+   "rutina": [
+    {
+     "lugar": "su casa",
+     "actividad": "duerme hasta tarde"
+    },
+    {
+     "lugar": "espacio abierto del barrio",
+     "actividad": "juega a la pelota con colegas"
+    },
+    {
+     "lugar": "un banco del barrio",
+     "actividad": "charla con unas cervezas"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V11": {
+   "pronombres": "ella",
+   "historia": "Lleva un bar con terraza en el centro desde hace años y vive encima. Necesita que la clientela llegue y poder trabajar sin sorpresas, aunque sabe que su terraza no le va bien a todo el mundo.",
+   "voz": "Castellano con «cariño», «ay, filla»; mezcla catalán cuando se emociona.",
+   "preocupacion": "Cortes de calle o cambios de terraza sin avisar.",
+   "rutina": [
+    {
+     "lugar": "su bar en la Plaça de Sant Joan",
+     "actividad": "abre y recibe a los proveedores"
+    },
+    {
+     "lugar": "su terraza",
+     "actividad": "sirve comidas y cafés"
+    },
+    {
+     "lugar": "su terraza",
+     "actividad": "cena y cierra tarde"
+    },
+    {
+     "lugar": "su bar",
+     "actividad": "recoge y vuelve a casa"
+    }
+   ]
+  },
+  "V12": {
+   "pronombres": "ella",
+   "historia": "Tiene una papelería-librería en los bajos de la Rambla. Recoge cajas y papeles del suelo sin que nadie se lo pida y se fía de quien conoce de vista.",
+   "voz": "Castellano cuidado, algún «bon dia»; «bueno», «veamos».",
+   "preocupacion": "Que la carga y descarga se complique con la calle llena.",
+   "rutina": [
+    {
+     "lugar": "su papelería en la Rambla de Ferran",
+     "actividad": "coloca el género"
+    },
+    {
+     "lugar": "su papelería",
+     "actividad": "atiende al público"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y prepara pedidos"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V13": {
+   "pronombres": "él",
+   "historia": "Panadería de padre a hijo. Se levanta antes que nadie y odia las trabas: que una furgoneta no pueda parar o que cambien las reglas sin avisar le cuesta clientela.",
+   "voz": "Catalán con «escolta» y «vinga»; algo seco por la mañana.",
+   "preocupacion": "Que los repartos no puedan parar y pierda pedidos.",
+   "rutina": [
+    {
+     "lugar": "su panadería",
+     "actividad": "atiende el mostrador"
+    },
+    {
+     "lugar": "su panadería",
+     "actividad": "vende y cuenta la caja"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena y duerme pronto"
+    },
+    {
+     "lugar": "su obrador",
+     "actividad": "amasa de madrugada"
+    }
+   ]
+  },
+  "V14": {
+   "pronombres": "él",
+   "historia": "Peluquería de barrio en Cappont: allí se habla de todo. Sociable, bromista, y le gusta que el barrio se mezcle. Lo que le preocupa es que una obra le deje la puerta sin clientela.",
+   "voz": "Castellano y catalán fluidos; bromea, «venga, siéntate».",
+   "preocupacion": "Que unas obras ahuyenten a la clientela.",
+   "rutina": [
+    {
+     "lugar": "su peluquería",
+     "actividad": "abre y atiende"
+    },
+    {
+     "lugar": "su peluquería",
+     "actividad": "charla con la clientela"
+    },
+    {
+     "lugar": "La Banqueta",
+     "actividad": "pasea con su pareja"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V15": {
+   "pronombres": "ella",
+   "historia": "Trabaja de camarera y vuelve cada noche cuando ya no queda casi nadie. Sale igual, pero elige por dónde va; le gustaría que el camino de vuelta fuera claro y con gente.",
+   "voz": "Castellano con «vale» y «uf»; catalán con las amigas.",
+   "preocupacion": "El tramo oscuro y vacío de vuelta a casa.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    },
+    {
+     "lugar": "Castell de Gardeny",
+     "actividad": "sale a correr"
+    },
+    {
+     "lugar": "Carrer Major",
+     "actividad": "trabaja de camarera"
+    },
+    {
+     "lugar": "Pont Vell",
+     "actividad": "vuelve a casa a pie con el móvil en la mano"
+    }
+   ]
+  },
+  "V16": {
+   "pronombres": "él",
+   "historia": "Enfermero con turno de noche. Camina tranquilo de noche, pero se fija en quién va sola por la calle. Le cuesta la rutina, no el barrio.",
+   "voz": "Castellano tranquilo; «bueno, pues», «ya veremos».",
+   "preocupacion": "Que sus compañeras vuelvan solas de noche.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    },
+    {
+     "lugar": "Parc de la Mitjana",
+     "actividad": "pasea y desconecta"
+    },
+    {
+     "lugar": "parada del autobús",
+     "actividad": "va al trabajo en el turno de noche"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "vuelve en bici"
+    }
+   ]
+  },
+  "V17": {
+   "pronombres": "ella",
+   "historia": "Trabaja de cajera con cierre tardío. Le da miedo la vuelta, y se nota; no quiere que se lo tomen a broma. Con una calle iluminada y alguien cerca, cambia mucho.",
+   "voz": "Castellano cuidadoso; «la verdad», «es que»; se ríe con los nervios.",
+   "preocupacion": "Esperar sola en la parada a las once de la noche.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "estudia por la mañana"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "descansa antes de entrar a trabajar"
+    },
+    {
+     "lugar": "Estació de tren",
+     "actividad": "espera el último bus"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "vuelve a casa por una calle poco iluminada"
+    }
+   ]
+  },
+  "V18": {
+   "pronombres": "ella",
+   "historia": "Auxiliar en una residencia, hace noches. Conoce cada camino de l'Horta desde niña, pero de madrugada se le hacen larguísimos.",
+   "voz": "Catalán con «vaja» y «noia»; bajito, sin prisa.",
+   "preocupacion": "El camino a oscuras de vuelta, sin farolas.",
+   "rutina": [
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    },
+    {
+     "lugar": "Caminos de l'Horta",
+     "actividad": "pasea al sol"
+    },
+    {
+     "lugar": "su trabajo en una residencia",
+     "actividad": "trabaja el turno de noche"
+    },
+    {
+     "lugar": "Caminos de l'Horta",
+     "actividad": "vuelve a casa por un camino sin farolas"
+    }
+   ]
+  },
+  "V19": {
+   "pronombres": "ella",
+   "historia": "Se mueve con andador y ha visto el centro cambiar. Sociable y de mucha paciencia, pero cada acera ocupada es un día menos de pasear. Le gusta que alguien le pregunte qué necesita.",
+   "voz": "Catalán con castellano; «nena», «és que ja ho veus».",
+   "preocupacion": "Los patinetes y las mesas en la acera que le cortan el paso.",
+   "rutina": [
+    {
+     "lugar": "Carrer Major",
+     "actividad": "sale a recados con el andador"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "se sienta en un banco"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y llama a su hija"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V20": {
+   "pronombres": "él",
+   "historia": "Va en silla de ruedas y sale todos los días. Poca paciencia con quien bloquea el paso, y no se calla; pero también defiende que los bares vivan y que todos podamos pasar.",
+   "voz": "Castellano con ironía; «claro, claro», «a ver cómo paso».",
+   "preocupacion": "Terrazas y mesas que no dejan sitio a la silla.",
+   "rutina": [
+    {
+     "lugar": "La Banqueta",
+     "actividad": "pasea con la silla"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "recados; maniobra entre terrazas"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena y lee"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V21": {
+   "pronombres": "ella",
+   "historia": "Camina con bastón y sale poco; prefiere su casa y su rutina. Toda la vida en el mismo barrio y mucho cuidado en lo que se ve. Un escalón o una obra le pueden cambiar la semana.",
+   "voz": "Catalán sereno, frases cortas; «bé», «ja veurem».",
+   "preocupacion": "Los escalones y los obstáculos del camino a la tienda.",
+   "rutina": [
+    {
+     "lugar": "calle del barrio",
+     "actividad": "va a por el pan con su bastón"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "descansa y cose"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena sola"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V22": {
+   "pronombres": "él",
+   "historia": "Tiene baja visión y conoce el barrio de memoria, pero necesita que no cambien las cosas de sitio. Le gusta charlar y es muy paciente.",
+   "voz": "Catalán, voz grave; «escolta», «ja ho sé jo».",
+   "preocupacion": "Que muevan obstáculos sin avisar y no pueda anticiparlos.",
+   "rutina": [
+    {
+     "lugar": "calle del barrio",
+     "actividad": "pasea con su bastón blanco"
+    },
+    {
+     "lugar": "un banco del barrio",
+     "actividad": "tertulia con otros mayores"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena y escucha la radio"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V23": {
+   "pronombres": "ella",
+   "historia": "Con una prótesis de rodilla, lleva bien lo de caminar despacio. Llegó hace años y siente el barrio como suyo; le importan los bancos y las aceras sin tropiezos.",
+   "voz": "Castellano cálido, con alguna palabra en catalán; «pues mira», «hija».",
+   "preocupacion": "Bancos que desaparecen y aceras con tropiezos.",
+   "rutina": [
+    {
+     "lugar": "calle del barrio",
+     "actividad": "va a comprar con el carro"
+    },
+    {
+     "lugar": "parque del barrio",
+     "actividad": "descansa en un banco"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena y habla con su familia"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V24": {
+   "pronombres": "él",
+   "historia": "Padre de Biel, vive en Pardinyes. Le importa que el parque esté limpio, que no haya coches sobre la acera y que su hijo pueda jugar sin regañinas.",
+   "voz": "Castellano con «venga, Biel»; paciente pero firme.",
+   "preocupacion": "Excrementos en el parque y coches sobre la acera.",
+   "rutina": [
+    {
+     "lugar": "escuela de su hijo",
+     "actividad": "lleva a Biel al colegio"
+    },
+    {
+     "lugar": "parque del barrio",
+     "actividad": "juega con Biel"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena en familia"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V25": {
+   "pronombres": "ella",
+   "historia": "Madre de dos criaturas. Le importa el parque limpio y que las pelotas no vayan a la cara de los pequeños. Habla con quien haga falta, pero sin gritar.",
+   "voz": "Catalán y castellano; «escolta», «val».",
+   "preocupacion": "Que las pelotas y patinetes vayan sin control junto a los pequeños.",
+   "rutina": [
+    {
+     "lugar": "su trabajo",
+     "actividad": "trabaja media jornada"
+    },
+    {
+     "lugar": "parque del barrio",
+     "actividad": "va con sus dos hijos"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena en familia"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V26": {
+   "pronombres": "él",
+   "historia": "Se mueve en patinete eléctrico para todo. Sabe que a veces molesta, pero no sabe dónde aparcar ni por dónde ir sin que le multen.",
+   "voz": "Castellano directo; «tranqui», «va, que no pasa nada».",
+   "preocupacion": "No saber dónde aparcar ni por dónde puede ir sin multa.",
+   "rutina": [
+    {
+     "lugar": "Rambla de Ferran",
+     "actividad": "va al trabajo en patinete"
+    },
+    {
+     "lugar": "La Banqueta",
+     "actividad": "pasea en patinete"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "vuelve a casa en patinete"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V27": {
+   "pronombres": "ella",
+   "historia": "Va en bici cada día y le gusta que haya carril; le molestan los patinetes que lo invaden y los coches aparcados encima. Aun así, cree en poder entenderse.",
+   "voz": "Castellano claro; «a ver», «escucha».",
+   "preocupacion": "Que el carril esté ocupado o cortado sin alternativa.",
+   "rutina": [
+    {
+     "lugar": "carril bici",
+     "actividad": "va a trabajar en bici"
+    },
+    {
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "vuelve en bici por el campus"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V28": {
+   "pronombres": "él",
+   "historia": "Fue carpintero y atraviesa una mala racha; no se ve como un problema, sino como un vecino con una temporada difícil. Cuida el sitio donde duerme y saluda a todos por su nombre.",
+   "voz": "Castellano sereno; «con permiso», «no se preocupe».",
+   "preocupacion": "Pasar la noche con frío sin que le pidan que se vaya sin más.",
+   "rutina": [
+    {
+     "lugar": "Ribera del Segre",
+     "actividad": "recoge sus cosas y ordena su rincón"
+    },
+    {
+     "lugar": "Rambla de Ferran",
+     "actividad": "charla con Joaquín y ayuda con recados"
+    },
+    {
+     "lugar": "Estació de tren",
+     "actividad": "busca un sitio resguardado"
+    },
+    {
+     "lugar": "Ribera del Segre",
+     "actividad": "descansa"
+    }
+   ]
+  },
+  "V29": {
+   "pronombres": "ella",
+   "historia": "Llegó hace tres meses a Lleida y quiere formar parte. Busca dónde practicar el idioma y conocer gente; le importa más que le expliquen los trámites que que la protejan.",
+   "voz": "Castellano aún con tropiezos, intenta catalán; «perdona», «¿cómo se dice?».",
+   "preocupacion": "No entender los trámites y los rumores sobre quienes llegan.",
+   "rutina": [
+    {
+     "lugar": "su piso",
+     "actividad": "estudia catalán"
+    },
+    {
+     "lugar": "Plaça de l'Ereta (Centre Cívic Ereta)",
+     "actividad": "clase de conversación"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y llama a su familia"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V30": {
+   "pronombres": "él",
+   "historia": "Electricista llegado hace pocos meses. Se abre a cualquier conversación y aprende rápido; lo que le duele es que le señalen sin conocerle.",
+   "voz": "Castellano pausado y claro, aprende catalán; «gracias, de verdad».",
+   "preocupacion": "Que le señalen por ser nuevo sin conocerle.",
+   "rutina": [
+    {
+     "lugar": "su piso compartido",
+     "actividad": "estudia y manda currículums"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "busca trabajo"
+    },
+    {
+     "lugar": "Rambla de Ferran",
+     "actividad": "pasea y conoce el centro"
+    },
+    {
+     "lugar": "su piso compartido",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V31": {
+   "pronombres": "él",
+   "historia": "Tiene ocho años y le encanta la pelota. Quiere un parque sin cacas y que nadie le diga que no puede jugar.",
+   "voz": "Catalán con castellano; frases cortas: «papa, mira!».",
+   "preocupacion": "Que le digan que no puede jugar a la pelota.",
+   "rutina": [
+    {
+     "lugar": "escuela",
+     "actividad": "va a clase"
+    },
+    {
+     "lugar": "parque del barrio",
+     "actividad": "juega con pelota y patines"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena con su padre y duerme"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V32": {
+   "pronombres": "ella",
+   "historia": "Tiene diez años, patina y observa mucho. Le molesta que los coches corran junto al cole y que haya suciedad en el parque.",
+   "voz": "Castellano con catalán de la escuela; «oye, ¿sabes qué?».",
+   "preocupacion": "Coches que corren cerca del colegio.",
+   "rutina": [
+    {
+     "lugar": "escuela",
+     "actividad": "va a clase"
+    },
+    {
+     "lugar": "Plaça Ricard Vinyes",
+     "actividad": "patines con amigas"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena con su familia"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V33": {
+   "pronombres": "ella",
+   "historia": "Su perro, Nuka, es medio día de su vida. Recoge siempre, pero no tiene claro dónde puede soltarlo; le molestan las multas generales.",
+   "voz": "Castellano con «mira» y «a ver»; hablando al perro, en catalán.",
+   "preocupacion": "No tener pipicán cerca y ser multada por soltar al perro.",
+   "rutina": [
+    {
+     "lugar": "Castell de Gardeny",
+     "actividad": "pasea con su perro"
+    },
+    {
+     "lugar": "Caminos de l'Horta",
+     "actividad": "paseo largo con su perro"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "último paseo con linterna"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V34": {
+   "pronombres": "él",
+   "historia": "Reparte en moto todo el día. Sabe que molesta cuando para en doble fila, pero no hay sitio donde esperar; le importa hacer su ruta limpia y rápido.",
+   "voz": "Castellano rápido; «dale», «un minuto y me voy».",
+   "preocupacion": "Multas por parar un minuto y calles cortadas.",
+   "rutina": [
+    {
+     "lugar": "Carrer Major",
+     "actividad": "reparte a comercios"
+    },
+    {
+     "lugar": "Avinguda Blondel",
+     "actividad": "reparte en moto"
+    },
+    {
+     "lugar": "su moto aparcada",
+     "actividad": "se toma un respiro"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V35": {
+   "pronombres": "ella",
+   "historia": "Comparte piso en un bloque donde casi todo el mundo es mayor. Sabe que sus fiestas suenan; también que le hacen mala cara solo por joven.",
+   "voz": "Mezcla catalán y castellano; «tia», «buah».",
+   "preocupacion": "Los prejuicios por ser estudiante y ser juzgada de antemano.",
+   "rutina": [
+    {
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "clases"
+    },
+    {
+     "lugar": "biblioteca",
+     "actividad": "estudia con amigas"
+    },
+    {
+     "lugar": "piso compartido",
+     "actividad": "cena y fiesta pequeña"
+    },
+    {
+     "lugar": "piso compartido",
+     "actividad": "estudia hasta tarde"
+    }
+   ]
+  },
+  "V36": {
+   "pronombres": "él",
+   "historia": "Estudia un máster y vive en un piso compartido. Se mueve en bici y busca ocio asequible; le encanta que haya gente distinta.",
+   "voz": "Castellano fluido con algún portuguesismo; «cara, qué guay».",
+   "preocupacion": "Los precios, los horarios cortos y los prejuicios.",
+   "rutina": [
+    {
+     "lugar": "Universitat de Lleida (Rectorat)",
+     "actividad": "máster"
+    },
+    {
+     "lugar": "su piso compartido",
+     "actividad": "estudia y cocina"
+    },
+    {
+     "lugar": "Rambla de Ferran",
+     "actividad": "sale en bici con amigas"
+    },
+    {
+     "lugar": "su piso compartido",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V37": {
+   "pronombres": "él",
+   "historia": "Visitante de otra ciudad: quiere ver la Seu Vella y pasear. Respetuoso y curioso, pero a veces no encuentra el camino ni las indicaciones.",
+   "voz": "Castellano de otra región; «oiga, perdone», «vaya».",
+   "preocupacion": "Señalización pobre; no encuentra la subida a la Seu Vella.",
+   "rutina": [
+    {
+     "lugar": "Turó de la Seu Vella",
+     "actividad": "visita el monumento"
+    },
+    {
+     "lugar": "Carrer Major",
+     "actividad": "compra y come"
+    },
+    {
+     "lugar": "Plaça de Sant Joan",
+     "actividad": "cena en una terraza"
+    },
+    {
+     "lugar": "su alojamiento cerca de la estación",
+     "actividad": "descansa"
+    }
+   ]
+  },
+  "V38": {
+   "pronombres": "ella",
+   "historia": "Preside una asociación vecinal. Le importa que se escuche y que se informe a tiempo; sabe de papeles y reuniones y hace de puente entre vecindario y Paeria.",
+   "voz": "Catalán formal; «ens hem de posar d'acord».",
+   "preocupacion": "Que se decida sin consultar al consell de barri.",
+   "rutina": [
+    {
+     "lugar": "local de la asociación",
+     "actividad": "prepara actividades"
+    },
+    {
+     "lugar": "calle del barrio",
+     "actividad": "visita comercios y vecinos"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena y llama a vecinas"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V39": {
+   "pronombres": "él",
+   "historia": "Horticultor de toda la vida. Valora la tranquilidad y los caminos limpios; se enfada con los vertidos y los robos de herramientas, pero sabe escuchar.",
+   "voz": "Catalán de payés; «noi», «ja ho veus».",
+   "preocupacion": "Vertidos en el camino y robos de herramientas.",
+   "rutina": [
+    {
+     "lugar": "Caminos de l'Horta",
+     "actividad": "trabaja su huerto"
+    },
+    {
+     "lugar": "su finca",
+     "actividad": "repara y riega"
+    },
+    {
+     "lugar": "su casa",
+     "actividad": "cena y duerme"
+    },
+    {
+     "lugar": "su finca",
+     "actividad": "duerme"
+    }
+   ]
+  },
+  "V40": {
+   "pronombres": "ella",
+   "historia": "Comercial que va en coche; para ella aparcar es parte del trabajo. Respeta a quien camina, pero se pone nerviosa con cada plaza perdida.",
+   "voz": "Castellano; «madre mía», «es que no hay manera».",
+   "preocupacion": "Perder plazas de aparcamiento con cada cambio.",
+   "rutina": [
+    {
+     "lugar": "Avinguda Blondel y aparcamiento",
+     "actividad": "busca aparcar para su ruta"
+    },
+    {
+     "lugar": "Estació de tren",
+     "actividad": "visita clientes en coche"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "cena"
+    },
+    {
+     "lugar": "su piso",
+     "actividad": "duerme"
+    }
+   ]
+  }
+ }
+}

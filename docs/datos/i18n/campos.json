@@ -1,0 +1,44 @@
+{
+  "_nota": "Qué campos de cada archivo de datos se traducen. Los datos fuente (docs/datos/*.json) están en castellano y son los que usa el motor. scripts/i18n/extraer.py saca de ellos los textos de esta lista a i18n/es/<archivo>.json (referencia, generada); las traducciones viven en i18n/ca/ y i18n/en/ con la misma forma exacta, y src/i18n/datos.ts las superpone para mostrar. Valor 1: el campo se traduce (texto, lista de textos o diccionario de textos). Un objeto con \"_clave\": la lista de objetos va indexada por ese campo (\"#\" = por posición). validar.py comprueba que ca y en tienen las mismas claves que es.",
+  "situaciones": {
+    "situaciones": { "_clave": "id", "titulo": 1, "descripcion": 1, "trade_off": 1, "lugar": 1, "evento": 1, "nota": 1,
+      "opciones": { "_clave": "id", "texto": 1, "consecuencia_larga": 1, "nota": 1, "condicion": 1 } }
+  },
+  "situaciones-infantiles": {
+    "situaciones": { "_clave": "id", "titulo": 1, "pregunta": 1, "descripcion": 1, "trade_off": 1, "lugar": 1,
+      "opciones": { "_clave": "id", "texto": 1, "reacciones": 1 } },
+    "personajes": { "_clave": "id", "descripcion": 1 }
+  },
+  "vecinos": {
+    "vecinos": { "_clave": "id", "pronombres": 1, "historia": 1, "voz": 1, "preocupacion": 1,
+      "rutina": { "_clave": "#", "lugar": 1, "actividad": 1 } }
+  },
+  "acciones": {
+    "acciones": { "_clave": "id", "nombre": 1, "descripcion": 1, "duracion": 1, "efectos_secundarios": 1 }
+  },
+  "eventos": {
+    "eventos": { "_clave": "id", "nombre": 1, "descripcion": 1, "modifica": 1 }
+  },
+  "reglas": {
+    "reglas": { "_clave": "id", "nombre": 1, "si": 1, "entonces": 1 }
+  },
+  "perfiles": {
+    "perfiles": { "_clave": "id", "nombre": 1, "valora": 1, "le_molesta": 1, "nota": 1 }
+  },
+  "zonas": {
+    "zonas": { "_clave": "id", "nombre": 1, "espacios": { "_clave": "#", "nombre": 1, "nota": 1 } },
+    "toda_la_ciudad": { "_clave": "#", "nombre": 1 }
+  },
+  "indicadores": {
+    "indicadores": { "_clave": "id", "nombre": 1, "escala_cualitativa": 1, "unidad": 1 }
+  },
+  "necesidades": {
+    "necesidades": { "_clave": "id", "nombre": 1 }
+  },
+  "rasgos": {
+    "rasgos": { "_clave": "id", "nombre": 1, "bajo": 1, "alto": 1 }
+  },
+  "condiciones": {
+    "patrones": { "_clave": "contiene", "descripcion": 1 }
+  }
+}

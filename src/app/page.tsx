@@ -3,6 +3,8 @@
 import { useDeferredValue, useEffect, ViewTransition } from "react";
 import { DATOS, buscarSituacion, opcionDisponible, partidaTerminada } from "@/motor";
 import { restaurarAtajos, restaurarModo, usePartida } from "@/estado/partida";
+import { useIdioma } from "@/i18n/estado";
+import { leerAjustes } from "@/lib/ajustes";
 import { Cabecera } from "@/componentes/Cabecera";
 import { ConsellActual } from "@/componentes/ConsellActual";
 import { MapaPrincipal } from "@/componentes/MapaPrincipal";
@@ -62,8 +64,10 @@ export default function Inicio() {
   const vista = useDeferredValue(modo);
   useAtajos();
 
-  // Recupera el modo y el interruptor de atajos guardados. Cada uno se lee una sola vez.
+  // Recupera el idioma, el modo y el interruptor de atajos guardados. Cada uno se lee una sola vez.
+  // El idioma va primero y en el mismo efecto: la página se pinta ya con el idioma y el modo guardados.
   useEffect(() => {
+    useIdioma.getState().elegirIdioma(leerAjustes().idioma);
     restaurarModo();
     restaurarAtajos();
   }, []);

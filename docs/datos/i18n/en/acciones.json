@@ -1,0 +1,364 @@
+{
+ "acciones": {
+  "A001": {
+   "nombre": "Plenari dels Infants i Joves",
+   "descripcion": "Un plenario donde la infancia y la juventud llevan sus propuestas al Ajuntament y ven qué se hace con ellas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si las propuestas no se ven reflejadas en unos turnos, la juventud lo vive como una cita de cara a la galería y la confianza se resiente. Quien no va al plenario queda fuera."
+  },
+  "A002": {
+   "nombre": "Aprendizaje-servicio",
+   "descripcion": "El alumnado aprende haciendo algo útil para el barrio: cuidar un parque, acompañar a personas mayores, mapear obstáculos.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Depende del calendario escolar y de que haya entidades que acojan al alumnado. Los resultados tardan y el profesorado asume más carga."
+  },
+  "A003": {
+   "nombre": "Educación no formal",
+   "descripcion": "Actividades educativas fuera del aula (ocio educativo, talleres, deporte) que ofrecen un lugar de encuentro asequible.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Llega sobre todo a quien ya participa en los circuitos de entidades; hay que salir a buscar al resto."
+  },
+  "A004": {
+   "nombre": "Plans Educatius d'Entorn",
+   "descripcion": "Escuelas, familias, entidades y servicios del barrio coordinan una misma línea educativa y de convivencia.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Exige mucha coordinación y mucho tiempo antes de notarse. Si una de las partes se desengancha, el plan se queda en papel."
+  },
+  "A005": {
+   "nombre": "Catálogo educativo de convivencia",
+   "descripcion": "Un catálogo de recursos y talleres sobre convivencia que los centros pueden pedir a lo largo del curso.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Un catálogo que nadie tiene tiempo de usar no cambia nada: necesita de verdad el apoyo de los centros."
+  },
+  "A006": {
+   "nombre": "Talleres de convivencia en institutos y UdL",
+   "descripcion": "Talleres cortos sobre ruido, ocio nocturno y respeto, diseñados junto con el alumnado y el estudiantado.",
+   "duracion": "6 turnos",
+   "efectos_secundarios": "Si se perciben como un sermón sin voz joven, provocan rechazo. Fuera de la época de curso, la asistencia cae."
+  },
+  "A007": {
+   "nombre": "Mapa permanente de problemas",
+   "descripcion": "Un mapa abierto donde cualquier persona señala problemas de convivencia, accesibilidad o limpieza y puede seguir su respuesta.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si el mapa se llena de avisos sin respuesta, la confianza baja. Además puede estigmatizar barrios con muchos avisos, que a veces son los que más participan."
+  },
+  "A008": {
+   "nombre": "Campañas en los barrios",
+   "descripcion": "Campañas de calle sobre limpieza, ruido o recogida de excrementos, adaptadas a cada barrio.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "El efecto se diluye cuando acaba la campaña y repetirla seguida rinde la mitad. Algunos vecinos lo viven como un reproche."
+  },
+  "A009": {
+   "nombre": "Gestión de residuos de los mercados",
+   "descripcion": "Recogida y limpieza reforzada al terminar los mercados y mercadillos, con normas claras para los puestos.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Los puestos asumen nuevas obligaciones y costes. Los camiones de recogida pueden hacer ruido temprano."
+  },
+  "A010": {
+   "nombre": "Conducción responsable de patinetes",
+   "descripcion": "Normas y avisos para circular y aparcar patinetes sin molestar, con sanciones por aparcar mal o ir por la acera.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Quienes usan patinete se sienten señalados, sobre todo si no hay sitio donde aparcar. Sin zonas marcadas funciona como multa sin alternativa."
+  },
+  "A011": {
+   "nombre": "Espacio festivo y nocturno",
+   "descripcion": "Un espacio con licencia, vasos reutilizables y servicios (baños, agua, seguridad) donde la fiesta puede ocurrir.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Concentra la fiesta, de modo que el vecindario de al lado la nota más. La hostelería de otras calles puede perder clientela."
+  },
+  "A012": {
+   "nombre": "Unidad de inspección y civismo",
+   "descripcion": "Patrullas de la Guàrdia Urbana en horarios aleatorios centradas en residuos fuera del contenedor, voluminosos y excrementos.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Cuatro agentes no llegan a todo. Las multas por sorpresa generan resentimiento en la gente con perro y en el comercio si no hay aviso previo."
+  },
+  "A013": {
+   "nombre": "Pipicanes y recogida de excrementos",
+   "descripcion": "Zonas de suelta para perros, dispensadores de bolsas y señalización en parques y plazas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Ocupa un espacio que antes usaban otras personas, como la infancia o quien jugaba a la pelota."
+  },
+  "A014": {
+   "nombre": "Bancos accesibles, sombra y puntos de agua",
+   "descripcion": "Mobiliario con respaldo, sombra y agua para que cualquiera pueda sentarse y descansar sin sentirse vigilado.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Parte del vecindario del entorno teme más tránsito y más conversación por la noche. Requiere mantenimiento para que dure."
+  },
+  "A015": {
+   "nombre": "Comunidades vecinales",
+   "descripcion": "Grupos de vecinas y vecinos que organizan la convivencia de su bloque o calle con apoyo municipal.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Se apuntan quienes ya participan y quien llegó hace poco puede quedar fuera si nadie le invita. Es lento."
+  },
+  "A016": {
+   "nombre": "Formación del personal de atención ciudadana",
+   "descripcion": "Formación en trato, diversidad y gestión de conflictos para quien atiende en ventanilla, teléfono y calle.",
+   "duracion": "permanente",
+   "efectos_secundarios": "No se nota a corto plazo y consume horas de plantilla, que dejan de dedicarse a la atención directa."
+  },
+  "A017": {
+   "nombre": "Procedimiento ante discursos de odio",
+   "descripcion": "Un procedimiento claro para registrar, derivar y responder a discursos discriminatorios en el espacio público y en las redes.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Abre debate sobre dónde está el límite de la libertad de expresión. Si los casos se resuelven despacio, las entidades lo ven insuficiente."
+  },
+  "A018": {
+   "nombre": "Programa de acogida a personas recién llegadas",
+   "descripcion": "Información clara, acompañamiento y espacios para conocer gente al llegar a un barrio.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si se percibe como trato preferente, alimenta rumores. Necesita explicarse bien al vecindario."
+  },
+  "A019": {
+   "nombre": "Protocolo contra el acoso callejero",
+   "descripcion": "Protocolo de actuación y formación para detectar y responder al acoso sexual en la calle, previsto en la ordenanza.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si se aplica sin criterio, puede acabar en sanciones desproporcionadas a quien no corresponde. Requiere gente formada."
+  },
+  "A020": {
+   "nombre": "Servei de Mediació Comunitària",
+   "descripcion": "Un servicio de mediación para conflictos entre vecinos, comercios y usos del espacio, antes de llegar a la multa.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si hay muchos conflictos a la vez se forman colas. No funciona si una de las partes no quiere sentarse."
+  },
+  "A021": {
+   "nombre": "Dos educadores de calle",
+   "descripcion": "Dos educadores y educadoras de calle que acompañan a jóvenes y mantienen el contacto con el barrio.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Son solo dos personas: cubren una o dos zonas a la vez. El vecindario puede esperar resultados inmediatos que no llegan."
+  },
+  "A022": {
+   "nombre": "Mesa de mediación con locales de ocio",
+   "descripcion": "Mesa entre vecindario, propietarios de locales y Ajuntament para acordar horarios y medidas de ruido.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "Con poca confianza, los acuerdos se incumplen. Si hay mucha tensión, una de las partes se levanta de la mesa."
+  },
+  "A023": {
+   "nombre": "Mediación vecinal en bloques",
+   "descripcion": "Mediación entre vecinos de un mismo edificio por ruido, humedades, perros o limpieza de portales.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Quien pide mediación puede sentirse expuesto. No sustituye a las decisiones que corresponden a la comunidad de propietarios."
+  },
+  "A024": {
+   "nombre": "Equipo de mediación nocturna en fiestas",
+   "descripcion": "Mediadores y mediadoras en zonas de fiesta para rebajar tensiones y orientar a los grupos.",
+   "duracion": "3 turnos",
+   "efectos_secundarios": "Agota a los equipos de calle y solo cubre un punto cada noche. Si hay otro refuerzo policial a la vez, se pisan."
+  },
+  "A025": {
+   "nombre": "Patrulla de proximidad a pie",
+   "descripcion": "Agentes que caminan por las calles, conocen a comercios y vecinos y están a la vista.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si se vive como vigilancia constante, la juventud se aparta. Con el tiempo, la presencia se normaliza y rinde menos."
+  },
+  "A026": {
+   "nombre": "Refuerzo nocturno de la Guàrdia Urbana en zonas de ocio",
+   "descripcion": "Más patrullas los fines de semana en las zonas donde sale gente de noche.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "Desplaza el botellón a la zona de al lado. La hostelería nota menos clientela. Si se repite cada noche, rinde la mitad."
+  },
+  "A027": {
+   "nombre": "Iluminación cálida en rutas peatonales",
+   "descripcion": "Luz baja y continua en los caminos habituales a pie, sobre todo en parques y accesos a paradas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "La luz entra en algunas ventanas y molesta a quien duerme enfrente. Aumenta el consumo eléctrico."
+  },
+  "A028": {
+   "nombre": "Cámaras de videovigilancia",
+   "descripcion": "Cámaras en puntos conflictivos de una zona para disuadir y documentar incidentes.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Desplaza el problema a la calle de al lado y despierta dudas sobre privacidad. Genera rechazo entre los jóvenes."
+  },
+  "A029": {
+   "nombre": "Camino escolar seguro",
+   "descripcion": "Itinerarios señalizados, calles con menos coches y personas voluntarias en la entrada de los colegios.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Se pierden plazas de aparcar en horas de entrada y salida. El comercio de la zona puede notar menos paso en coche."
+  },
+  "A030": {
+   "nombre": "Comercios refugio nocturno",
+   "descripcion": "Comercios abiertos adheridos donde cualquiera puede entrar si se siente incómodo o incómoda al volver a casa.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Carga trabajo y responsabilidad sobre el comercio. Solo cubre las horas en que el local está abierto."
+  },
+  "A031": {
+   "nombre": "Sanción rápida por ordenanza",
+   "descripcion": "Aplicar la ordenanza con multas ágiles en ruido nocturno, alcohol en la calle y daños al mobiliario.",
+   "duracion": "permanente",
+   "efectos_secundarios": "La propia ordenanza prioriza la mediación y la medida educativa. Multar sin dar alternativa daña la confianza y, repetido, rinde cada vez menos."
+  },
+  "A032": {
+   "nombre": "Zonas de aparcamiento de patinetes",
+   "descripcion": "Zonas marcadas en la calzada para dejar patinetes y bicis sin invadir la acera.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Hay que pintar y señalizar, y ocupa plazas de coche. Sin vigilancia, algunos patinetes siguen en la acera."
+  },
+  "A033": {
+   "nombre": "Carril bici conectado",
+   "descripcion": "Prolongar el carril bici hasta que las rutas queden unidas, con separación física del tráfico.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Las obras molestan al comercio y se pierden plazas. Sin separación física, el tramo sigue siendo incómodo para peatones mayores."
+  },
+  "A034": {
+   "nombre": "Bus nocturno ampliado",
+   "descripcion": "Más frecuencia y más recorrido del autobús nocturno los fines de semana.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Es lo más caro y se paga cada turno. Si se retira, el efecto desaparece de golpe."
+  },
+  "A035": {
+   "nombre": "Zona 30 y calles pacificadas",
+   "descripcion": "Limitar la velocidad y reordenar calles para que peatones, bicis y coches convivan con menos riesgo.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Gente que conduce y que reparte lo nota como pérdida de tiempo. Las calles comerciales pueden tener menos acceso en coche."
+  },
+  "A036": {
+   "nombre": "Carga y descarga con ventanas horarias",
+   "descripcion": "Zonas de carga y descarga con franjas claras, también para repartidores, para que no bloqueen aceras.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Es difícil de hacer cumplir. Las franjas cortas generan colas y aparcar fuera de ventana sigue ocurriendo."
+  },
+  "A037": {
+   "nombre": "Aparcamiento disuasorio y lanzaderas",
+   "descripcion": "Aparcamientos en la periferia con lanzadera al centro, para reducir la entrada de coches.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Es caro y tarda en usarse. Parte del comercio teme perder clientela que antes llegaba en coche."
+  },
+  "A038": {
+   "nombre": "Taxi compartido nocturno con descuento",
+   "descripcion": "Acuerdo con operadores para que volver de noche en taxi compartido cueste menos.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Depende de que los operadores acepten el acuerdo (a confirmar). Cuesta más por persona que el autobús."
+  },
+  "A039": {
+   "nombre": "Refuerzo de limpieza tras las fiestas",
+   "descripcion": "Brigadas extra de limpieza justo después de fiestas, mercados y noches de ocio.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "Recoge pero no previene. El trabajo de madrugada añade ruido de camiones y maquinaria."
+  },
+  "A040": {
+   "nombre": "Contenedores más grandes y papeleras",
+   "descripcion": "Más papeleras y contenedores de mayor capacidad en zonas de paso, parques y plazas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Ocupan acera y quitan espacio a quien pasa con silla o bastón. Pueden dar olor en verano."
+  },
+  "A041": {
+   "nombre": "Recogida de voluminosos con cita",
+   "descripcion": "Un servicio para pedir la recogida de muebles y enseres con cita previa, sin tener que dejarlos en la calle.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Quien tiene dificultad para pedir cita por internet o por teléfono queda peor atendido. Sin comunicación, siguen apareciendo en la calle."
+  },
+  "A042": {
+   "nombre": "Vasos reutilizables en fiestas",
+   "descripcion": "Vasos reutilizables con fianza en fiestas y eventos con licencia, como contempla la ordenanza.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Aumenta la logística y la fila en las barras. La hostelería y las entidades de fiesta se quejan del trabajo extra."
+  },
+  "A043": {
+   "nombre": "Limpieza de caminos de l'Horta y control de vertidos",
+   "descripcion": "Retirada de vertidos y control en los caminos rurales de l'Horta, con aviso al vecindario.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Los vertidos pueden desplazarse a caminos de zonas vecinas. Reaparecen si no hay presencia continua."
+  },
+  "A044": {
+   "nombre": "Presupuestos participativos de barrio",
+   "descripcion": "Cada barrio decide en qué gasta una parte del presupuesto con propuestas y votación abiertas.",
+   "duracion": "6 turnos",
+   "efectos_secundarios": "Gana quien mejor se organiza. Las propuestas que no salen generan frustración, y la juventud suele quedar menos representada."
+  },
+  "A045": {
+   "nombre": "Refuerzo de los consells de barri",
+   "descripcion": "Más recursos, formatos más ágiles y respuesta por escrito para los 15 consells de barri.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Pesan más las voces ya organizadas. Quien no puede ir a las reuniones se queda sin influencia."
+  },
+  "A046": {
+   "nombre": "Campaña de adhesiones al Pacte",
+   "descripcion": "Invitar a entidades y personas a adherirse al Pacte per la Convivència i el Civisme y comprometerse con alguna acción.",
+   "duracion": "3 turnos",
+   "efectos_secundarios": "Una adhesión sin acción detrás se vuelve papel mojado. Pedir demasiado seguido cansa a las entidades."
+  },
+  "A047": {
+   "nombre": "Fiesta vecinal de calle",
+   "descripcion": "Una fiesta organizada por vecinas y vecinos con permiso municipal, comida compartida y actividades.",
+   "duracion": "2 turnos",
+   "efectos_secundarios": "Hay un pico de ruido y vasos. Algunos vecinos preferirían silencio esa tarde."
+  },
+  "A048": {
+   "nombre": "Voluntariado juvenil de convivencia",
+   "descripcion": "Jóvenes y estudiantes colaboran en limpieza, acompañamiento y acogida, con reconocimiento.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Sin reconocimiento, el voluntariado se agota. Depende del calendario académico de la UdL."
+  },
+  "A049": {
+   "nombre": "Consulta previa antes de las obras",
+   "descripcion": "Consultar a comercios, vecindario y entidades antes de empezar una obra en el espacio público.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Ralentiza las obras, incluidas las de accesibilidad, que quien las necesita querría ya."
+  },
+  "A050": {
+   "nombre": "Red EstimaLleida contra los rumores",
+   "descripcion": "Red ciudadana que detecta rumores, los desmiente con datos y acompaña a quien los sufre.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Desmentir tarde un rumor puede amplificarlo. La red depende de voluntariado y de entidades, que también se cansan."
+  },
+  "A051": {
+   "nombre": "Campaña de relato positivo",
+   "descripcion": "Visibilizar buenas prácticas de convivencia: vecinos, comercios y entidades que cuidan su barrio.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "Si la realidad del barrio no acompaña, se percibe como maquillaje. Repetida seguida, se satura."
+  },
+  "A052": {
+   "nombre": "Avisos con respuesta en 48 horas",
+   "descripcion": "Canal de avisos ciudadanos (web, teléfono, app) con compromiso de respuesta en 48 horas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Si la respuesta no llega en 48 h, el efecto se invierte. Quien tiene menos acceso digital queda al margen."
+  },
+  "A053": {
+   "nombre": "Calendario de obras y cortes con aviso previo",
+   "descripcion": "Calendario público con aviso anticipado de obras, mercados y cortes de calle para comercio, reparto y vecindario.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Avisar no elimina la molestia, solo la hace más llevadera. Obliga a planificar con antelación y quita flexibilidad."
+  },
+  "A054": {
+   "nombre": "Campaña «vuelve con cuidado» y puntos de encuentro",
+   "descripcion": "Campaña nocturna con puntos de encuentro y mensajes para volver acompañado o acompañada.",
+   "duracion": "4 turnos",
+   "efectos_secundarios": "Si no hay transporte ni luz, puede leerse como trasladar la responsabilidad a quien vuelve. Sin cambios reales, la campaña suena hueca."
+  },
+  "A055": {
+   "nombre": "Rebajes de aceras y obras de accesibilidad",
+   "descripcion": "Rebajar pasos de peatones, ensanchar aceras y quitar escalones en los recorridos más usados.",
+   "duracion": "3 turnos",
+   "efectos_secundarios": "Mientras duran las obras se cortan calles: comercio y gente que conduce lo notan. La mejora llega después."
+  },
+  "A056": {
+   "nombre": "Terrazas con paso libre obligatorio",
+   "descripcion": "Obligar a dejar un paso libre mínimo en aceras con terrazas y revisarlo con inspecciones.",
+   "duracion": "permanente",
+   "efectos_secundarios": "La hostelería pierde mesas y facturación. Hacerlo cumplir exige controles."
+  },
+  "A057": {
+   "nombre": "Espacios de encuentro y deporte para jóvenes",
+   "descripcion": "Pistas, mesas y zonas techadas donde la juventud puede encontrarse y hacer deporte gratis.",
+   "duracion": "permanente",
+   "efectos_secundarios": "El vecindario cercano notará el ruido. Requiere suelo y mantenimiento, y puede ocupar un espacio que ya tenía otros usos."
+  },
+  "A058": {
+   "nombre": "Mural legal y espacio de skate",
+   "descripcion": "Muros y espacio de patinaje autorizados para expresarse sin dañar fachadas privadas.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Necesita permisos. Si el mural queda en fachada privada, el comercio no lo ve igual. El skate genera ruido."
+  },
+  "A059": {
+   "nombre": "Subvención de insonorización a locales",
+   "descripcion": "Ayudas para que locales de ocio instalen aislamiento acústico.",
+   "duracion": "3 turnos",
+   "efectos_secundarios": "Es cara y lenta: la mejora llega pasados varios turnos. Solo la piden los locales que ya tienen margen para tramitarla."
+  },
+  "A060": {
+   "nombre": "Terrazas en calzada con horario",
+   "descripcion": "Trasladar terrazas de la acera a la calzada o la plaza, con horario cerrado.",
+   "duracion": "permanente",
+   "efectos_secundarios": "Se pierden plazas de aparcar y el ruido de las terrazas llega más al vecindario. Es cara y lenta de montar."
+  }
+ }
+}

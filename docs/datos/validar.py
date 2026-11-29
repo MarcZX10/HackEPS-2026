@@ -231,6 +231,56 @@ for nombre in ("situaciones.json", "situaciones-infantiles.json", "acciones.json
     except FileNotFoundError:
         pass
 
+# Traducciones (docs/datos/i18n/): la referencia es/ tiene que estar al día con los datos y ca/ y en/ tener
+# exactamente su forma (mismas claves, listas del mismo largo, textos no vacíos). Los textos iguales al
+# castellano no son error (nombres propios), pero si son muchos se avisa: probablemente falta traducir.
+avisos = []
+_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_dir, "..", "..", "scripts", "i18n"))
+from extraer import extraer as _extraer  # noqa: E402
+_campos = json.load(open(os.path.join(_dir, "i18n", "campos.json"), encoding="utf-8"))
+
+def _forma(ref, otro, donde, idioma, iguales):
+    if isinstance(ref, dict):
+        if not isinstance(otro, dict):
+            errores.append(f"i18n/{idioma}/{donde}: debería ser un objeto"); return
+        for k in ref:
+            if k not in otro: errores.append(f"i18n/{idioma}/{donde}.{k}: falta")
+            else: _forma(ref[k], otro[k], f"{donde}.{k}", idioma, iguales)
+        for k in otro:
+            if k not in ref: errores.append(f"i18n/{idioma}/{donde}.{k}: sobra (no está en es)")
+    elif isinstance(ref, list):
+        if not isinstance(otro, list) or len(otro) != len(ref):
+            errores.append(f"i18n/{idioma}/{donde}: debería ser una lista de {len(ref)}"); return
+        for i, (a, b) in enumerate(zip(ref, otro)): _forma(a, b, f"{donde}[{i}]", idioma, iguales)
+    elif isinstance(ref, str):
+        if not isinstance(otro, str) or not otro.strip():
+            errores.append(f"i18n/{idioma}/{donde}: texto vacío o no es texto"); return
+        iguales[0] += 1; iguales[1] += otro == ref and len(ref) > 12
+
+for _archivo, _spec in _campos.items():
+    if _archivo.startswith("_"): continue
+    _ref = _extraer(json.load(open(os.path.join(_dir, f"{_archivo}.json"), encoding="utf-8")), _spec)
+    try:
+        _es = json.load(open(os.path.join(_dir, "i18n", "es", f"{_archivo}.json"), encoding="utf-8"))
+    except FileNotFoundError:
+        _es = None
+    if _es != _ref:
+        errores.append(f"i18n/es/{_archivo}.json: no está al día con {_archivo}.json (ejecuta python scripts/i18n/extraer.py)")
+    for _idioma in ("ca", "en"):
+        try:
+            _tr = json.load(open(os.path.join(_dir, "i18n", _idioma, f"{_archivo}.json"), encoding="utf-8"))
+        except FileNotFoundError:
+            errores.append(f"i18n/{_idioma}/{_archivo}.json: falta"); continue
+        _iguales = [0, 0]
+        _forma(_ref, _tr, _archivo, _idioma, _iguales)
+        if _iguales[0] and _iguales[1] / _iguales[0] > 0.2:
+            avisos.append(f"aviso: i18n/{_idioma}/{_archivo}.json tiene {_iguales[1]} de {_iguales[0]} textos iguales al castellano (¿sin traducir?)")
+        if _emoji.search(json.dumps(_tr, ensure_ascii=False)):
+            errores.append(f"i18n/{_idioma}/{_archivo}.json: contiene emojis")
+
+if avisos:
+    print(chr(10).join(avisos))
 print(f"{len(sits)} situaciones, {len(acciones)} acciones, {len(eventos)} eventos, "
       f"{len(reglas)} reglas, {len(perfiles)} perfiles, {len(zonas)} zonas, {len(vecinos)} vecinos, "
       f"{len(sits_inf)} situaciones infantiles, {len(personajes)} personajes")

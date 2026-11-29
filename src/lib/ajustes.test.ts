@@ -5,8 +5,9 @@ describe("ajustes", () => {
   it("normaliza lo guardado y descarta valores desconocidos", () => {
     expect(normalizar(null)).toEqual(AJUSTES_INICIALES);
     expect(normalizar("basura")).toEqual(AJUSTES_INICIALES);
-    expect(normalizar({ tema: "oscuro", movimiento: "reducido", texto: "grande" })).toEqual({ tema: "oscuro", movimiento: "reducido", texto: "grande" });
-    expect(normalizar({ tema: "azul", movimiento: 3, texto: "enorme" })).toEqual(AJUSTES_INICIALES);
+    expect(normalizar({ idioma: "en", tema: "oscuro", movimiento: "reducido", texto: "grande" })).toEqual({ idioma: "en", tema: "oscuro", movimiento: "reducido", texto: "grande" });
+    expect(normalizar({ tema: "oscuro" }).idioma).toBe("ca"); // por defecto, catalán
+    expect(normalizar({ idioma: "fr", tema: "azul", movimiento: 3, texto: "enorme" })).toEqual(AJUSTES_INICIALES);
   });
 
   it("«sistema» sigue al dispositivo; claro, oscuro, reducido y completo mandan sobre él", () => {

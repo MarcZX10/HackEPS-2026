@@ -1,0 +1,131 @@
+{
+ "zonas": {
+  "Z01": {
+   "nombre": "Centre Historic",
+   "espacios": [
+    {
+     "nombre": "Palau de la Paeria"
+    },
+    {
+     "nombre": "Carrer Major"
+    },
+    {
+     "nombre": "Placa de Sant Joan"
+    },
+    {
+     "nombre": "Placa de l'Ereta (Centre Civic Ereta)"
+    },
+    {
+     "nombre": "Pont Vell"
+    },
+    {
+     "nombre": "Mercat de Sant Lluis"
+    },
+    {
+     "nombre": "Turo de la Seu Vella"
+    }
+   ]
+  },
+  "Z02": {
+   "nombre": "Noguerola, Rambla Ferran, Estacio-Segre",
+   "espacios": [
+    {
+     "nombre": "Rambla de Ferran"
+    },
+    {
+     "nombre": "Estacio de tren"
+    },
+    {
+     "nombre": "Ribera del Segre"
+    }
+   ]
+  },
+  "Z03": {
+   "nombre": "Pardinyes",
+   "espacios": [
+    {
+     "nombre": "Pont de Pardinyes"
+    }
+   ]
+  },
+  "Z04": {
+   "nombre": "Seca de Sant Pere"
+  },
+  "Z05": {
+   "nombre": "Balafia"
+  },
+  "Z06": {
+   "nombre": "Ciutat Jardi, Camp d'Esports, Joc de la Bola"
+  },
+  "Z07": {
+   "nombre": "Instituts-Sant Ignasi, Templers-Escorxador",
+   "espacios": [
+    {
+     "nombre": "Institut Sant Ignasi (FEST07)"
+    }
+   ]
+  },
+  "Z08": {
+   "nombre": "Pius XII, Universitat, Zona Alta-Ricard Vinyes",
+   "espacios": [
+    {
+     "nombre": "Placa Ricard Vinyes"
+    },
+    {
+     "nombre": "Universitat de Lleida (Rectorat)"
+    },
+    {
+     "nombre": "Avinguda Blondel y aparcamiento"
+    }
+   ]
+  },
+  "Z09": {
+   "nombre": "La Mariola, Turo de Gardeny",
+   "espacios": [
+    {
+     "nombre": "Castell de Gardeny"
+    }
+   ]
+  },
+  "Z10": {
+   "nombre": "Cappont",
+   "espacios": [
+    {
+     "nombre": "Parc dels Camps Elisis",
+     "nota": "Ubicacion en Cappont sin confirmar; Palau de Vidre en Av. President Tarradellas, 20"
+    },
+    {
+     "nombre": "La Banqueta"
+    }
+   ]
+  },
+  "Z11": {
+   "nombre": "La Bordeta"
+  },
+  "Z12": {
+   "nombre": "Els Magraners"
+  },
+  "Z13": {
+   "nombre": "L'Horta",
+   "espacios": [
+    {
+     "nombre": "Caminos de l'Horta"
+    }
+   ]
+  },
+  "Z14": {
+   "nombre": "Llivia"
+  },
+  "Z15": {
+   "nombre": "Clot"
+  }
+ },
+ "toda_la_ciudad": [
+  {
+   "nombre": "Parc de la Mitjana"
+  },
+  {
+   "nombre": "Riu Segre"
+  }
+ ]
+}

@@ -1,0 +1,221 @@
+{
+ "perfiles": {
+  "P1": {
+   "nombre": "Vecindario de bloque",
+   "valora": [
+    "descanso",
+    "tranquilidad",
+    "limpieza de portal y calle"
+   ],
+   "le_molesta": [
+    "ruido nocturno",
+    "basura",
+    "aglomeraciones"
+   ]
+  },
+  "P2": {
+   "nombre": "Joven (16-25)",
+   "valora": [
+    "espacio de encuentro",
+    "actividad",
+    "ocio asequible",
+    "sentirse tenido en cuenta"
+   ],
+   "le_molesta": [
+    "prohibiciones sin alternativa",
+    "vigilancia constante",
+    "falta de lugares"
+   ]
+  },
+  "P3": {
+   "nombre": "Comerciante de bajos y terrazas",
+   "valora": [
+    "clientela",
+    "visibilidad",
+    "trabajar sin trabas"
+   ],
+   "le_molesta": [
+    "cortes de calle",
+    "cambios sin aviso",
+    "clientela que se va"
+   ]
+  },
+  "P4": {
+   "nombre": "Persona que vuelve de noche",
+   "valora": [
+    "sentirse segura",
+    "luz",
+    "transporte",
+    "rutas despejadas"
+   ],
+   "le_molesta": [
+    "grupos intimidantes",
+    "calles a oscuras",
+    "sentirse sola"
+   ]
+  },
+  "P5": {
+   "nombre": "Persona mayor o con movilidad reducida",
+   "valora": [
+    "aceras libres",
+    "bancos",
+    "rebajes",
+    "cruzar sin prisa"
+   ],
+   "le_molesta": [
+    "obstaculos (patinetes, bicis, terrazas)",
+    "obras",
+    "escalones"
+   ]
+  },
+  "P6": {
+   "nombre": "Familia con criaturas",
+   "valora": [
+    "parques limpios y seguros"
+   ],
+   "le_molesta": [
+    "excrementos",
+    "coches en la acera"
+   ]
+  },
+  "P7": {
+   "nombre": "Persona en bici o patinete",
+   "valora": [
+    "carril y aparcamiento claros"
+   ],
+   "le_molesta": [
+    "vias cortadas",
+    "multas sin alternativa"
+   ]
+  },
+  "P8": {
+   "nombre": "Persona en situacion de calle",
+   "valora": [
+    "un sitio donde descansar sin que la echen",
+    "baños y fuentes accesibles",
+    "que la traten con respeto"
+   ],
+   "le_molesta": [
+    "que la expulsen sin alternativa",
+    "el frío y el calor extremos",
+    "las miradas y los insultos"
+   ],
+   "nota": "Opcional y con mucho cuidado. Nunca se presenta como problema."
+  },
+  "P9": {
+   "nombre": "Persona recien llegada a la ciudad",
+   "valora": [
+    "acogida",
+    "informacion clara",
+    "espacios donde conocer gente"
+   ],
+   "le_molesta": [
+    "rumores",
+    "sentirse senalada",
+    "tramites opacos"
+   ],
+   "nota": "Conecta con la red EstimaLleida y el valor 'acollida'. Evitar estereotipos."
+  },
+  "P10": {
+   "nombre": "Infancia (menor de 12)",
+   "valora": [
+    "jugar en la calle",
+    "caminos escolares seguros",
+    "pelota y patines"
+   ],
+   "le_molesta": [
+    "coches rapidos",
+    "parques sucios",
+    "prohibiciones de juego"
+   ],
+   "nota": "La ordenanza regula la pelota si molesta y que circulen solos de 22 a 6 h."
+  },
+  "P11": {
+   "nombre": "Persona con perro",
+   "valora": [
+    "zonas de suelta",
+    "pipicanes",
+    "pasear sin conflicto"
+   ],
+   "le_molesta": [
+    "multas generalizadas",
+    "falta de pipicanes"
+   ]
+  },
+  "P12": {
+   "nombre": "Repartidor o repartidora",
+   "valora": [
+    "carga y descarga",
+    "rapidez",
+    "aparcar el vehiculo"
+   ],
+   "le_molesta": [
+    "calles cortadas",
+    "multas por parar",
+    "sin sitio donde esperar"
+   ]
+  },
+  "P13": {
+   "nombre": "Estudiante universitario (UdL)",
+   "valora": [
+    "ocio asequible",
+    "pisos compartidos",
+    "moverse en bici"
+   ],
+   "le_molesta": [
+    "prejuicios por ser joven",
+    "precios",
+    "horarios cortos"
+   ]
+  },
+  "P14": {
+   "nombre": "Visitante o turista",
+   "valora": [
+    "patrimonio (Seu Vella)",
+    "fiestas",
+    "calle comercial"
+   ],
+   "le_molesta": [
+    "suciedad",
+    "senalizacion pobre"
+   ]
+  },
+  "P15": {
+   "nombre": "Entidad o asociacion vecinal",
+   "valora": [
+    "ser escuchada",
+    "consells de barri",
+    "organizar actividades"
+   ],
+   "le_molesta": [
+    "decisiones sin consulta",
+    "burocracia"
+   ],
+   "nota": "Conecta con los 15 consells de barri y las adhesiones al Pacte."
+  },
+  "P16": {
+   "nombre": "Persona de l'Horta",
+   "valora": [
+    "caminos rurales limpios",
+    "tranquilidad",
+    "acceso a la ciudad"
+   ],
+   "le_molesta": [
+    "vertidos en caminos",
+    "incendios de rastrojos ajenos",
+    "robos en fincas"
+   ]
+  },
+  "P17": {
+   "nombre": "Conductor o conductora",
+   "valora": [
+    "aparcar",
+    "circular fluido"
+   ],
+   "le_molesta": [
+    "cortes de trafico",
+    "perder plazas"
+   ]
+  }
+ }
+}

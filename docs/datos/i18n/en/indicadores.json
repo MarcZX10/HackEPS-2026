@@ -1,0 +1,45 @@
+{
+ "indicadores": {
+  "convivencia": {
+   "nombre": "Convivencia"
+  },
+  "satisfaccion": {
+   "nombre": "Satisfaccion (por perfil)"
+  },
+  "seguridad_dia": {
+   "nombre": "Seguridad percibida (dia)"
+  },
+  "seguridad_noche": {
+   "nombre": "Seguridad percibida (noche)"
+  },
+  "inclusion": {
+   "nombre": "Inclusion y accesibilidad"
+  },
+  "actividad": {
+   "nombre": "Actividad"
+  },
+  "ruido": {
+   "nombre": "Ruido"
+  },
+  "limpieza": {
+   "nombre": "Limpieza"
+  },
+  "coste": {
+   "nombre": "Coste",
+   "escala_cualitativa": [
+    "cero",
+    "bajo",
+    "medio",
+    "medio-alto",
+    "alto"
+   ],
+   "unidad": "EUR ficticios"
+  },
+  "uso_espacio": {
+   "nombre": "Uso equilibrado del espacio"
+  },
+  "confianza": {
+   "nombre": "Confianza del vecindario"
+  }
+ }
+}

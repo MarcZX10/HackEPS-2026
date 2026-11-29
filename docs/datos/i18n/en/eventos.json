@@ -1,0 +1,179 @@
+{
+ "eventos": {
+  "E001": {
+   "nombre": "Festa Major de Sant Anastasi",
+   "descripcion": "Llegan las fiestas mayores de la ciudad: conciertos, actividades en la calle y mucha gente de paseo. La fecha concreta no está comprobada, el mes sí.",
+   "modifica": "La situación de fiestas con música hasta tarde se activa con más peso. A011 (espacio festivo) reduce el ruido; A039 (limpieza tras fiestas) compensa el efecto en limpieza."
+  },
+  "E002": {
+   "nombre": "Aplec del Caragol",
+   "descripcion": "Un fin de semana de comidas y actividades al aire libre con mucha afluencia. La fecha exacta y el recinto no están verificados.",
+   "modifica": "La limpieza baja de golpe en la zona del recinto. A042 (vasos reutilizables) y A039 reducen el efecto a la mitad."
+  },
+  "E003": {
+   "nombre": "Festes de Tardor (Sant Miquel)",
+   "descripcion": "Fiestas de otoño con programación en calles y plazas. No hay fecha exacta comprobada.",
+   "modifica": "Reabre la situación de ruido de fiestas. A011 y A024 (mediación nocturna) amortiguan el ruido."
+  },
+  "E004": {
+   "nombre": "FEST07 en el barrio 07",
+   "descripcion": "El Institut Sant Ignasi acoge el festival del barrio: el lugar está comprobado, la fecha no.",
+   "modifica": "Si A003 o A021 están activas en Z07, la juventud participa más y la convivencia sube un punto extra. Sin ellas, el ruido pesa más."
+  },
+  "E005": {
+   "nombre": "Hogueras de Sant Joan",
+   "descripcion": "Noche de hogueras y pirotecnia. La ordenanza exige autorización; la fecha y los puntos concretos de la ciudad no están comprobados aquí.",
+   "modifica": "Sin A011 (espacio festivo), aparecen hogueras sin autorización y suben las sanciones. A031 (sanción rápida) agrava P2 -1."
+  },
+  "E006": {
+   "nombre": "Inicio de curso en la UdL",
+   "descripcion": "Vuelve el estudiantado a la zona universitaria: más vida en las calles, más bicis y más demanda de aparcamiento.",
+   "modifica": "A033 (carril bici) y A048 (voluntariado juvenil) mejoran el uso. Sin oferta de ocio asequible (A057), se activan quejas de ruido."
+  },
+  "E007": {
+   "nombre": "Rebajas de verano",
+   "descripcion": "El comercio del centro atrae más gente a la calle comercial.",
+   "modifica": "A053 (calendario de obras) y A036 (carga y descarga) evitan conflictos en la calle comercial. Las obras en esta época penalizan a P3 el doble."
+  },
+  "E008": {
+   "nombre": "Navidad y campañas comerciales",
+   "descripcion": "Más compras, más luces y más afluencia en el centro. Las aceras se llenan.",
+   "modifica": "Las aceras llenas penalizan a P5; A056 (paso libre) lo reduce. Cualquier obra en el centro cuesta P3 -2 extra."
+  },
+  "E009": {
+   "nombre": "Jornada de evaluación del Pacte",
+   "descripcion": "La Paeria y las entidades revisan lo hecho por el Pacte per la Convivència i el Civisme y señalan lo pendiente.",
+   "modifica": "Si hay más de cinco acciones del Pacte activas, la jornada refuerza la confianza (+1 extra); si hay menos de tres, se la critica por vacía (confianza -1)."
+  },
+  "E010": {
+   "nombre": "Primer mes de la unidad de inspección y civismo",
+   "descripcion": "La unidad de la Guàrdia Urbana, en marcha desde el 1 de octubre de 2026, empieza a dejar resultados en la calle.",
+   "modifica": "Con A008 (campañas) previa a las multas, el rechazo se reduce. Sin campañas, la confianza baja un punto más."
+  },
+  "E011": {
+   "nombre": "Vuelta al cole",
+   "descripcion": "Vuelven las entradas y salidas de los colegios: más coches, más familias y más riesgo en los entornos escolares.",
+   "modifica": "A029 (camino escolar) y A035 (zona 30) anulan el efecto negativo. Sin ellas, la seguridad de día baja en las zonas con colegios."
+  },
+  "E012": {
+   "nombre": "Noches largas de verano",
+   "descripcion": "Con el calor, mucha gente alarga la tarde en la calle, en terrazas y plazas.",
+   "modifica": "Se reactivan las situaciones de botellón y de ruido de locales. A022 (mesa con locales) y A024 (mediación nocturna) amortiguan el efecto."
+  },
+  "E013": {
+   "nombre": "Ola de calor",
+   "descripcion": "Varios días de temperatura muy alta. Se evita el espacio público a mediodía y se busca sombra.",
+   "modifica": "A014 (bancos, sombra y agua) duplica su efecto. Las personas en situación de calle son quienes más necesitan refugio; no son un problema, necesitan sombra y agua."
+  },
+  "E014": {
+   "nombre": "Crecida del Segre",
+   "descripcion": "Sube el nivel del río y se cierran paseos y accesos a la ribera durante unos turnos.",
+   "modifica": "Z02 pierde uso de la ribera. Tras la crecida, A039 (limpieza reforzada) tiene el doble de efecto durante un turno."
+  },
+  "E015": {
+   "nombre": "Niebla densa",
+   "descripcion": "La visibilidad baja y las calles se quedan frías y poco transitadas.",
+   "modifica": "A027 (iluminación) reduce a la mitad la caída de seguridad nocturna. Las rutas en parque y ribera se evitan."
+  },
+  "E016": {
+   "nombre": "Lluvia fuerte",
+   "descripcion": "Chaparrones que vacían plazas y terrazas.",
+   "modifica": "Los grupos de jóvenes se resguardan en portales de comercios; sin A057 (espacios cubiertos), P3 -1 extra y P1 -1."
+  },
+  "E017": {
+   "nombre": "Apagón nocturno",
+   "descripcion": "Una tormenta deja varios barrios sin luz una noche.",
+   "modifica": "Si hay A030 (comercios refugio) activa, la caída de P4 se reduce en un punto. La confianza depende de lo rápido que llegue la reparación."
+  },
+  "E018": {
+   "nombre": "Helada y frío intenso",
+   "descripcion": "Suelos helados y temperaturas muy bajas. Hay riesgo de resbalones y mucha gente evita salir.",
+   "modifica": "A014 (bancos y puntos de refugio) y A055 (obras de accesibilidad) reducen el impacto en P5. Se activan más demandas de refugio."
+  },
+  "E019": {
+   "nombre": "Día de viento fuerte",
+   "descripcion": "Racha de viento que tira mobiliario, papeleras y terrazas.",
+   "modifica": "Las terrazas en calzada (A060) sufren más. Los contenedores grandes (A040) no se mueven, pero las papeleras abiertas sí."
+  },
+  "E020": {
+   "nombre": "Rumor en redes sobre un barrio",
+   "descripcion": "Circula en redes un rumor sin pruebas sobre un barrio y sobre quienes viven allí. La zona afectada se escoge al azar.",
+   "modifica": "Con A050 (EstimaLleida) activa, el rumor se frena en un turno. Sin ella, dura tres turnos y se activa la regla de rumor sin respuesta."
+  },
+  "E021": {
+   "nombre": "Vídeo viral de un incidente",
+   "descripcion": "Un vídeo de un incidente en la calle se hace viral y pide respuestas inmediatas.",
+   "modifica": "Sube la presión para sanciones, cámaras y patrullas. Con A007 (mapa) y A050, la presión baja a la mitad. No se atribuye a ningún colectivo."
+  },
+  "E022": {
+   "nombre": "Protesta vecinal por ruido",
+   "descripcion": "Un grupo de vecinas y vecinos se concentra ante el Ajuntament por el ruido nocturno de su zona.",
+   "modifica": "Abre una ventana de dos turnos en que A020 y A022 rinden el doble. Si no se responde, P1 -2."
+  },
+  "E023": {
+   "nombre": "Huelga de limpieza viaria",
+   "descripcion": "Paro en el servicio de limpieza viaria durante unos días.",
+   "modifica": "A048 (voluntariado) y A008 (campañas) amortiguan el efecto. Las acciones de limpieza no surten efecto durante la huelga."
+  },
+  "E024": {
+   "nombre": "Huelga de transporte público",
+   "descripcion": "Paro en el transporte urbano en horas punta y de noche.",
+   "modifica": "A034 y A038 (transporte nocturno) pierden efecto durante la huelga. Más coches a la calle: P17 mejora algo, P5 y P10 empeoran en las calles estrechas."
+  },
+  "E025": {
+   "nombre": "Campaña de EstimaLleida",
+   "descripcion": "La red EstimaLleida lanza una campaña de sensibilización con historias de convivencia entre personas de orígenes distintos.",
+   "modifica": "Con A050 activa el efecto se duplica; con A017 (discursos de odio) también refuerza la inclusión. Sin A050, es solo un impulso breve."
+  },
+  "E026": {
+   "nombre": "Nuevas adhesiones al Pacte",
+   "descripcion": "Entidades y personas se suman al Pacte per la Convivència i el Civisme. La cifra de adhesiones a 20/01/2026 fue de 102.",
+   "modifica": "Si hay A046 activa, se desbloquea A044 antes de lo previsto. Muchas adhesiones sin acciones nuevas generan expectativas y presión."
+  },
+  "E027": {
+   "nombre": "Jornada de limpieza organizada por vecinas y vecinos",
+   "descripcion": "Un colectivo vecinal organiza una limpieza en su barrio y pide apoyo municipal.",
+   "modifica": "Con A015 (comunidades vecinales) activa, el efecto se duplica. Si el Ajuntament no responde, P15 -1."
+  },
+  "E028": {
+   "nombre": "Polémica por una multa",
+   "descripcion": "Una multa vista como desproporcionada se discute en redes y en la prensa local.",
+   "modifica": "Si se han usado más de tres sanciones seguidas, P2 -1 extra. A020 y A031 se ven afectadas: las sanciones pierden credibilidad."
+  },
+  "E029": {
+   "nombre": "Obras imprevistas en una calle comercial",
+   "descripcion": "Una obra urgente corta una calle del centro durante varios turnos.",
+   "modifica": "A053 (aviso previo) reduce a la mitad el daño a P3. P5 sufre desvíos mal señalizados."
+  },
+  "E030": {
+   "nombre": "Avería de alumbrado",
+   "descripcion": "Varias farolas dejan de funcionar en una zona y tardan en repararse.",
+   "modifica": "Con A052 (avisos con respuesta en 48 h), se repara en un turno. Sin ella, cuesta tres."
+  },
+  "E031": {
+   "nombre": "Concierto solidario en una plaza",
+   "descripcion": "Una entidad organiza un concierto con fines solidarios con autorización municipal.",
+   "modifica": "Si hay A011 (espacio festivo) activo en la zona, el ruido queda controlado y se omite P1 -1."
+  },
+  "E032": {
+   "nombre": "Evento deportivo en el Camp d'Esports",
+   "descripcion": "Un evento deportivo concentra a mucha gente en la zona del Camp d'Esports.",
+   "modifica": "A037 (aparcamiento disuasorio) y A034 (bus) reducen el impacto. Las calles de salida se llenan de coches y aparcamientos informales."
+  },
+  "E033": {
+   "nombre": "Vertidos en los caminos de l'Horta",
+   "descripcion": "Se encuentran vertidos y restos de obra en caminos rurales.",
+   "modifica": "A043 (limpieza de l'Horta) se activa gratis un turno. Sin ella, se acumulan y arrastran a P16."
+  },
+  "E034": {
+   "nombre": "Acumulación de voluminosos tras mudanzas",
+   "descripcion": "Aparecen muebles y enseres junto a los contenedores de varias calles.",
+   "modifica": "Con A041 (recogida con cita), el efecto es la mitad. La unidad de civismo (A012) puede multarlo si no hay alternativa de recogida: confianza -1."
+  },
+  "E035": {
+   "nombre": "Una persona con movilidad reducida denuncia un obstáculo en redes",
+   "descripcion": "Una persona cuenta en redes que no puede pasar por una acera y su historia se difunde.",
+   "modifica": "Abre dos turnos en que las acciones de accesibilidad (A055, A056, A014) rinden un punto más. Si no se actúa, la inclusión sigue bajando."
+  }
+ }
+}

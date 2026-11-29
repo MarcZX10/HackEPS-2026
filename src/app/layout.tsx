@@ -4,7 +4,7 @@ import { SCRIPT_AJUSTES } from "@/lib/ajustes";
 
 export const metadata: Metadata = {
   title: "Lleida Viva",
-  description: "Juego de convivencia en el espacio público de Lleida · HackEPS 2026",
+  description: "Joc de convivència a l'espai públic de Lleida · HackEPS 2026",
 };
 
 // Los mismos valores que --fondo en globals.css, claro y oscuro.
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Los atributos de tema, movimiento y texto los pone SCRIPT_AJUSTES antes de pintar: no coinciden con el HTML del servidor.
-    <html lang="es" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="ca-ES" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_AJUSTES }} />
       </head>
