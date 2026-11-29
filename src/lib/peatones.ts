@@ -15,6 +15,7 @@ import {
   nodoMasCercano,
   rutaAPolilinea,
   rutaMasCorta,
+  claveCeldaNum,
   type Arista,
   type Grafo,
   type XY,
@@ -276,7 +277,7 @@ interface BaseGrafo {
   /** Nodos del componente principal con zona, por zona. */
   nodosPorZona: Map<string, number[]>;
   /** Nodos del componente principal por celda de LADO_CELDA metros. */
-  celdas: Map<string, number[]>;
+  celdas: Map<number, number[]>;
   /** Nodos del componente principal por donde puede circular un coche (alguna vía que no sea peatonal). */
   carretera: number[];
   /** Nodos de carretera, por zona. */
@@ -320,8 +321,8 @@ const LUGARES_VACIOS: LugaresMundo = {
 
 // ---------- Celdas, lugares de plazas y parques, y utilidades ----------
 
-function claveCelda(x: number, y: number): string {
-  return `${Math.floor(x / LADO_CELDA)},${Math.floor(y / LADO_CELDA)}`;
+function claveCelda(x: number, y: number): number {
+  return claveCeldaNum(Math.floor(x / LADO_CELDA), Math.floor(y / LADO_CELDA));
 }
 
 function distancia(a: XY, b: XY): number {
@@ -342,7 +343,7 @@ function nodosCerca(base: BaseGrafo, g: Grafo, xy: XY, r: number): number[] {
   const salida: number[] = [];
   for (let dx = -k; dx <= k; dx++) {
     for (let dy = -k; dy <= k; dy++) {
-      const ids = base.celdas.get(`${cx + dx},${cy + dy}`);
+      const ids = base.celdas.get(claveCeldaNum(cx + dx, cy + dy));
       if (ids === undefined) continue;
       for (const id of ids) {
         if (distancia(xy, g.nodos[id].xy) <= r) salida.push(id);
@@ -553,7 +554,7 @@ function baseDe(g: Grafo): BaseGrafo {
   if (previa) return previa;
   const principal = componentePrincipal(g);
   const nodosPorZona = new Map<string, number[]>();
-  const celdas = new Map<string, number[]>();
+  const celdas = new Map<number, number[]>();
   const carretera: number[] = [];
   const carreteraPorZona = new Map<string, number[]>();
   for (const id of principal) {

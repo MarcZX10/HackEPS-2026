@@ -142,7 +142,13 @@ Las casillas «Gente» y «Coches», sobre el mapa, solo ocultan el dibujo: la s
 
 Una línea con la atribución: «© OpenStreetMap contributors · límites aproximados».
 
+### Colores y modo oscuro
+
+Tres paletas (`PALETAS` en `MapaVivo.tsx`): **día con tema claro**, **día con tema oscuro** y **noche** (franja de noche o madrugada, con cualquier tema). En las oscuras las calles son grises (las principales, más claras), no blancas; números de consell, nombres de plazas y calles y etiquetas del foco van claros con halo oscuro; y el color del indicador es más luminoso y menos opaco, para que no enturbie el fondo.
+
 ### Rendimiento
+
+- **Carga:** el grafo de calles (~25 ms) no se construye al cargar el módulo, sino después del primer pintado y en una tarea aparte; las calles salen al momento y la gente un instante después. Los índices espaciales usan claves numéricas (antes, cadenas «x,y»): `crearGrafo` y `crearMundo` son un 25-40 % más rápidos (`npx tsx scripts/medir-grafo.ts`, `scripts/medir-contexto.ts`).
 
 - Lo fijo (barrios, parques, calles, río, nombres) va a una **capa cacheada**. Encima, en cada fotograma, solo se dibuja lo que se mueve.
 - **Zoom y arrastre:** mientras el mapa se mueve no se repintan las calles; se reutiliza la imagen escalada y se repinta nítida al parar (140 ms quieto, o antes si la imagen ya está estirada más de 1,6×). Al alejarse, lo que no cubre se rellena con una capa de la ciudad entera que se prepara en un momento libre (`requestIdleCallback`).

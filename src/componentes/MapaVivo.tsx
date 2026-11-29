@@ -17,7 +17,7 @@ import { useShallow } from "zustand/react/shallow";
 import { usePartida, type Capa } from "@/estado/partida";
 import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/consells";
 import type { Calle, Punto } from "@/lib/caminantes";
-import { crearGrafo } from "@/lib/red-calles";
+import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
@@ -43,7 +43,12 @@ const CONSELLS = enderezar(structuredClone(consellsJson) as unknown as FeatureCo
 const URBANOS = { ...CONSELLS, features: CONSELLS.features.filter((f) => f.properties.zona !== "Z13") };
 const PROY = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], URBANOS as GeoPermissibleObjects);
 const CALLES = callesJson as unknown as DatosCalles;
-const GRAFO = crearGrafo(CALLES.calles);
+/**
+ * Grafo de calles para la simulación de peatones. Construirlo cuesta ~25 ms: no se hace al cargar el
+ * módulo (bloquearía el primer pintado del mapa) sino justo después, en una tarea aparte.
+ */
+let GRAFO_LISTO: Grafo | null = null;
+const grafo = () => (GRAFO_LISTO ??= crearGrafo(CALLES.calles));
 
 const proyectar = (p: Punto): [number, number] => PROY(p) as [number, number];
 const CALLES_XY = CALLES.calles.map((c) => ({ t: c.t, n: c.n, xy: c.c.map(proyectar) }));
@@ -77,7 +82,7 @@ const VELOCIDADES = [1, 5, 20] as const;
 const HORA_FRANJA: Record<Franja, number> = { manana: 9, tarde: 17, noche: 22, madrugada: 3 };
 /** Metros que mide una unidad del dibujo base (para dibujar coches a escala). */
 const METROS_POR_UNIDAD = (() => {
-  const o = GRAFO.origen;
+  const o = PROY.invert!([W / 2, H / 2]) as [number, number];
   const a = PROY(o) as [number, number];
   const b = PROY([o[0] + 100 / (111320 * Math.cos((o[1] * Math.PI) / 180)), o[1]]) as [number, number];
   return 100 / Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -132,9 +137,41 @@ let MUNDO_GUARDADO: { clave: string; mundo: Mundo } | null = null;
 const LIENZOS: { fija: Fija | null; general: Fija | null } = { fija: null, general: null };
 const SIN_GUION: number[] = [];
 
-function colorIndicador(q: number, alfa: number) {
-  return `hsl(${Math.round((q / 100) * 120)} 65% 48% / ${alfa})`;
+function colorIndicador(q: number, alfa: number, luz = 48) {
+  return `hsl(${Math.round((q / 100) * 120)} 65% ${luz}% / ${alfa})`;
 }
+
+/**
+ * Colores del mapa. Tres paletas: día con tema claro, día con tema oscuro y noche (la franja de noche o
+ * madrugada, con cualquier tema). En las oscuras las calles son grises (no blancas, que deslumbran) y
+ * los textos son claros con halo oscuro, para que números y nombres se lean.
+ */
+interface Paleta {
+  fondo: string; parque: string; borde: string; calle: string; calleMayor: string; rio: string;
+  texto: string; halo: string; plaza: string; nombreCalle: string; focoBien: string; focoMal: string;
+  /** Opacidad del color del indicador: consell atenuado, normal y elegido. */
+  alfa: [number, number, number];
+  luz: number;
+}
+const PALETAS: Record<"claro" | "oscuro" | "noche", Paleta> = {
+  claro: {
+    fondo: "#efe6d6", parque: "rgba(108,160,90,.55)", borde: "rgba(120,104,84,.55)", calle: "#fffdf8", calleMayor: "#fffdf8",
+    rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22",
+    alfa: [0.08, 0.22, 0.32], luz: 48,
+  },
+  oscuro: {
+    fondo: "#1c1a18", parque: "rgba(86,140,84,.42)", borde: "#0d0c0b", calle: "#57514b", calleMayor: "#80776d",
+    rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f",
+    alfa: [0.05, 0.16, 0.3], luz: 60,
+  },
+  noche: {
+    fondo: "#1d2333", parque: "rgba(70,120,70,.45)", borde: "#0f131d", calle: "#566078", calleMayor: "#717c9c",
+    rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f",
+    alfa: [0.05, 0.17, 0.3], luz: 60,
+  },
+};
+const paletaDe = (noche: boolean, oscuro: boolean) => PALETAS[noche ? "noche" : oscuro ? "oscuro" : "claro"];
+const CALLES_MAYORES = new Set(["trunk", "primary", "secondary"]);
 /** Hora simulada «hh:mm» a partir del inicio de la franja y los segundos transcurridos. */
 function textoReloj(franja: Franja, reloj: number) {
   return `${String(Math.floor((HORA_FRANJA[franja] + reloj / 3600) % 24)).padStart(2, "0")}:${String(Math.floor((reloj / 60) % 60)).padStart(2, "0")}`;
@@ -169,14 +206,15 @@ const ESCALA_MAX = 1.6;
 
 /** Pinta lo que no se mueve, en el mismo orden de siempre: fondo, consells, parques, calles, río, bordes, nombres y números. */
 function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
-  const { k, x, y, cw, ch, dpr, zona, capa, zonas, noche, oscuro, tinta, hover } = v;
+  const { k, x, y, cw, ch, dpr, zona, capa, zonas, noche, oscuro, hover } = v;
+  const pal = paletaDe(noche, oscuro);
   const s = cw / W;
   const px = 1 / (k * s); // 1 píxel de pantalla en coordenadas base
   f.setTransform(1, 0, 0, 1, 0, 0);
   f.clearRect(0, 0, f.canvas.width, f.canvas.height);
   f.setTransform(dpr, 0, 0, dpr, 0, 0);
   f.globalAlpha = 1;
-  f.fillStyle = noche ? "#1d2333" : oscuro ? "#24211e" : "#efe6d6";
+  f.fillStyle = pal.fondo;
   f.fillRect(0, 0, cw, ch);
   f.translate(x, y);
   f.scale(k * s, k * s);
@@ -185,11 +223,11 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
   for (const p of CONSELLS_XY) {
     const val = zonas[p.zona]?.[capa] ?? 50;
     const atenuado = zona !== null && zona !== p.zona;
-    f.fillStyle = colorIndicador(calidad(capa, val), atenuado ? 0.08 : p.zona === zona ? 0.32 : 0.22);
+    f.fillStyle = colorIndicador(calidad(capa, val), atenuado ? pal.alfa[0] : p.zona === zona ? pal.alfa[2] : pal.alfa[1], pal.luz);
     f.fill(p.path);
   }
   // Parques.
-  f.fillStyle = noche ? "rgba(70,120,70,.45)" : "rgba(108,160,90,.55)";
+  f.fillStyle = pal.parque;
   f.fill(PARQUES_PATH);
   // Calles: borde y relleno. Un trazo por tipo, pasada y tesela visible; el grosor se fija por tipo.
   f.lineCap = "round";
@@ -200,8 +238,8 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
   const vx1 = (cw - x) / (k * s) + holgura, vy1 = (ch - y) / (k * s) + holgura;
   const visibles = TESELAS_LLENAS.filter((ts) => ts.x1 >= vx0 && ts.x0 <= vx1 && ts.y1 >= vy0 && ts.y0 <= vy1);
   for (const pasada of [0, 1]) {
-    f.strokeStyle = pasada === 0 ? (noche ? "#0f131d" : "rgba(120,104,84,.55)") : noche ? "#566078" : "#fffdf8";
     for (const tipo of TIPOS_CALLE) {
+      f.strokeStyle = pasada === 0 ? pal.borde : CALLES_MAYORES.has(tipo) ? pal.calleMayor : pal.calle;
       // Anchura real de la calle en metros, con un mínimo visible cuando se ve la ciudad entera.
       const real = (ANCHO_CALLE[tipo] ?? 9) / METROS_POR_UNIDAD;
       const g = Math.max((GROSOR[tipo] ?? 1) * px, real);
@@ -213,7 +251,7 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
     }
   }
   // Río Segre.
-  f.strokeStyle = "#3b8fd0";
+  f.strokeStyle = pal.rio;
   f.lineWidth = 5 * Math.min(3, Math.sqrt(k)) * px;
   f.stroke(RIO_PATH);
   // Bordes de consell.
@@ -231,7 +269,7 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
   if (k > 4.5) {
     // Solo las plazas que no se pisan con otra ya escrita (en píxeles de pantalla).
     f.font = `600 ${10 * px}px system-ui`;
-    f.fillStyle = noche ? "#e9e2d6" : "#5b4f43";
+    f.fillStyle = pal.plaza;
     f.textAlign = "center";
     const escritas: [number, number][] = [];
     for (const pl of PLAZAS_XY) {
@@ -244,7 +282,7 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
   // Nombres de calle al acercarse mucho: cada nombre una sola vez y sin pisarse (en píxeles de pantalla).
   if (k > 6) {
     f.font = `${10 * px}px system-ui`;
-    f.fillStyle = noche ? "#c9c2b6" : "#7a6c5d";
+    f.fillStyle = pal.nombreCalle;
     f.textAlign = "center";
     const vistos = new Set<string>();
     const ocupados: [number, number][] = [];
@@ -266,9 +304,9 @@ function pintarFija(f: CanvasRenderingContext2D, v: Clave) {
     if (zona !== null && p.zona !== zona && k > 2) continue;
     f.font = `800 ${16 * px}px system-ui`;
     f.lineWidth = 4 * px;
-    f.strokeStyle = noche ? "#1d2333" : "#fffdf8";
+    f.strokeStyle = pal.halo;
     f.strokeText(String(p.consell), p.centro[0], p.centro[1]);
-    f.fillStyle = noche ? "#f1ebe3" : tinta;
+    f.fillStyle = pal.texto;
     f.fillText(String(p.consell), p.centro[0], p.centro[1]);
   }
 }
@@ -332,7 +370,15 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     if (reaccionDesde.current?.clave !== claveReaccion) reaccionDesde.current = { clave: claveReaccion, reloj: mundo.current?.reloj ?? 0 };
     return { ...ctx, reaccion: { ...ctx.reaccion, desde: reaccionDesde.current.reloj } };
   };
-  const foco = useMemo(() => (contexto.foco ? puntoFoco(GRAFO, CALLES.plazas, contexto.foco.zona) : null), [contexto.foco]);
+  // Grafo listo: hasta entonces se dibujan las calles, sin gente (llega un instante después).
+  const [listo, setListo] = useState(GRAFO_LISTO !== null);
+  useEffect(() => {
+    if (listo) return;
+    let id = 0;
+    const raf = requestAnimationFrame(() => { id = window.setTimeout(() => { grafo(); setListo(true); }, 0); });
+    return () => { cancelAnimationFrame(raf); clearTimeout(id); };
+  }, [listo]);
+  const foco = useMemo(() => (listo && contexto.foco ? puntoFoco(grafo(), CALLES.plazas, contexto.foco.zona) : null), [contexto.foco, listo]);
 
   // Geometría de flechas y foco: se calcula al cambiar el contexto, no en cada fotograma.
   const flechas = useMemo(() => (contexto.desplazamientos ?? []).flatMap((d) => {
@@ -354,10 +400,11 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   // Crea el mundo (personas y coches) al cambiar la franja o la semana. Se guarda fuera del componente:
   // al cambiar de modo (el mapa se desmonta y se vuelve a montar) la gente sigue donde estaba.
   useEffect(() => {
+    if (!listo) return;
     const clave = `${franja}-${estado.turno}`;
     if (MUNDO_GUARDADO?.clave === clave) {
       mundo.current = MUNDO_GUARDADO.mundo;
-      mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+      mundo.current = actualizarContexto(mundo.current, grafo(), conDesde(contexto), CALLES.plazas, CALLES.parques);
       MUNDO_GUARDADO = { clave, mundo: mundo.current };
       return;
     }
@@ -365,7 +412,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const crear = () => {
       minutoMostrado.current = -1;
       mundo.current = crearMundo({
-        grafo: GRAFO, vecinos: DATOS.vecinos, animos: vivo.current.animos, franja, semilla: estado.turno * 7 + 3,
+        grafo: grafo(), vecinos: DATOS.vecinos, animos: vivo.current.animos, franja, semilla: estado.turno * 7 + 3,
         plazas: CALLES.plazas, parques: CALLES.parques, coches: 14, contexto: conDesde(vivo.current.contexto),
       });
       MUNDO_GUARDADO = { clave, mundo: mundo.current };
@@ -374,7 +421,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     let id = 0;
     const raf = requestAnimationFrame(() => { id = window.setTimeout(crear, 0); });
     return () => { cancelAnimationFrame(raf); clearTimeout(id); };
-  }, [franja, estado.turno]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [franja, estado.turno, listo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Al cambiar el ánimo, cada persona ajusta su paso (sin rehacer el mundo ni recalcular rutas).
   useEffect(() => {
@@ -384,7 +431,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   // Al decidir o cambiar la situación, la gente cambia de plan desde donde está (sin teletransportarse).
   useEffect(() => {
     if (mundo.current) {
-      mundo.current = actualizarContexto(mundo.current, GRAFO, conDesde(contexto), CALLES.plazas, CALLES.parques);
+      mundo.current = actualizarContexto(mundo.current, grafo(), conDesde(contexto), CALLES.plazas, CALLES.parques);
       if (MUNDO_GUARDADO) MUNDO_GUARDADO.mundo = mundo.current;
     }
   }, [contexto]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -522,7 +569,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const dt = Math.max(0, Math.min(0.1, (ahora - ultimo) / 1000));
       ultimo = ahora;
       if (mundo.current) {
-        mundo.current = pasoMundo(mundo.current, GRAFO, dt * velocidad);
+        mundo.current = pasoMundo(mundo.current, grafo(), dt * velocidad);
         const minuto = Math.floor(mundo.current.reloj / 60);
         if (minuto !== minutoMostrado.current && relojRef.current) {
           // La hora se escribe directamente: sin re-render del mapa cada minuto simulado.
@@ -544,6 +591,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       const k = t.k;
       const enc = encimaRef.current;
       const tinta = tema.tinta;
+      const pal = paletaDe(noche, tema.oscuro);
 
       // 1) Capa fija: solo se repinta si cambia zoom, tamaño, dpr, zona, indicador, estado.zonas, franja, tema o hover.
       vista.k = k; vista.x = t.x; vista.y = t.y;
@@ -639,9 +687,9 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           ctx.font = `700 ${11 * px}px system-ui`;
           ctx.textAlign = "center";
           ctx.lineWidth = 3 * px;
-          ctx.strokeStyle = noche ? "#1d2333" : "#fffdf8";
+          ctx.strokeStyle = pal.halo;
           ctx.strokeText(focoTexto, fx, fy - 22 * px);
-          ctx.fillStyle = reaccion ? "#2f6b20" : "#a52a22";
+          ctx.fillStyle = reaccion ? pal.focoBien : pal.focoMal;
           ctx.fillText(focoTexto, fx, fy - 22 * px);
         }
       }
@@ -654,7 +702,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         const furgo = Boolean(a.furgoneta);
         const largo = Math.max((furgo ? 5.6 : 4.4) / METROS_POR_UNIDAD, 7 * px);
         const ancho = Math.max((furgo ? 2.1 : 1.85) / METROS_POR_UNIDAD, 3.4 * px);
-        const { p, rumbo } = posicionAgente(a, GRAFO);
+        const { p, rumbo } = posicionAgente(a, grafo());
         const [x, y] = proyectar(p);
         const hov = enc?.tipo === "coche" && enc.id === a.id;
         ctx.save();
@@ -662,7 +710,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
         ctx.rotate(-rumbo); // el lienzo tiene la y hacia abajo
         ctx.globalAlpha = aparcado ? 0.55 : 1;
         ctx.fillStyle = conductor ? COLOR_CONSELL[conductor.zona_casa] : "#5d6470";
-        ctx.strokeStyle = hov ? (noche ? "#fff" : tinta) : "rgba(0,0,0,.45)";
+        ctx.strokeStyle = hov ? pal.texto : "rgba(0,0,0,.45)";
         ctx.lineWidth = (hov ? 2 : 0.8) * px;
         ctx.beginPath();
         ctx.roundRect(-largo / 2, -ancho / 2, largo, ancho, Math.min(largo, ancho) * 0.25);
@@ -693,7 +741,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       }
       for (const a of agentes) {
         if (a.tipo !== "persona") continue;
-        const pos = posicionAgente(a, GRAFO);
+        const pos = posicionAgente(a, grafo());
         if (pos.enCoche) continue; // va dentro de su coche
         const [x, y] = proyectar(pos.p);
         const hov = enc?.tipo === "vecino" && enc.id === a.id;
@@ -710,7 +758,10 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
           const pila = PILA_POR_ID.get(a.id);
           if (pila) {
             ctx.font = `600 ${10 * px}px system-ui`;
-            ctx.fillStyle = noche ? "#f1ebe3" : tinta;
+            ctx.lineWidth = 3 * px;
+            ctx.strokeStyle = pal.halo;
+            ctx.strokeText(pila, x, y - 12 * px);
+            ctx.fillStyle = pal.texto;
             ctx.fillText(pila, x, y - 12 * px);
           }
         }
@@ -764,14 +815,14 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const radio = 9 / (t.k * s);
     for (const a of mundo.current?.agentes ?? []) {
       if (a.tipo !== "persona") continue;
-      const pos = posicionAgente(a, GRAFO);
+      const pos = posicionAgente(a, grafo());
       if (pos.enCoche) continue;
       const [x, y] = proyectar(pos.p);
       if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: mx, y: my };
     }
     for (const a of mundo.current?.agentes ?? []) {
       if (a.tipo !== "coche" || !a.conductor) continue;
-      const [x, y] = proyectar(posicionAgente(a, GRAFO).p);
+      const [x, y] = proyectar(posicionAgente(a, grafo()).p);
       if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: mx, y: my };
     }
     const lonlat = PROY.invert?.([bx, by]);

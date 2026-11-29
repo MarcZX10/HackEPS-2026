@@ -90,9 +90,26 @@ function centroCaja(calles: CalleEntrada[]): [number, number] {
   return [(minLon + maxLon) / 2, (minLat + maxLat) / 2];
 }
 
-function anadirArista(mapa: Map<string, Arista>, a: number, m: number, tipo: string): void {
+/**
+ * Clave numérica de una celda de rejilla (cx, cy), válida para |cx|, |cy| < 32768.
+ * Las claves de texto («x,y») obligaban a crear una cadena por consulta: con números, construir el
+ * grafo y buscar vecinos es varias veces más rápido.
+ */
+export function claveCeldaNum(cx: number, cy: number): number {
+  return (cx + 0x8000) * 0x10000 + (cy + 0x8000);
+}
+
+/** Índice numérico de cada tipo de calle (para claves de arista sin cadenas). */
+const INDICE_TIPO = new Map<string, number>();
+function indiceTipo(tipo: string): number {
+  let i = INDICE_TIPO.get(tipo);
+  if (i === undefined) INDICE_TIPO.set(tipo, (i = INDICE_TIPO.size));
+  return i;
+}
+
+function anadirArista(mapa: Map<number, Arista>, a: number, m: number, tipo: string): void {
   // Una arista por (destino, tipo): si dos calles del mismo tipo unen los mismos nodos, vale la más corta.
-  const clave = `${a}|${tipo}`;
+  const clave = a * 64 + indiceTipo(tipo);
   const previa = mapa.get(clave);
   if (previa === undefined || m < previa.m) mapa.set(clave, { a, m, tipo });
 }
@@ -113,8 +130,8 @@ export function crearGrafo(calles: CalleEntrada[], opciones: { fusionMetros?: nu
   const posLonLat: [number, number][] = [];
   const xys: XY[] = [];
   const zonas: (string | null)[] = [];
-  const adyacencia: Map<string, Arista>[] = [];
-  const porCelda = new Map<string, number[]>();
+  const adyacencia: Map<number, Arista>[] = [];
+  const porCelda = new Map<number, number[]>();
 
   // Devuelve el nodo que representa al vértice `p`: el más cercano a menos de `fusion`, o uno nuevo.
   function nodoPara(p: [number, number]): number {
@@ -125,7 +142,7 @@ export function crearGrafo(calles: CalleEntrada[], opciones: { fusionMetros?: nu
     let mejorDist = Infinity;
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
-        const ids = porCelda.get(`${cx + dx},${cy + dy}`);
+        const ids = porCelda.get(claveCeldaNum(cx + dx, cy + dy));
         if (ids === undefined) continue;
         for (const id of ids) {
           const d = distancia(xy, xys[id]);
@@ -143,7 +160,7 @@ export function crearGrafo(calles: CalleEntrada[], opciones: { fusionMetros?: nu
     posLonLat.push(p);
     zonas.push(null);
     adyacencia.push(new Map());
-    const clave = `${cx},${cy}`;
+    const clave = claveCeldaNum(cx, cy);
     const lista = porCelda.get(clave);
     if (lista === undefined) porCelda.set(clave, [id]);
     else lista.push(id);
@@ -197,7 +214,7 @@ export function crearGrafo(calles: CalleEntrada[], opciones: { fusionMetros?: nu
 // ---------- Búsqueda del nodo más cercano ----------
 
 interface IndiceEspacial {
-  porCelda: Map<string, number[]>;
+  porCelda: Map<number, number[]>;
   minCx: number;
   maxCx: number;
   minCy: number;
@@ -210,7 +227,7 @@ const indices = new WeakMap<Grafo, IndiceEspacial>();
 function indiceDe(g: Grafo): IndiceEspacial {
   const previo = indices.get(g);
   if (previo) return previo;
-  const porCelda = new Map<string, number[]>();
+  const porCelda = new Map<number, number[]>();
   let minCx = Infinity;
   let maxCx = -Infinity;
   let minCy = Infinity;
@@ -222,7 +239,7 @@ function indiceDe(g: Grafo): IndiceEspacial {
     if (cx > maxCx) maxCx = cx;
     if (cy < minCy) minCy = cy;
     if (cy > maxCy) maxCy = cy;
-    const clave = `${cx},${cy}`;
+    const clave = claveCeldaNum(cx, cy);
     const lista = porCelda.get(clave);
     if (lista) lista.push(nodo.id);
     else porCelda.set(clave, [nodo.id]);
@@ -279,7 +296,7 @@ export function nodoMasCercano(g: Grafo, p: [number, number], filtro?: (n: Nodo)
   let mejorDist = Infinity;
   for (let r = 0; r <= rMax; r++) {
     visitarAnillo(cx, cy, r, (x, y) => {
-      const ids = indice.porCelda.get(`${x},${y}`);
+      const ids = indice.porCelda.get(claveCeldaNum(x, y));
       if (ids === undefined) return;
       for (const id of ids) {
         const nodo = g.nodos[id];
