@@ -11,6 +11,8 @@ import { type Grafo, type XY } from "./red-calles";
 import { ANCHO_CALLE, type Franja } from "./peatones";
 
 export interface Transeunte {
+  /** Perfil de vecino (P1…P17) que representa: se ve al pasar el ratón. */
+  perfil: string;
   /** Nodo de salida y de llegada del tramo que recorre. */
   a: number;
   b: number;
@@ -52,6 +54,18 @@ const PREFERENCIA: Record<string, number> = {
   pedestrian: 3, living_street: 2.2, residential: 1.6, unclassified: 1.1, tertiary: 1, secondary: 0.8, primary: 0.7,
 };
 const A_PIE = (tipo: string) => tipo !== "trunk";
+
+/**
+ * Qué tipo de persona es cada transeúnte, según la franja. Es una mezcla de diseño (no un dato medido)
+ * para que la calle se parezca a la de cada hora: de día, vecindario, gente mayor, familias e infancia;
+ * de noche, jóvenes, estudiantes y quien vuelve de trabajar; de madrugada, casi solo estos últimos.
+ */
+export const MEZCLA_PERFILES: Record<Franja, Record<string, number>> = {
+  manana: { P1: 26, P5: 16, P6: 12, P10: 8, P2: 6, P13: 7, P11: 7, P3: 5, P9: 4, P14: 4, P12: 3, P8: 1, P16: 1 },
+  tarde: { P1: 26, P5: 12, P6: 13, P10: 10, P2: 11, P13: 8, P11: 7, P3: 4, P9: 4, P14: 3, P12: 1, P8: 1 },
+  noche: { P1: 30, P2: 20, P13: 14, P4: 14, P11: 8, P3: 4, P5: 4, P9: 3, P14: 3 },
+  madrugada: { P4: 40, P2: 20, P13: 12, P1: 10, P12: 8, P11: 6, P8: 4 },
+};
 const PROB_PARADA = 0.06;
 
 /** Generador mulberry32: devuelve [valor 0-1, estado nuevo]. */
@@ -101,10 +115,18 @@ export function crearGente(g: Grafo, franja: Franja, semilla = 1): Gente {
   const tr = tramosDe(g);
   if (tr.total === 0) return gente;
   const n = CANTIDAD[franja];
+  const mezcla = Object.entries(MEZCLA_PERFILES[franja]);
+  const totalMezcla = mezcla.reduce((s, [, w]) => s + w, 0);
+  const perfil = () => {
+    let x = azar(gente) * totalMezcla;
+    for (const [id, w] of mezcla) if ((x -= w) <= 0) return id;
+    return mezcla[0][0];
+  };
   for (let i = 0; i < n; i++) {
     const k = tramoEn(tr, azar(gente) * tr.total);
     const alReves = azar(gente) < 0.5;
     gente.lista.push({
+      perfil: perfil(),
       a: alReves ? tr.b[k] : tr.a[k],
       b: alReves ? tr.a[k] : tr.b[k],
       t: azar(gente),

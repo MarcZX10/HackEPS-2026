@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { crearGrafo, type CalleEntrada } from "./red-calles";
-import { CANTIDAD, crearGente, desplazamientoAcera, pasoGente, posicionTranseunte } from "./transeuntes";
+import { CANTIDAD, MEZCLA_PERFILES, crearGente, desplazamientoAcera, pasoGente, posicionTranseunte } from "./transeuntes";
 
 const calles = JSON.parse(readFileSync(fileURLToPath(new URL("../../docs/datos/mapa/calles.json", import.meta.url)), "utf-8")).calles as CalleEntrada[];
 const g = crearGrafo(calles);
@@ -35,6 +35,13 @@ describe("transeúntes", () => {
       expect(d).toBeLessThan(10 * 1.6 * 1.1 + 25); // como mucho su paso (y el salto de acera en una esquina)
       expect(Math.abs(desplazamientoAcera(p))).toBeGreaterThan(1);
     });
+  });
+
+  it("cada persona tiene un perfil de la mezcla de su franja (de madrugada no hay niños)", () => {
+    for (const f of ["manana", "madrugada"] as const) {
+      for (const p of crearGente(g, f, 4).lista) expect(MEZCLA_PERFILES[f][p.perfil]).toBeGreaterThan(0);
+    }
+    expect(crearGente(g, "madrugada", 4).lista.some((p) => p.perfil === "P10")).toBe(false);
   });
 
   it("se reparte por los barrios con más calle", () => {

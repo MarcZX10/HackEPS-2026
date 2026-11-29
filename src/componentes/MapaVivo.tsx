@@ -19,7 +19,7 @@ import { COLOR_CONSELL, NOMBRE_INDICADOR, calidad, nombreZona } from "@/lib/cons
 import type { Calle, Punto } from "@/lib/caminantes";
 import { crearGrafo, type Grafo } from "@/lib/red-calles";
 import { ANCHO_CALLE, actualizarAnimos, actualizarContexto, crearMundo, pasoMundo, posicionAgente, puntoFoco, resumenCalle, type ContextoCalle, type Mundo } from "@/lib/peatones";
-import { crearGente, desplazamientoAcera, pasoGente, type Gente } from "@/lib/transeuntes";
+import { crearGente, desplazamientoAcera, pasoGente, type Gente, type Transeunte } from "@/lib/transeuntes";
 import vecindadJson from "../../docs/datos/mapa/vecindad.json";
 import { Tarjeta } from "./ui";
 import { ArrowUpRight, Ban, Clock, Minus, Moon, MoonStar, Plus, Smile, Sparkles, Sun, Sunrise, Users, type LucideIcon } from "lucide-react";
@@ -60,6 +60,18 @@ const nodosBase = () => {
   g.nodos.forEach((n, i) => { const [x, y] = proyectar(n.p); xy[2 * i] = x; xy[2 * i + 1] = y; });
   return (NODOS_BASE = xy);
 };
+/** Posición de un transeúnte en coordenadas base del dibujo, por la acera de su calle. */
+function baseTranseunte(p: Transeunte, nb: Float64Array): [number, number] {
+  const ax = nb[2 * p.a], ay = nb[2 * p.a + 1], bx = nb[2 * p.b], by = nb[2 * p.b + 1];
+  const dx = bx - ax, dy = by - ay;
+  const l = Math.hypot(dx, dy) || 1;
+  const off = desplazamientoAcera(p) / METROS_POR_UNIDAD;
+  return [ax + dx * p.t - (dy / l) * off, ay + dy * p.t + (dx / l) * off];
+}
+const NOMBRE_PERFIL = new Map(DATOS.perfiles.map((p) => [p.id, p.nombre] as const));
+/** Qué hace un transeúnte ahora, en una frase corta. */
+const actividadTranseunte = (p: Transeunte) =>
+  p.espera > 0 ? "Se ha parado un momento" : p.tipo === "pedestrian" ? "Paseando por una calle peatonal" : "Caminando";
 /** Gente anónima de la última franja: sobrevive a que el mapa se desmonte al cambiar de modo. */
 let GENTE_GUARDADA: { franja: Franja; gente: Gente } | null = null;
 
@@ -165,8 +177,8 @@ function colorIndicador(q: number, alfa: number, luz = 48) {
 interface Paleta {
   fondo: string; parque: string; borde: string; calle: string; calleMayor: string; rio: string;
   texto: string; halo: string; plaza: string; nombreCalle: string; focoBien: string; focoMal: string;
-  /** Color de la gente anónima (transeúntes). */
-  gente: string;
+  /** Color de la gente anónima (transeúntes) y de su borde. */
+  gente: string; genteBorde: string;
   /** Opacidad del color del indicador: consell atenuado, normal y elegido. */
   alfa: [number, number, number];
   luz: number;
@@ -174,17 +186,17 @@ interface Paleta {
 const PALETAS: Record<"claro" | "oscuro" | "noche", Paleta> = {
   claro: {
     fondo: "#efe6d6", parque: "rgba(108,160,90,.55)", borde: "rgba(120,104,84,.55)", calle: "#fffdf8", calleMayor: "#fffdf8",
-    rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22", gente: "rgba(74,64,54,.62)",
+    rio: "#3b8fd0", texto: "#26211d", halo: "#fffdf8", plaza: "#5b4f43", nombreCalle: "#7a6c5d", focoBien: "#2f6b20", focoMal: "#a52a22", gente: "#6f6457", genteBorde: "#fffdf8",
     alfa: [0.08, 0.22, 0.32], luz: 48,
   },
   oscuro: {
     fondo: "#1c1a18", parque: "rgba(86,140,84,.42)", borde: "#0d0c0b", calle: "#57514b", calleMayor: "#80776d",
-    rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "rgba(226,218,206,.6)",
+    rio: "#4a9ae0", texto: "#f3ede5", halo: "#1c1a18", plaza: "#e6ddd1", nombreCalle: "#c2b8ab", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "#cfc5b8", genteBorde: "#1c1a18",
     alfa: [0.05, 0.16, 0.3], luz: 60,
   },
   noche: {
     fondo: "#1d2333", parque: "rgba(70,120,70,.45)", borde: "#0f131d", calle: "#566078", calleMayor: "#717c9c",
-    rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "rgba(214,220,236,.55)",
+    rio: "#3b8fd0", texto: "#f1ebe3", halo: "#1d2333", plaza: "#e9e2d6", nombreCalle: "#c9c2b6", focoBien: "#9be08a", focoMal: "#ff9a8f", gente: "#c3cbe0", genteBorde: "#1d2333",
     alfa: [0.05, 0.17, 0.3], luz: 60,
   },
 };
@@ -333,6 +345,7 @@ type Encima =
   | { tipo: "vecino"; id: string; motivo?: string; x: number; y: number }
   | { tipo: "coche"; id: string; conductor: string; aparcado: boolean; x: number; y: number }
   | { tipo: "consell"; zona: string; x: number; y: number }
+  | { tipo: "transeunte"; id: string; i: number; perfil: string; zona: string; actividad: string; siguiendo: boolean; x: number; y: number }
   | null;
 
 export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
@@ -352,6 +365,8 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const comportamiento = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null);
   const mundo = useRef<Mundo | null>(null);
   const gente = useRef<Gente | null>(null);
+  /** Transeúnte al que se sigue (índice en la lista), tras pulsarlo. */
+  const seguido = useRef<number | null>(null);
   const minutoMostrado = useRef(-1);
   const encimaRef = useRef<Encima>(null);
   const [franja, setFranja] = useState<Franja>("tarde");
@@ -414,6 +429,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     if (GENTE_GUARDADA?.franja === franja) { gente.current = GENTE_GUARDADA.gente; return; }
     nodosBase();
     gente.current = crearGente(grafo(), franja, 11);
+    seguido.current = null;
     GENTE_GUARDADA = { franja, gente: gente.current };
   }, [franja, listo]);
 
@@ -724,24 +740,47 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
       // Gente anónima: un solo trazado con todos los puntos (mucho más barato que uno por persona).
       const nb = NODOS_BASE;
       if (gente.current && nb) {
-        const rg = 2.1 * Math.min(1.7, 0.8 + k / 6) * px;
-        const sMetro = 1 / METROS_POR_UNIDAD;
+        const rg = 3 * Math.min(1.7, 0.8 + k / 6) * px;
         // Lo que se ve, en coordenadas base, para no trazar a quien está fuera de pantalla.
         const vx0 = -t.x / (k * s) - 5 * rg, vy0 = -t.y / (k * s) - 5 * rg;
         const vx1 = (r.width - t.x) / (k * s) + 5 * rg, vy1 = (r.height - t.y) / (k * s) + 5 * rg;
         ctx.fillStyle = pal.gente;
+        ctx.strokeStyle = pal.genteBorde;
+        ctx.lineWidth = 0.9 * px;
         ctx.beginPath();
         for (const p of gente.current.lista) {
-          const ax = nb[2 * p.a], ay = nb[2 * p.a + 1], bx = nb[2 * p.b], by = nb[2 * p.b + 1];
-          const dx = bx - ax, dy = by - ay;
-          const l = Math.hypot(dx, dy) || 1;
-          const off = desplazamientoAcera(p) * sMetro;
-          const x = ax + dx * p.t - (dy / l) * off, y = ay + dy * p.t + (dx / l) * off;
+          const [x, y] = baseTranseunte(p, nb);
           if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
           ctx.moveTo(x + rg, y);
           ctx.arc(x, y, rg, 0, Math.PI * 2);
         }
         ctx.fill();
+        ctx.stroke();
+        // Resaltado: la persona bajo el ratón y la que se sigue (anillo y su perfil).
+        const marcar = (i: number, etiqueta: boolean) => {
+          const p = gente.current!.lista[i];
+          if (!p) return;
+          const [x, y] = baseTranseunte(p, nb);
+          ctx.fillStyle = pal.gente;
+          ctx.strokeStyle = pal.genteBorde;
+          ctx.lineWidth = 1.5 * px;
+          ctx.beginPath(); ctx.arc(x, y, rg * 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#b3261e";
+          ctx.lineWidth = 2 * px;
+          ctx.beginPath(); ctx.arc(x, y, rg * 1.7 + 4 * px, 0, Math.PI * 2); ctx.stroke();
+          if (etiqueta) {
+            const texto = NOMBRE_PERFIL.get(p.perfil) ?? "Persona";
+            ctx.font = `600 ${11 * px}px system-ui`;
+            ctx.textAlign = "center";
+            ctx.lineWidth = 3 * px;
+            ctx.strokeStyle = pal.halo;
+            ctx.strokeText(texto, x, y - rg * 1.7 - 10 * px);
+            ctx.fillStyle = pal.texto;
+            ctx.fillText(texto, x, y - rg * 1.7 - 10 * px);
+          }
+        };
+        if (enc?.tipo === "transeunte") marcar(enc.i, false);
+        if (seguido.current !== null) marcar(seguido.current, true);
       }
       // Coches (a escala real, con un mínimo visible) con su conductor dentro; luego personas a pie.
       const agentes = mundo.current?.agentes ?? SIN_AGENTES;
@@ -862,24 +901,43 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     const mx = ev.clientX - r.left, my = ev.clientY - r.top;
     const t = transformacion.current, s = r.width / W;
     const bx = (mx - t.x) / t.k / s, by = (my - t.y) / t.k / s;
+    // El globo se centra en el puntero, pero sin salirse por los lados del mapa.
+    const gx = Math.min(Math.max(mx, 120), r.width - 120);
     const radio = 9 / (t.k * s);
     for (const a of mundo.current?.agentes ?? []) {
       if (a.tipo !== "persona") continue;
       const pos = posicionAgente(a, grafo());
       if (pos.enCoche) continue;
       const [x, y] = proyectar(pos.p);
-      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: mx, y: my };
+      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "vecino", id: a.id, motivo: a.motivo, x: gx, y: my };
     }
     for (const a of mundo.current?.agentes ?? []) {
       if (a.tipo !== "coche" || !a.conductor) continue;
       const [x, y] = proyectar(posicionAgente(a, grafo()).p);
-      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: mx, y: my };
+      if ((x - bx) ** 2 + (y - by) ** 2 < radio * radio) return { tipo: "coche", id: a.id, conductor: a.conductor, aparcado: a.estado === "aparcado", x: gx, y: my };
+    }
+    const nb = NODOS_BASE;
+    if (gente.current && nb) {
+      let mejor = -1, mejorD = radio * radio;
+      gente.current.lista.forEach((p, i) => {
+        const [x, y] = baseTranseunte(p, nb);
+        const d = (x - bx) ** 2 + (y - by) ** 2;
+        if (d < mejorD) { mejorD = d; mejor = i; }
+      });
+      if (mejor >= 0) {
+        const p = gente.current.lista[mejor];
+        const z = GRAFO_LISTO?.nodos[p.a]?.zona;
+        return {
+          tipo: "transeunte", id: `T${mejor}`, i: mejor, perfil: NOMBRE_PERFIL.get(p.perfil) ?? "Persona",
+          zona: z ? nombreZona(z) : "Lleida", actividad: actividadTranseunte(p), siguiendo: seguido.current === mejor, x: gx, y: my,
+        };
+      }
     }
     const lonlat = PROY.invert?.([bx, by]);
     if (!lonlat) return null;
     const urbano = CONSELLS_XY.find((p) => p.zona !== "Z13" && geoContains(p.feature as GeoPermissibleObjects, lonlat));
     const pieza = urbano ?? CONSELLS_XY.find((p) => geoContains(p.feature as GeoPermissibleObjects, lonlat));
-    return pieza ? { tipo: "consell", zona: pieza.zona, x: mx, y: my } : null;
+    return pieza ? { tipo: "consell", zona: pieza.zona, x: gx, y: my } : null;
   };
 
   const enMovimiento = (ev: React.PointerEvent<HTMLCanvasElement>) => {
@@ -901,6 +959,12 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
     if (ev.defaultPrevented || !e) return;
     if (e.tipo === "vecino") elegirVecino(e.id);
     else if (e.tipo === "coche") elegirVecino(e.conductor);
+    else if (e.tipo === "transeunte") {
+      seguido.current = seguido.current === e.i ? null : e.i;
+      const nuevo = { ...e, siguiendo: seguido.current === e.i };
+      encimaRef.current = nuevo;
+      setEncima(nuevo);
+    }
     else elegirZona(zona === e.zona ? null : e.zona);
   };
   const acercar = (factor: number) => {
@@ -912,6 +976,7 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
   const consellEncima = encima?.tipo === "consell" ? encima.zona : null;
   const motivoEncima = encima?.tipo === "vecino" ? encima.motivo : undefined;
   const cocheEncima = encima?.tipo === "coche" ? encima : null;
+  const transeunteEncima = encima?.tipo === "transeunte" ? encima : null;
   const conductorEncima = cocheEncima ? DATOS.vecinos.find((v) => v.id === cocheEncima.conductor) : null;
 
   const contenido = (
@@ -939,6 +1004,10 @@ export function MapaVivo({ compacto = false }: { compacto?: boolean }) {
                 {motivoEncima && <><br /><span className="font-semibold">{motivoEncima}</span></>}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
             ) : cocheEncima && conductorEncima ? (
               <><strong>Coche de {conductorEncima.nombre}</strong><br />{cocheEncima.aparcado ? "Aparcado: ha seguido a pie" : "Conduciendo"}<br /><span className="text-suave">Pulsa para ver su ficha</span></>
+            ) : transeunteEncima ? (
+              <><strong>{transeunteEncima.perfil}</strong><br />
+                {transeunteEncima.zona} · {transeunteEncima.actividad}<br />
+                <span className="text-suave">{transeunteEncima.siguiendo ? "La estás siguiendo · pulsa para dejarla" : "Pulsa para seguirla por el mapa"}</span></>
             ) : consellEncima ? (
               <><strong>{nombreZona(consellEncima)}</strong><br />{NOMBRE_INDICADOR[capa]}: {Math.round(estado.zonas[consellEncima][capa])}{estado.situacion?.zona === consellEncima ? <><br /><span className="text-acento font-semibold">Hay una situación abierta</span></> : null}</>
             ) : null}
