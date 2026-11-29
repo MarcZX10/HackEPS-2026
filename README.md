@@ -4,6 +4,10 @@ Juego web para el reto «Convivència en joc» del Ajuntament de Lleida. Decides
 
 Tiene **dos modos** con el mismo motor: **adulto** (presupuesto y políticas) e **infantil** (el mismo barrio visto por niñas y niños, sin presupuesto). El mapa dibuja los 15 consells con límites **aproximados** de OpenStreetMap. No son límites oficiales.
 
+Se juega en **catalán** (por defecto), **castellano** o **inglés**. El idioma se elige en Configuració y se guarda en el navegador; la IA responde en el idioma elegido (ver [docs/juego/idiomas.md](docs/juego/idiomas.md)).
+
+**Versión publicada:** https://marczx10.github.io/HackEPS-2026/. Es la versión estática de GitHub Pages: no tiene servidor, así que **no llama a la IA**; los textos salen en modo sin conexión, en el propio navegador, en los tres idiomas. Cómo se publica, en [docs/despliegue.md](docs/despliegue.md).
+
 > **Documentación:** en [docs/](docs/README.md) se puede seguir todo el proyecto: qué hace cada pieza, en qué archivo está, de dónde salen los datos y qué falta. Las cifras del proyecto están en [docs/README.md](docs/README.md#el-proyecto-en-cifras). Empieza por [docs/README.md](docs/README.md).
 
 ## Arrancar
@@ -34,6 +38,8 @@ La visita guiada se abre con `http://localhost:3000/?demo=1` o con el botón «V
 | `npm run dev` | Servidor de desarrollo en el puerto 3000 |
 | `npm run build` | Build de producción |
 | `npm run start` | Sirve el build de producción |
+| `npm run start:local` | Sirve el build de producción en el puerto 3127 |
+| `npm run preview:static` | Sirve la exportación estática (`PAGES=1`, la de GitHub Pages) para probarla en local. Ver [docs/despliegue.md](docs/despliegue.md) |
 | `npm run lint` | ESLint con `eslint.config.mjs`. La CI también lo ejecuta |
 | `npm run typecheck` | `next typegen` y `tsc --noEmit` |
 | `npm test` | Tests con Vitest (todos los `src/**/*.test.ts`) |
@@ -76,6 +82,7 @@ src/
 ├── estado/       estado de la partida y de los residentes (Zustand)
 ├── lib/          red de calles, peatones, coches, gente del mapa y colores de los consells
 ├── componentes/  interfaz: portada, mapa vivo, fichas, Explora, visita guiada, modo infantil
+├── i18n/         idiomas (ca, es, en): diccionarios de textos por área y superposición de datos
 └── app/          página, layout, estilos (globals.css) y la ruta POST /api/ia
 docs/
 ├── README.md     índice de toda la documentación
@@ -86,8 +93,9 @@ docs/
 ├── propuesta.md  análisis previo a la construcción (histórico)
 ├── decisiones.md decisiones tomadas y abiertas
 └── reto.md       el reto y la lista de comprobación de la demo
-scripts/          simulación y diagnóstico (simular.ts, medir-*.ts) y mapa/ (generación de datos)
-.github/          plantillas de issues y de pull request, y la CI (workflows/comprobar.yml)
+scripts/          simulación y diagnóstico (simular.ts, medir-*.ts), mapa/ (generación de datos) e i18n/ (extracción de textos)
+e2e/              pruebas de extremo a extremo con Playwright para Python (ver e2e/README.md)
+.github/          plantillas de issues y de pull request, y la CI (workflows/comprobar.yml, pages.yml)
 ```
 
 ## Stack
@@ -114,6 +122,7 @@ Lleida Viva no usa Recharts ni PixiJS. Las gráficas y el mapa se dibujan a mano
 - **La IA da voz; el motor decide los números.** Ningún texto de la IA cambia el estado de la partida.
 - **Lleida real, problemas no medidos.** Los vecinos y las situaciones son ficticios o plausibles. Lo comprobado, con su fuente, está en [docs/lleida/contexto.md](docs/lleida/contexto.md).
 - **Los datos se editan en `docs/datos/`** y después se ejecuta `npm run validar`. Los datos del mapa salen de `scripts/mapa/`.
+- **Todo texto visible nuevo va en los tres idiomas** (catalán, castellano e inglés): en `src/i18n/textos/<área>.ts`. Los textos de los datos, en `docs/datos/i18n/`. Ver [docs/juego/idiomas.md](docs/juego/idiomas.md).
 - **Mapa aproximado y atribuido.** Los límites de los consells vienen de OpenStreetMap y de un Voronoi: no son oficiales. La atribución «© OpenStreetMap contributors» (ODbL) va bajo el mapa y no se quita.
 
 ## Por dónde empezar

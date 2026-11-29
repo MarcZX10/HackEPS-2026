@@ -864,21 +864,27 @@
  },
  "personajes": {
   "C1": {
+   "nombre": "Nil",
    "descripcion": "Tú: tienes 10 años. Quieres jugar, aprender y que te escuchen en tu barrio."
   },
   "C2": {
+   "nombre": "Pilar",
    "descripcion": "Abuela del segundo. Camina despacio con andador y descansa en el banco de la plaza."
   },
   "C3": {
+   "nombre": "Jordi",
    "descripcion": "Vecino del tercero. Trabaja de noche y necesita dormir de día sin ruido."
   },
   "C4": {
+   "nombre": "Pau y su grupo",
    "descripcion": "Chicas y chicos del instituto. Quieren un sitio para quedar, jugar y hablar sin que los manden a otro lado."
   },
   "C5": {
+   "nombre": "Rosa",
    "descripcion": "Tendera de la esquina. Conoce a todo el barrio y necesita la calle abierta para sus clientes."
   },
   "C6": {
+   "nombre": "Marta",
    "descripcion": "Vecina del cuarto, con su perro Tomàs. Pasea cada tarde y quiere que los dos estén a gusto."
   }
  }

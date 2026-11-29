@@ -93,11 +93,13 @@ Qué lleva cada bloque:
 - `fichaVecino(estado, id)`: id, nombre, edad, pronombres, perfil, `vive_en`, historia, voz, preocupación, rasgos, necesidades redondeadas, ánimo, su etiqueta (`etiquetaAnimo`), `cambio_ultimo_turno` y rutina. Lanza un error si el id no está en `DATOS.vecinos`.
 - `resumenCiudad(estado)`: modo, semana, mes, indicadores globales, satisfacción por perfil, `registro` de la semana y acciones activas.
 - `resumenZona(estado, zona)`: nombre de la zona, sus espacios y sus indicadores.
+- Todo el contexto va en el idioma de la petición (`idioma` de `fichaVecino`, `resumenCiudad` y `resumenZona`): los nombres salen de `datosEn(idioma)` y las etiquetas de `tx(…, idioma)`. En castellano, el `registro` de la semana es el del motor. Ver [idiomas.md](idiomas.md).
 
 ## 5. La ruta `POST /api/ia` (`src/app/api/ia/route.ts`)
 
 - Cuerpo: `{ tarea, estado, ...parámetros }`, validado con `validarCuerpo` (`src/ia/cuerpo.ts`). Si no valida, responde `400` con `{ error }`. Un cuerpo que no es JSON también responde `400`.
 - El `estado` se valida en su forma mínima (`EstadoMinimo`: modo, turno, zonas, vecinos, historial, activas, finales y registro). El resto se acepta tal cual. Como la ruta no escribe nada, el riesgo es de texto y de coste: cada llamada manda el estado entero.
+- El idioma (`idioma`: `ca`, `es` o `en`) lo fija la petición y se valida con `IDIOMAS_IA`; si falta, vale `ca`. Ver [idiomas.md](idiomas.md).
 - Los ids deben ser de vecinos de `docs/datos/vecinos.json`. La pregunta libre tiene como máximo 400 caracteres, y la descripción de la decisión 500.
 - La respuesta se filtra antes de salir: `soloPedidos` deja solo los vecinos pedidos, una vez y en su orden, y `ajustarReacciones` corrige la postura según el signo del cambio de memoria (`src/ia/coherencia.ts`).
 - Respuesta correcta: `{ datos, traza }`. También la hay cuando la IA no está disponible: en ese caso `traza.sin_conexion` es `true`.
@@ -112,11 +114,11 @@ Qué lleva cada bloque:
 3. La llamada falla. La traza guarda el motivo en `error`: «Límite de peticiones», «Sin conexión con la API», «Error de la API (código)», «La IA ha rechazado la petición», «Salida no válida» u otro mensaje.
 4. La salida contiene una expresión del filtro de términos (`src/ia/filtro.ts`). La traza dice «La salida contenía términos no permitidos».
 
-El juego sigue funcionando sin red. Los textos salen del estado del motor. En la pantalla, el origen de cada texto se ve con la etiqueta `OrigenTexto` («Escrito por IA (Claude)» o «Texto automático sin conexión»), y el panel de trazas lo detalla.
+El juego sigue funcionando sin red. Los textos salen del estado del motor, en el idioma de la petición (`tx(ia, idioma)` en `offline.ts`: catalán, castellano o inglés). Sin servidor, la versión de GitHub Pages atiende la misma petición en el navegador con `src/ia/local.ts` (ver [../despliegue.md](../despliegue.md)). En la pantalla, el origen de cada texto se ve con la etiqueta `OrigenTexto` («Escrito por IA (Claude)» o «Texto automático sin conexión»), y el panel de trazas lo detalla.
 
 ### Filtro de salida (`src/ia/filtro.ts`)
 
-Una lista corta de expresiones ofensivas o discriminatorias, en castellano y en catalán, que se comparan sin tildes y sin distinguir mayúsculas. Si la salida contiene alguna, se descarta y sale el texto sin conexión. Es una red de seguridad, no un moderador completo: no detecta todo el contenido inadecuado y no sustituye a las instrucciones del prompt.
+Una lista corta de expresiones ofensivas o discriminatorias, en castellano, catalán e inglés, que se comparan sin tildes y sin distinguir mayúsculas. Si la salida contiene alguna, se descarta y sale el texto sin conexión. Es una red de seguridad, no un moderador completo: no detecta todo el contenido inadecuado y no sustituye a las instrucciones del prompt.
 
 ### Cómo genera los textos (modo adulto)
 
@@ -173,7 +175,7 @@ El código no explica el motivo. Una razón probable (inferencia, no medida): si
 
 Los límites están en `COMUNES` (y `COMUNES_INFANTIL`) de `src/ia/prompts.ts`:
 
-- Castellano cercano. Catalán si la «voz» del vecino lo indica.
+- Escribe en el idioma de la petición (catalán por defecto, castellano o inglés), con las instrucciones de `IDIOMA DE LA RESPUESTA` de cada prompt (ver [idiomas.md](idiomas.md)).
 - Vecinos ficticios. No se inventan datos reales de Lleida. Se pueden nombrar los lugares que vienen en el contexto.
 - Nada de estereotipos por origen, género, edad, religión o situación económica.
 - Las personas en situación de calle o recién llegadas nunca son «el problema».
@@ -184,7 +186,7 @@ Además de las instrucciones del prompt, hay un filtro de salida corto (`src/ia/
 
 ## 11. Qué está probado y qué no
 
-- **Probado con `npm test`** (248 pruebas en 17 archivos, medido el 29/11/2026): prompts, textos sin conexión, validación del cuerpo, coherencia, filtro, esquemas, la ruta y la partida con la IA simulada (`src/ia/*.test.ts`), además del motor.
+- **Probado con `npm test`** (324 pruebas en 23 archivos, medido el 29/11/2026): prompts, textos sin conexión, validación del cuerpo, coherencia, filtro, esquemas, la ruta y la partida con la IA simulada (`src/ia/*.test.ts`), además del motor.
 - **No probado: la IA real con una clave.** Ninguna prueba llama a la API real: el SDK o el `fetch` se simulan. No se han probado la ruta con la API real, `pedir()` con la API real, el esquema contra una respuesta de Claude, la caché, el coste ni los tiempos.
 - **No probado: el modo sin conexión con la red cortada en un navegador.** Está previsto en el plan B de [demo.md](demo.md).
 
@@ -205,7 +207,6 @@ El diseño original proponía esto. El código no lo hace todavía.
 
 - **Modo libre (`generar_situacion`):** `SISTEMA_SITUACION` y `SituacionNueva` existen, pero no hay ruta ni botón. Falta la validación determinista antes de que entre una situación: una opción `no_intervenir` de coste cero, efectos positivos y negativos en cada opción, retardos solo sobre claves de `efectos`, perfiles existentes y un filtro de términos. Marcarla `generada: true` y `validado: false`.
 - **Diálogos entre vecinos** (`dialogo`, con Haiku) cuando coinciden con tensión.
-- **Catalán:** variable `idioma` en las entradas y prompt de salida en catalán.
 - **Más coherencia:** que `ganadores` y `perdedores` del informe salgan de los datos, y un reintento si el esquema falla. La postura ya se corrige según el signo del cambio.
 - **Campos más ricos:** factor citado y tono en los pensamientos, valoración por perfil, momentos clave y `aQuienDejasteAtras` en el informe.
 - **Textos pregenerados y revisados** para los perfiles sensibles (P8 y P9) y los discursos de odio (S304 a S307 y S327). El filtro de salida ya existe (sección 6).

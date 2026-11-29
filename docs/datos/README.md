@@ -176,6 +176,20 @@ La visita guiada de `?demo=1` usa estas escenas y opciones fijas, con semilla `2
 
 Es el análisis previo de 8 formas de producto, hecho antes de elegir Lleida Viva. Recomienda la opción 1 como base, añadir las 2 y 6, usar la 5 como plan B y evitar la 4. Ningún código lo lee. Sus valores de esfuerzo y de «wow» son estimaciones de horas-persona, no medidas. Ver la decisión D1 en [decisiones.md](../decisiones.md).
 
+## Traducciones (`i18n/`)
+
+Los archivos de arriba están en castellano y son los que usa el motor: sus ids, franjas, meses, patrones de condición y valores como `alcance` o `coste` son claves, no textos para mostrar. Los textos que se ven (títulos, descripciones, opciones, nombres de políticas, historias de los vecinos...) se traducen aparte, a **catalán** (idioma por defecto) e **inglés**:
+
+| Archivo | Qué es |
+| --- | --- |
+| `i18n/campos.json` | Qué campos de cada archivo se traducen (por ejemplo, en las situaciones: título, descripción, `trade_off`, lugar y, de cada opción, texto, consecuencia y nota) |
+| `i18n/es/<archivo>.json` | La referencia: los textos de `campos.json` extraídos de los datos. **Se genera, no se edita a mano** |
+| `i18n/ca/<archivo>.json`, `i18n/en/<archivo>.json` | Las traducciones, con exactamente la misma forma que `es/` (mismas claves e ids, listas del mismo largo) |
+
+Las listas de objetos van indexadas por `id` (o por posición cuando no tienen). Las referencias a perfiles (`P1`), indicadores o consells dentro de un texto se dejan igual: son claves. Los nombres propios (calles, plazas, consells, entidades, *La Veu del Barri*) no se traducen.
+
+**Flujo al cambiar un texto:** edita el dato en castellano, ejecuta `python scripts/i18n/extraer.py` (regenera `es/`) y actualiza el mismo texto en `ca/` y `en/`. Si es un archivo nuevo o un campo nuevo, añádelo a `campos.json`. `validar.py` comprueba que `es/` está al día y que `ca/` y `en/` tienen la misma forma, y avisa si un archivo tiene muchos textos iguales al castellano (probablemente sin traducir). En el código, `src/i18n/datos.ts` superpone las traducciones a una copia de los datos para mostrarlas; cómo funciona todo, en [../juego/idiomas.md](../juego/idiomas.md).
+
 ## Validación (`validar.py`)
 
 Se ejecuta con `npm run validar` (o `python docs/datos/validar.py`). Sale con código 1 si encuentra algún error. `npm run comprobar` lo lanza junto con el typecheck y los tests.

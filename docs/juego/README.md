@@ -7,7 +7,8 @@ Estos documentos explican el juego tal como está en el código, pieza a pieza, 
 | Documento | Qué explica |
 | --- | --- |
 | [bucle-de-juego.md](bucle-de-juego.md) | Qué hace el jugador cada semana, en cada modo, hasta el final de la partida |
-| [motor.md](motor.md) | El motor (`src/motor`): orden del turno, decisiones, efectos, eventos, reglas, saturación, desplazamientos, presupuesto, constantes e impacto medido |
+| [motor.md](motor.md) | El motor (`src/motor`): orden del turno, decisiones, efectos, eventos, reglas, saturación, desplazamientos, presupuesto, constantes, impacto medido e idioma |
+| [idiomas.md](idiomas.md) | Catalán, castellano e inglés: cómo se elige, diccionarios por área, datos traducidos, la IA en cada idioma, normas de estilo y glosario |
 | [vecinos.md](vecinos.md) | El modelo de vecino: rasgos, necesidades, memoria, ánimo, contagio; protagonistas y residentes |
 | [ia.md](ia.md) | Qué escribe la IA, con qué modelo y parámetros, y el modo sin conexión |
 | [interfaz.md](interfaz.md) | La pantalla y sus componentes, el mapa vivo, la gente que camina, la visita guiada, accesibilidad y rendimiento |

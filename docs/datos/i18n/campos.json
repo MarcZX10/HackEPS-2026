@@ -7,7 +7,7 @@
   "situaciones-infantiles": {
     "situaciones": { "_clave": "id", "titulo": 1, "pregunta": 1, "descripcion": 1, "trade_off": 1, "lugar": 1,
       "opciones": { "_clave": "id", "texto": 1, "reacciones": 1 } },
-    "personajes": { "_clave": "id", "descripcion": 1 }
+    "personajes": { "_clave": "id", "nombre": 1, "descripcion": 1 }
   },
   "vecinos": {
     "vecinos": { "_clave": "id", "pronombres": 1, "historia": 1, "voz": 1, "preocupacion": 1,

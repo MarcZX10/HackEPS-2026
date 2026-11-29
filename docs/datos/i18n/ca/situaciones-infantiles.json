@@ -864,21 +864,27 @@
  },
  "personajes": {
   "C1": {
+   "nombre": "Nil",
    "descripcion": "Tu: tens 10 anys. Vols jugar, aprendre i que t'escoltin al teu barri."
   },
   "C2": {
+   "nombre": "Pilar",
    "descripcion": "Àvia del segon. Camina a poc a poc amb andador i descansa al banc de la plaça."
   },
   "C3": {
+   "nombre": "Jordi",
    "descripcion": "Veí del tercer. Treballa de nit i necessita dormir de dia sense soroll."
   },
   "C4": {
+   "nombre": "Pau i el seu grup",
    "descripcion": "Noies i nois de l'institut. Volen un lloc per quedar, jugar i parlar sense que els enviïn a un altre lloc."
   },
   "C5": {
+   "nombre": "Rosa",
    "descripcion": "Botiguera de la cantonada. Coneix tot el barri i necessita el carrer obert per als seus clients."
   },
   "C6": {
+   "nombre": "Marta",
    "descripcion": "Veïna del quart, amb el seu gos Tomàs. Passeja cada tarda i vol que els dos estiguin a gust."
   }
  }

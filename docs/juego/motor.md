@@ -488,7 +488,7 @@ Así, la gente del mapa es una parte de la población de 1.200. No son personas 
 
 ## 19. Tests y herramientas
 
-- `npm test` (`vitest run`): **248 tests en 17 archivos**, todos en verde el 29/11/2026. Entre ellos, `src/motor/motor.test.ts`, `src/motor/datos.test.ts`, `src/motor/habitantes.test.ts`, `src/lib/peatones.test.ts`, `src/lib/rotulos.test.ts`, `src/lib/consells.test.ts` y `src/ia/*.test.ts`.
+- `npm test` (`vitest run`): **324 tests en 23 archivos**, todos en verde el 29/11/2026. Entre ellos, `src/motor/motor.test.ts`, `src/motor/datos.test.ts`, `src/motor/habitantes.test.ts`, `src/lib/peatones.test.ts`, `src/lib/rotulos.test.ts`, `src/lib/consells.test.ts` y `src/ia/*.test.ts`.
 - `src/motor/motor.test.ts` cubre:
   - Datos: todas las reglas se analizan; hay 40 protagonistas y todos los perfiles tienen alguno.
   - Intérprete: comparaciones y combinaciones.
@@ -503,6 +503,17 @@ Así, la gente del mapa es una parte de la población de 1.200. No son personas 
 - `scripts/medir-impacto.ts` (sección 17) y `scripts/medir-habitantes.ts` (sección 17).
 - `scripts/medir-desplazamientos.ts [semilla]`: juega 26 semanas eligiendo siempre la primera sanción disponible, y escribe los desplazamientos.
 - `npm run comprobar` = `validar` + `typecheck` + `test`.
+
+## 20. Idioma
+
+El motor calcula siempre en castellano, con `DATOS` y sus claves (ids, franjas, `cuando`, `condicion`, `alcance`, `coste`). Nada de lo que decide depende del idioma elegido: traducir no cambia un resultado. Lo que cambia es el texto que sale del motor:
+
+- **Registro de la semana.** Cada línea se escribe en el idioma activo en el momento del turno (`tm()` en `src/motor/simulacion.ts`) y no se vuelve a traducir: las semanas anteriores conservan el idioma en el que se escribieron. La interfaz decide avisos y color por la clase de la línea (`evento`, `termina`, `saldo`, `regla`, `accion`, `decision`, `desplaza`), no por el texto.
+- **Motivos.** Las razones por las que no se puede activar una política (`noExiste`, `bloqueada`, `requiere`, `incompatible`, `saldo`…) salen de `tm().motivos` en el idioma activo al pedirlas.
+- **Nombres en el registro.** Acciones, eventos, situaciones y consells salen de `datosEn(idioma)`, con respaldo al dato fuente si falta una traducción.
+- **Residentes.** `poblacion(datos, idioma)` genera los 1.200 residentes por idioma y los guarda en caché. Edad, barrio, rasgos y números vienen de la misma semilla y son iguales en los tres idiomas; cambian la historia, la preocupación y la actividad.
+
+Detalle de los textos, los diccionarios y el flujo de datos en [idiomas.md](idiomas.md).
 
 ## Pendiente / ideas
 

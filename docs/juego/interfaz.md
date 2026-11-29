@@ -11,7 +11,7 @@ Hay **dos modos**, con el mismo motor:
 
 El selector de la cabecera cambia de modo (`SelectorModo.tsx`). La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera una sola vez al cargar (`restaurarModo`, llamada desde `page.tsx`). Hasta entonces (`modoListo` en el store) el contenido principal está oculto (`invisible`) y el selector no marca ningún modo, para que al recargar no aparezca un instante el modo adulto; la restauración no se anima (`animarModo`), solo los cambios que hace la persona. Cambiar de modo empieza una partida nueva con semilla 2026.
 
-Toda la pantalla es una ruta, `/` (`src/app/page.tsx`). `layout.tsx` fija el idioma (`es`) y el título.
+Toda la pantalla es una ruta, `/` (`src/app/page.tsx`). `layout.tsx` fija el idioma inicial (`ca-ES`, catalán) y el título; el idioma elegido se aplica después (ver [idiomas.md](idiomas.md)).
 
 ## 1. Modo adulto: la portada
 
@@ -147,6 +147,7 @@ Un `<dialog>` modal (`showModal()`; Esc, «Listo», la X o un clic en el velo lo
 
 | Ajuste | Opciones (por defecto, la primera) | Qué hace |
 | --- | --- | --- |
+| Idioma | Català, Castellano, English | Cambia toda la página al momento: cabecera, situación, Explora, mapa, ficha de vecino y visita guiada. Se guarda con el resto de ajustes. Detalle en [idiomas.md](idiomas.md) |
 | Tema | Sistema, Claro, Oscuro | «Sistema» sigue al dispositivo y cambia con él mientras la página está abierta. Cambia la interfaz y el mapa al momento |
 | Tamaño del texto | Normal, Grande | Grande sube la raíz al 112,5 %: como todo está en `rem`, crece la interfaz entera (el texto del mapa no) |
 | Movimiento | Sistema, Reducido, Completo | Reducido quita animaciones y transiciones, la visita guiada salta de paso a paso sin viajar y el mapa empieza en pausa al cargar. «Completo» anima aunque el sistema pida menos movimiento |
@@ -154,9 +155,9 @@ Un `<dialog>` modal (`showModal()`; Esc, «Listo», la X o un clic en el velo lo
 
 **Restablecer** vuelve a los valores por defecto.
 
-Tema, texto y movimiento se guardan juntos en `localStorage` (clave `lleida-viva-ajustes`) y se aplican como atributos de `<html>`, que es lo que lee el CSS: `data-oscuro` (tema efectivo oscuro), `data-reducido` (movimiento efectivo reducido) y `data-texto="grande"`. Un script en el `<head>` (`SCRIPT_AJUSTES`) los pone antes del primer pintado, así no hay destello de tema claro al recargar en oscuro. El mapa y la visita guiada no preguntan al sistema: leen los atributos y escuchan el evento `lleida-viva-ajustes` de `window`.
+Idioma, tema, texto y movimiento se guardan juntos en `localStorage` (clave `lleida-viva-ajustes`) y se aplican como atributos de `<html>`, que es lo que lee el CSS: `data-oscuro` (tema efectivo oscuro), `data-reducido` (movimiento efectivo reducido) y `data-texto="grande"`. El idioma va al atributo `lang`. Un script en el `<head>` (`SCRIPT_AJUSTES`) los pone antes del primer pintado, así no hay destello de tema claro al recargar en oscuro. El mapa y la visita guiada no preguntan al sistema: leen los atributos y escuchan el evento `lleida-viva-ajustes` de `window`.
 
-El mismo script pone `data-restaurando` si el modo guardado es el infantil: el contenido se oculta hasta que `page.tsx` restaura el modo, para que no se vea un instante el adulto. Sin modo infantil guardado no se oculta nada.
+El mismo script pone `data-restaurando` si el modo guardado es el infantil, o si el idioma guardado no es el catalán: el contenido se oculta hasta que `page.tsx` lo restaura, para que no se vea un instante el adulto ni otro idioma. Sin nada de eso guardado no se oculta nada.
 
 ## 2. Modo infantil (`VistaInfantil.tsx`)
 
@@ -592,7 +593,7 @@ Medido con `scripts/medir-contexto.ts`, en el mismo equipo y el mismo día:
 | Archivo | Qué hace |
 | --- | --- |
 | `src/app/page.tsx` | Portada. Modo, informe final, atajos de teclado, enlace «Saltar al juego» y la región de anuncios |
-| `src/app/layout.tsx` | Raíz HTML: idioma `es`, título, descripción y colores de la barra del navegador (`viewport`) |
+| `src/app/layout.tsx` | Raíz HTML: idioma inicial `ca-ES` (el elegido se aplica con `SCRIPT_AJUSTES` y el store), título, descripción y colores de la barra del navegador (`viewport`) |
 | `src/app/error.tsx` | Error de la aplicación: «Algo ha fallado» y el botón «Reintentar» |
 | `src/app/globals.css` | Tokens de color (claro y oscuro), `@theme`, capas de base y componentes, foco, transiciones entre vistas y movimiento reducido |
 | `src/componentes/Cabecera.tsx` | Semana, mes, selector de modo, visita guiada, presupuesto, botón de Ajustes y menú ⋯ |
@@ -645,9 +646,8 @@ Las llamadas a la IA pasan por `src/app/api/ia/route.ts`. Ver [ia.md](ia.md).
 
 Lo que el diseño original proponía y el código no hace todavía:
 
-- **Pantalla de título** y rutas `/juego` e `/informe`: descartadas. La portada y la visita guiada hacen ese papel (ver [decisiones.md](../decisiones.md)). Las opciones de idioma y de modo de IA (directa, caché o sin IA) no están en el código. La decisión D3, sobre el idioma, sigue abierta en [decisiones.md](../decisiones.md).
-- **Cabecera ampliada**: saldo con tendencia, selector de idioma, atajos `T` (trazas) y `?` (ayuda), y tamaño de texto. La pausa ya está en el mapa (sección 3.4).
-- **Idiomas es y ca**: `src/i18n/` no existe. Hoy todo está en castellano, también los textos infantiles.
+- **Pantalla de título** y rutas `/juego` e `/informe`: descartadas. La portada y la visita guiada hacen ese papel (ver [decisiones.md](../decisiones.md)). Las opciones de modo de IA (directa, caché o sin IA) no están en el código. El idioma sí: está en Ajustes (ver [idiomas.md](idiomas.md)).
+- **Cabecera ampliada**: saldo con tendencia, atajos `T` (trazas) y `?` (ayuda). El tamaño de texto ya está en Ajustes y la pausa del mapa en el mapa (sección 3.4).
 - **Flechas ▲▼** de ganancia o pérdida por perfil antes de confirmar. Hoy las opciones muestran «Ganan» y «Pierden» con el delta crudo, sin flechas.
 - **Mapa**:
   - Iconos de roce y de evento sobre cada consell, y de acción activa.

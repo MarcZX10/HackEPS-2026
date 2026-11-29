@@ -26,6 +26,9 @@
 | Cambiar qué modelo usa cada tarea | `MODELOS` en `src/ia/cliente.ts` |
 | Añadir una pantalla o un panel | `src/componentes/` y `src/app/page.tsx`. Las pestañas de «Explora» están en `src/componentes/Explora.tsx` |
 | Cambiar el mapa | `src/componentes/MapaVivo.tsx`. Los datos del mapa se regeneran con `scripts/mapa/` |
+| Añadir o cambiar un texto visible | `src/i18n/textos/<área>.ts`, con `es`, `ca` y `en` (ver [docs/juego/idiomas.md](docs/juego/idiomas.md)) |
+| Cambiar un texto de los datos del juego | `docs/datos/*.json`, luego `python scripts/i18n/extraer.py`, y `ca` y `en` en `docs/datos/i18n/`. Después, `npm run validar` |
+| Cambiar la IA sin conexión | `src/ia/offline.ts` y sus frases en `src/i18n/textos/ia.ts`, en los tres idiomas |
 | Añadir un dato real de Lleida | `docs/lleida/contexto.md`, **con fuente** |
 
 ## Qué documento actualizar
@@ -45,6 +48,8 @@ Si cambias una parte, cambia también su documento en el mismo PR. El mapa compl
 | Comandos o scripts | [README.md](README.md) |
 | Un hecho de Lleida | [docs/lleida/contexto.md](docs/lleida/contexto.md), con su fuente |
 | Una decisión | [docs/decisiones.md](docs/decisiones.md) |
+| `src/i18n/`, `docs/datos/i18n/`, `scripts/i18n/` | [docs/juego/idiomas.md](docs/juego/idiomas.md) |
+| `e2e/` | [e2e/README.md](e2e/README.md) |
 | Una tarea terminada | [docs/juego/plan.md](docs/juego/plan.md) |
 
 ## Normas
@@ -56,8 +61,14 @@ Si cambias una parte, cambia también su documento en el mismo PR. El mapa compl
 - **No inventar datos de Lleida.** Solo entra lo comprobado, con su fuente, en [docs/lleida/contexto.md](docs/lleida/contexto.md). Las situaciones son ficticias o plausibles y no describen incidencias reales.
 - **Sin estereotipos:** los rasgos son individuales. Las personas en situación de calle o recién llegadas nunca son «el problema».
 - **Nada sin medir:** si escribes una cifra, di de dónde sale: un dato, el código o una medición. Si es una estimación de diseño, dilo.
-- **Idioma:** el código y la documentación van en castellano, y los textos del juego también. El catalán está pendiente (decisión D3 en [docs/decisiones.md](docs/decisiones.md)).
+- **Idioma del código:** el código y la documentación van en castellano. Los textos del juego van en **tres idiomas**: catalán (por defecto), castellano e inglés. Todo texto visible nuevo entra en `src/i18n/textos/` con `es`, `ca` y `en`, y los datos traducibles en `docs/datos/i18n/`. Normas y glosario en [docs/juego/idiomas.md](docs/juego/idiomas.md).
 - **Commits:** en castellano y en imperativo («Añade…», «Corrige…»). Sin líneas de coautoría de IA en el mensaje.
+
+## Despliegue
+
+Cada `push` a `main` ejecuta `.github/workflows/pages.yml`, que publica una versión estática en GitHub Pages: **https://marczx10.github.io/HackEPS-2026/**. Esa versión no tiene servidor: **la IA va en modo sin conexión**, en el navegador (`src/ia/local.ts`), en los tres idiomas. Para probar la exportación en local, `PAGES=1 LLEIDA_VIVA_SIN_IA=1 npm run build` y luego `npm run preview:static`. El detalle, en [docs/despliegue.md](docs/despliegue.md).
+
+Si cambias algo que afecta a la exportación (rutas, `next.config.ts`, `public/`), comprueba la versión estática antes de subirlo.
 
 ## Ver la partida sin interfaz
 

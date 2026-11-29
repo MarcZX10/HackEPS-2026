@@ -864,21 +864,27 @@
  },
  "personajes": {
   "C1": {
+   "nombre": "Nil",
    "descripcion": "You: you are 10 years old. You want to play, learn and be listened to in your neighbourhood."
   },
   "C2": {
+   "nombre": "Pilar",
    "descripcion": "Grandma from the second floor. She walks slowly with a walker and rests on the bench in the square."
   },
   "C3": {
+   "nombre": "Jordi",
    "descripcion": "Neighbour from the third floor. He works at night and needs to sleep during the day, without noise."
   },
   "C4": {
+   "nombre": "Pau and his group",
    "descripcion": "Girls and boys from the secondary school. They want a place to meet, play and talk without being sent somewhere else."
   },
   "C5": {
+   "nombre": "Rosa",
    "descripcion": "Shopkeeper on the corner. She knows the whole neighbourhood and needs the street open for her customers."
   },
   "C6": {
+   "nombre": "Marta",
    "descripcion": "Neighbour from the fourth floor, with her dog Tomàs. She walks every afternoon and wants both of them to be happy."
   }
  }
