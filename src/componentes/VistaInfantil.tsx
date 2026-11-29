@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
-  ArrowRight, Bike, Brush, Camera, Car, Frown, GraduationCap, Handshake, Heart, House, Lightbulb, Luggage, MapPin, Meh,
+  ArrowRight, RotateCcw, Bike, Brush, Camera, Car, Frown, GraduationCap, Handshake, Heart, House, Lightbulb, Luggage, MapPin, Meh,
   MessageCircle, Moon, Newspaper, Package, PartyPopper, PersonStanding, Shield, Shirt, Smile, Thermometer, Users, Wheat,
   type LucideIcon,
 } from "lucide-react";
@@ -55,8 +55,8 @@ function iconoDePersonaje(p: Personaje): LucideIcon {
 }
 
 export function VistaInfantil() {
-  const { estado, decidir, avanzar, resultado, cronica, cargando, zona } = usePartida(useShallow((p) => ({
-    estado: p.estado, decidir: p.decidir, avanzar: p.avanzar, resultado: p.resultado, cronica: p.cronica, cargando: p.cargando, zona: p.zona,
+  const { estado, decidir, avanzar, nueva, resultado, cronica, cargando, zona } = usePartida(useShallow((p) => ({
+    estado: p.estado, decidir: p.decidir, avanzar: p.avanzar, nueva: p.nueva, resultado: p.resultado, cronica: p.cronica, cargando: p.cargando, zona: p.zona,
   })));
   const personajes = DATOS.personajes.length ? DATOS.personajes : POR_DEFECTO;
   const yo = personajes.find((p) => p.perfil === "P10") ?? personajes[0];
@@ -101,6 +101,16 @@ export function VistaInfantil() {
         </Tarjeta>
       ) : resultado ? (
         <ComoSeSienten personajes={personajes} />
+      ) : fin ? (
+        <Tarjeta>
+          <div className="pt-4 space-y-3">
+            <p className="text-xl font-bold">¡Se ha acabado el año en el barrio!</p>
+            <p>Has tomado un montón de decisiones. Mira abajo cómo ha quedado Lleida y qué cuenta El Diari dels Petits.</p>
+            <button onClick={() => nueva(2026)} className="boton boton-primario inline-flex items-center gap-2">
+              <RotateCcw className="size-4" aria-hidden />Volver a empezar
+            </button>
+          </div>
+        </Tarjeta>
       ) : (
         <Tarjeta><div className="pt-4"><p>Esta semana todo está tranquilo. ¡Pasa a la siguiente!</p></div></Tarjeta>
       )}

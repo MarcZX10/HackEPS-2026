@@ -1,5 +1,7 @@
 # Propuesta: opciones web
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](README.md) y en [juego/](juego/README.md).
+
 **Recomendación:** construir *Plaça Viva* (1) como base, añadir el chat de *Mediació* (2) como segunda pantalla y, si hay pantalla en la sala, el modo asamblea de *Plaça Mediadora* (6). Plan B: *Cartes del carrer* (5).
 
 Datos estructurados de las 8 opciones: [datos/opciones-web.json](datos/opciones-web.json). Detalle completo: [analisis/01-web.md](analisis/01-web.md) y [analisis/04-hibrido.md](analisis/04-hibrido.md).

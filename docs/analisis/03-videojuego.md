@@ -1,5 +1,7 @@
 # 03 · Propuestas de videojuego de escritorio — «Convivència en joc»
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](../README.md) y en [docs/juego/](../juego/README.md).
+
 Reto: HackEPS 2026, Ajuntament de Lleida (Serveis Digitals), «Convivència en joc».
 Documento de análisis, sin código. Cada propuesta es un videojuego ejecutable en ordenador que cumple los requisitos de la demo final (ver sección 1).
 

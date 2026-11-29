@@ -1,5 +1,7 @@
 # 04 — Opciones híbridas y físicas
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](../README.md) y en [docs/juego/](../juego/README.md).
+
 Reto: «Convivència en joc» (Ajuntament de Lleida, Serveis Digitals, HackEPS 2026).
 Ángulo de este análisis: soluciones híbridas y poco convencionales (multijugador en tiempo real, mesa o pantalla táctil, bots de mensajería, voz, hardware, kiosco).
 

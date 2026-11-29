@@ -1,57 +1,123 @@
 # Lleida Viva · HackEPS 2026 «Convivència en joc»
 
-Juego web para el reto del Ajuntament de Lleida. Tú decides en la Paeria y 40 vecinos de los 15 consells de barri reaccionan, cada uno a su manera. Cada vecino tiene personalidad, necesidades, ánimo, rutina y relaciones. Un motor determinista calcula las consecuencias y la IA (Claude) les da voz.
+Juego web para el reto «Convivència en joc» del Ajuntament de Lleida. Decides en la Paeria y ves cómo lo viven los 1.240 vecinos de los 15 consells de barri (40 protagonistas con historia propia y 1.200 residentes generados), cada uno con su personalidad, sus necesidades y su ánimo. Un motor determinista calcula las consecuencias de cada decisión. La IA (Claude) escribe los textos: crónica, reacciones, pensamientos y el informe final.
 
-Tiene **dos modos** con el mismo motor: **adulto** (presupuesto, políticas y 40 vecinos) e **infantil** (el mismo barrio visto por niñas y niños, con 24 situaciones, 6 personajes y sin presupuesto). El mapa dibuja los 15 consells con límites **aproximados** de OpenStreetMap; no son límites oficiales.
+Tiene **dos modos** con el mismo motor: **adulto** (presupuesto y políticas) e **infantil** (el mismo barrio visto por niñas y niños, con 24 situaciones y 6 personajes, sin presupuesto). El mapa dibuja los 15 consells con límites **aproximados** de OpenStreetMap. No son límites oficiales.
 
-## Arrancar en 2 minutos
+> **Documentación:** en [docs/](docs/README.md) se puede seguir todo el proyecto: qué hace cada pieza, en qué archivo está, de dónde salen los datos y qué falta. Empieza por [docs/README.md](docs/README.md).
 
-Necesitas Node 22 o superior y Python 3, este último solo para validar los datos.
+## Arrancar
+
+Necesitas **Node 22 o superior** (`engines` de `package.json`; la CI usa Node 24) y **Python 3**, este último solo para `npm run validar`. El validador usa solo la biblioteca estándar.
 
 ```bash
 npm install
-cp .env.example .env.local   # pon tu ANTHROPIC_API_KEY; sin clave funciona en modo sin conexión
+cp .env.example .env.local   # opcional: pon ANTHROPIC_API_KEY para la IA real
 npm run dev                  # http://localhost:3000
 ```
 
+Sin clave, o con `LLEIDA_VIVA_SIN_IA=1`, el juego funciona en **modo sin conexión**: los textos los genera el motor a partir de sus números (`src/ia/offline.ts`). Ese mismo modo se activa si la llamada a la API falla. Con clave, el servidor la lee de `ANTHROPIC_API_KEY` o `ANTHROPIC_AUTH_TOKEN` (`src/ia/cliente.ts`); nunca llega al navegador. La llamada real a la API todavía no se ha probado con una clave.
+
+Para la demo conviene la versión de producción:
+
+```bash
+npm run build
+npm run start                # http://localhost:3000
+```
+
+La visita guiada se abre con `http://localhost:3000/?demo=1` o con el botón «Visita guiada» de la cabecera. Es un guion de 13 pasos sobre el juego real (`docs/datos/demo.json`).
+
+## Comandos
+
 | Comando | Qué hace |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run comprobar` | Valida datos, tipos y tests. **Pásalo antes de subir nada** |
-| `npm test` | Tests del motor (Vitest) |
-| `npm run validar` | Valida `docs/datos/*.json` |
-| `npm run simular -- 2026 mediacion` | Simula un año sin interfaz con una estrategia: `azar`, `primera`, `ultima`, `mediacion` o `sancion` |
+| `npm run dev` | Servidor de desarrollo en el puerto 3000 |
 | `npm run build` | Build de producción |
+| `npm run start` | Sirve el build de producción |
+| `npm run lint` | ESLint con `eslint.config.mjs`. La CI no lo ejecuta |
+| `npm run typecheck` | `next typegen` y `tsc --noEmit` |
+| `npm test` | Tests con Vitest: 96 en 6 archivos |
+| `npm run test:watch` | Tests en modo vigilancia |
+| `npm run validar` | Valida `docs/datos/*.json` con `docs/datos/validar.py`: referencias, rangos y emojis |
+| `npm run simular -- 2026 mediacion` | Simula una partida sin interfaz. Argumentos: semilla (2026 por defecto) y estrategia `azar` (por defecto), `primera`, `ultima`, `mediacion` o `sancion` |
+| `npm run comprobar` | `validar` + `typecheck` + `test`. Pásalo antes de subir cambios. No incluye lint ni build |
 
-**Visita guiada de 3 minutos:** abre `http://localhost:3000/?demo=1` o pulsa «▶ Visita guiada».
+### Scripts de diagnóstico
+
+No tienen comando en `package.json`. Se ejecutan con `npx tsx`, solo imprimen en consola y no cambian datos.
+
+| Script | Qué mide |
+| --- | --- |
+| `scripts/medir-impacto.ts [semilla]` | Cuánto mueven las decisiones el ánimo y los indicadores: compara la peor opción, no intervenir y la mejor, en 52 semanas |
+| `scripts/medir-desplazamientos.ts [semilla]` | Qué desplazamientos entre consells produce una estrategia de sanciones |
+| `scripts/medir-habitantes.ts` | Cuánto tarda en generar 1.200 residentes y en calcular sus estadísticas |
+| `scripts/medir-grafo.ts` | Cuánto tarda en construirse el grafo de calles |
+| `scripts/medir-contexto.ts` | Cuánto tarda en crear el mundo del mapa y en reaccionar a un cambio de foco |
+| `scripts/medir-peatones.ts` | Cuánto se mueve la gente en 6 minutos simulados |
+| `scripts/medir-coches.ts` | Coches y conductores tras 2 minutos simulados |
+
+### Scripts del mapa
+
+Regeneran los datos de `docs/datos/mapa/` a partir de OpenStreetMap. Requieren `npm install` (usan `@turf/turf` y `d3-delaunay`). Sin argumentos usan los ficheros crudos de `scripts/mapa/crudo/`. Con `--red` vuelven a descargarlos de Overpass y Nominatim. **Sobrescriben los datos**: revisa el diff antes de subirlo.
+
+| Orden | Comando | Genera |
+| --- | --- | --- |
+| 1 | `node scripts/mapa/generar.mjs [--red]` | `consells.geojson` y `segre.geojson` |
+| 2 | `node scripts/mapa/calles.mjs [--red]` | `calles.json`: calles, parques y plazas |
+| 3 | `node scripts/mapa/vecindad.mjs` | `vecindad.json`: qué consells son vecinos |
+| 4 | `node scripts/mapa/poblacion.mjs` | `poblacion.json`: peso de cada consell en el reparto de residentes (lee `calles.json`) |
 
 ## Qué hay
 
 ```
 src/
-├── motor/        ← simulación pura y determinista, sin React (tests en motor.test.ts)
-├── ia/           ← prompts, esquemas Zod, cliente de Claude y modo sin conexión
-├── estado/       ← estado de la interfaz (Zustand)
-├── componentes/  ← mapa real aproximado, vista infantil, plaza 2D (PixiJS), fichas de vecino, gráficos, políticas, crónica…
-└── app/          ← página y endpoint /api/ia
+├── motor/        simulación pura y determinista: turnos, efectos, reglas, vecinos y residentes
+├── ia/           prompts, esquemas Zod, cliente de Claude y textos sin conexión
+├── estado/       estado de la partida y de los residentes (Zustand)
+├── lib/          red de calles, peatones, coches, gente del mapa y colores de los consells
+├── componentes/  interfaz: portada, mapa vivo, fichas, Explora, visita guiada, modo infantil
+└── app/          página, layout, estilos (globals.css) y la ruta POST /api/ia
 docs/
-├── datos/        ← FUENTE ÚNICA: vecinos, perfiles, zonas, situaciones (adulto e infantil), acciones, eventos, reglas, mapa de consells
-├── juego/        ← diseño: bucle, vecinos, motor, IA, interfaz, arte, demo, plan
-├── lleida/       ← contexto comprobado de Lleida (Pacte, ordenanza, barrios) con fuentes
-└── …             ← reto, propuesta, decisiones y análisis
-scripts/simular.ts
-scripts/mapa/generar.mjs  ← regenera el mapa de consells desde OpenStreetMap
+├── README.md     índice de toda la documentación
+├── datos/        fuente única de datos (JSON), el validador y mapa/ con los datos geográficos
+├── juego/        diseño y funcionamiento de cada parte
+├── lleida/       hechos de Lleida comprobados, con fuente
+├── analisis/     análisis previos a la construcción (históricos), y propuesta.md
+├── decisiones.md decisiones tomadas y abiertas
+└── reto.md       el reto y la checklist de la demo
+scripts/          simulación y diagnóstico (simular.ts, medir-*.ts) y mapa/ (generación de datos)
+.github/          plantillas de issues y de pull request, y la CI (workflows/comprobar.yml)
 ```
 
-## Por dónde empezar
+## Stack
 
-1. [docs/README.md](docs/README.md): mapa de la documentación.
-2. [docs/juego/plan.md](docs/juego/plan.md): quién hace qué y qué falta.
-3. [CONTRIBUTING.md](CONTRIBUTING.md): cómo trabajamos.
+Versiones según `package.json`.
+
+| Capa | Tecnología | Dónde |
+| --- | --- | --- |
+| Framework | Next.js 16.4.6 (App Router), React 19.3.0, TypeScript | `next.config.ts`, `src/app/` |
+| Estilos | Tailwind CSS 4.3.3 con `@tailwindcss/turbopack` | `src/app/globals.css` |
+| Estado | Zustand 5 | `src/estado/partida.ts` |
+| Mapa | `<canvas>` con d3-geo, d3-zoom y d3-selection | `src/componentes/MapaVivo.tsx` |
+| Gráficas | SVG propio, sin librerías | `src/componentes/GraficaLineas.tsx`, `src/componentes/Graficos.tsx` |
+| Iconos | lucide-react 1.70.0 (SVG) | `src/componentes/iconos.tsx` |
+| Validación de la IA | Zod 4 | `src/ia/esquemas.ts` |
+| IA | @anthropic-ai/sdk ^1.14.0. `claude-opus-5-5` para crónica e informe; `claude-haiku-5-5` para pensamientos, reacciones y conversación | `src/ia/cliente.ts`, `src/app/api/ia/route.ts` |
+| Tests | Vitest ^5.1.2 | `src/**/*.test.ts` |
+| Scripts | tsx ^4.23.15; @turf/turf y d3-delaunay, solo para generar el mapa | `scripts/` |
+
+Lleida Viva no usa Recharts ni PixiJS. Las gráficas y el mapa se dibujan a mano sobre SVG y canvas.
 
 ## Reglas de oro
 
-- **La IA da voz; el motor decide los números.** Nada de la IA cambia el estado sin pasar por el motor.
-- **Lleida real, problemas no medidos.** Los vecinos y las escenas son ficticios. Lo comprobado y su fuente están en [docs/lleida/contexto.md](docs/lleida/contexto.md).
-- **Los datos solo se editan en `docs/datos/`**, y después se ejecuta `npm run validar`.
-- **Mapa aproximado y atribuido.** Los límites de los consells salen de OpenStreetMap y un Voronoi: no son oficiales. La atribución «© OpenStreetMap contributors» (ODbL) va bajo el mapa y no se quita.
+- **La IA da voz; el motor decide los números.** Ningún texto de la IA cambia el estado de la partida.
+- **Lleida real, problemas no medidos.** Los vecinos y las situaciones son ficticios o plausibles. Lo comprobado, con su fuente, está en [docs/lleida/contexto.md](docs/lleida/contexto.md).
+- **Los datos se editan en `docs/datos/`** y después se ejecuta `npm run validar`. Los datos del mapa salen de `scripts/mapa/`.
+- **Mapa aproximado y atribuido.** Los límites de los consells vienen de OpenStreetMap y de un Voronoi: no son oficiales. La atribución «© OpenStreetMap contributors» (ODbL) va bajo el mapa y no se quita.
+
+## Por dónde empezar
+
+1. [docs/README.md](docs/README.md): índice de toda la documentación.
+2. [docs/juego/plan.md](docs/juego/plan.md): qué está hecho y qué falta.
+3. [docs/reto.md](docs/reto.md): el reto y la checklist de la demo.
+4. [CONTRIBUTING.md](CONTRIBUTING.md): cómo trabajamos.

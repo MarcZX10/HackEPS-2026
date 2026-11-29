@@ -1,45 +1,106 @@
 # Bucle de juego
 
-Estado: alineado con el código a 28/11/2026
+Estado: alineado con el código a 29/11/2026.
 
-Parámetros reales en [motor.md](motor.md). Lo que aún no existe está en «Pendiente / ideas» al final.
+Los parámetros reales (costes, semanas, finales, saturación) están en [motor.md](motor.md). Este documento dice qué hace la persona que juega, en la pantalla tal como está hoy. Lo que aún no existe está en «Pendiente / ideas» al final.
 
 ## 1. Qué hace el jugador
 
 Es la persona que decide en la Paeria. No dirige a los vecinos: atiende la situación de la semana, fija políticas y mira cómo reacciona la ciudad.
 
-| Verbo | Dónde | Efecto |
+| Verbo | Dónde está en la pantalla | Efecto |
 | --- | --- | --- |
-| Mirar | Mapa de zonas (por capa), plaza, ficha y lista de vecinos, gráficos | Información (no gasta nada) |
-| Atender la situación | Panel de situación | Elegir una opción con efectos y coste |
-| Activar o retirar una política | Panel «Políticas» | Coste de entrada, mantenimiento semanal, requisitos e incompatibilidades |
-| Hablar con un vecino | Ficha | Pregunta libre; responde la IA con su voz |
-| Consultar | Reacciones, crónica, trazas | Entender quién gana y quién pierde |
-| Pasar de semana | Botón «Pasar a la semana N» | El motor resuelve la semana |
+| Mirar | Mapa (capa de color y gente que camina), selector de consell, pestaña «El barrio» | Información. No gasta nada |
+| Atender la situación | Tarjeta de situación, a la izquierda | Elegir una opción: efectos y coste |
+| Activar o retirar una política | Pestaña «Políticas», dentro de «Explora» | Coste de entrada, mantenimiento semanal, requisitos e incompatibilidades |
+| Ver a un vecino | Pestaña «Vecinos», clic en un vecino del mapa o en la inicial de la tarjeta de resultado | Ficha con ánimo, necesidades, rasgos y rutina |
+| Hablar con un protagonista | Ficha de vecino | Pregunta libre o una de las sugeridas. Responde la IA con su voz |
+| Consultar | Pestaña «Evolución», pestaña «Crónica» (crónica, informe y trazas) | Entender quién gana y quién pierde |
+| Pasar de semana | Botón «Pasar a la semana N» o tecla N | El motor cierra la semana |
 
-## 2. Sesión
+La cabecera no tiene botón de semana. Muestra la semana y el mes, el presupuesto (en modo adulto), la visita guiada y el menú de partida.
 
-Una partida dura **52 turnos (una semana cada uno)** y empieza la primera semana de enero. El botón «Partida de demo» usa la semilla 2026 (misma partida cada vez); «Nueva partida» usa una semilla aleatoria. La partida termina en la semana 52 o antes si una regla desbloquea un final (`FIN_*`); entonces se pide el informe automáticamente. El informe también se puede pedir en cualquier momento.
+## 2. La partida
 
-## 3. Un turno paso a paso
+- Una partida dura **52 semanas**. La primera es la primera semana de enero. La semana 1 ya tiene una situación abierta al cargar la página.
+- El menú (`…`) ofrece «Partida de demo (semilla 2026)», que es siempre la misma partida, y «Nueva partida aleatoria». Las dos conservan el modo.
+- El modo (adulto o infantil) se recuerda en el navegador (`localStorage`, clave `lleida-viva-modo`).
+- La partida termina en cuanto se desbloquea un final `FIN_*` o al llegar a la semana 52. Entonces aparece el informe final arriba de la pantalla y en la pestaña «Crónica». Ver [motor.md](motor.md), sección 16, para lo que pasa después.
+- El informe se puede pedir en cualquier momento, con el botón «Actualizar informe» de la pestaña «Crónica». Al terminar la partida se pide solo.
+
+## 3. Una semana, paso a paso (modo adulto)
 
 | # | Paso | Quién | Dónde se ve |
 | --- | --- | --- | --- |
-| 1 | Hay una situación abierta en una zona (el motor la eligió al cerrar la semana anterior) | Motor | Panel de situación; ❗ en el mapa |
-| 2 | **Decidir:** se elige una opción. Se aplican sus efectos (los retardados se encolan) y se paga su coste | Jugador y motor | Chips de efectos; mapa y gráficos |
-| 3 | La IA escribe las reacciones de hasta 6 vecinos | IA (Haiku) | Panel de situación |
-| 4 | Opcional: activar o retirar políticas | Jugador | Panel «Políticas» y presupuesto |
-| 5 | **Pasar de semana** (`avanzarTurno`): pendientes y caducidad, inercia, eventos, reglas, vecinos, presupuesto, nueva situación | Motor | «Registro del motor» |
-| 6 | La IA escribe la crónica y los pensamientos | IA (Opus y Haiku) | «La Veu del Barri», fichas |
-| 7 | Si hay final o es la semana 52: informe | IA (Opus) | Informe final |
+| 1 | Hay una situación abierta en un consell. La eligió el motor al cerrar la semana anterior | Motor | Tarjeta de situación y, en el mapa, un foco en el consell |
+| 2 | **Decidir.** Se elige una opción que está disponible. Sus efectos se aplican al momento, los retardados se programan y se paga el coste | Jugador y motor | Tarjeta de resultado |
+| 3 | La IA escribe la reacción de hasta 6 protagonistas que más cambian | IA (tarea `reacciones`) | Tarjeta de resultado, en «Cómo lo viven los vecinos» |
+| 4 | Opcional: activar o retirar políticas, en cualquier momento de la semana | Jugador | Pestaña «Políticas» y presupuesto |
+| 5 | **Pasar de semana.** Se llama a `avanzarTurno`: efectos retardados, caducidad, eventos, reglas, vecinos, presupuesto y nueva situación | Motor | Avisos (hasta tres) y registro del motor |
+| 6 | La IA escribe la crónica y los pensamientos de los protagonistas visibles | IA (tareas `cronica` y `pensamientos`) | Pestaña «Crónica» y fichas |
+| 7 | Si la partida ha terminado, se pide el informe | IA (tarea `informe`) | Arriba de la pantalla y pestaña «Crónica» |
 
-Orden exacto de los pasos del motor: [motor.md](motor.md), sección 4. Los números de la decisión se aplican en el paso 2, no al pasar de semana. La situación siempre se resuelve eligiendo opción: no existe «dejar pasar» una alerta.
+El orden exacto de los pasos del motor está en [motor.md](motor.md), sección 6. Los efectos de la decisión se aplican en el paso 2, no al pasar de semana.
 
-## 4. Franjas
+### 3.1 Qué ve el jugador antes de decidir
 
-Las situaciones y la rutina de los vecinos usan `manana`, `tarde`, `noche` y `madrugada`. Hoy las franjas **solo** afectan a (a) qué vecinos se dibujan en la plaza (selector de franja), (b) qué tramos de la rutina cuentan para cada necesidad (el descanso mira la noche y la madrugada) y (c) los conflictos entre vecinos. No hay animación de franjas al pasar de semana. La `franja` de una situación se muestra en el panel pero no filtra su selección.
+En cada opción de la tarjeta de situación aparecen:
 
-## 5. Presupuesto
+- El texto de la opción y su coste (Gratis, €, €€, €€€ o €€€€).
+- Los perfiles que ganan y los que pierden, con su número (por ejemplo, «Persona mayor o con movilidad reducida +2»).
+- Los indicadores del barrio que cambian, en verde o en rojo según sea bueno o malo para esa cifra. Si hay retardo, lo dice («en 2 sem.»).
+- Si la opción no está disponible, el motivo (por ejemplo, «No disponible: hace falta educadores de calle activos»). El botón queda desactivado.
+- Si la misma medida ya se ha usado en ese consell, el porcentaje que rinde (por ejemplo, «rinde un 67 %»).
+- Abajo, «Lo que está en juego»: el trade-off de la situación.
+
+Una situación siempre tiene salida: si no hay ninguna opción disponible, queda la de no intervenir (o la primera). Ver [motor.md](motor.md), sección 11.
+
+### 3.2 Qué ve después de decidir
+
+La tarjeta de resultado muestra:
+
+- La opción elegida y la situación.
+- **En el barrio, ahora:** los indicadores del consell que han cambiado, antes y después.
+- **Más adelante:** los efectos retardados y en cuántas semanas llegan.
+- **Cómo lo viven los vecinos:** hasta seis protagonistas a los que más les ha cambiado la memoria con esta decisión (`cambios` en `src/estado/partida.ts`), con la frase de la IA. Cada uno lleva a su ficha. Los residentes no aparecen aquí.
+- El botón **Pasar a la semana N**.
+
+### 3.3 Pasar la semana
+
+- El botón está en la tarjeta de resultado, o en la tarjeta «Sin situación» si la semana no tiene situación. Mientras la IA escribe la crónica, el botón queda desactivado.
+- La tecla **N** pasa la semana solo si no hay situación abierta.
+- No se puede pasar con una situación abierta: `avanzar` no hace nada. Hay que decidir antes.
+- Tras pasar, aparecen hasta tres avisos flotantes con lo que ha pasado: eventos, reglas que han saltado y efectos que terminan. Se quitan solos a los 5 segundos (8 los errores).
+
+## 4. Las pestañas de «Explora»
+
+Debajo del mapa hay cinco pestañas. Solo se ve una cada vez.
+
+| Pestaña | Qué hay |
+| --- | --- |
+| El barrio | Indicadores del consell (o de la ciudad) y satisfacción por perfil |
+| Vecinos | Lista de vecinos del consell: protagonistas y residentes |
+| Políticas | Lista de acciones, con búsqueda, filtro «Solo disponibles» y pestañas por ámbito. Activar o retirar |
+| Evolución | Gráficos de la historia de la partida (`historia` del store), con los indicadores que se eligen |
+| Crónica | La crónica de la semana, el informe final y las trazas de la IA |
+
+## 5. Consell y capa
+
+- Se elige un consell pulsando en el mapa. Con el teclado, las flechas ← y → recorren los consells y Esc vuelve a toda Lleida.
+- El consell elegido cambia los indicadores, el mapa, la lista de vecinos, los gráficos y las políticas.
+- El mapa se colorea con uno de los siete indicadores de la capa (convivencia, ruido, seguridad de noche, inclusión, limpieza, confianza, actividad). Se elige en el selector del mapa o en los indicadores.
+- Una política de alcance «zona» se aplica al consell elegido. Si no hay ninguno, se aplica al más tenso.
+
+## 6. Franjas
+
+Las situaciones y la rutina de los protagonistas usan las franjas `manana`, `tarde`, `noche` y `madrugada`. En la pantalla, la franja solo afecta a dos cosas:
+
+- **El mapa.** Tiene un selector de franja (mañana, tarde, noche, madrugada; por defecto tarde). Cambia quién camina por la calle y el color de la noche. No avanza sola al pasar de semana.
+- **Las necesidades y los conflictos del motor.** El descanso mira la noche y la madrugada, y los conflictos se calculan por franja (ver [vecinos.md](vecinos.md), sección 5.1 y 6).
+
+La franja de una situación no se muestra en la pantalla y no filtra su selección.
+
+## 7. Presupuesto
 
 | Cualitativo | Puntos |
 | --- | --- |
@@ -50,32 +111,43 @@ Las situaciones y la rutina de los vecinos usan `manana`, `tarde`, `noche` y `ma
 | alto | 4 |
 | ahorro | −1 |
 
-- Saldo inicial 20. Cada semana: +2 menos el mantenimiento de las políticas activas (cero 0, bajo 1, medio 2, alto 3).
+- Saldo inicial: 20. Cada semana: +2, menos el mantenimiento de las políticas activas (cero 0, bajo 1, medio 2, alto 3).
 - No hay tope de acumulación.
-- Una política no se puede activar si el saldo no cubre su coste. Una opción de situación sí se puede elegir aunque deje el saldo negativo.
-- R038 se dispara con mantenimiento total ≥ 12 y bloquea seis políticas (A026, A033, A034, A037, A057, A059). El bloqueo se levanta cuando el mantenimiento vuelve a bajar de 12.
+- Una política no se puede activar si el saldo no cubre su coste. Una opción de situación sí se puede elegir aunque deje el saldo en negativo.
+- Si el mantenimiento total llega a 12, la regla R038 bloquea seis políticas (A026, A033, A034, A037, A057 y A059). Se levantan cuando el mantenimiento baja de 12.
+- Retirar una política no devuelve su coste de entrada. Devuelve la mitad de su efecto sobre los indicadores (ver [motor.md](motor.md), sección 8.2).
 
-## 6. Finales
+El presupuesto solo se ve en modo adulto.
 
-No hay final «ganador». Los desbloquean reglas; en cuanto hay uno, la partida termina.
+## 8. Finales
+
+No hay final ganador. Los desbloquean reglas. En cuanto hay uno, la partida termina.
 
 | Final | Regla | Condición |
 | --- | --- | --- |
-| `FIN_CONVIVIAL` | R008 | Convivencia media > 80 durante 4 turnos |
-| `FIN_FRACTURA` | R009 | Convivencia media < 25 durante 3 turnos |
-| `FIN_EQUILIBRIO` | R010 | Inclusión ≥ 60, ruido ≤ 50 y confianza ≥ 60 (medias) |
-| `FIN_VIGILADA` | R011 | 5 de las últimas 6 entradas de vigilancia y confianza media < 40 |
+| `FIN_CONVIVIAL` | R008 | Convivencia media mayor de 80 durante 4 semanas seguidas |
+| `FIN_FRACTURA` | R009 | Convivencia media menor de 25 durante 3 semanas seguidas |
+| `FIN_EQUILIBRIO` | R010 | Inclusión media de 60 o más, ruido medio de 50 o menos y confianza media de 60 o más |
+| `FIN_VIGILADA` | R011 | Al menos cinco de las seis últimas decisiones o políticas son de tipo vigilancia, y la confianza media es menor de 40 |
 
 Si no se desbloquea ninguno, la partida llega a la semana 52 y el informe se escribe sin etiqueta de final. El informe termina con una pregunta abierta, no con una puntuación.
 
+## 9. Modo infantil
+
+El modo infantil usa el mismo motor, pero otra pantalla (`VistaInfantil.tsx`). Cada semana hay una situación con pregunta de niña o niño, tres opciones con icono (las 24 situaciones infantiles tienen tres) y una frase de cada personaje para cada opción. No hay presupuesto ni políticas. Los detalles están en [modo-infantil.md](modo-infantil.md).
+
+## 10. Visita guiada
+
+El botón «Visita guiada» abre un recorrido de 13 pasos con un guion fijo, sobre la semilla de la demo y con situaciones forzadas (`docs/datos/demo.json`). Se abre también con `?demo=1` en la dirección. Ver [demo.md](demo.md).
+
 ## Pendiente / ideas
 
-- **Partida normal de 16 turnos** con inicio en otoño, partida corta de 6 turnos para el jurado (semilla `DEMO-1`, 12 acciones preseleccionadas, situaciones guionadas, inicio en mayo) y modo práctica (sin IA, con deshacer). `config.modo`. Hoy solo hay la partida de 52 semanas.
-- **Tutorial integrado** en los turnos 1 y 2; pantalla de título con idioma, modo y semilla.
-- **Tres alertas por turno** en tres zonas, atender una y que las demás apliquen su opción `no_intervenir` al 50 %.
-- **Las cuatro franjas animadas** al cerrar la semana y detección de choques visible en la plaza.
-- **Reglas de ritmo:** no repetir tema seguido, una alerta «amable» de cada tres, máximo un evento aleatorio por turno; fases de ritmo (aprender, equilibrar, pagar facturas, cierre).
-- **Saldo negativo:** impedir acciones y limitar las opciones con coste a `cero` o `bajo`; tope de acumulación.
-- **Resolución de finales** con prioridad (`FIN_FRACTURA`, `FIN_VIGILADA`, `FIN_CONVIVIAL`, `FIN_EQUILIBRIO`) y el mensaje «tu Lleida no encaja en ningún retrato».
-- **Ayudas:** «¿Por qué ha pasado esto?» con los números del motor, «Deshacer semana» en modo práctica, «Cerrar mandato» desde el turno 3 en la partida corta.
-- **Gana/pierde por perfil** antes de confirmar la opción.
+- **Partida normal de 16 semanas** con inicio en otoño, partida corta de 6 semanas para el jurado (semilla `DEMO-1`, situaciones guionadas, inicio en mayo) y modo práctica (sin IA y con deshacer). Hoy solo hay la partida de 52 semanas.
+- **Tutorial integrado** en las dos primeras semanas, y una pantalla de título con idioma, modo y semilla.
+- **Tres alertas por semana** en tres consells, atender una y que las demás apliquen su opción `no_intervenir` al 50 %. Hoy hay una.
+- **Las cuatro franjas animadas** al pasar de semana, y la detección de choques visible en el mapa.
+- **Reglas de ritmo:** no repetir tema seguido, una alerta amable de cada tres y como máximo un evento aleatorio por semana.
+- **Saldo negativo:** impedir acciones y limitar las opciones con coste a `cero` o `bajo`. Hoy el saldo puede quedar en negativo.
+- **Finales con prioridad** (`FIN_FRACTURA`, `FIN_VIGILADA`, `FIN_CONVIVIAL`, `FIN_EQUILIBRIO`) y un mensaje para partidas sin final.
+- **Ayudas:** «¿Por qué ha pasado esto?» con los números del motor, «Deshacer semana» en modo práctica.
+- **Gana y pierde por perfil** antes de confirmar una opción. Ya se ven los perfiles, pero no el balance de cada uno.

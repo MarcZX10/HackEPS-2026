@@ -88,7 +88,7 @@ export function Acciones() {
         <ul className="space-y-2 max-h-[520px] overflow-auto pr-1">
           {filas.map(({ a, activa, ok, sat }) => {
             // Consell de destino (solo para las de barrio) y motivo de bloqueo, en el title del botón.
-            const donde = a.alcance === "zona" ? `Se aplica en ${nombreCorto(destino)}${zona ? "" : " (el consell más tenso; elige otro en las pestañas)"}` : "";
+            const donde = a.alcance === "zona" ? `Se aplica en ${nombreCorto(destino)}${zona ? "" : " (el consell más tenso; elige otro en el mapa)"}` : "";
             const ayudaBoton = [donde, ok.motivo].filter(Boolean).join(" · ") || undefined;
             return (
               <li key={a.id} className={`rounded-xl border p-3 text-sm ${activa ? "border-[var(--bien)] bg-[var(--bien-suave)]/40" : "border-borde"}`}>

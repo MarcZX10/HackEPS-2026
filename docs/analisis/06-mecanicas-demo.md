@@ -1,5 +1,7 @@
 # 06 · Mecánicas, situaciones y estrategia de demo
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](../README.md) y en [docs/juego/](../juego/README.md).
+
 **Reto:** HackEPS 2026 · Ajuntament de Lleida · «Convivència en joc»
 **Ámbito:** diseño de juego y estrategia. Sin código.
 **Aviso sobre los datos:** el reto no proporciona datasets. Todas las cifras de este documento son de diseño y ficticias. No describen incidencias reales ni datos oficiales de Lleida.

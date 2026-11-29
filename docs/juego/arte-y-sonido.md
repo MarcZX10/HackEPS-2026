@@ -1,118 +1,184 @@
 # Arte y sonido
 
-Estado: alineado con el código a 28/11/2026
+Estado: alineado con el código a 29/11/2026
 
-Este documento es la guía de dirección visual. **Lo implementado hoy** es mucho menos: paleta propia en CSS (`--fondo #f6f1e9`, `--papel #fffdf8`, `--tinta #2b2622`, `--suave`, `--borde`, `--acento #b3261e`, `--verde #4f7d3a`, `--ambar #c98a1b`, en `src/app/globals.css`), fuente del sistema, los vecinos del mapa vivo (`MapaVivo.tsx`, canvas 2D, un punto de color por ánimo) e iconos SVG de Lucide (`lucide-react`) en toda la interfaz, con caras de ánimo propias (`CaraAnimo`, `src/componentes/iconos.tsx`). No se usan emojis. La antigua plaza PixiJS (`Plaza.tsx`, con bancos, árboles y farolas) se quitó: el mapa vivo la sustituye. No hay sprites, sonido ni `ATTRIBUTIONS.md`. Todo lo que sigue (paleta con tokens `barro`, `ribera`…, sprites, iconos de ánimo, tipografías, sonido) es **diseño pendiente**.
+Este documento separa dos cosas. **Lo que existe** en el código, con su archivo, y **lo que es dirección o idea** (sección 7). Si un valor o un recurso no aparece en la sección 1 o en la sección 2 a 5, no está implementado.
 
-## 1. Dirección visual: original
+Fuentes del código: `src/app/globals.css` (tokens y estilos base), `src/app/layout.tsx` (idioma y título; no carga fuentes), `src/lib/consells.ts` (colores de consell), `src/componentes/MapaVivo.tsx` (paletas, dibujo del mapa y colores del ánimo), `src/componentes/iconos.tsx` (iconos y caras).
 
-Objetivo: una estética de **maqueta de barrio hecha a mano**, cálida y legible, que no recuerda a ningún simulador comercial.
+## 1. Lo que existe hoy
 
-**Lo que no se usa, de forma explícita:** nada de diamante verde sobre la cabeza, nada de barras de estado con el diseño de ningún juego existente, nada de idioma inventado ni de nombres o iconos de otros simuladores, nada de pose o proporciones de sus personajes. Los vecinos se distinguen por **forma y color propios** y el ánimo se muestra con iconos meteorológicos y vegetales, no con emoticonos genéricos ni indicadores sobre la cabeza.
+| Tema | Qué hay | Dónde |
+| --- | --- | --- |
+| Paleta de la interfaz | Tokens CSS en `:root`, con variante oscura automática | `src/app/globals.css` (sección 2) |
+| Colores de consell | 15 colores fijos, uno por consell, más un color neutro para toda la ciudad | `COLOR_CONSELL` y `COLOR_OVERVIEW` en `src/lib/consells.ts` (sección 3) |
+| Color del indicador | Degradado de rojo a verde sobre el consell, según el valor | `colorIndicador` en `MapaVivo.tsx` (sección 3) |
+| Paletas del mapa | Tres: día con tema claro, día con tema oscuro y noche | `PALETAS` en `MapaVivo.tsx` (sección 3) |
+| Tipografía | Pila del sistema; sin fuentes web | `--font-sans` en `globals.css`; `font-serif` de Tailwind en titulares (sección 4) |
+| Iconos | Lucide (`lucide-react` 1.70.0), en SVG, en toda la interfaz. Sin emojis | Todos los componentes; `src/componentes/iconos.tsx` (sección 5) |
+| Caras de ánimo | Seis caras de Lucide por nivel de ánimo | `CaraAnimo` en `iconos.tsx` (sección 5) |
+| Personas y coches del mapa | Círculos coloreados por ánimo; coches como rectángulos a escala | `MapaVivo.tsx` (sección 3) |
+| Foco y desplazamientos | Círculo que late y flecha discontinua roja | `MapaVivo.tsx` (sección 3) |
+| Noche | Paleta «noche» en las franjas de noche y madrugada; faros en los coches | `MapaVivo.tsx` |
+| Movimiento | Animaciones y transiciones de la página se apagan con `prefers-reduced-motion`. La visita guiada no viaja con esa preferencia | `globals.css`; `Recorrido.tsx` |
+| Atribución | «© OpenStreetMap contributors · límites aproximados» bajo el mapa | `MapaVivo.tsx` |
+
+**No existe:** sprites o siluetas de personas (solo círculos), accesorios, animación de pasos, tilemap o baldosas, overlay de color por franja, sonido, rótulo «Esquema, no plano», archivo `ATTRIBUTIONS.md` y `tailwind.config` (con Tailwind 4 los tokens van en `@theme` dentro de `globals.css`). Tampoco hay ningún recurso de terceros: todo el dibujo lo hace el código.
+
+## 2. Paleta de la interfaz
+
+Valores de `src/app/globals.css`. El modo claro está en `:root`. El modo oscuro cambia solo los tokens de la tabla bajo `@media (prefers-color-scheme: dark)`; los que no aparecen en la columna oscura mantienen el valor claro. No hay interruptor de tema: sigue al sistema.
+
+| Token | Claro | Oscuro | Uso |
+| --- | --- | --- | --- |
+| `--fondo` | `#f4efe6` | `#171513` | Fondo de página (`body`) |
+| `--papel` | `#fffdf9` | `#211e1b` | Tarjetas, botón secundario, campos |
+| `--hundido` | `#efe8dc` | `#2c2824` | Pistas, fondo de barras, filas al pasar el ratón |
+| `--tinta` | `#26211d` | `#f1ebe3` | Texto principal |
+| `--suave` | `#6b6056` | `#b3a798` | Texto secundario |
+| `--borde` | `#e3d9ca` | `#3a342e` | Bordes |
+| `--acento` | `#b3261e` | `#e0564c` | Botón principal, logo, borde de una opción al pasar el ratón, marco de la visita guiada |
+| `--acento-hover` | `#94201a` | `#f06a60` | Botón principal al pasar el ratón |
+| `--verde` | `#4f7d3a` | igual | Token de Tailwind (`--color-verde`). Ningún componente lo usa hoy |
+| `--ambar` | `#c98a1b` | igual | Anillo de foco (`:focus-visible`, 3 px) |
+| `--bien` | `#4f9a3a` | igual | Ánimo alto, cambios positivos, barras |
+| `--regular` | `#d29a22` | igual | Ánimo medio; avisos de «regla» |
+| `--mal` | `#c8463d` | igual | Ánimo bajo, cambios negativos, avisos de error |
+| `--bien-suave` / `--bien-texto` | `#e3f1dc` / `#2f6b20` | `#20331a` / `#9fd88a` | Chips y fondos positivos |
+| `--mal-suave` / `--mal-texto` | `#f8e0dd` / `#9b2c24` | `#3a1f1c` / `#f3a39b` | Chips y fondos negativos |
+| `--info-suave` / `--info-texto` | `#e1ecf7` / `#2b5a8a` | `#1c2a38` / `#9cc3ea` | Chips informativos (Pacte 2026, aviso de saturación) y avisos de evento |
+| `--sombra` | Dos sombras suaves, opacidad 0,05–0,06 | Opacidad 0,25–0,3 | Tarjetas |
+
+Tokens de Tailwind en `@theme inline`: `fondo`, `papel`, `tinta`, `suave`, `borde`, `acento`, `verde` y `ambar`. Se usan como `bg-papel`, `text-suave` o `border-borde`. Los demás se usan como `var(--nombre)`, por ejemplo `bg-[var(--hundido)]`.
+
+Otras reglas de estilo, en `globals.css`:
+
+- Tarjeta (`.tarjeta`): borde de 1 px, radio de 16 px, sombra `--sombra`.
+- Botón (`.boton`): radio de 10 px, texto de 14 px en negrita. Hay variantes `boton-primario` y `boton-secundario`.
+- Foco: contorno de 3 px en `--ambar`, con desfase de 2 px y radio de 6 px.
+- Fondo del cuerpo: `--fondo` con texto `--tinta`.
+
+Los colores del ánimo y de los indicadores no son tokens: vienen de funciones (`colorCalidad` en `src/lib/consells.ts`, `colorAnimo` en `iconos.tsx`) con los umbrales de la sección 5.
+
+## 3. Mapa y consells
+
+### Colores de consell
+
+`COLOR_CONSELL` en `src/lib/consells.ts`. Se usa en el borde superior de las tarjetas, en la ficha de vecino, en las etiquetas de consell y en el color de los coches (el del consell de casa del conductor).
+
+| Consell | Color | | Consell | Color |
+| --- | --- | --- | --- | --- |
+| Z01 | `#d64545` | | Z09 | `#8b6a4f` |
+| Z02 | `#f08a24` | | Z10 | `#1f8fb8` |
+| Z03 | `#d9b310` | | Z11 | `#7cb342` |
+| Z04 | `#5a9e4b` | | Z12 | `#c2571a` |
+| Z05 | `#2f9e8f` | | Z13 | `#4c8c3f` |
+| Z06 | `#3f78c4` | | Z14 | `#9c6fb0` |
+| Z07 | `#8a5cc2` | | Z15 | `#6d7f8f` |
+| Z08 | `#e0699a` | | Toda la ciudad | `#7a6a58` (`COLOR_OVERVIEW`) |
+
+### Color del indicador sobre el consell
+
+`colorIndicador` en `MapaVivo.tsx`: `hsl(H 65% L% / A)`.
+
+- `H = calidad × 1,2`: de 0 (rojo) a 120 (verde). La calidad es el valor del indicador, salvo en ruido, que se invierte (`100 − valor`).
+- `L` es 48 en el claro y 60 en el oscuro y en la noche.
+- `A` depende de si el consell está elegido. Valores de `PALETAS.alfa` (atenuado, normal, elegido): claro 0,08 / 0,22 / 0,32; oscuro 0,05 / 0,16 / 0,30; noche 0,05 / 0,17 / 0,30.
+
+El relleno va de rojo a verde. Lo que distingue un consell de otro es su número y el borde de su color propio (`COLOR_CONSELL`). La propuesta de un mapa de calor de un solo color está en la sección 7.
+
+### Paletas del mapa
+
+`PALETAS` en `MapaVivo.tsx`. Tres paletas: `claro` (día con tema claro), `oscuro` (día con tema oscuro) y `noche` (franja de noche o madrugada, con cualquier tema). El mapa lee el tema al empezar y cada vez que cambia el esquema del sistema (`color-scheme` y `--tinta`).
+
+| Elemento | Claro | Oscuro | Noche |
+| --- | --- | --- | --- |
+| Fondo | `#efe6d6` | `#1c1a18` | `#1d2333` |
+| Parques | `rgba(108,160,90,.55)` | `rgba(86,140,84,.42)` | `rgba(70,120,70,.45)` |
+| Calles | `#fffdf8` | `#57514b` | `#566078` |
+| Calles principales (trunk, primary, secondary) | `#fffdf8` | `#80776d` | `#717c9c` |
+| Borde de calle | `rgba(120,104,84,.55)` | `#0d0c0b` | `#0f131d` |
+| Río Segre | `#3b8fd0` | `#4a9ae0` | `#3b8fd0` |
+| Números y texto de consell | `#26211d` | `#f3ede5` | `#f1ebe3` |
+| Halo de los textos | `#fffdf8` | `#1c1a18` | `#1d2333` |
+| Nombres de plaza | `#5b4f43` | `#e6ddd1` | `#e9e2d6` |
+| Nombres de calle | `#7a6c5d` | `#c2b8ab` | `#c9c2b6` |
+| Foco, texto bueno / malo | `#2f6b20` / `#a52a22` | `#9be08a` / `#ff9a8f` | `#9be08a` / `#ff9a8f` |
+| Borde de las personas | `rgba(255,253,248,.9)` | `rgba(20,18,16,.75)` | `rgba(15,19,29,.75)` |
+
+Las calles se dibujan con su anchura real en metros (`ANCHO_CALLE` en `src/lib/peatones.ts`) y un grosor mínimo en píxeles al alejarse. En las paletas oscuras son grises, no blancas, para que no deslumbren.
+
+### Personas, coches y marcas
+
+| Elemento | Forma | Color | Tamaño |
+| --- | --- | --- | --- |
+| Persona del mapa (protagonista) | Círculo con borde de la paleta | Ánimo: rojo `#c8463d` (menos de 35), ámbar `#d29a22` (35 a 55), verde `#4f9a3a` (55 o más) | Radio de 4 px a zoom 1, hasta 7,2 px al acercarse; 3,4 px si está parada; 6 px bajo el puntero |
+| Persona anónima (residente) | Círculo con borde fino | Los mismos tres colores, según el ánimo de su residente | De 2,7 px con la ciudad entera a 7,2 px al acercarse |
+| Coche | Rectángulo redondeado a escala real: 4,4 × 1,85 m; furgoneta 5,6 × 2,1 m | Color del consell de casa del conductor | Largo mínimo de 7 px y ancho mínimo de 3,4 px |
+| Parabrisas y conductor | Rectángulo oscuro; círculo con el color de ánimo del conductor (solo en marcha) | | |
+| Faros | Cono amarillo `rgba(255,240,180,.35)` (noche y madrugada) | | |
+| Foco de la situación | Círculo rojo `rgba(200,40,40,.16)` con borde `rgba(200,40,40,.9)`, que late. Texto «! [título] · [plaza]» | Tras decidir, verde `rgba(79,154,58,.18)` con borde `rgba(79,154,58,.9)`, y sin «!» | |
+| Consell con situación abierta | Círculo rojo con una «!» blanca, por encima del centro del consell | `#c62828` y `#ffffff` | |
+| Flecha de desplazamiento | Curva discontinua con punta | Rojo `rgba(200,40,40,.85)` | 3 px a escala; las rayas se mueven |
+| Persona seguida | Anillo rojo `#b3261e` alrededor del punto y su primer nombre | | |
+
+Las personas no tienen forma por perfil ni accesorios: el perfil solo aparece en el texto del pasar el ratón.
+
+## 4. Tipografía
+
+- **Fuente:** pila del sistema, definida en `--font-sans` (system-ui, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif). `layout.tsx` no carga ninguna fuente web.
+- **Titulares con carácter:** `font-serif` de Tailwind (serif del sistema) en «La Veu del Barri» y en «El Diari dels Petits».
+- **Mapa:** los textos del canvas usan `system-ui` (`800 16px system-ui` para los números de consell; `600 10px system-ui` para las plazas).
+- **Tamaños reales:** la mayoría de textos usan `text-sm` (14 px) y `text-xs` (12 px). Las tarjetas de la situación y las descripciones usan 15 px. La vista infantil usa 17 px. No hay un mínimo de 16 px para el cuerpo.
+- **Números:** los valores e indicadores usan `tabular-nums`.
+
+## 5. Iconos y caras
+
+- **Lucide** (`lucide-react` 1.70.0). Todos los iconos son SVG importados por nombre. `.lucide` no se encoge dentro de los botones (`globals.css`).
+- **Caras de ánimo** (`CaraAnimo` en `iconos.tsx`): Angry (menos de 20), Frown (menos de 40), Annoyed (menos de 55), Meh (menos de 75), Smile (menos de 90) y Laugh (90 o más). El color es el de `colorAnimo`: rojo menos de 35, ámbar menos de 55, verde en el resto.
+- **Indicadores** (`ICONO_INDICADOR`): convivencia `Handshake`, seguridad de día `Sun`, seguridad de noche `Moon`, inclusión `Accessibility`, actividad `PartyPopper`, ruido `Volume2`, limpieza `Brush`, uso del espacio `Compass` y confianza `Landmark`.
+- **Franjas** (`ICONO_FRANJA`, `MapaVivo.tsx`): mañana `Sunrise`, tarde `Sun`, noche `Moon` y madrugada `MoonStar`.
+- **Lo que pasa en la calle** (`ICONO_FRASE`, `MapaVivo.tsx`): reunirse `Users`, dispersión `ArrowUpRight`, evitar `Ban`, uso de la mejora `Sparkles` y calma `Smile`.
+- **Iconos de datos** (`ICONOS_DATOS` en `iconos.tsx`): los nombres vienen en `docs/datos/situaciones-infantiles.json`. Si un nombre no existe, sale `CircleHelp`. El validador (`docs/datos/validar.py`) comprueba que los nombres de los datos estén en `ICONOS_DATOS` y que no haya emojis.
+- **Sin emojis:** el validador rechaza emojis en los datos. En `src/` no hay ninguno (comprobado el 29/11/2026 con un escaneo de caracteres de símbolos y emojis).
+
+## 6. Sonido
+
+No hay sonido. No hay `AudioContext`, `Audio` ni biblioteca de audio en `src/`. La propuesta está en la sección 7.
+
+## 7. Dirección y pendiente (no implementado)
+
+Esta es la propuesta de diseño. El código no la tiene.
+
+### Dirección visual
+
+Objetivo: una maqueta de barrio hecha a mano, cálida y legible. Sin copiar iconografía, personajes ni barras de estado de otros juegos.
 
 | Principio | Cómo |
 | --- | --- |
-| Maqueta | Planta vista desde arriba con sombras suaves, como cartulina y madera ligera |
-| Formas simples | Edificios y mobiliario como volúmenes planos con 2 o 3 tonos |
-| Calidez | Paleta terrosa y tintada de luz de ciudad, sin neones |
-| Claridad | Un vecino se reconoce por silueta + color de perfil + icono de ánimo |
-| Honestidad | Dibujo esquemático. Rótulo «Esquema, no plano» |
+| Maqueta | Planta vista desde arriba, con sombras suaves, como cartulina y madera ligera |
+| Formas simples | Edificios y mobiliario como volúmenes planos con dos o tres tonos |
+| Calidez | Paleta terrosa, con luz de ciudad y sin neones |
+| Claridad | Cada persona se reconoce por silueta, color de perfil e icono de ánimo |
+| Honestidad | Dibujo esquemático, con el rótulo «Esquema, no plano» |
 
-## 2. Paleta
+### Pendiente
 
-Tokens en `tailwind.config` (valores iniciales; comprobar contraste antes de congelar).
+- **Paleta de marca:** tokens `papel`, `barro`, `ribera`, `huerta`, `ocre`, `ciruela`, `piedra` y `noche` en Tailwind, con sus valores sugeridos. Hoy la paleta es la de `globals.css`.
+- **Mapa de calor de un solo color**, con rayado en la zona crítica, en lugar del degradado de rojo a verde.
+- **Color y forma por perfil:** paleta de 8 tonos distinguibles para daltonismo, más una forma propia por perfil.
+- **Personas con forma:** silueta por edad, accesorios (bastón, mochila, carrito, perro, patinete, bicicleta), dos fotogramas de paso, un fotograma de quieto y uno de «hablando». Sprites de 24×24 px, escalables ×2.
+- **Luz por franja:** overlay de color (mañana frío, tarde cálido, noche azul con farolas, madrugada gris) y un mapa de baldosas de 32 px con capas de suelo, mobiliario, fachadas, personas, bocadillos y luz.
+- **Iconos propios de ánimo** (nube, brote, brote con sol) en lugar de las caras de Lucide, y los de alerta, roce, saldo, tipos de acción y eventos (lluvia, calor, niebla, fiesta, rumor, protesta, obra).
+- **Tipografía con licencia abierta** (una sans humanista y una para títulos, ambas OFL), con cuerpo de 16 px y comprobación de l·l, ç y acentos del catalán.
+- **Movimiento del mapa:** que el canvas respete `prefers-reduced-motion`. Hoy el latido del foco, las rayas de las flechas y el paseo siguen sin importar esa preferencia.
+- **Placeholders** de Kenney.nl y OpenGameArt con licencia CC0, y `ATTRIBUTIONS.md` con el origen de cada recurso. Hoy no se usa ninguno.
 
-| Token | Uso | Valor sugerido |
-| --- | --- | --- |
-| `papel` | Fondo de interfaz | `#F6F1E7` |
-| `tinta` | Texto | `#1F2430` |
-| `barro` | Acento, botones | `#B5532F` |
-| `ribera` | Agua (Segre), enlaces | `#2D6A8F` |
-| `huerta` | Mejora, positivo | `#4F8A4B` |
-| `ocre` | Aviso, medio | `#D9A441` |
-| `ciruela` | Empeora, alerta | `#8A3B5C` |
-| `piedra` | Neutros, plaza | `#C8C0B0` |
-| `noche` | Fondo de franja noche | `#243247` |
+### Sonido (opcional, apagado por defecto)
 
-**Mapa de calor:** gama secuencial de un solo color (de `piedra` claro a `ribera` oscuro) con rayado en el extremo crítico. Evitar rojo/verde como único diferenciador.
-
-**Color por perfil** (solo identificador, no semántico): paleta categórica de 8 tonos distinguibles para daltonismo más una forma de marca por perfil. P1 a P5 tienen color fijo; el resto reutiliza con forma distinta.
-
-## 3. Sprites y escena
-
-| Elemento | Especificación |
-| --- | --- |
-| Tamaño de vecino | 24×24 px base, escalable ×2 |
-| Estilo | Cuerpo = círculo con 2 apéndices de paso (animación de 2 fotogramas), silueta por edad (altura) y accesorio (bastón, mochila, carrito, perro, patinete, bicicleta) |
-| Perfil | Color de la «chaqueta» y accesorio que lo caracteriza sin caricatura |
-| Ánimo | Icono propio sobre el hombro (no sobre la cabeza), ver sección 4 |
-| Variedad | Generación por parámetros: tono de piel (6), peinado (6), chaqueta (por perfil), altura (3). Tonos y rasgos no se asocian a ningún perfil |
-| Plaza | Un único mapa de baldosas de 32 px; capas: suelo, mobiliario, fachadas, vecinos, bocadillos, luz de franja |
-| Luz | Overlay de color por franja (mañana frío, tarde cálido, noche azul con puntos de farola, madrugada gris) |
-| Animación | 2 fotogramas de andar, 1 de quieto, 1 de «hablando». Sin más |
-
-Origen de las imágenes: **dibujadas por el equipo** a partir de formas geométricas (SVG exportado a PNG o dibujo en código). Los vecinos se pueden construir en código sin ningún archivo de imagen.
-
-## 4. Iconos propios de estado de ánimo
-
-Iconos meteorológicos y vegetales sencillos, 5 estados de `necesidades.json`. Cada uno con forma distinta (no solo color).
-
-| Estado | Rango | Icono | Forma |
-| --- | --- | --- | --- |
-| desbordada | 0 a 20 | Gota sobre nube oscura | Nube + gota |
-| harta | 20 a 40 | Nube | Nube lisa |
-| a la expectativa | 40 a 60 | Línea ondulada (brisa) | Dos ondas |
-| a gusto | 60 a 80 | Brote | Un tallo con 2 hojas |
-| encantada | 80 a 100 | Brote doble con sol | Dos tallos + círculo |
-
-Iconos adicionales para la interfaz: alerta (triángulo), roce (dos puntos conectados), saldo (moneda de cartón), tipos de acción (hoja = participación, escudo = vigilancia, manos = mediación, bombilla = infraestructura, megáfono = comunicación, libro = educación). Eventos con iconos propios: lluvia, calor, niebla, fiesta, rumor, protesta, obra.
-
-Se dibujan como SVG de 24×24 con trazo 2 px, mismo estilo de línea que el resto de la interfaz.
-
-## 5. Tipografía
-
-- Una familia de texto con licencia abierta (por ejemplo, una sans humanista de Google Fonts con licencia OFL) y una para títulos con carácter, también de licencia abierta. Elegir al maquetar y comprobar que cubre el catalán (l·l, ç, accentos).
-- Cuerpo ≥ 16 px; interlineado 1,5.
-
-## 6. Placeholders gratuitos con licencia permisiva
-
-Para avanzar mientras no hay arte propio. No se enlaza ninguna URL concreta: **buscar en Kenney.nl y en OpenGameArt con licencia CC0** y confirmar la licencia de cada paquete antes de usarlo.
-
-| Necesidad | Dónde buscar | Licencia a exigir |
-| --- | --- | --- |
-| Mobiliario urbano, baldosas, personajes top-down | Kenney.nl (packs de tilesets urbanos y personajes) | CC0 |
-| Sprites y sonidos sueltos | OpenGameArt, filtrando por CC0 | CC0 |
-| Iconos | Iconos de un conjunto con licencia permisiva (por ejemplo MIT o similar) o los propios | MIT/CC0 |
-| Fuentes | Google Fonts | OFL |
-
-Reglas:
-
-- Antes de usar un recurso, anotar en `ATTRIBUTIONS.md` su origen y licencia, aunque sea CC0.
-- **No** usar paquetes que imiten un simulador comercial ni sprites con iconografía reconocible de otro juego.
-- Los placeholders se sustituyen por arte propio antes de la demo si hay tiempo. Si no, se mantienen coherentes con la paleta (recolorear).
-
-## 7. Sonido (opcional, apagado por defecto)
-
-| Capa | Descripción | Origen |
-| --- | --- | --- |
-| Ambiente de plaza | Murmullo suave que sube con `actividad` y se vuelve más grave de noche | CC0 de OpenGameArt o grabación propia |
-| Franja | Un único «clic» suave al cambiar de franja | Propio o CC0 |
-| Decisión | Sonido breve al confirmar (sello de papel) | Propio o CC0 |
-| Alerta | Tono corto no estridente | Propio o CC0 |
-| Ruido de ciudad | Intensidad ligada a `ruido` (para sentirlo) | CC0 |
-| Música | Opcional, tono tranquilo, sin voz, bucle de 1 a 2 min; silencio por defecto | CC0 |
-
-- Control en cabecera con tres niveles: apagado (por defecto), efectos, todo. Todo mensaje importante tiene equivalente visual.
-- Volumen general bajo; sin sonidos de alarma que asusten en una sala con público.
-- Sin voz sintética en la demo (riesgo por el ruido de la sala).
-
-## Pendiente / ideas
-
-Todo lo descrito en las secciones 1 a 7 es propuesta de diseño que el código aún no implementa, salvo la paleta CSS y los vecinos del mapa vivo indicados arriba:
-
-- Tokens de paleta (`papel`, `barro`, `ribera`, `huerta`, `ocre`, `ciruela`, `piedra`, `noche`) en Tailwind y mapa de calor de un solo color con rayado crítico (hoy el mapa usa un degradado de rojo a verde).
-- Color y forma de marca por perfil, sprites de vecino con accesorios, animación de pasos y luz por franja con tilemap de 32 px.
-- Iconos propios de ánimo (nube, brote…), de alerta, roce, saldo, tipos de acción y eventos.
-- Tipografías con licencia abierta y cobertura de catalán.
-- Placeholders CC0 (Kenney, OpenGameArt) y `ATTRIBUTIONS.md`.
-- Sonido opcional apagado por defecto (ambiente de plaza, decisión, alerta).
+- Ambiente de la plaza, que sube con el indicador de actividad y se vuelve más grave de noche.
+- Un clic suave al cambiar de franja, un sello breve al decidir y un tono corto para las alertas.
+- Ruido de ciudad ligado al indicador de ruido.
+- Música opcional: tono tranquilo, sin voz, bucle de 1 a 2 minutos. Silencio por defecto.
+- Control en la cabecera con tres niveles: apagado (por defecto), efectos y todo. Cada aviso importante tiene también su equivalente visual.
+- Volumen bajo, sin alarmas y sin voz sintética en la demo.

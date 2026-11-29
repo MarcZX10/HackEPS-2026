@@ -1,76 +1,74 @@
-# Documentación — HackEPS 2026 · «Convivència en joc»
+# Documentación de Lleida Viva
 
-Reto del Ajuntament de Lleida: un juego web en el que cada decisión sobre el espacio público afecta de forma distinta a cada perfil ciudadano, con IA real. Esta carpeta reúne todo lo analizado hasta ahora.
+Aquí se puede seguir todo el proyecto sin abrir el código: qué es, cómo funciona cada pieza, en qué archivo está, de dónde salen los datos, qué se ha medido, qué se ha decidido y qué falta. Cada documento describe el código tal como está hoy y enlaza a los demás en vez de repetirlos.
 
-## En 30 segundos
+Lleida Viva es el juego web del equipo para el reto «Convivència en joc» del Ajuntament de Lleida (HackEPS 2026). Decides en la Paeria qué hacer con situaciones de convivencia en los 15 consells de barri y ves cómo lo vive cada vecino. Tiene dos modos con el mismo motor: adulto (presupuesto y políticas) e infantil (el barrio visto por niñas y niños).
 
-- **Qué construimos:** *Lleida Viva*. Decides en la Paeria y 40 vecinos ficticios de los 15 consells de barri reaccionan según su personalidad, sus necesidades y su rutina. Tiene dos modos con el mismo motor: **adulto** (gestión, con presupuesto y políticas) e **infantil** (el barrio visto por niñas y niños). El mapa dibuja los 15 consells con límites aproximados; la plaza 2D, las fichas de vecino, los gráficos, 60 políticas, eventos y reglas encadenadas completan el juego.
-- **Estado:** el prototipo ya funciona (`npm run dev`). Motor con tests, IA con modo sin conexión y CI.
-- **Stack:** Next.js 16 · TypeScript · Tailwind · Zustand · Recharts · PixiJS · Zod · SDK de Anthropic · Vitest.
-- **IA:** da voz (pensamientos, reacciones, conversación, crónica e informe); los números los decide el motor.
-- **Pendiente:** ver [decisiones.md](decisiones.md) y [juego/plan.md](juego/plan.md).
+## Por dónde empezar
 
-## Qué leer según lo que necesites
+| Si quieres… | Lee |
+| --- | --- |
+| Arrancar el proyecto y conocer los comandos | [../README.md](../README.md) |
+| Entender el reto y qué pide la demo | [reto.md](reto.md) |
+| Saber cómo se juega, semana a semana | [juego/bucle-de-juego.md](juego/bucle-de-juego.md) |
+| Ver el índice del diseño del juego | [juego/README.md](juego/README.md) |
+| Preparar la demo para el jurado | [juego/demo.md](juego/demo.md) |
+| Saber qué está hecho y qué falta | [juego/plan.md](juego/plan.md) |
+| Ver qué se ha decidido y qué sigue abierto | [decisiones.md](decisiones.md) |
+| Saber qué es real de Lleida y con qué fuente | [lleida/contexto.md](lleida/contexto.md) |
+| Colaborar en el repositorio | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 
-| Si quieres… | Lee | Tiempo |
+## Qué documento explica cada parte del código
+
+| Código | Qué hace | Documento |
 | --- | --- | --- |
-| Entender el reto | [reto.md](reto.md) | 2 min |
-| Saber qué es real de Lleida (Pacte, ordenanza, barrios) | [lleida/contexto.md](lleida/contexto.md) | 3 min |
-| Ver el diseño completo del juego | [juego/](juego/README.md) | 15 min |
-| Saber qué falta y quién lo hace | [juego/plan.md](juego/plan.md) | 3 min |
-| Preparar la demo | [juego/demo.md](juego/demo.md) | 5 min |
-| Ver qué proponemos y por qué | [propuesta.md](propuesta.md) | 5 min |
-| Saber qué falta decidir | [decisiones.md](decisiones.md) | 2 min |
-| Cargar perfiles, indicadores o situaciones en código | [datos/](datos/) | — |
-| Leer el detalle de cada enfoque | [analisis/](analisis/) | 10–15 min cada uno |
-| Leer el PDF original | [repte-hackEPS-2026.pdf](repte-hackEPS-2026.pdf) | 5 min |
+| `src/motor/` | Motor puro y determinista: turnos, decisiones, efectos, eventos, reglas, vecinos, población de residentes | [juego/motor.md](juego/motor.md), [juego/vecinos.md](juego/vecinos.md) |
+| `src/estado/` | Estado de la partida (Zustand) y estado de los 1.200 residentes, calculado en trozos | [juego/motor.md](juego/motor.md), [juego/interfaz.md](juego/interfaz.md) |
+| `src/ia/`, `src/app/api/ia/` | Llamadas a Claude, esquemas, prompts y modo sin conexión | [juego/ia.md](juego/ia.md) |
+| `src/componentes/` | Interfaz: portada, mapa vivo, fichas, Explora, visita guiada, modo infantil, iconos | [juego/interfaz.md](juego/interfaz.md), [juego/modo-infantil.md](juego/modo-infantil.md), [juego/demo.md](juego/demo.md) |
+| `src/lib/` | Red de calles, peatones, coches y gente que camina por el mapa | [juego/interfaz.md](juego/interfaz.md) |
+| `src/app/globals.css` | Colores, temas claro y oscuro | [juego/arte-y-sonido.md](juego/arte-y-sonido.md) |
+| `docs/datos/*.json` | Fuente única de datos del juego | [datos/README.md](datos/README.md) |
+| `docs/datos/mapa/`, `scripts/mapa/` | Límites de los consells, río, calles, vecindad y reparto de la población | [datos/mapa/README.md](datos/mapa/README.md) |
+| `scripts/` | Simulación sin interfaz y scripts de medición | [../README.md](../README.md) |
+| `.github/workflows/` | Integración continua | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 
-## Estructura
+## El proyecto en cifras
+
+Contadas en los datos y el código actuales. Si cambian, se actualizan en el documento de su parte y aquí.
+
+| | |
+| --- | --- |
+| Consells de barri | 15 (`zonas.json`) |
+| Perfiles de vecino | 17 (`perfiles.json`) |
+| Vecinos | 1.240: 40 protagonistas con historia propia (`vecinos.json`) y 1.200 residentes generados (`src/motor/poblacion.ts`) |
+| Situaciones | 104 en modo adulto (`situaciones.json`) y 24 en modo infantil, con 6 personajes (`situaciones-infantiles.json`) |
+| Políticas, eventos y reglas | 60, 35 y 40 (`acciones.json`, `eventos.json`, `reglas.json`) |
+| Semanas por partida | 52 |
+| Tests | 96 (`npm test`) |
+
+## Estructura de `docs/`
 
 ```
 docs/
-├── README.md              ← estás aquí
-├── reto.md                ← resumen del reto y checklist de la demo
-├── propuesta.md           ← 8 opciones web comparadas + recomendación
-├── decisiones.md          ← decisiones abiertas e incógnitas
-├── repte-hackEPS-2026.pdf ← enunciado oficial
-├── juego/                 ← diseño de Lleida Viva (bucle, vecinos, motor, IA, interfaz, modo infantil, demo, plan)
-├── lleida/
-│   ├── contexto.md        ← hechos comprobados de Lleida, con fuentes
-│   └── diseno.md          ← primer diseño (sustituido por juego/)
-├── datos/                 ← JSON listos para el código (fuente única)
-│   ├── README.md
-│   ├── validar.py         ← python docs/datos/validar.py
-│   ├── vecinos.json       ← 40 personas: rasgos, necesidades, rutina, relaciones
-│   ├── rasgos.json        ← 8 rasgos de personalidad
-│   ├── necesidades.json   ← 6 necesidades y de qué indicadores salen
-│   ├── perfiles.json      ← 17
-│   ├── indicadores.json   ← 11
-│   ├── zonas.json         ← 15 consells de barri
-│   ├── situaciones.json   ← 104 (modo adulto)
-│   ├── situaciones-infantiles.json ← K01–K24 y personajes C1–C6 (modo infantil)
-│   ├── mapa/              ← límites aproximados de los 15 consells y río Segre
-│   ├── acciones.json      ← 60
-│   ├── eventos.json       ← 35
-│   ├── reglas.json        ← 40
-│   └── opciones-web.json
-└── analisis/              ← análisis completos de los que sale todo lo anterior
-    ├── 01-web.md
-    ├── 02-movil.md
-    ├── 03-videojuego.md
-    ├── 04-hibrido.md
-    ├── 05-ia.md
-    └── 06-mecanicas-demo.md
+├── README.md          este índice
+├── reto.md            el reto y el checklist de la demo
+├── decisiones.md      decisiones tomadas y abiertas
+├── juego/             diseño y funcionamiento de Lleida Viva (índice en juego/README.md)
+├── datos/             datos del juego (fuente única) y su validador
+│   └── mapa/          datos geográficos de Lleida y cómo se generan
+├── lleida/            hechos comprobados de Lleida (contexto.md) y el primer diseño (diseno.md, histórico)
+├── propuesta.md       análisis previo a la construcción (histórico)
+├── analisis/          análisis previos a la construcción (históricos)
+└── repte-hackEPS-2026.pdf   enunciado oficial
 ```
 
-## Normas para colaborar
+`propuesta.md`, `analisis/` y `lleida/diseno.md` son del análisis inicial: se conservan como referencia y no describen el estado actual.
 
-- **Fuente única:** los perfiles, indicadores y situaciones viven en `datos/*.json`. Si cambias uno, cambia el JSON; los `.md` sólo los resumen.
-- **Las decisiones van en [decisiones.md](decisiones.md):** quién decidió qué y cuándo. Una fila por decisión.
-- **Los análisis de `analisis/` son de referencia** y no se actualizan. Lo vigente está en `propuesta.md` y `datos/`.
-- **Valida antes de subir:** `python docs/datos/validar.py` tiene que decir «Sin errores».
-- **Lleida real, problemas no medidos:** las situaciones S100+ y las infantiles K01–K24 llevan `validado: false`. Nunca digas que un barrio «tiene» un problema sin fuente.
-- **Nada sin medir:** los precios, latencias y esfuerzos son estimaciones. Si mides algo, anota la cifra y la fecha.
-- **Idioma:** la documentación en castellano; los textos del juego, en catalán y castellano (pendiente de decidir).
+## Normas de la documentación
 
-El documento colaborativo inicial «Convivència en joc — opciones web» sigue en https://claude.ai/artifact/GsN9CEDBhDtb123TyENsrp. Su contenido está resumido en `propuesta.md` y `analisis/`.
+- **Fuente única:** los datos viven en `docs/datos/*.json`; los documentos los resumen y enlazan.
+- **Cada dato en un sitio:** si algo ya está explicado en otro documento, se enlaza.
+- **Nada sin medir:** las cifras salen del código, de los datos o de una medición con su script. Lo que es una estimación de diseño se dice.
+- **Lleida real:** solo hechos con fuente ([lleida/contexto.md](lleida/contexto.md)). Las situaciones son plausibles, no medidas (`validado: false`).
+- **Al cambiar el código, se actualiza su documento** (tabla de arriba) en el mismo commit.

@@ -1,5 +1,7 @@
 # Opciones web — «Convivència en joc» (HackEPS 2026)
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](../README.md) y en [docs/juego/](../juego/README.md).
+
 Ángulo: aplicación web · Fecha: 2026-11-28
 
 ---

@@ -91,9 +91,6 @@ const FRASES = {
   ],
 } as const;
 
-/** Elección estable por vecino: el mismo vecino no repite la frase del de al lado. */
-const elegir = <T,>(lista: readonly T[], id: string, salto: number) =>
-  lista[(Number(id.replace(/\D/g, "")) + salto) % lista.length];
 
 export function reaccionesOffline(estado: Estado, ids: string[], cambios: Record<string, number>): Reacciones {
   if (estado.modo === "infantil") return reaccionesInfantiles(estado, ids, cambios);
@@ -233,12 +230,13 @@ function ultimaOpcion(estado: Estado): Opcion | undefined {
 }
 
 function pensamientosInfantiles(estado: Estado, ids: string[]): Pensamientos {
+  const tomar = repartidor<string>(estado.turno);
   return {
     pensamientos: ids.map((id) => {
       const ve = estado.vecinos[id];
       const falta = NOMBRES_NEC_INFANTIL[peorNecesidad(estado, id)];
       const grupo = ve.ultimoCambio > 2 ? "mejor" : ve.ultimoCambio < -2 ? "peor" : "igual";
-      const frase = elegir(PENSAMIENTOS_INFANTILES[grupo], id, estado.turno);
+      const frase = tomar(PENSAMIENTOS_INFANTILES[grupo]);
       return { id, pensamiento: `${frase} Me gustaría ${falta}.` };
     }),
   };

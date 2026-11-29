@@ -1,161 +1,165 @@
-# Demo de 5 minutos
+# Demo para el jurado
 
-Estado: alineado con el código a 28/11/2026
+Estado: alineado con el código a 29/11/2026.
 
-Objetivo: que el jurado entienda en 5 minutos que **cada decisión tiene un precio y que no lo paga todo el mundo igual**, y que la IA es parte real del juego.
+Objetivo: que el jurado entienda en 5 minutos que cada decisión tiene un precio, que no lo paga todo el mundo igual, y que la IA es parte real del juego.
 
-El PDF pide ver como mínimo: (1) dos situaciones, (2) tres o más perfiles, (3) decisiones del usuario, (4) efectos distintos por perfil o indicador, (5) uso real de la IA.
+Lo que pide el reto para la demo, según la nota previa de este documento (no re-verificada en esta revisión; ver [../reto.md](../reto.md)): dos situaciones, tres o más perfiles, decisiones de quien juega, efectos distintos por perfil o indicador y uso real de la IA. La sección 4 dice dónde se ve cada cosa.
 
+Hay dos formas de presentar. La visita guiada (sección 2) lo hace sola, en unos 3 minutos. El guion de 5 minutos (sección 3) lo lleva quien presenta.
 
-## Visita guiada (para el jurado)
+## 1. Qué hay en la pantalla
 
-**Cómo abrirla:** botón «▶ Visita guiada» de la cabecera, botón de la introducción o la dirección con `?demo=1` (por ejemplo `http://localhost:3000/?demo=1`).
+| Zona | Qué hay | Componente |
+| --- | --- | --- |
+| Cabecera | Título, «Semana N de 52 · mes», selector Adulto / Infantil, botón «Visita guiada» (si no hay visita abierta), «€» con el presupuesto (solo en adulto) y el menú ⋯ con «Partida de demo (semilla 2026)» y «Nueva partida aleatoria» | `Cabecera.tsx`, `SelectorModo.tsx` |
+| Columna izquierda | La situación de la semana con sus opciones (con chips «Ganan», «Pierden» y «Barrio»). Después, «Resultado de tu decisión» con «Cómo lo viven los vecinos» | `PanelSituacion.tsx` |
+| Columna derecha | `ConsellActual` (la tarjeta de Lleida o del consell elegido; flechas ← → y Esc) y el mapa «Lleida, en vivo» (franjas, leyenda, zoom, «Qué pasa en la calle ahora» y el selector de indicador) | `ConsellActual.tsx`, `MapaPrincipal.tsx`, `MapaVivo.tsx` |
+| Debajo, «Explora» | Pestañas: **El barrio** (indicadores y ánimo por perfil), **Vecinos** (lista con buscador y filtro por perfil), **Políticas**, **Evolución** y **Crónica** (crónica, informe y panel «Uso de la IA») | `Explora.tsx` |
+| Ficha lateral | Al pulsar a un vecino: ánimo, necesidades, pensamiento de la semana, personalidad y rutina. Chat solo para los 40 vecinos | `Vecinos.tsx` (`FichaVecino`) |
 
-Son 13 pasos (unos 3 minutos) sobre una partida real con la semilla y las situaciones de `docs/datos/demo.json`:
+Los números que se enseñan:
 
-1. Bienvenida.
-2. El mapa en vivo.
-3. Situación en Noguerola (S116, ribera del Segre de noche): el corrillo.
-4. Las opciones: quién gana y quién pierde.
-5. Sancionar (C): el paso espera a que se elija, o a «Hazlo por mí».
-6. La gente se dispersa y aparece la flecha de desplazamiento (garantizada con `forzarDesplazamiento`).
-7. Las reacciones de los vecinos.
-8. Otra semana: mediación en el Centre Històric (S300-C).
-9. Grupo mixto en el panel «Qué pasa en la calle».
-10. Informe.
-11. Modo infantil (K01).
-12. ¿Cómo se sienten?
-13. Final con «Jugar libremente».
+- 40 vecinos con historia escrita (`docs/datos/vecinos.json`) y 1.200 residentes generados (`RESIDENTES` en `src/motor/poblacion.ts`). En total, 1.240 personas en la lista «Vecinos» de toda Lleida.
+- 15 consells (`docs/datos/zonas.json`) y 17 perfiles (`docs/datos/perfiles.json`).
+- 52 semanas (`TURNOS_POR_PARTIDA`).
+- La gente que camina por el mapa es una parte de los residentes. `CANTIDAD` en `src/lib/transeuntes.ts` fija cuánta hay en cada franja: 1.000 de mañana, 1.200 de tarde, 450 de noche y 90 de madrugada. Es una estimación de diseño.
 
-**Controles:**
-- → o Intro: siguiente.
+Una opción con condición no disponible sale deshabilitada. El motivo aparece en el título del botón. Por ejemplo, S100 opción B pide educadores de calle activos (`condicion` en `situaciones.json`).
+
+## 2. Visita guiada
+
+### Cómo se abre
+
+- Botón «Visita guiada» de la cabecera, que solo aparece si no hay visita abierta.
+- O la dirección con `?demo=1` (por ejemplo `http://localhost:3000/?demo=1`). Abre el paso 1 al cargar la página (`VisitaGuiada.tsx`).
+
+No hay botón en la introducción. No existe introducción: `preparar()` escribe la clave `lleida-viva-intro` en `localStorage`, pero nada la lee.
+
+### Controles
+
+- → (o Intro, si el foco no está en un botón): siguiente.
 - ←: atrás.
 - Esc: salir.
+- «Siguiente» se bloquea en los pasos 5, 8 y 11, que esperan a que quien juega decida. Esos pasos también tienen el botón «Hazlo por mí», que decide por la visita. Cuando llega el resultado, avanzan solos a los 900 ms.
 
-**Dónde está el código:** `src/componentes/VisitaGuiada.tsx` (pasos), `src/componentes/Recorrido.tsx` (foco y tarjeta: hoja inferior en móvil, flotante en escritorio) y los atributos `data-demo` de las piezas resaltadas.
+### Cómo se dibuja (`src/componentes/Recorrido.tsx`)
 
-## 1. Qué hay hoy para la demo
+El paso resalta un elemento con `data-demo` con un recuadro. Todo lo demás se oscurece. En escritorio la tarjeta va junto al elemento. Por debajo de 768 px es una hoja inferior. Si el elemento no aparece en 1,5 segundos, la visita muestra el velo sin recuadro. El recuadro viaja al siguiente paso en 320 ms.
 
-| Elemento | Realidad en el código |
-| --- | --- |
-| Partida | Botón «Partida de demo»: semilla 2026, 52 semanas desde enero. Es determinista: si no se cambia nada, las situaciones son siempre las mismas |
-| Primeras situaciones con la semilla 2026 y la primera opción cada vez | S325 (Z08), S223 (Z15), S316 (Z05), S120 (Z06). **No salen S100, S03 ni S116**: no hay modo guion todavía |
-| IA | Directa si hay `ANTHROPIC_API_KEY` en el servidor; sin clave o con `LLEIDA_VIVA_SIN_IA=1`, textos sin conexión del motor. No hay caché de la partida de demo |
-| Trazas | Panel «Uso de la IA (trazabilidad)» siempre visible, con modelo, latencia, tokens, caché y «sin conexión» si procede |
-| Vecinos de la demo | Los marcados `demo: true` en `vecinos.json` (los pensamientos de la semana se piden para ellos si no hay zona elegida) |
-| Plaza | Vecinos con rutina en Z01 según la franja elegida; en «Explora › Vecinos»; arte provisional |
-| Mapa | «Lleida, en vivo»: los 15 consells con límites aproximados (OSM + Voronoi, no oficiales), calles reales de OpenStreetMap, y gente y coches que se mueven por ellas. Está en «Tu ciudad» ([interfaz.md](interfaz.md), sección 3) |
-| Modo infantil | Selector Adulto / Infantil en la cabecera. K01–K24 y C1–C6; textos sin revisar (`validado: false`). Ver la sección 2b |
+### Los 13 pasos
 
-## 2. Guion de 5 minutos con lo que existe
+Datos de la partida en `docs/datos/demo.json`: semilla 2026. Situación de Z02 (S116, con sanción en C y mediación en B), situación de Z01 (S300, con mediación en C) y K01 en modo infantil (opción A).
 
-Los vecinos y las situaciones concretas dependen de la semilla. Antes de presentar, jugar la partida de demo y anotar qué situaciones salen y qué vecinos llevan pensamiento.
+| # | Paso (`id`) | Pieza resaltada | Qué hace al entrar | Espera a quien juega | IA que se lanza |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `bienvenida` | Ninguna (velo) | `preparar()`: modo adulto, partida de demo (semilla 2026), sin zona y pestaña «El barrio» | No | No |
+| 2 | `mapa` | Mapa | Quita la zona elegida para que se vea toda Lleida | No | No |
+| 3 | `situacion` | Panel de situación | `forzarSituacion(S116, Z02)`: «Ribera del Segre de noche» en Noguerola | No | No |
+| 4 | `opciones` | Lista de opciones | Solo explica quién gana y quién pierde | No | No |
+| 5 | `sancion` | Opción C | Espera a que se elija C, o «Hazlo por mí» (`decidir("C")`) | Sí | Haiku `reacciones` |
+| 6 | `dispersion` | Mapa | Si Z02 no tiene ya un desplazamiento esta semana, `forzarDesplazamiento(Z02)`, para que aparezca la flecha roja hacia la vecina más tranquila. Si ya existe, solo quita la zona | No | No |
+| 7 | `resultado` | Resultado de la decisión | Solo explica | No | No |
+| 8 | `mediacion` | Opción C de la nueva situación | `avanzar()` (pasa la semana) y luego `forzarSituacion(S300, Z01)`: «Pelota en la plaza a la hora de la merienda», en Centre Historic (Z01) | Sí | Opus `cronica` y Haiku `pensamientos` al pasar; Haiku `reacciones` al decidir |
+| 9 | `calle` | «Qué pasa en la calle ahora» | Solo explica | No | No |
+| 10 | `informe` | Informe (pestaña «Crónica») | Cambia a «Crónica» y pide el informe si no está | No | Opus `informe` |
+| 11 | `infantil` | Opciones infantiles | `cambiarModo("infantil")` (partida nueva con semilla 2026) y `forzarSituacion(K01)` | Sí | Haiku `reacciones` (su texto no se muestra en infantil; ver [ia.md](ia.md), sección 8) |
+| 12 | `sienten` | «¿Cómo se sienten?» | Solo explica | No | No |
+| 13 | `fin` | Ninguna | Botón «Jugar libremente»: vuelve a modo adulto con partida nueva (semilla 2026) y avisa | No | No |
 
-| Tiempo | Qué se ve | Qué se dice | PDF | IA |
-| --- | --- | --- | --- | --- |
-| 0:00 a 0:30 | Pantalla de juego, «Partida de demo», mapa «Lleida, en vivo» con calles, gente y coches, la capa de convivencia y la marca ! en el consell de la situación | «Un barrio, 40 vecinos, un presupuesto. Tú decides en la Paeria; ellos viven lo que decides.» Se señala «límites aproximados, no oficiales» | 1 | |
-| 0:30 a 1:00 | Cambio de capa (ruido, seguridad de noche); en «Explora › Vecinos», la plaza del Centre Històric con el selector de franja | «Cada zona es un consell de barri. En la plaza, quien tiene la plaza en su rutina a esa hora.» | 2 | |
-| 1:00 a 1:30 | Clic en un vecino: ficha lateral con barras de necesidades; pregunta escrita («¿Cómo estás?») | «Su estado sale de los indicadores de las zonas por donde pasa y de sus rasgos. Su respuesta la escribe la IA a partir de esos números.» | 5 | Haiku: `conversacion` |
-| 1:30 a 2:15 | Primera situación: opciones con coste y efectos; se abre «Explora › Políticas» y se activa una política real del Pacte (marca «Pacte») | «Esta opción tiene retardo y esta cuesta dinero cada semana. Las políticas del Pacte cuestan cada semana.» Se ve el presupuesto | 1, 3 | |
-| 2:15 a 2:45 | Se elige una opción; aparecen las reacciones de los vecinos con su postura | «Misma decisión, experiencias distintas.» Leer una reacción | 3, 4, 5 | Haiku: `reacciones` |
-| 2:45 a 3:30 | «Pasar a la semana»: en «Explora › Crónica», la crónica de «La Veu del Barri» y el registro del motor (reglas y eventos); en «Explora › El barrio» y «Evolución», el ánimo por perfil y la evolución | «Ha saltado una regla encadenada.» Mostrar cómo divergen las barras por perfil | 2, 4, 5 | Opus: `cronica`; Haiku: `pensamientos` |
-| 3:30 a 4:00 | Segunda situación en otra zona, otra decisión | «Segunda situación. Cada medida mueve indicadores y perfiles de forma distinta.» | 1, 4 | |
-| 4:00 a 4:30 | Panel de trazas, al final de «Explora › Crónica» | «Aquí están las llamadas de IA de esta partida: modelo, latencia y tokens. Los números los pone el motor; la IA da voz.» | 5 | Muestra la traza |
-| 4:30 a 5:00 | «Pedir informe de la partida» (en «Explora › Crónica»): retrato, han ganado, han perdido, desplazado y pregunta final | «No hay nota. Hay un retrato.» Leer la pregunta final y cerrar nombrando a quien sale perdiendo | 4, 5 | Opus: `informe` |
+Llamadas a la IA durante la visita: tres `reacciones` (pasos 5, 8 y 11), un pase de semana con `cronica` y `pensamientos` (paso 8) y un `informe` (paso 10). Sin clave, todas salen del respaldo sin conexión (ver [ia.md](ia.md), sección 6).
 
-Si algo se retrasa, saltar el tramo de la segunda situación.
+`botellon.opcionMediacion` (B) está en `demo.json` pero la visita no lo usa.
 
-## 2b. Guion del cambio a modo infantil (60-90 s)
+## 3. Guion de 5 minutos (sin la visita)
 
-Resumen de [`modo-infantil.md`](modo-infantil.md) con lo que hay en el código. Ese documento sigue diciendo que nada está implementado, así que este guion no se fía de él. Va después del guion adulto si hay tiempo.
+Empieza desde el menú ⋯ → «Partida de demo (semilla 2026)». La semilla fija la primera situación. Con la opción A en todas las semanas, la semana 1 es S325 (Z08), la 2 S223 (Z15), la 3 S316 (Z05) y la 4 S120 (Z06). Esto se comprobó con una simulación fuera del repositorio el 29/11/2026. Si se elige otra cosa, las situaciones siguientes pueden cambiar: solo la primera está garantizada.
 
-| Tiempo | Qué se ve | Qué se dice | Punto del PDF |
+| Tiempo | Qué se ve (y dónde) | Qué se dice | Requisito |
 | --- | --- | --- | --- |
-| 0:00-0:10 | Selector de la cabecera: de «Adulto» a «Infantil». Empieza una partida nueva | «Mismo barrio, contado desde la infancia.» | - |
-| 0:10-0:35 | «Quién soy» (Nil) y la situación con tres opciones grandes; se elige una | «Tres opciones, y ninguna deja a todo el mundo contento. Aquí no hay presupuesto ni políticas.» | 1, 3 |
-| 0:35-1:00 | «¿Cómo se sienten?»: cada personaje con su gesto y su frase, en verde o en rojo | «Misma decisión, distintas experiencias.» | 2, 4 |
-| 1:00-1:20 | Termómetro del barrio (Diversión, Seguro, Limpio, Amigos, Todos caben) y el mapa: tocar un barrio lo elige | «Los números son los del motor. El mapa es el mismo.» | 4 |
-| 1:20-1:30 | «Siguiente semana» y «El Diari dels Petits» | «La IA escribe el titular a partir de estos números.» | 5 |
+| 0:00-0:30 | Menú ⋯ → partida de demo. Cabecera: «Semana 1 de 52 · enero» y «€ 20» | «Un barrio, 40 vecinos y más de mil residentes. Tú decides en la Paeria; ellos viven lo que decides.» | 1 |
+| 0:30-1:00 | Mapa «Lleida, en vivo»: leyenda (a gusto, regular, mal) y la nota «límites aproximados». Pulsar Noguerola (Z02) y volver | «Los límites de los consells son aproximados. Las calles son reales: OpenStreetMap.» | 1 |
+| 1:00-2:00 | Situación S325 «Esperar el bus al sol» (Z08). Leer los chips de cada opción | «Cada opción tiene un precio y no lo paga todo el mundo igual.» Elegir la que se quiera (B es de coste medio, C de coste bajo) | 1, 3, 4 |
+| 2:00-2:45 | «Cómo lo viven los vecinos» (reacciones de Haiku). Pulsar un vecino para abrir su ficha | «Misma decisión, experiencias distintas. La IA escribe las reacciones a partir de los números del motor.» | 2, 4, 5 |
+| 2:45-3:30 | «Pasar a la semana 2»: la crónica «La Veu del Barri» (Opus) y los pensamientos (Haiku). Pestaña «Crónica» | «La IA escribe la crónica a partir del registro de la semana.» | 2, 5 |
+| 3:30-4:00 | Pestaña «Crónica», panel «Uso de la IA»: modelo y milisegundos de cada llamada. Pestaña «Evolución» o «El barrio»: ánimo por perfil | «Aquí están las llamadas de esta partida. Los números los pone el motor; la IA da voz.» | 3, 4, 5 |
+| 4:00-4:30 | Crónica → «Pedir informe (semana N)» (Opus). Leer la pregunta final | «No hay nota. Hay un retrato.» Nombrar a quien sale peor parado en el informe | 4, 5 |
+| 4:30-5:00 | Selector «Infantil» (empieza partida nueva). Primera situación K23 «Noche de Sant Joan». Elegir A o B. Mostrar «¿Cómo se sienten?» | «Mismo barrio, contado desde la infancia. Las frases de los personajes están escritas a mano, no las escribe la IA.» | 1, 2, 4 |
 
-Antes de presentarlo:
-- Anotar qué situación K sale con la semilla 2026 en modo infantil. No está comprobado: la primera situación puede no ser la de la tabla.
-- Los textos de los personajes y del periódico **no están revisados** (`validado: false`). Todavía no hay caché revisada: salen de la IA en directo o de los textos sin conexión de `src/ia/offline.ts`. Decirlo si preguntan.
-- Si el tiempo aprieta, el tramo 0:35-1:00 es el que se puede saltar.
+Si el tiempo aprieta, pasar del paso de la semana 2 directamente al informe.
 
-## 2c. Momento de 45 s: la calle reacciona (opcional)
+## 4. Qué muestra cada requisito
 
-Va después de la primera decisión, cuando el resultado ya está en pantalla, si queda tiempo. Muestra lo que hace el mapa con una sanción (el corrillo se dispersa y aparece la flecha de desplazamiento) y con una mediación (el corrillo pasa a grupo mixto). Lo que sale depende de la semilla, de la franja y del azar: no se fuerza.
+| Requisito | Dónde se ve |
+| --- | --- |
+| Dos situaciones | Semana 1 (S325) y la siguiente que llegue al pasar de semana |
+| Tres o más perfiles | Chips «Ganan» y «Pierden» con el nombre del perfil; «Ánimo por perfil» (`SatisfaccionPerfiles`, en «El barrio»); las reacciones y las fichas |
+| Decisiones de quien juega | La opción elegida; las políticas en «Políticas» (con la marca «Pacte 2026» en las acciones del Pacte) |
+| Efectos distintos por perfil o indicador | Chips por perfil y por indicador, con los retardos («en N sem.»); barras de ánimo por perfil; ficha de cada vecino |
+| Uso real de la IA | Reacciones, pensamientos, crónica, informe y chat, con sus llamadas en el panel «Uso de la IA». Solo es real con clave: sin ella, el texto viene del motor y el panel lo marca (ver [ia.md](ia.md)) |
 
-| Tiempo | Qué se ve | Qué se dice |
+## 5. Plan B sin red
+
+| Fallo | Qué hacer | Qué decir |
 | --- | --- | --- |
-| 0:00-0:10 | Una situación de sanción sobre botellón, ruido u ocio (por ejemplo S100 «Vasos y música en la plaza», Z01, si sale). Círculo rojo en la plaza del consell y un corrillo de vecinos alrededor | «Este corrillo lo forman vecinos con perfiles de esta situación, en la plaza.» |
-| 0:10-0:25 | Se elige la sanción. Quien sale perjudicado en su perfil se va del corrillo hacia el consell vecino más tranquilo. En «Qué pasa en la calle ahora» aparece «Tras la sanción, … se van a …» | «La sanción no se queda donde cae: parte de la gente se va a otro barrio.» |
-| 0:25-0:35 | Aparece la flecha roja discontinua entre los dos consells. Se ve la semana en que ocurre y las seis siguientes | «Esa flecha es un desplazamiento del motor: la mitad del efecto negativo sobre ruido y convivencia se va a la vecina. Ocurre con probabilidad 0,5, así que no sale siempre.» |
-| 0:35-0:45 | Otra semana, con una mediación en un consell con vecinos. El corrillo pasa a «Grupo mixto en … hablan con la mediadora», con dos a cuatro vecinos de otros perfiles de la zona | «Misma calle, otra medida: mediar junta a gente de perfiles distintos.» |
+| Sin internet o la API no responde | Nada que hacer: `pedir()` cae a los textos sin conexión de `src/ia/offline.ts`. En el panel «Uso de la IA», la tarjeta marca «sin conexión» y las líneas con error muestran el motivo al pasar el ratón | «Estos textos los hace el motor con plantillas. Con clave, los escribe Claude.» |
+| Latencia alta | La crónica, las reacciones y la conversación muestran esqueletos de carga. El botón del informe dice «Escribiendo informe…» | — |
+| El portátil principal falla | Un segundo equipo con el mismo código: `npm run build` y `npm start`, y un `.env.local` con la clave (no está en el repositorio) | — |
+| El mapa va lento | No hay modo ligero y no se puede quitar la gente ni los coches del mapa. Cerrar otras pestañas. La partida no depende del mapa para avanzar | — |
+| Hay que enseñar el modo sin IA | `LLEIDA_VIVA_SIN_IA=1` en `.env.local` | — |
+| Todo falla | `npm run simular` (`tsx scripts/simular.ts`) en una consola, y explicar su salida | — |
 
-Antes de presentarlo:
-- El desplazamiento necesita una sanción de tema de botellón, ruido, ocio, fiesta, grafiti o patinete (19 situaciones de sanción lo cumplen, entre ellas S100, S101 y S106) **y** una tirada favorable. Si no sale, la sanción dispersa igual, pero no hay flecha. Ver [motor.md](motor.md), 6.3.
-- La dispersión necesita corrillo: vecinos con perfiles de la situación, en ese consell y en la franja que se muestra. Sin corrillo, la sanción no mueve a nadie.
-- Con la semilla 2026 no salen S100, S03 ni S116 (sección 1). Hay que buscar una partida donde salga una sanción de ese tipo, y anotar la semana, la zona y si aparece la flecha.
-- No dar cifras de personas: el número cambia con la semilla, la franja y el azar.
+## 6. Comprobaciones antes de presentar
 
-## 3. Qué muestra cada requisito
+- [x] `npm run validar`: medido el 29/11/2026, «Sin errores» (104 situaciones, 60 acciones, 40 vecinos, 24 situaciones infantiles y 6 personajes).
+- [x] `npm test`: medido el 29/11/2026, 96 pruebas en 6 archivos, todas en verde.
+- [ ] `npm run typecheck`: no se ha ejecutado en esta revisión (ejecuta `next typegen` antes de `tsc`).
+- [ ] `.env.local` con `ANTHROPIC_API_KEY` y con la cuota comprobada (ver [../decisiones.md](../decisiones.md)). La IA real no se ha probado (ver [ia.md](ia.md), sección 11).
+- [ ] Probar también con `LLEIDA_VIVA_SIN_IA=1` y con la red cortada.
+- [ ] Jugar la partida de demo antes para comprobar que la semana 1 es S325.
+- [ ] Probar la visita y el mapa en el portátil de la demo. No se ha probado en móvil.
 
-| Requisito del PDF | Evidencia |
-| --- | --- |
-| Dos situaciones | Las dos primeras semanas jugadas |
-| Tres o más perfiles | Gráfico «Ánimo por perfil» (17 perfiles), reacciones y fichas |
-| Decisiones | Opción elegida y política activada |
-| Efectos diferentes | Barras de perfil divergentes, indicadores por zona y ánimo individual |
-| IA real | Conversación, reacciones, pensamientos, crónica, informe y panel de trazas |
-
-## 4. Plan B sin red
-
-| Fallo | Respuesta |
-| --- | --- |
-| Sin internet o API caída | Hecho: el juego cae solo a los textos sin conexión de `offline.ts` y la traza lo marca «sin conexión» con la causa. También se puede ensayar con `LLEIDA_VIVA_SIN_IA=1`. Hay que decirlo con honestidad: esos textos los genera el motor, no la IA |
-| Latencia alta | La interfaz muestra «Imprimiendo…» y «Los vecinos están reaccionando…» mientras llega la respuesta |
-| El portátil principal falla | Segundo portátil con el mismo build (`npm run build && npm start`) y `.env.local` con la clave |
-| Plaza PixiJS lenta | Hoy no hay modo ligero (ver Pendiente) |
-| Mapa lento | Desmarcar «Gente» y «Coches» sobre el mapa: deja de dibujarse, y la simulación sigue igual |
-| Todo falla | Ejecutar `npm run simular` en una consola y explicar sobre su salida |
-
-Comprobaciones previas:
-
-- [ ] `npm run comprobar` en verde (validar datos, typecheck y tests). Hoy `npm test` pasa 92 tests en 5 archivos (medido el 28/11/2026). El validador y el typecheck no se han vuelto a ejecutar en esta revisión.
-- [ ] `.env.local` con `ANTHROPIC_API_KEY` y cuota comprobada (Q4 de [../decisiones.md](../decisiones.md)).
-- [ ] Probado también con `LLEIDA_VIVA_SIN_IA=1` y con wifi desconectado.
-- [ ] Partida de demo jugada antes para anotar qué sale y comprobar los valores.
-- [ ] Mapa probado en el portátil de la demo (no en móvil: pendiente).
-
-## 5. Preguntas probables del jurado
+## 7. Preguntas probables del jurado
 
 | Pregunta | Respuesta |
 | --- | --- |
-| ¿La IA decide los números? | No. El motor determinista los calcula con parámetros auditables y la IA da voz y escribe la crónica y el informe. Se puede probar con tests |
-| Entonces, ¿para qué la IA? | Cada pensamiento, reacción y crónica depende del estado de los vecinos y de lo que has decidido; no son textos fijos. También responde a las preguntas que se le hacen a un vecino |
-| ¿Son datos reales de Lleida? | No. Las zonas y algunos espacios son reales (consells de barri y espacios comprobados); los problemas son plausibles, no medidos (`validado: false`), y los valores iniciales son ficticios. Los vecinos y perfiles son ficticios |
-| ¿Las calles son reales? | Sí: vías, parques y plazas de OpenStreetMap (© OpenStreetMap contributors, ODbL), en `docs/datos/mapa/calles.json`. Lo que se mueve por ellas (la gente y los coches) es simulado |
-| ¿La gente que camina es real? | No. Los vecinos son ficticios y sus rutas se calculan con reglas de rutina sobre esas calles |
-| ¿Cómo evitáis estereotipos? | Los perfiles describen necesidades; los rasgos son individuales; los prompts prohíben atribuir conductas a colectivos y tratar a nadie como «el problema» |
-| ¿Qué pasa si la IA falla o dice algo inadecuado? | Si falla, se muestra el texto sin conexión del motor. Hoy no hay filtro de salida ni validación de coherencia de los textos (ver Pendiente) |
-| ¿Se puede ganar? | No hay respuesta correcta. Los finales son retratos (convivial, fractura, equilibrio, vigilada) y toda decisión tiene perdedores |
-| ¿Cómo se relaciona con el Pacte per la Convivència i el Civisme? | Las políticas incluyen las acciones y recursos del Pacte comprobados en [../lleida/contexto.md](../lleida/contexto.md) (marcadas `real: true`) |
-| ¿Qué se ve de nuevo frente a un trivial? | Las decisiones cambian el sistema: retardos, reglas encadenadas, eventos, contagio entre vecinos, memoria de decisiones, saturación de las medidas repetidas y desplazamientos entre barrios |
-| ¿Escala a datos reales? | El motor lee JSON. Con datos de los consells de barri se sustituirían los valores iniciales. No prometemos que ya los tengamos |
-| ¿Cuánto cuesta cada partida? | Sin medir. Las trazas guardan los tokens reales de cada llamada para calcularlo (ver [ia.md](ia.md)) |
-| ¿Son reales los límites de los consells? | No son oficiales. Son polígonos de OpenStreetMap repartidos por Voronoi, y se marcan como aproximados. El catálogo de datos abiertos revisado el 28/11/2026 no tenía límites con geometría ([../datos/mapa/README.md](../datos/mapa/README.md)) |
-| ¿Y los textos para niñas y niños? | No están revisados por docentes todavía: llevan `validado: false`. Ver [modo-infantil.md](modo-infantil.md) y [plan.md](plan.md), pendiente 18 |
+| ¿La IA decide los números? | No. El motor (`src/motor`) calcula todo con parámetros nombrados. La ruta de la IA devuelve solo texto y `src/estado/partida.ts` lo guarda aparte. Los tests del motor comprueban el cálculo |
+| Entonces, ¿para qué la IA? | Escribe los pensamientos, las reacciones, la crónica, el informe y las respuestas de los 40 vecinos a partir del estado. Sin ella, la app usa textos con plantillas |
+| ¿Son datos reales de Lleida? | No. Los consells y las calles sí son reales (ver la siguiente). Los vecinos, los perfiles, los valores iniciales y las consecuencias son ficticios o estimaciones de diseño, sin medir (`validado: false`) |
+| ¿Las calles son reales? | Sí: vías, parques y plazas de OpenStreetMap (© OpenStreetMap contributors, ODbL), en `docs/datos/mapa/calles.json`. Lo que se mueve por ellas es simulado |
+| ¿La gente que camina es real? | No. Los vecinos son ficticios. Sus rutas salen de reglas de rutina sobre las calles reales. Cuánta gente hay en cada franja (`CANTIDAD`) es una estimación |
+| ¿Cómo evitáis estereotipos? | Los perfiles describen necesidades; los rasgos son individuales. Los prompts piden no tratar a ningún colectivo como el problema. No hay filtro automático de salida: se revisa a mano |
+| ¿Qué pasa si la IA falla o dice algo inadecuado? | Si falla, salen textos sin conexión del motor. Si dice algo inadecuado, no hay filtro: solo las instrucciones del prompt |
+| ¿Se puede ganar? | No hay respuesta correcta. Los finales son retratos (convivial, fractura, equilibrio o vigilada) según los `FIN_*` de `docs/datos/reglas.json`. En adulto, 186 de las 434 opciones no perjudican a ningún perfil. En infantil, cada una de las 72 opciones beneficia y perjudica a algún perfil |
+| ¿Cómo se relaciona con el Pacte per la Convivència i el Civisme? | Las políticas incluyen las acciones del Pacte marcadas `real: true` en `docs/datos/acciones.json`. Lo que se ha comprobado, con sus fuentes, está en [../lleida/contexto.md](../lleida/contexto.md) |
+| ¿Qué se ve de nuevo frente a un trivial? | Retardos, reglas que se encadenan (`docs/datos/reglas.json`), eventos, contagio entre vecinos (`src/motor/vecinos.ts`), memoria de las decisiones, saturación de las medidas repetidas en un consell y desplazamientos entre consells |
+| ¿Escala a datos reales? | El motor lee JSON. Con datos reales de los consells se sustituirían los valores iniciales. Hoy no los tenemos |
+| ¿Cuánto cuesta cada partida? | Sin medir. Las trazas guardan los tokens de cada llamada, pero el panel no los muestra todavía (ver [ia.md](ia.md), sección 7) |
+| ¿Son reales los límites de los consells? | No. Son áreas de Voronoi entre puntos de OpenStreetMap, marcadas con `"aproximado": true`. El catálogo de datos abiertos revisado el 28/11/2026 no tenía límites con geometría ([../datos/mapa/README.md](../datos/mapa/README.md)) |
+| ¿Cuántos vecinos hay? | 40 con historia escrita, y 1.200 residentes generados con reglas. En total, 1.240. Solo los 40 hablan con la IA |
+| ¿Y los textos para niñas y niños? | Están sin revisar (`validado: false`) y sin revisión docente. El modo infantil tiene un chat libre desde el mapa, que no estaba previsto (ver [modo-infantil.md](modo-infantil.md), sección 8) |
+
+## 8. Desplazamientos: lo que sale y lo que no
+
+Esta parte explica la flecha roja del paso 6 y del guion. Es lo que más se puede preguntar.
+
+- Una sanción con tema de botellón, ruido, ocio, fiesta, grafiti o patinete (`TEMA_DESPLAZA`) puede desplazar el problema. Hay 19 situaciones de sanción con esos temas. Pero solo desplaza si su opción de sanción sube el ruido o baja la convivencia en sus `efectos` (`partirSancion`, `src/motor/simulacion.ts`). Con los datos actuales, solo S212 (opción D) lo cumple. Las demás sanciones de esos temas no mueven nada.
+- Cuando desplaza, lo hace con probabilidad 0,5 (`PROB_DESPLAZAMIENTO_SANCION`). Se lleva la mitad del efecto negativo sobre ruido y convivencia a la vecina más tranquila.
+- Otras flechas salen de reglas con `desplaza` en `docs/datos/reglas.json`: R003 (tres sanciones seguidas) y R006 (botellón con la seguridad nocturna por encima de 70).
+- La flecha se ve seis semanas (`MapaVivo.tsx`).
+- El corrillo: alrededor de la situación abierta se forma un corrillo de vecinos que se queda parado en el consell (`src/lib/peatones.ts`, `FOCO_RADIO` de 6 a 12 metros). Tras una sanción, los que salen se van: «Tras la sanción, … se van a …». Con mediación, el corrillo se vuelve grupo mixto: «Grupo mixto en …: … hablan con la mediadora» (`resumenCalle`).
+
+Para enseñarlo sin depender del azar, usar el paso 6 de la visita, que fuerza la flecha. Una sanción normal, como S100 con su opción A, no la dibuja: esa opción solo baja el ruido.
 
 ## Pendiente / ideas
 
-- **Modo corta y guion:** partida de 6 turnos con semilla `DEMO-1`, inicio en mayo (E001, Festa Major de Sant Anastasi; el día no está comprobado), orden garantizado S100, S03 y S116, 12 políticas preseleccionadas y «Cerrar mandato» desde el turno 3. El guion original de 5 minutos (con S100 «vasos y música», A021 y A020, regla «Educadores y mediación en equipo», S03 de patinetes y S116 en Z02 encadenada de S100) depende de esto.
-- **Precache de la IA de la demo** (`src/ia/precache/DEMO-1.json`, todavía no existe; `config.ia = "cache"`) con salidas reales revisadas y `npm run precache`.
-- **Vecinos fijos de la demo** (uno por perfil P1 a P5 con rasgos contrastados en Z01) y valores esperados de las barras tras tres ensayos cronometrados.
-- **Roce `(!)` visible** en la plaza entre vecinos con necesidades enfrentadas.
-- **Gana/pierde por perfil con flechas ▲▼** al pasar el cursor. Hoy la opción muestra «Ganan» y «Pierden» con el delta crudo del dato, sin flechas. La opción B de S100 ya queda deshabilitada sin educadores activos, con su motivo.
-- **Modo ligero** de la plaza y **descarga del JSON de la partida** para ofrecer al jurado que juegue dos turnos con semilla aleatoria.
-- **Preguntas sobre accesibilidad** (teclado completo en toda la interfaz, tamaño de letra, movimiento reducido, lista alternativa del mapa): se responde solo con lo implementado (ver [interfaz.md](interfaz.md)).
-- **Respuesta sobre filtros de IA y textos pregenerados** para temas sensibles, cuando existan.
-- **Revisión docente y caché de los textos infantiles** antes de enseñar el modo a alumnado ([plan.md](plan.md), pendiente 18).
-- Vídeo de respaldo: solo como acompañamiento; no sustituye a la demo (el reto exige un producto funcional).
+- **Modo corto y guion:** partida de 6 turnos con semilla `DEMO-1`, inicio en mayo (E001, Festa Major de Sant Anastasi; el día no está comprobado), orden garantizado de S100, S03 y S116, 12 políticas preseleccionadas y «Cerrar mandato» desde el turno 3. Hoy no existe. Con la semilla 2026, S03 sale en la semana 34 con la opción A (en Z02), y el guion antiguo decía que no salía.
+- **Precache de la IA de la demo** (`src/ia/precache/DEMO-1.json`, no existe) con salidas reales revisadas y un comando `npm run precache` (no existe). Ver [ia.md](ia.md), «Pendiente».
+- **Vecinos fijos de la demo** (uno por perfil de P1 a P5 con rasgos contrastados en Z01) y valores esperados de las barras tras tres ensayos cronometrados.
+- **Roce «(!)» visible** en la plaza entre vecinos con necesidades enfrentadas.
+- **Gana y pierde por perfil con flechas:** hoy los chips muestran el delta, sin flechas.
+- **Modo ligero del mapa** y **descarga del JSON de la partida**, para que el jurado juegue dos turnos con semilla aleatoria.
+- **Preguntas de accesibilidad:** responder solo con lo implementado. Ver [interfaz.md](interfaz.md).
+- **Filtros de IA y textos pregenerados** para temas sensibles. Hoy no existen (ver [ia.md](ia.md), «Pendiente»).
+- **Revisión docente y caché de los textos infantiles** antes de enseñar el modo a alumnado (ver [plan.md](plan.md) y [modo-infantil.md](modo-infantil.md), «Pendiente»).
+- **Vídeo de respaldo:** solo como acompañamiento. No sustituye a la demo: el reto exige un producto que funcione.

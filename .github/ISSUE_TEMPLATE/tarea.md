@@ -10,4 +10,6 @@ labels: tarea
 
 **Hecho cuando:** 
 
-**Bloque del plan:** motor · interfaz · plaza y vecinos · IA y datos
+**Parte del proyecto:** motor · interfaz · mapa · vecinos · IA · datos · documentación
+
+**Documento a actualizar:** (ver la tabla «Qué documento actualizar» de CONTRIBUTING.md)

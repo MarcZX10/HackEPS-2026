@@ -22,7 +22,7 @@ export function Cabecera() {
           <div className="min-w-0">
             <h1 className="font-bold leading-tight truncate">Lleida Viva</h1>
             <p className="text-xs text-suave leading-tight truncate">
-              Semana {estado.turno + 1} de {TURNOS_POR_PARTIDA} · <span className="capitalize">{mes(estado)}</span>
+              Semana {Math.min(estado.turno + 1, TURNOS_POR_PARTIDA)} de {TURNOS_POR_PARTIDA} · <span className="capitalize">{mes(estado)}</span>
             </p>
           </div>
         </div>

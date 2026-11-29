@@ -69,3 +69,16 @@ describe("población residente", () => {
     expect(porZona("Z06")).toBeGreaterThan(porZona("Z14")); // más calle de vivienda, más gente
   });
 });
+
+describe("fin de partida", () => {
+  it("tras la última semana no se abre otra situación", async () => {
+    const { avanzarTurno, decidir, buscarSituacion, opcionesDisponibles, elegirSituacion, TURNOS_POR_PARTIDA } = await import("./simulacion");
+    let s = elegirSituacion(crearPartida(DATOS, 3), DATOS);
+    for (let t = 0; t < TURNOS_POR_PARTIDA; t++) {
+      if (s.situacion) s = decidir(s, DATOS, opcionesDisponibles(s, buscarSituacion(DATOS, s.situacion.id)!)[0].id);
+      s = avanzarTurno(s, DATOS);
+    }
+    expect(s.turno).toBe(TURNOS_POR_PARTIDA);
+    expect(s.situacion).toBeFalsy();
+  });
+});

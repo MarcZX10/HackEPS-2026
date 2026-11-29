@@ -581,7 +581,8 @@ export function avanzarTurno(estado: Estado, datos: Datos): Estado {
   s.presupuesto += PRESUPUESTO_POR_TURNO - mantenimientoTotal(s, datos);
 
   // 7.
-  return elegirSituacion(s, datos);
+  // Acabada la partida (semana 52 o un final), no se abre otra situación.
+  return partidaTerminada(s) ? s : elegirSituacion(s, datos);
 }
 
 export function partidaTerminada(s: Estado): boolean {

@@ -1,129 +1,233 @@
-# Modo infantil (8-12 años): documentación
+# Modo infantil (8-12 años)
 
-Estado: **borrador a 28/11/2026. Nada de esto está implementado.** Las situaciones K01-K24 y los personajes C1-C6 todavía no existen: [`../datos/situaciones-infantiles.json`](../datos/situaciones-infantiles.json) está vacío.
+Estado: alineado con el código a 29/11/2026. Lo que falta o no funciona bien está en las secciones 8 y 9.
 
-Fuentes usadas: [`repte-hackEPS-2026.pdf`](../repte-hackEPS-2026.pdf) (citado por página), [`../reto.md`](../reto.md), [`../lleida/contexto.md`](../lleida/contexto.md), [`README.md`](README.md), [`demo.md`](demo.md), [`../datos/perfiles.json`](../datos/perfiles.json) (P10) y [`../datos/acciones.json`](../datos/acciones.json) (A001).
+Fuentes: `src/componentes/VistaInfantil.tsx`, `src/componentes/iconos.tsx`, `src/componentes/SelectorModo.tsx`, `src/app/page.tsx`, `docs/datos/situaciones-infantiles.json`, `docs/datos/validar.py`, `src/motor/simulacion.ts` y los textos de [ia.md](ia.md).
 
----
+## 1. Por qué existe
 
-## 1. Por qué un modo infantil
+El modo infantil es una decisión del equipo, no un requisito del reto. Según la lectura previa del PDF (no repetida en esta revisión; ver [../reto.md](../reto.md)), el PDF no nombra a niñas, niños ni infancia. Habla de «jove», «persona gran» y «diversitat generacional».
 
-### Lo que dice el PDF (citas literales)
+Lo que lo justifica dentro del reto: el objetivo educativo («aprender experimentando las consecuencias de las decisiones») y que una misma decisión afecta a cada persona de forma distinta.
 
-| Cita del PDF | Página | Qué justifica |
+Qué cambia frente al adulto: el mismo motor, otras situaciones, otros personajes, sin presupuesto ni políticas, y textos con voz de personaje.
+
+## 2. Cómo se activa
+
+- `SelectorModo` (en la cabecera, `src/componentes/SelectorModo.tsx`) tiene dos botones: «Adulto» e «Infantil». La elección se guarda en `localStorage` (clave `lleida-viva-modo`) y se recupera al cargar.
+- `cambiarModo` (`src/estado/partida.ts`) empieza una partida nueva con semilla 2026 en el modo elegido. La partida en curso se pierde.
+- `src/app/page.tsx` muestra `VistaInfantil` en lugar de la pantalla adulta. En infantil no se montan `Explora`, `PanelSituacion`, `InformeFinal` ni `Trazas`.
+- Los atajos de teclado siguen activos: 1 a 9 eligen opción y N pasa de semana (`useAtajos`).
+- El motor elige las situaciones del modo con `situacionesDelModo` (`src/motor/simulacion.ts`): si el modo es infantil, usa `datos.situacionesInfantiles`.
+
+## 3. La pantalla, de arriba abajo
+
+`VistaInfantil` pinta una sola columna, en este orden:
+
+1. **Quién soy:** «¡Hola! Soy Nil.» Es el personaje del perfil P10 (C1) con su icono.
+2. **Qué pasa:** si hay una situación abierta, su zona y su lugar, la pregunta (`pregunta`, o el título si falta), la descripción, tres opciones con icono y «lo que está en juego» (`trade_off`).
+3. **¿Cómo se sienten?** si no hay situación abierta pero sí resultado (sección 3.2).
+4. **Frase fija** si no hay ni situación ni resultado: «Esta semana todo está tranquilo. ¡Pasa a la siguiente!».
+5. **«¡Siguiente semana!»** (solo si no hay situación abierta y la partida no ha terminado).
+6. **Termómetro** «¿Cómo está Lleida?» o «¿Cómo está <consell>?» (sección 3.4).
+7. **Mapa compacto** (sección 3.5).
+8. **El Diari dels Petits** (sección 3.6).
+
+Las opciones se desactivan si `opcionDisponible` no da `ok`. En modo infantil nunca pasa: sus opciones no tienen `condicion`. El presupuesto tampoco las bloquea (sección 5).
+
+### 3.1 Personajes
+
+Están en `docs/datos/situaciones-infantiles.json` (campo `personajes`). Cada uno representa a un perfil de `docs/datos/perfiles.json`.
+
+| Id | Nombre | Icono (Lucide) | Perfil | Descripción (resumida del JSON) |
+| --- | --- | --- | --- | --- |
+| C1 | Nil | `PersonStanding` | P10 | Tiene 10 años. Quiere jugar, aprender y que la escuchen en su barrio |
+| C2 | Pilar | `Armchair` | P5 | Abuela del segundo. Camina despacio con andador |
+| C3 | Jordi | `Moon` | P1 | Vecino del tercero. Trabaja de noche y necesita dormir de día |
+| C4 | Pau y su grupo | `Backpack` | P2 | Chicas y chicos del instituto que quieren un sitio para quedar |
+| C5 | Rosa | `Store` | P3 | Tendera de la esquina. Necesita la calle abierta para sus clientes |
+| C6 | Marta | `Dog` | P11 | Vecina del cuarto, con su perro Tomàs |
+
+C1 es «yo»: se elige por su perfil P10 (`VistaInfantil`). Los iconos se pintan con `Icono` (`src/componentes/iconos.tsx`), que busca el nombre en `ICONOS_DATOS`. Si el nombre no existe, pinta `CircleHelp`.
+
+### 3.2 «¿Cómo se sienten?»
+
+Lo muestra `ComoSeSienten` después de decidir.
+
+- Aparecen siempre los seis personajes. Si la situación tiene un perfil que no es personaje, aparece también, con su icono por perfil (`ICONO_PERFIL`).
+- Orden: primero los que están en la situación. Después, por el tamaño del efecto sobre su perfil (`|efectos[perfil]|`).
+- Cara: sonrisa si el efecto es positivo, ceño si es negativo y neutra si es cero (`Smile`, `Frown`, `Meh`). Fondo verde o rojo suave.
+- Frase: la de `opcion.reacciones[perfil]` en el JSON. Todas las opciones de las 24 situaciones tienen frase para cada perfil de su situación. Para un personaje que no está en la situación no hay frase propia. Entonces sale una de `LE_GUSTA`, `NO_LE_GUSTA` o `SIN_CAMBIO` (cuatro frases cada una, elegidas por la posición).
+- Pie fijo: «Fíjate: casi nunca todo el mundo está contento. Convivir es buscar el equilibrio.»
+
+La IA no escribe estas frases. Ver [ia.md](ia.md), sección 8.
+
+### 3.3 Opciones con icono
+
+Cada opción lleva `icono`, un nombre de Lucide que debe estar en `ICONOS_DATOS` (lo comprueba `validar.py`). Las 72 opciones usan 41 iconos distintos.
+
+### 3.4 Termómetro
+
+Son cinco tarjetas. Cada una lee un indicador de `valores` (el consell elegido o la ciudad entera):
+
+| Indicador (`indicadores.json`) | Nombre en pantalla | Icono |
 | --- | --- | --- |
-| «ajudi a reflexionar, aprendre o conscienciar sobre el civisme i la convivència» | 1 | El objetivo general del reto es educativo, no solo de juego. |
-| «Una mateixa decisió no afecta tothom de la mateixa manera.» | 1 | Base de los perfiles: cada persona vive la misma decisión de forma distinta. |
-| «un jove pot sentir-se perjudicat» | 1 | Ejemplo de perspectiva distinta; habla de jóvenes, no de niñas ni niños. |
-| «una persona gran o amb mobilitat reduïda pot tenir necessitats diferents» | 1 | Otro ejemplo de perspectiva; la edad aparece como necesidad, no como grupo a proteger. |
-| «diversitat generacional» | 3 | Tema posible del reto. Es la mención más cercana a la edad. |
-| «Volem que la persona usuària aprengui experimentant les conseqüències de les seves decisions.» | 3 | Refuerza el modo infantil como forma de aprender haciendo. |
-| «No busquem una aplicació merament informativa ni un trivial sobre normes de civisme.» | 3 | El modo infantil tiene que mantener las consecuencias del sistema, no ser una lista de normas. |
+| `actividad` | Diversión | `PartyPopper` |
+| `seguridad_dia` | Seguro | `Shield` |
+| `limpieza` | Limpio | `Brush` |
+| `convivencia` | Amigos | `Handshake` |
+| `inclusion` | Todos caben | `Heart` |
 
-### Lo que el PDF **no** dice
+La cara sale de `CaraAnimo` (`iconos.tsx`) con seis niveles, en los umbrales 20, 40, 55, 75 y 90 de `nivelAnimo`. El color de la cara usa `colorAnimo` (35 y 55). La barra usa `colorNino` de `VistaInfantil` (30 y 50). Son dos juegos de umbrales distintos: no están unificados.
 
-- **El PDF no menciona explícitamente a niñas, niños, infancia, menores ni criaturas.** Las palabras más cercanas son «jove», «juvenil», «persona gran» y «diversitat generacional».
-- El modo infantil es una **decisión nuestra**, no un requisito del reto. No podemos decir al jurado que el reto lo pide.
-- Lo que sí exige el PDF (página 4) es que la demo muestre, en cualquier modo que se enseñe: dos situaciones de convivencia o civismo, tres o más perfiles, las decisiones de la persona usuaria, efectos distintos según perfil o indicador, y uso real de la IA.
+### 3.5 Mapa compacto
 
-### Vínculo con el Pacte y la ordenanza (según `contexto.md`)
+`MapaPrincipal compacto` monta `MapaVivo` con `compacto` (`src/componentes/MapaVivo.tsx`, línea 1100). El modo compacto quita la tarjeta con título y el selector de indicador. Queda:
 
-- **Pacte per la Convivència i el Civisme**, Plan 2026, ámbito **educativo**: Plenari dels Infants i Joves, aprendizaje-servicio, educación no formal y Plans Educatius d'Entorn.
-- **Acción A001** en `acciones.json`: «Plenari dels Infants i Joves», marcada `real: true`. Su descripción («Un plenario donde la infancia y la juventud llevan sus propuestas al Ajuntament…») la hemos escrito nosotros; no viene de una fuente oficial.
-- **Ordenanza de Civisme i Convivència** (publicada el 25/09/2026, no hemos leído el texto oficial):
-  - prioriza la mediación y las medidas educativas antes que la multa;
-  - regula los patinetes y las **pelotas** que molesten o estropeen el mobiliario;
-  - establece que los **menores de 12 años** no pueden estar solos en la calle **de 22 h a 6 h**.
-- **Perfil P10 «Infancia (menor de 12)»** en `perfiles.json`: valora jugar en la calle, caminos escolares seguros y pelota y patines; le molestan los coches rápidos, los parques sucios y las prohibiciones de juego.
+- Las franjas (Mañana, Tarde, Noche, Madrugada) y el reloj simulado.
+- El lienzo con calles, gente y coches. El tiempo corre a 5 veces la velocidad real (`VELOCIDAD`).
+- Los botones de zoom y la leyenda (a gusto, regular, mal).
+- El panel «Qué pasa en la calle ahora».
+- La atribución de OpenStreetMap.
 
-**Verificado:** en 2026 el Plenari dels Infants i Joves se centra en civismo y seguridad (nota de la Paeria del 20/01/2026, enlazada en `docs/lleida/contexto.md`).
+Pulsar un consell lo elige (`elegirZona`). El indicador que colorea los barrios no se puede cambiar en infantil: es el que estaba elegido en modo adulto.
 
----
+Pulsar a una persona, un coche o un transeúnte abre `FichaVecino` (`src/componentes/Vecinos.tsx`). Esa ficha es la del modo adulto, con su chat (sección 8).
 
-## 2. Qué cambia respecto al modo adulto
+### 3.6 El Diari dels Petits
 
-| Aspecto | Modo adulto (actual) | Modo infantil (propuesta) |
+Es la crónica de `cronica` (`SISTEMA_CRONICA_INFANTIL`, con respaldo `cronicaInfantil`). Enseña el titular y la entradilla. No enseña las citas de vecinos ni la pista, aunque la IA las devuelva. Antes de la primera semana dice «El periódico sale al final de cada semana.».
+
+## 4. Las situaciones K01-K24
+
+### Cómo se elige la situación de cada semana
+
+`elegirSituacion` (`src/motor/simulacion.ts`) usa el mismo algoritmo que en adulto, pero con las 24 situaciones infantiles:
+
+- No sale una situación usada en los últimos `ENFRIAMIENTO_SITUACION` turnos (10).
+- Cada candidata empieza con peso 1. Si `temporada` contiene el nombre del mes actual (K23, «junio»), suma 3. Si no contiene ni el mes, ni la estación, ni «todo el año», el peso se multiplica por 0,4. Después se suma `malestarZona / 25` de su zona. Si el tema encaja con ruido, botellón, ocio, noche, fiesta o terraza en una zona con conflicto, suma 2.
+- La elección es ponderada con el RNG del estado (semilla 2026 por defecto).
+- La zona es la de la situación (todas las K tienen `zona`).
+
+Con la semilla 2026 la primera situación infantil es K23 (Z01, noche). Si se elige siempre la opción A, la partida pasa por las 24 situaciones en 52 semanas. Se comprobó con una simulación fuera del repositorio el 29/11/2026.
+
+### La lista
+
+Zonas por número (nombres en `docs/datos/zonas.json`). Tipo de cada opción: `sancion`, `infraestructura`, `mediacion`, `participacion`, `educacion`, `mixta` o `no_intervenir`.
+
+| Id | Título | Zona | Franja | Perfiles | Tipo de A / B / C |
+| --- | --- | --- | --- | --- | --- |
+| K01 | Pelota en la plaza | Z01 | tarde | P10, P1, P5, P3 | sancion / infraestructura / mediacion |
+| K02 | Parque con basura | Z06 | mañana | P10, P6, P1, P11 | infraestructura / participacion / sancion |
+| K03 | Camino al colegio | Z04 | mañana | P10, P6, P7, P17 | infraestructura / infraestructura / participacion |
+| K04 | Patio del cole por la tarde | Z11 | tarde | P10, P6, P2, P1 | mixta / no_intervenir / participacion |
+| K05 | Bancos o pelota | Z12 | tarde | P10, P5, P6, P1 | infraestructura / mixta / participacion |
+| K06 | Perros sin correa | Z14 | tarde | P10, P11, P5, P6 | sancion / infraestructura / mediacion |
+| K07 | Patinetes en la acera | Z10 | tarde | P10, P5, P7, P2 | sancion / infraestructura / participacion |
+| K08 | Fiesta con música | Z15 | noche | P10, P1, P2, P3 | sancion / mixta / mediacion |
+| K09 | Cristales en la hierba | Z09 | tarde | P10, P6, P11, P1 | infraestructura / mediacion / sancion |
+| K10 | Columpios rotos | Z05 | tarde | P10, P6, P9, P1 | infraestructura / no_intervenir / participacion |
+| K11 | Pista compartida | Z08 | tarde | P10, P2, P5, P1 | mediacion / sancion / participacion |
+| K12 | Recreo con alguien nuevo | Z03 | mañana | P10, P9, P6 | no_intervenir / educacion / mediacion |
+| K13 | Pintadas en la pared | Z02 | noche | P10, P1, P3, P15 | infraestructura / participacion / sancion |
+| K14 | Agua en verano | Z02 | tarde | P10, P5, P6, P3 | infraestructura / infraestructura / participacion |
+| K15 | Cruce con coches | Z08 | mañana | P10, P5, P6, P17 | infraestructura / infraestructura / mediacion |
+| K16 | Mercadillo lleno | Z01 | mañana | P10, P3, P5, P1 | infraestructura / mixta / mediacion |
+| K17 | Patio sin sombra | Z07 | mañana | P10, P6, P9, P5 | infraestructura / mixta / participacion |
+| K18 | Paseo del río | Z02 | tarde | P10, P7, P5, P11 | infraestructura / sancion / mediacion |
+| K19 | Ideas para el barrio | Z01 | tarde | P10, P15, P9, P6 | participacion / no_intervenir / educacion |
+| K20 | Bolsas fuera del contenedor | Z13 | noche | P10, P1, P6, P3 | infraestructura / sancion / mediacion |
+| K21 | Horario de la pista | Z07 | tarde | P10, P6, P2, P1 | mixta / no_intervenir / mediacion |
+| K22 | Cruzar con andador | Z03 | mañana | P10, P5, P17, P1 | infraestructura / infraestructura / participacion |
+| K23 | Noche de Sant Joan | Z01 | noche | P10, P11, P1, P5 | mixta / sancion / participacion |
+| K24 | Huerto en el solar | Z13 | tarde | P10, P15, P1, P16 | participacion / infraestructura / mediacion |
+
+Todas tienen tres opciones. Cada opción tiene su icono y su frase para cada perfil de la situación. Ninguna tiene `condicion` ni `encadena` (el campo `encadena` está vacío en las 24).
+
+## 5. Datos y validación
+
+### Estructura de `situaciones-infantiles.json`
+
+- `_nota`: texto del autor. Dice que el archivo «se rellena en docs/juego/modo-infantil.md», pero los datos están en el JSON. Conviene cambiar esa nota.
+- `personajes`: los seis de la sección 3.1.
+- `situaciones`: 24 objetos con los campos `id`, `titulo`, `tema`, `zona`, `lugar`, `franja`, `temporada`, `perfiles`, `pregunta`, `descripcion`, `opciones`, `trade_off`, `pacte`, `encadena` y `validado`.
+- Cada opción: `id`, `texto`, `icono`, `tipo`, `coste`, `efectos` y `reacciones` (una frase por perfil de la situación).
+
+Cómo usa el código cada campo:
+
+| Campo | Qué hace el código |
+| --- | --- |
+| `tema` | Solo lo usa `TEMA_DESPLAZA` para decidir si una sanción puede desplazar un problema (ver [demo.md](demo.md), sección 2c) |
+| `temporada` | `puntuarSituacion` (sección 4) |
+| `franja` | No lo usa el motor para elegir la situación |
+| `pacte` | No se muestra en el modo infantil. Solo queda como dato |
+| `encadena` | Vacío en las 24. No hay encadenamiento |
+| `validado` | `false` en las 24. Ningún código lo lee |
+| `reacciones` | Lo lee `ComoSeSienten` |
+| `coste` | Resta presupuesto en `decidir` (ver abajo) |
+
+Sobre el presupuesto: `decidir` resta `COSTE_PUNTOS[coste]` del presupuesto y no comprueba el saldo. En infantil no se muestra, así que no hay forma de verlo. Las opciones no se bloquean por presupuesto (solo lo hacen las políticas, que no existen en infantil). El saldo puede bajar de cero.
+
+### Cómo se valida
+
+`python docs/datos/validar.py` (script `validar` de `package.json`) comprueba para el modo infantil:
+
+- Ids únicos y que no repiten ninguno de `situaciones.json`.
+- Zonas, perfiles y `encadena` existen.
+- Efectos: claves conocidas y enteros de −3 a 3.
+- `coste` dentro de `COSTES`. Cada `retardo` tiene su efecto.
+- Iconos de personajes y de opciones dentro de `ICONOS_DATOS` (`iconos.tsx`).
+- Ningún emoji en los JSON.
+
+Resultado el 29/11/2026: «24 situaciones infantiles, 6 personajes. Sin errores».
+
+Pruebas (`src/ia/ia.test.ts`): cuatro comprueban textos sin conexión infantiles (pensamientos con «Me gustaría», reacciones con la frase propia de la opción, crónica e informe con sus títulos, y el modo que indica el resumen de la ciudad). Una comprueba que `sistemaPara` elige el prompt infantil.
+
+## 6. Textos, IA y límites de contenido
+
+- Las frases de los personajes (`reacciones` de cada opción) están escritas a mano en el JSON. No pasan por la IA.
+- «El Diari dels Petits» sí viene de la IA (`cronica`, Opus), con el prompt infantil. Sin conexión, sale del respaldo `cronicaInfantil`.
+- Todos los textos del modo infantil tienen `validado: false`. Nadie de Lleida ni docentes los han revisado. No hay caché revisada ni filtro de salida.
+- No se piden datos personales. No hay registro, cuentas ni formularios: la partida vive en el navegador.
+- El chat existe (sección 8). No es un chat libre sin límites: es el de la ficha, con un campo de texto y tres preguntas sugeridas.
+- Los prompts piden no estereotipar y que ningún personaje sea «el problema» (`COMUNES_INFANTIL`). Eso no se ha revisado a fondo.
+
+## 7. Diferencias con el modo adulto
+
+| Aspecto | Adulto | Infantil |
 | --- | --- | --- |
-| Situaciones | 104 situaciones (`situaciones.json`) | **K01-K24** (`situaciones-infantiles.json`). **Pendientes:** el JSON está vacío |
-| Personajes | 40 vecinos y 17 perfiles (P1-P17) | **C1-C6**, pensados desde la infancia. **Pendientes:** no están definidos en ninguna fuente |
-| Indicadores | Convivencia, satisfacción, seguridad percibida, ruido, coste, uso del espacio, etc. | Simplificados: **Diversión** = `actividad`; **Seguro** = `seguridad_dia`; **Limpio** = `limpieza`; **Amigos** = `convivencia`; **Todos caben** = `inclusion` |
-| Lenguaje | Administrativo y de gestión («políticas», «presupuesto», «coste») | Frases cortas, sin jerga; se evita «política pública», «coste» y «mandato» |
-| Decisiones | Opciones de situación + activar o retirar políticas con coste semanal | Solo elegir una opción de cada situación |
-| Presupuesto | Sí, con gasto semanal | No |
-| Políticas | Sí, incluidas las del Pacte marcadas `real: true` | No; las medidas del Pacte aparecen como texto explicativo |
-| Mapa | 15 zonas (consells de barri) más la plaza del Centre Històric | Un único espacio (una plaza), sin mapa de zonas |
-| IA | Chat libre con un vecino; Haiku para pensamientos y reacciones; Opus para crónica e informe | **Sin chat libre**, solo preguntas sugeridas. Textos para «El Diari dels Petits» (**nombre propuesto, no implementado**) con prompts infantiles |
-| Final | Retratos (convivial, fractura, equilibrio, vigilada) e informe de Opus | Un resumen corto de la plaza, sin informe de IA |
-| Fuente de datos | Situaciones validadas con `validado: false` | Igual: `validado: false` hasta que alguien de Lleida las revise |
+| Situaciones | 104 en `situaciones.json` | 24 (K01-K24) en `situaciones-infantiles.json` |
+| Personajes | 40 vecinos y 17 perfiles | 6 personajes (C1-C6) |
+| Indicadores | Todos (`indicadores.json`) | Cinco, con nombres sencillos (sección 3.4) |
+| Decisiones | Opciones de situación y políticas con coste semanal | Solo elegir una opción |
+| Presupuesto | Sí (cabecera «€») | Existe en el motor, no se muestra |
+| Políticas | Sí (pestaña «Políticas») | No hay interfaz |
+| Mapa | Tarjeta completa con selector de indicador | Compacto, sin selector |
+| Final | `InformeFinal` con el informe de Opus | Tarjeta «¡Se ha acabado el año en el barrio!» con «Volver a empezar»; el informe de Opus se pide pero no se muestra |
+| Explora | Sí | No |
+| Chat con la IA | En la ficha de los 40 vecinos | Igual, desde el mapa |
+| Pensamientos y trazas | Sí, en la ficha y en «Explora › Crónica» | Pensamientos en la ficha. Sin trazas |
 
----
+## 8. Problemas actuales
 
-## 3. Uso en el aula: sesión de 45 minutos
+Son cosas que el código hace hoy. No se han corregido.
 
-Pensada para un grupo de 8-12 años con un ordenador o tableta por pareja. Requiere el modo infantil ya implementado.
+1. **Hay chat libre en infantil.** Pulsar a un vecino en el mapa compacto abre `FichaVecino`, que tiene un campo de texto y llama a la IA (`conversacion`). Esto no encaja con la idea de un modo sin chat libre.
+2. **El informe final no se ve en este modo.** Al acabar la semana 52, `VistaInfantil` muestra la tarjeta «¡Se ha acabado el año en el barrio!» con el botón «Volver a empezar» (`nueva(2026)`). El informe de Opus se pide igual (`avanzar` en `src/estado/partida.ts`) y no se muestra.
+3. **Llamadas que no se usan.** `reacciones` se pide tras cada decisión, pero «¿Cómo se sienten?» muestra las frases del JSON. El informe también se pide sin mostrarse.
+4. **Dos juegos de umbrales** en el termómetro (sección 3.4).
+5. **El indicador del mapa** es el último elegido en adulto (`partidaNueva` no lo reinicia).
+6. **Desplazamientos en infantil:** las sanciones infantiles no mueven problemas, porque ninguna cumple la condición de efectos de `partirSancion` (ver [demo.md](demo.md), sección 2c). Esto se comprobó con los datos el 29/11/2026.
 
-| Minuto | Actividad | Qué hace el alumnado |
-| --- | --- | --- |
-| 0-5 | **Apertura.** Pregunta: «¿Qué lugar de la plaza es de todo el mundo?» | Respuestas libres en voz alta, sin corregir |
-| 5-15 | **Situación 1 en parejas.** Cada pareja elige una opción de K01 | Anota en papel cómo cambian Diversión, Seguro, Limpio, Amigos y Todos caben |
-| 15-20 | **Mirar quién gana y quién pierde.** Ver las barras por personaje | Cada pareja dice a quién le ha ido peor y por qué |
-| 20-30 | **Situación 2 en grupos de 4.** Cada grupo elige un personaje distinto (C1-C6) | El grupo decide con el personaje que le toca y lo defiende ante la clase |
-| 30-40 | **Debate en círculo** (preguntas abajo) | Se habla en turnos; el docente anota las ideas en la pizarra |
-| 40-45 | **Cierre.** Cada grupo escribe **una propuesta** para la plaza | Propuesta en una cartulina; se guarda para el Plenari si la Paeria confirma el canal |
+## 9. Pendiente
 
-### Preguntas para debatir
+- [ ] Revisión de los 24 textos por alguien de Lleida y por docentes. Solo entonces pasar `validado` a `true` (el código no lo lee todavía).
+- [ ] Decidir el idioma: castellano hoy. El catalán está pendiente en [interfaz.md](interfaz.md).
+- [ ] Caché de textos infantiles revisada a mano (ver [ia.md](ia.md), «Pendiente»).
+- [ ] Resolver los problemas de la sección 8.
+- [ ] Mostrar el informe final adaptado al modo infantil y, si se quiere, una pantalla de título.
+- [ ] Protección de datos de menores: revisión legal, fuera de las fuentes del proyecto. Consultarla antes de usar la app con alumnado real.
+- [ ] Prueba con alumnado real. No se ha hecho.
+- [ ] Verificar la frase del Plenari dels Infants i Joves («centrado este año en civismo y seguridad») y el texto oficial de la ordenanza de civismo antes de citarlos. Vienen de [../lleida/contexto.md](../lleida/contexto.md), no se han vuelto a comprobar aquí.
 
-1. Si la decisión deja la plaza más limpia, pero los niños y niñas no pueden jugar a la pelota, ¿la decisión es buena? ¿Para quién?
-2. ¿Por qué la ordenanza prefiere hablar y mediar antes que multar? ¿Qué cambia?
-3. ¿Hay alguien que no ha podido decidir en la plaza? ¿Quién?
-4. ¿Se puede tener razón y, aun así, perjudicar a otra persona sin querer?
-5. ¿Qué harías si dos personas quieren usar el mismo banco a la misma hora?
-
-### Conexión con el Plenari dels Infants i Joves
-
-- La propuesta de cierre es el material que el grupo podría llevar al Plenari, que es un espacio del Pacte (ámbito educativo).
-- **No está en las fuentes** cómo llegan las propuestas del aula al Plenari ni si hay un procedimiento para centros. Confirmarlo con la Paeria antes de prometerlo en el aula.
-
----
-
-## 4. Cuidado y seguridad
-
-- **Sin datos personales de menores.** No se piden nombres, edades exactas, direcciones, centros ni correos. Tampoco fotos.
-- **Sin registro.** El modo infantil no pide cuenta ni guarda perfiles de quien juega.
-- **Sin chat libre.** Solo preguntas sugeridas, cerradas, que el sistema responde. Así no se puede escribir a la IA lo que se quiera.
-- **Textos revisados antes de publicarlos.** Hoy el juego no tiene filtro de salida (ver `demo.md`, sección 5). Para el modo infantil, todos los textos de la IA deben salir de una **caché revisada a mano** (precache), no de una llamada en vivo.
-- **Sin estereotipos.** Los personajes describen necesidades, no colectivos. Ningún personaje es «el problema». Revisión específica con esta regla antes de cada demo.
-- **Protección de datos de menores:** no está en las fuentes del proyecto. Consultar antes de usar el modo con alumnado real.
-
----
-
-## 5. Guion de demo de 90 segundos (propuesto)
-
-Requiere el modo infantil implementado y un selector de modo. La pantalla de título y el selector no existen todavía (ver `README.md`, «Pendiente»).
-
-| Tiempo | Qué se ve | Qué se dice | Punto del PDF |
-| --- | --- | --- | --- |
-| 0:00-0:10 | Pantalla de título; se elige «Modo infantil» | «Esta es la misma plaza, pero contada desde la infancia.» | - |
-| 0:10-0:30 | Situación K01; se elige una opción | «Esta decisión mejora la limpieza, pero los niños y niñas se quedan sin dónde jugar.» | 1, 3 |
-| 0:30-0:50 | Barras por personaje: cambian Diversión, Seguro y Amigos | «Misma decisión, distintas experiencias.» | 2, 4 |
-| 0:50-1:10 | Situación K02 en otra zona de la plaza; el jurado elige la opción | «Ninguna opción deja a todo el mundo contento.» | 1, 3, 4 |
-| 1:10-1:25 | Textos de «El Diari dels Petits» (de la caché revisada) | «Los textos los escribe la IA a partir de estos números. El motor decide los números.» | 5 |
-| 1:25-1:30 | Cambio al modo adulto | «Mismo motor, otro público.» | - |
-
-**Riesgo honesto:** en 90 segundos no hay tiempo para las dos situaciones y los cinco puntos del PDF si el jurado pregunta. Si hay poco tiempo, mostrar las dos situaciones y el texto de la IA, y dejar el resto en la demo adulta (`demo.md`).
-
----
-
-## 6. Pendiente
-
-- [ ] **K01-K24** sin redactar: `situaciones-infantiles.json` está vacío. Redactar, marcar `validado: false` y revisar con alguien de Lleida.
-- [ ] **C1-C6** sin definir. Proponer rasgos, necesidades y perfil que representan (P10 y otros perfiles), sin estereotipos.
-- [ ] **Frase del Plenari** «centrado este año en civismo y seguridad»: no verificada. Confirmar en paeria.cat o convivencia@paeria.cat.
-- [ ] **Texto oficial de la ordenanza:** solo tenemos la noticia de naciodigital.cat. Leer el texto aprobado antes de citar el artículo sobre menores de 12 años.
-- [ ] **Nombre «El Diari dels Petits»:** propuesta, no decidida.
-- [ ] **Idioma:** castellano o catalán. Lleida trabaja en catalán; `interfaz.md` tiene el catalán como pendiente. Decidir antes de escribir los textos.
-- [ ] **Indicadores infantiles:** comprobar que `actividad`, `limpieza`, `convivencia` e `inclusion` existen en `indicadores.json`. `seguridad_dia` sí existe.
-- [ ] **Precache de textos infantiles** con revisión humana (`ia.md` y `demo.md`).
-- [ ] **Selector de modo** y pantalla de título.
-- [ ] **Protección de datos de menores:** revisión legal, fuera de las fuentes.
-- [ ] **Prueba con alumnado real:** la sesión de 45 minutos no se ha probado con nadie.
+Propuesta de uso en el aula (no probada): una sesión de 45 minutos con parejas o grupos, dos situaciones y un debate. La idea es que la propuesta del último minuto sirva de material para el Plenari si la Paeria confirma un canal para centros. Esto no está confirmado.

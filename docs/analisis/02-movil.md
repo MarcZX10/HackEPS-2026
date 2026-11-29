@@ -1,5 +1,7 @@
 # Opciones móvil — «Convivència en joc»
 
+> **Histórico.** Análisis previo a la construcción, del primer commit del repositorio (28/11/2026). No describe el juego actual: su estado está en [docs/README.md](../README.md) y en [docs/juego/](../juego/README.md).
+
 Reto HackEPS 2026 (Ajuntament de Lleida, Serveis Digitals). Ángulo: aplicación móvil (Flutter, React Native/Expo, Kotlin, Swift, PWA).
 Estado: propuesta para revisión. Ningún stack, versión o API de esta lista está probado todavía; lo que sí está medido es lo que pide el reto (ver sección 1).
 

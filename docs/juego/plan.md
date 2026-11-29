@@ -1,71 +1,78 @@
-# Plan de hackathon
+# Plan: estado real
 
-Estado: alineado con el código a 28/11/2026
+Estado a 29/11/2026. Lo marcado como hecho se ha comprobado en el código y en el historial de git (36 commits, del 28 y 29/11/2026). Lo que no aparece en el código figura como pendiente, aunque alguna nota anterior lo diera por hecho.
 
-Supuesto original: **24 horas** de trabajo (de [../propuesta.md](../propuesta.md)) y **4 personas**. El plan por bloques de horas ya no se sigue al pie de la letra: esta página marca qué existe y qué falta.
+Supuesto original: **24 horas** de trabajo (de [../propuesta.md](../propuesta.md)) y **4 personas**. El plan por bloques de horas ya no se sigue. Esta página dice qué existe y qué falta.
 
 ## 1. Hecho
 
-| Bloque | Estado | Dónde |
+| Pieza | Dónde | Notas |
 | --- | --- | --- |
-| Datos (perfiles, zonas, indicadores, situaciones, acciones, eventos, reglas, rasgos, necesidades, 40 vecinos) | Hecho | `docs/datos/*.json` |
-| Validador de datos | Hecho | `docs/datos/validar.py` (`npm run validar`) |
-| Motor determinista (efectos, retardos, acciones, eventos, reglas con intérprete propio, selección de situación, finales, RNG con semilla) | Hecho | `src/motor/*.ts` ([motor.md](motor.md)) |
-| Vecindad entre consells (`vecindad.json`), desplazamiento de sanciones y reglas R003 y R006 con `desplaza` | Hecho | `src/motor/simulacion.ts`, `docs/datos/mapa/vecindad.json` ([motor.md](motor.md), 6.3 y 8.3) |
-| Saturación de medidas repetidas en la misma zona (1 / (1 + 0,5·n) en 6 semanas) | Hecho | `src/motor/simulacion.ts` ([motor.md](motor.md), 6.1) |
-| Condiciones de las opciones (p. ej. «requiere educadores») con motivo y respaldo de no intervenir | Hecho | `docs/datos/condiciones.json`, `src/motor/simulacion.ts` ([motor.md](motor.md), 6.2) |
-| Vecinos: necesidades, ánimo, memoria, contagio, conflictos, satisfacción por perfil | Hecho | `src/motor/vecinos.ts` ([vecinos.md](vecinos.md)) |
-| Tests (92 en 5 archivos, `npm test`, medido el 28/11/2026) | Hecho | `src/motor/motor.test.ts`, `src/lib/peatones.test.ts`, `src/lib/red-calles.test.ts`, `src/lib/caminantes.test.ts`, `src/ia/ia.test.ts` |
-| Simulador sin interfaz | Hecho | `scripts/simular.ts` (`npm run simular`); `scripts/medir-desplazamientos.ts` |
-| Comprobación completa | Hecho | `npm run comprobar` (validar + typecheck + tests) |
-| IA: cliente, esquemas Zod, prompts, contexto, ruta `/api/ia` | Hecho | `src/ia/*`, `src/app/api/ia/route.ts` ([ia.md](ia.md)) |
-| IA real: pensamientos, reacciones, conversación (Haiku); crónica e informe (Opus) | Hecho | `src/ia/cliente.ts` |
-| Modo sin conexión y plan B | Hecho | `src/ia/offline.ts`, `LLEIDA_VIVA_SIN_IA=1` |
-| Trazas de la IA en el panel | Hecho | `Trazas` en `src/componentes/Cronica.tsx` |
-| Mapa de consells con límites aproximados (OSM + Voronoi): datos y generador | Hecho | `docs/datos/mapa/`, `scripts/mapa/generar.mjs` ([../datos/mapa/README.md](../datos/mapa/README.md)) |
-| Calles, parques y plazas reales de OSM (`calles.json`) y generador | Hecho | `docs/datos/mapa/calles.json`, `scripts/mapa/calles.mjs` ([../datos/mapa/README.md](../datos/mapa/README.md)) |
-| Mapa «Lleida, en vivo»: consells, calles con anchura real, zoom, franjas, reloj y velocidades, gente y coches, foco, reacciones, flechas de desplazamiento y panel «Qué pasa en la calle» | Hecho (sin probar en móvil) | `src/componentes/MapaVivo.tsx`, `src/lib/peatones.ts`, `src/lib/red-calles.ts` ([interfaz.md](interfaz.md), sección 3) |
-| Plaza PixiJS con vecinos y selector de franja (en «Explora › Vecinos») | Hecho (arte provisional) | `src/componentes/Plaza.tsx` |
-| Fichas y lista de vecinos, conversación (ficha como panel lateral; hoja en móvil) | Hecho | `src/componentes/Vecinos.tsx` |
-| Gráficos (ánimo por perfil, evolución) | Hecho | `src/componentes/Graficos.tsx` |
-| Panel de situación con reacciones, opciones no disponibles con motivo y aviso de saturación | Hecho | `src/componentes/PanelSituacion.tsx` |
-| Acciones (activar, retirar, requisitos, presupuesto, aviso de saturación, «Solo disponibles») | Hecho | `src/componentes/Acciones.tsx` |
-| Crónica semanal e informe final | Hecho | `src/componentes/Cronica.tsx` |
-| Store y flujo de partida | Hecho | `src/estado/partida.ts` |
-| Portada simplificada: situación de la semana, ciudad (consell actual y mapa) y «Explora» con pestañas; sin detalles innecesarios | Hecho | `src/app/page.tsx`, `Explora.tsx`, `PanelSituacion.tsx`, `ConsellActual.tsx` |
-| Selector Adulto / Infantil en la cabecera, recordado en `localStorage` | Hecho | `src/componentes/SelectorModo.tsx`, `src/estado/partida.ts` |
-| Modo infantil: 24 situaciones (K01–K24), 6 personajes (C1–C6), prompts y textos sin conexión infantiles, vista propia. Textos sin revisar (`validado: false`) | Hecho | `docs/datos/situaciones-infantiles.json`, `src/componentes/VistaInfantil.tsx`, `src/ia/prompts.ts`, `src/ia/offline.ts` |
-| Introducción y guía de 3 pasos | Retiradas: las sustituye la visita guiada | `src/componentes/VisitaGuiada.tsx` |
+| Datos del juego (perfiles, zonas, indicadores, situaciones, acciones, eventos, reglas, rasgos, necesidades, vecinos, situaciones infantiles, nombres, guion de demo) | `docs/datos/*.json` | Recuentos en [../datos/README.md](../datos/README.md) |
+| Validador de datos | `docs/datos/validar.py` (`npm run validar`) | Pasa sin errores el 29/11/2026 |
+| Motor determinista: efectos y retardos, acciones, eventos, reglas con intérprete propio, selección de situación, finales y RNG con semilla | `src/motor/*.ts` | [motor.md](motor.md) |
+| Desplazamiento de sanciones a consells vecinos; reglas R003 y R006 con `desplaza` | `src/motor/simulacion.ts`, `docs/datos/mapa/vecindad.json` | [motor.md](motor.md), 6.3 y 8.3 |
+| Saturación de medidas repetidas: factor 1 / (1 + 0,5·n), con n en una ventana de 6 semanas | `src/motor/simulacion.ts` (`PESO_SATURACION`, `VENTANA_SATURACION`) | [motor.md](motor.md), 6.1 |
+| Condiciones de opciones (p. ej. «requiere educadores») con motivo y respaldo de no intervenir | `docs/datos/condiciones.json`, `src/motor/simulacion.ts` | [motor.md](motor.md), 6.2 |
+| Aversión a la pérdida y memoria de las decisiones, en vecinos y en la gente del mapa | `src/motor/simulacion.ts` (`AVERSION_PERDIDA`, `MEMORIA_MAX`), `src/motor/vecinos.ts` | [motor.md](motor.md) |
+| Vecinos: necesidades, ánimo, memoria y satisfacción por perfil | `src/motor/vecinos.ts` | [vecinos.md](vecinos.md) |
+| Población de 1.240 personas: 40 vecinos protagonistas y 1.200 residentes generados (`RESIDENTES = 1200`), repartidos por consell según la calle de vivienda | `src/motor/poblacion.ts`, `src/motor/habitantes.ts`, `src/estado/poblacion.ts`, `docs/datos/mapa/poblacion.json` | L'Horta (`Z13`) no tiene residentes: ver [../datos/README.md](../datos/README.md) |
+| Gente que camina por el mapa: parte de los residentes, con 1.000, 1.200, 450 y 90 personas según la franja (mañana, tarde, noche, madrugada) | `src/lib/transeuntes.ts` (`CANTIDAD`) | Cada una con ficha propia |
+| Tests: 96 en 6 archivos, medidos el 29/11/2026 con `npx vitest run` | `src/motor/motor.test.ts`, `src/motor/habitantes.test.ts`, `src/lib/peatones.test.ts`, `src/lib/red-calles.test.ts`, `src/lib/transeuntes.test.ts`, `src/ia/ia.test.ts` | Pasan todos |
+| Simulador sin interfaz y scripts de medida | `scripts/simular.ts` (`npm run simular`); `scripts/medir-*.ts` | Ver [interfaz.md](interfaz.md) y [motor.md](motor.md) |
+| Comprobación completa | `npm run comprobar` (validar, typecheck y tests) | El 29/11/2026 se ejecutaron validar y tests; el typecheck no se volvió a ejecutar |
+| IA: cliente, esquemas Zod, prompts, contexto y ruta `/api/ia` | `src/ia/*`, `src/app/api/ia/route.ts` | [ia.md](ia.md) |
+| IA con dos modelos: `claude-opus-5-5` (`largo`: crónica e informe) y `claude-haiku-5-5` (`corto`: textos cortos) | `src/ia/cliente.ts` | **Nunca probada con una clave real** (ver pendiente 1) |
+| Modo sin conexión | `src/ia/offline.ts`. Se activa sin `ANTHROPIC_API_KEY` (ni `ANTHROPIC_AUTH_TOKEN`), con `LLEIDA_VIVA_SIN_IA=1` o si falla la API | `src/ia/cliente.ts`, líneas 29–30 |
+| Trazas de la IA en el panel | `Trazas` en `src/componentes/Cronica.tsx` | Guardan tokens; no hay precios |
+| Mapa de consells con límites aproximados (OSM + Voronoi), con su generador | `docs/datos/mapa/`, `scripts/mapa/generar.mjs` | [../datos/mapa/README.md](../datos/mapa/README.md). No son límites oficiales |
+| Calles, parques y plazas reales de OSM, con su generador | `docs/datos/mapa/calles.json`, `scripts/mapa/calles.mjs` | [../datos/mapa/README.md](../datos/mapa/README.md) |
+| Mapa «Lleida, en vivo»: consells, calles, zoom, franjas, reloj a velocidad fija 5× (`VELOCIDAD = 5`), gente y coches, reacciones, flechas de desplazamiento y el bloque «Qué pasa en la calle ahora» | `src/componentes/MapaVivo.tsx`, `src/lib/peatones.ts`, `src/lib/red-calles.ts` | [interfaz.md](interfaz.md), sección 3. No se ha probado en móvil |
+| Elegir consell: pulsando en el mapa; con ← → en el teclado | `src/componentes/ConsellActual.tsx` | Ya no hay pestañas por consell |
+| Fichas y lista de vecinos, con conversación (panel lateral en ordenador, hoja en móvil) | `src/componentes/Vecinos.tsx` | |
+| Gráficas de ánimo y evolución, en SVG propio | `src/componentes/Graficos.tsx`, `src/componentes/GraficaLineas.tsx` | Sin Recharts ni PixiJS |
+| Panel de situación con reacciones, opciones no disponibles con su motivo y aviso de saturación | `src/componentes/PanelSituacion.tsx` | |
+| Acciones: activar, retirar, requisitos, presupuesto, aviso de saturación y filtro «Solo disponibles» | `src/componentes/Acciones.tsx` | |
+| Crónica semanal e informe final | `src/componentes/Cronica.tsx` | |
+| Avisos flotantes de eventos, reglas y errores | `src/componentes/Avisos.tsx` | |
+| Store y flujo de partida | `src/estado/partida.ts` (Zustand) | |
+| Portada: situación de la semana, ciudad (consell actual y mapa) y «Explora» con pestañas | `src/app/page.tsx`, `src/componentes/Explora.tsx`, `src/componentes/PanelSituacion.tsx`, `src/componentes/ConsellActual.tsx` | |
+| Selector Adulto / Infantil en la cabecera, recordado en `localStorage` (`lleida-viva-modo`) | `src/componentes/SelectorModo.tsx` | |
+| Modo infantil: 24 situaciones (K01–K24), 6 personajes (C1–C6), prompts y textos sin conexión infantiles, vista propia | `docs/datos/situaciones-infantiles.json`, `src/componentes/VistaInfantil.tsx`, `src/ia/prompts.ts`, `src/ia/offline.ts` | Textos sin revisar (`validado: false`) |
+| Iconos SVG de Lucide en lugar de emojis. El validador rechaza emojis en los datos | `src/componentes/iconos.tsx` (`ICONOS_DATOS`), `docs/datos/validar.py` | |
+| Visita guiada de 13 pasos (`?demo=1`), de unos 3 minutos | `src/componentes/VisitaGuiada.tsx`, `src/componentes/Recorrido.tsx`, guion en `docs/datos/demo.json` | Ver [demo.md](demo.md) |
 
-## 2. Tareas pendientes
+Retirado y ya no aplica: la plaza en PixiJS (`Plaza.tsx`), los mapas de cuadrícula (`MapaZonas.tsx`) y el mapa de consells sin calles (`MapaReal.tsx`), las pestañas por consell (`PestanasConsell.tsx`), la introducción y la guía de tres pasos (`Intro.tsx`, `Guia.tsx`) y la navegación móvil (`NavMovil.tsx`). Se quitaron en los commits `9001c4f`, `7c36ef0`, `617b766` y `bf0be83`. El paso a SVG y canvas está en [../lleida/diseno.md](../lleida/diseno.md), que se conserva como diseño histórico.
 
-Ordenadas de más a menos urgente para la demo. Detalles en la sección «Pendiente / ideas» de cada documento.
+## 2. Pendiente
 
-| # | Tarea | Ver |
-| --- | --- | --- |
-| 1 | Partida corta y modo demo guionado (S100, S03, S116), semilla de texto `DEMO-1`, «Cerrar mandato» | [bucle-de-juego.md](bucle-de-juego.md), [demo.md](demo.md) |
-| 2 | Caché y precache de la IA de la demo; modos directa/caché/off seleccionables | [ia.md](ia.md) |
-| 3 | Ensayos cronometrados de 5 minutos, uno con la red caída (`LLEIDA_VIVA_SIN_IA=1`) | [demo.md](demo.md) |
-| 4 | Calibrar el equilibrio con `scripts/simular.ts` y simulación masiva (que ningún final domine) | [motor.md](motor.md) |
-| 5 | Gana/pierde por perfil con flechas ▲▼ antes de confirmar (hoy: chips «Ganan» y «Pierden» con el delta crudo) | [interfaz.md](interfaz.md), [motor.md](motor.md) |
-| 6 | Retirada en cascada; unificar el criterio de la vecina destino (el motor usa la de menor malestar y la calle, la de mayor convivencia); dar efecto a R005 o quitarlo | [motor.md](motor.md) |
-| 7 | Tres alertas por turno y opción `no_intervenir` automática | [motor.md](motor.md) |
-| 8 | Rasgos sin efecto (`paciencia`, `confianza_institucional`, `apertura`) y conflictos visibles | [vecinos.md](vecinos.md) |
-| 9 | Diálogos entre vecinos, validaciones de coherencia de la IA, filtro de salida | [ia.md](ia.md) |
-| 10 | Pantalla de título, línea temporal, tira de eventos, informe con gráfico y descarga de JSON | [interfaz.md](interfaz.md) |
-| 11 | Plaza: sprites propios, bocadillos, roces, modo ligero | [interfaz.md](interfaz.md), [arte-y-sonido.md](arte-y-sonido.md) |
-| 12 | Catalán: textos de interfaz, datos, salida de la IA y textos infantiles | [interfaz.md](interfaz.md), [ia.md](ia.md) |
-| 13 | Modo libre (situaciones generadas por la IA con validación) | [ia.md](ia.md) |
-| 14 | Accesibilidad: contraste, teclado en la plaza y en el mapa, zoom 200 %, movimiento reducido | [interfaz.md](interfaz.md) |
-| 15 | Sonido (opcional) | [arte-y-sonido.md](arte-y-sonido.md) |
-| 16 | Medir coste real de la IA con las trazas (precios sin verificar, Q4) | [ia.md](ia.md) |
-| 17 | Límites oficiales de los consells, si la Paeria los publica (hoy: aproximados, OSM + Voronoi; el catálogo revisado el 28/11/2026 no tenía geometría) | [../datos/mapa/README.md](../datos/mapa/README.md) |
-| 18 | Revisión de los textos infantiles por docentes (K01–K24, personajes C1–C6 y textos de la IA) antes de usarlos con alumnado | [modo-infantil.md](modo-infantil.md), [interfaz.md](interfaz.md) |
-| 19 | Probar la IA con una clave real (`ANTHROPIC_API_KEY`). En la revisión del 28/11/2026 no se ha probado con una clave real | [ia.md](ia.md), [demo.md](demo.md) |
-| 20 | Probar el mapa «Lleida, en vivo» en móvil: no se ha probado | [interfaz.md](interfaz.md) |
-| 21 | Borrar código sin uso. `src/componentes/MapaZonas.tsx` y `MapaReal.tsx` no los importa ningún archivo: se pueden borrar (revisar antes `docs/decisiones.md`, que también los menciona). `src/lib/caminantes.ts` **no** se puede borrar hoy: `MapaVivo.tsx` importa de él los tipos `Calle` y `Punto`, y tiene su test. Hay que moverlos antes | [interfaz.md](interfaz.md), sección 4 |
+Ordenado por urgencia para la demo. El estado se ha comprobado en el código el 29/11/2026.
 
-## 3. Criterio general de «hecho» para lo que queda
+| # | Pendiente | Estado real | Ver |
+| --- | --- | --- | --- |
+| 1 | Probar la IA con una clave real (`ANTHROPIC_API_KEY`) | No probada. Sólo se ha probado el modo sin conexión | [ia.md](ia.md), [demo.md](demo.md) |
+| 2 | Desplegar en Vercel | Sin desplegar. Falta iniciar sesión en Vercel (dato del equipo; no se ve en el repositorio) | [decisiones.md](../decisiones.md) (Q1) |
+| 3 | Caché y precache de la IA de la demo, con modos directa, caché y sin IA | No existe. Sin `precache` en el código | [ia.md](ia.md) |
+| 4 | Partida corta, semilla de texto `DEMO-1` y «Cerrar mandato» | No existen. La visita guiada sí, con semilla 2026 y el guion de `demo.json` (`S116`, `S300` y `K01`; el plan anterior citaba `S100` y `S03`) | [bucle-de-juego.md](bucle-de-juego.md), [demo.md](demo.md) |
+| 5 | Ensayos cronometrados de 5 minutos, uno con la red caída (`LLEIDA_VIVA_SIN_IA=1`) | No hechos | [demo.md](demo.md) |
+| 6 | Calibrar el equilibrio con `scripts/simular.ts` y simulación masiva, para que ningún final domine | No hecho | [motor.md](motor.md) |
+| 7 | Ganar y perder por perfil con flechas ▲▼ antes de confirmar | Hoy hay chips «Ganan» y «Pierden» con el delta crudo (`src/componentes/PanelSituacion.tsx`, líneas 51–78) | [interfaz.md](interfaz.md), [motor.md](motor.md) |
+| 8 | Retirada en cascada. Unificar el criterio de la vecina destino. Dar efecto a R005 o quitarla | No hay retirada en cascada. El criterio de destino de `vecina_mas_tranquila` es la de menor malestar (`src/motor/tipos.ts`). R005 no tiene efectos | [motor.md](motor.md) |
+| 9 | Tres alertas por turno y opción `no_intervenir` automática | No hecho. `Avisos.tsx` muestra avisos, pero sin límite de tres por turno | [motor.md](motor.md) |
+| 10 | Rasgos sin efecto (`paciencia`, `confianza_institucional` y `apertura`) y conflictos visibles | Los tres rasgos no los nombra ningún código. Los conflictos no se ven en la interfaz | [vecinos.md](vecinos.md), [../datos/README.md](../datos/README.md#necesidades-y-rasgos) |
+| 11 | Diálogos entre vecinos, validaciones de coherencia de la IA y filtro de salida | No hecho. Zod valida la forma de las respuestas (`src/ia/esquemas.ts`), pero no la coherencia ni hay filtro | [ia.md](ia.md) |
+| 12 | Pantalla de título, línea temporal, tira de eventos, informe con gráfica y descarga del JSON | No hecho. No hay ninguna de las cinco piezas en el código | [interfaz.md](interfaz.md) |
+| 13 | Catalán: textos de interfaz, datos, salida de la IA y textos infantiles | No hecho. El prompt admite catalán si la voz del vecino lo indica (`src/ia/prompts.ts`) | [interfaz.md](interfaz.md), [ia.md](ia.md) |
+| 14 | Modo libre: situaciones generadas por la IA y validadas | No hecho. Sólo existe el esquema `SituacionNueva` en `src/ia/esquemas.ts`, sin usar | [ia.md](ia.md), [decisiones.md](../decisiones.md) (D2) |
+| 15 | Accesibilidad: contraste, teclado en el mapa, zoom del 200 % y movimiento reducido | Parcial. Hay ← → para elegir consell (`ConsellActual.tsx`) y `prefers-reduced-motion` sólo en `Recorrido.tsx`. El resto no está | [interfaz.md](interfaz.md) |
+| 16 | Sonido (opcional) | No hecho. No hay código de audio | [arte-y-sonido.md](arte-y-sonido.md) |
+| 17 | Medir el coste real de la IA con las trazas | Las trazas guardan tokens (`src/ia/cliente.ts`), pero no hay precios. Los precios son sin verificar (Q4) | [ia.md](ia.md), [../decisiones.md](../decisiones.md) |
+| 18 | Límites oficiales de los consells, si la Paeria los publica | No hay límites oficiales. Los actuales son aproximados (OSM + Voronoi) | [../datos/mapa/README.md](../datos/mapa/README.md), decisiones Q8 |
+| 19 | Revisión docente de los textos infantiles (K01–K24, C1–C6 y textos de la IA) antes de usarlos con alumnado | No hecha. `validado: false` en las 24 situaciones | [modo-infantil.md](modo-infantil.md), [interfaz.md](interfaz.md) |
+| 20 | Probar el mapa «Lleida, en vivo» en móvil | No probado | [interfaz.md](interfaz.md) |
+| 21 | Limpieza de código sin uso | Parcial. `MapaZonas.tsx`, `MapaReal.tsx` y `Plaza.tsx` ya no existen. `src/lib/caminantes.ts` sólo reexporta los tipos `Calle` y `Punto` de `red-calles.ts` (4 líneas); `MapaVivo.tsx` aún lo importa | [interfaz.md](interfaz.md), sección 4 |
+
+## 3. Criterio general de «hecho»
 
 Tiene test o prueba manual anotada, funciona con la semilla de demo, no rompe `npm run comprobar` y, si añade texto visible, queda claro en qué idioma está.
 
@@ -75,34 +82,32 @@ Recortar de arriba abajo. Lo de abajo es intocable.
 
 | # | Recorte | Qué se pierde |
 | --- | --- | --- |
-| 1 | Modo libre | Una función de IA (el resto de la IA ya funciona) |
+| 1 | Modo libre | Una función de IA. El resto de la IA ya funciona |
 | 2 | Catalán de datos | Traducción de situaciones y acciones |
 | 3 | Diálogos entre vecinos | Un uso de IA que aún no existe |
 | 4 | Sonido | Ambiente |
-| 5 | Plaza más pulida | Solo se mantiene el arte provisional |
-| 6 | Modificadores y R005 | Algunos matices: los modificadores de efecto que el motor no lee, y R005, que se dispara sin efecto |
-| — | **Intocable:** motor con S100 y S03, 5 perfiles con efectos distintos, decisiones y acciones, al menos 3 usos de IA reales (pensamientos, reacciones, crónica), trazas y modo sin conexión |
+| 5 | Gente y coches del mapa | Vida en las calles. La simulación sigue igual |
+| 6 | Modificadores de efecto y R005 | Algunos matices: los textos de condición que son modificadores, y R005, que no tiene efectos |
+| — | **Intocable:** motor con S116 y S300 del guion, 5 perfiles con efectos distintos, decisiones y acciones, al menos 3 usos reales de la IA (pensamientos, reacciones, crónica), trazas y modo sin conexión |
 
 ## 5. Riesgos y mitigaciones
 
 | Riesgo | Mitigación | Estado |
 | --- | --- | --- |
-| Datos incompletos (retardos huérfanos, `modifica` sin codificar) | Valores de diseño marcados; el motor ignora lo que no entiende | Abierto |
-| Efectos incoherentes o juego desequilibrado | `scripts/simular.ts`; parámetros como constantes en `simulacion.ts` y `vecinos.ts` | Abierto: falta calibrar |
-| La IA contradice los números | Prompts que lo prohíben; el motor no admite que la IA escriba en el estado | Parcial: faltan validaciones deterministas |
-| Wifi o API caída en la sala | Modo sin conexión automático ante cualquier fallo | Mitigado; falta precache de la demo |
-| Latencia de IA | La UI muestra «Imprimiendo…» y sigue jugable | Parcial |
-| Estereotipos o textos sensibles | Normas comunes en los prompts | Parcial: faltan filtro y texto pregenerado para P8/P9 |
-| Textos del modo infantil sin revisión docente | Normas infantiles en los prompts; no usar con alumnado sin revisión (pendiente 18) | Abierto |
-| PixiJS lento o con errores (plaza) | Formas simples con `Graphics` | Mitigado; falta modo ligero |
-| Mapa lento o con mucha gente | Desmarcar «Gente» y «Coches» en el mapa; la simulación sigue igual | Mitigado; falta modo ligero |
-| Datos de Lleida mal afirmados | «Valores iniciales ficticios», `validado: false`, pie de página | Mitigado |
+| Datos incompletos (retardos sin efecto, `modifica` sin codificar) | Valores de diseño marcados. El validador rechaza retardos sin efecto. `modifica` es sólo texto | Parcial |
+| Efectos incoherentes o juego desequilibrado | `scripts/simular.ts`. Parámetros como constantes en `simulacion.ts` y `vecinos.ts` | Abierto: falta calibrar (pendiente 6) |
+| La IA contradice los números | Prompts que lo prohíben. El motor no admite que la IA escriba en el estado | Parcial: faltan validaciones de coherencia (pendiente 11) |
+| Wifi o API caída en la sala | Modo sin conexión automático ante cualquier fallo de la API | Mitigado; falta el precache de la demo (pendiente 3) |
+| Latencia de la IA | La interfaz muestra «Imprimiendo…» y sigue siendo jugable | Parcial |
+| Estereotipos o textos sensibles | Normas comunes en los prompts | Parcial: faltan filtro de salida y texto pregenerado para P8 y P9 |
+| Textos infantiles sin revisión docente | Normas infantiles en los prompts. No usar con alumnado sin revisión (pendiente 19) | Abierto |
+| Mapa lento o con mucha gente | Sin modo ligero | Abierto |
+| Datos de Lleida mal afirmados | `validado: false`, aviso de valores ficticios y revisión de fuentes en [../lleida/contexto.md](../lleida/contexto.md) | Mitigado |
 | Falta de tiempo para ensayar | Reservar el último tramo | Abierto |
-| Clave o cuota de API | Comprobar antes; presupuesto de tokens | Abierto |
-| Parecer un clon de un simulador comercial | Guía de [arte-y-sonido.md](arte-y-sonido.md) | Revisar |
-| Licencias de recursos | Solo CC0; `ATTRIBUTIONS.md` todavía no existe. El mapa (consells, Segre, calles y vecindad, derivados de OSM) exige atribución de OpenStreetMap (ODbL), que se muestra bajo el mapa | Sin recursos externos por ahora, salvo OSM |
+| Clave o cuota de la API | Comprobar antes. Presupuesto de tokens | Abierto |
+| Licencias de recursos | Solo CC0. El mapa (consells, Segre, calles y vecindad, derivados de OSM) exige atribución de OpenStreetMap (ODbL), que se muestra bajo el mapa. `ATTRIBUTIONS.md` todavía no existe | Parcial |
 
 ## Pendiente / ideas
 
-- Reparto original por roles (motor, UI y mapa, plaza y vecinos, IA y datos), contratos de la hora 0 a 3, bloques de horas y hitos (hora 3 contratos, 8 motor sin IA, 10 plaza viva, 12 paneles, 16 flujo completo, 18 IA con respaldo, 20 congelación, 22 ensayos). Ya no aplican tal cual, pero sirven si se vuelve a planificar lo que queda.
-- Rutinas de equipo: reunión corta cada 4 horas, `main` protegido con tests y lint, un único archivo de parámetros (hoy están repartidos como constantes en `simulacion.ts`, `vecinos.ts` y `peatones.ts`) y registro de decisiones en [../decisiones.md](../decisiones.md).
+- El reparto original por roles (motor, interfaz y mapa, plaza y vecinos, IA y datos), los contratos de la hora 0 a 3 y los hitos por horas ya no aplican. Sirven si se vuelve a planificar lo que queda.
+- Rutinas de equipo: reunión corta cada 4 horas, `main` protegido con tests y lint, y registro de decisiones en [../decisiones.md](../decisiones.md). Los parámetros siguen repartidos en `simulacion.ts`, `vecinos.ts` y `peatones.ts`; no hay un archivo único.

@@ -1,6 +1,15 @@
 # Diseño: Lleida en joc (primera versión)
 
-> Sustituido por [../juego/](../juego/README.md), que añade los vecinos individuales y está alineado con el código. Se guarda como referencia.
+> **Diseño inicial histórico.** Es la primera versión, de antes de los vecinos individuales, el mapa vivo y el modo infantil. Lo que hay en el código y su estado actual están en [../juego/](../juego/README.md). No es una referencia de implementación: la pantalla, la IA y la demo han cambiado.
+>
+> Qué ha cambiado desde esta versión:
+>
+> - **Gráficas:** SVG propio (`src/componentes/GraficaLineas.tsx`, `src/componentes/Graficos.tsx`). Ya no hay Recharts ni PixiJS (commit `9001c4f`, 28/11/2026).
+> - **Mapa:** canvas en `src/componentes/MapaVivo.tsx`, con calles reales de OpenStreetMap y gente caminando. El consell se elige pulsando en el mapa (`src/componentes/ConsellActual.tsx`). No hay pestañas por consell.
+> - **Población:** 40 vecinos protagonistas y 1.200 residentes generados. Ver [../datos/README.md](../datos/README.md).
+> - **Demo:** visita guiada de 13 pasos (`src/componentes/VisitaGuiada.tsx`), de unos 3 minutos. Ver [../juego/demo.md](../juego/demo.md).
+> - **Modo infantil:** vista propia en `src/componentes/VistaInfantil.tsx`.
+> - **Modo libre:** las situaciones generadas por la IA no existen todavía. Sólo hay el esquema `SituacionNueva` en `src/ia/esquemas.ts`, sin usar.
 
 Gestionas la convivencia de Lleida durante un año de juego. Cada turno es una semana. Tomas muchas decisiones y ves cómo afectan a cada barrio y a cada perfil, en gráficos y en texto.
 

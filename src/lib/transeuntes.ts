@@ -1,5 +1,6 @@
 // Transeúntes: la gente anónima que llena las calles del mapa vivo, además de los 40 vecinos modelados.
-// Son muy ligeros: no tienen ánimo, rutina ni rutas (A*); caminan de esquina en esquina por la red de
+// Son muy ligeros: sin rutina ni rutas (A*); quién es cada uno y su ánimo los pone su residente
+// (src/motor/poblacion.ts, asignado en MapaVivo). Caminan de esquina en esquina por la red de
 // calles eligiendo al azar la siguiente calle, por la acera y con alguna parada.
 //
 // Reparto (sin inventar datos): no hay cifras públicas de población por consell de barri, así que la
